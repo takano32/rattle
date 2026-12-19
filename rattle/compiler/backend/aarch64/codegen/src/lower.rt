@@ -7,12 +7,12 @@ use crate::ir::{BinOp, CmpOp, FloatCmpOp, FloatOp, Function, Local, Operand, Pro
 use aarch64_assembler::{Assembler, FixupError, Label};
 use aarch64_elf::{AArch64Reloc, PAGE_BYTES, RelocError, apply_reloc, build_pie};
 use aarch64_encode::{
-    AluOp, BranchCond, Inst, Reg, ShiftKind, Width, FP, LR, SP, X0, X1, X2, X3, X4, X5, X9, X10,
-    Vreg, X11, X12, X13, XZR,
+    AluOp, BranchCond, Inst, Reg, ShiftKind, Width, FP, LR, SP, X0, X1, X2, X3, X4, X5, X6, X7,
+    X9, X10, Vreg, X11, X12, X13, XZR,
 };
 use aarch64_runtime::emit_start;
 
-const ARG_REGS: [Reg; 6] = [X0, X1, X2, X3, X4, X5];
+const ARG_REGS: [Reg; 8] = [X0, X1, X2, X3, X4, X5, X6, X7];
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub enum CodegenError {
@@ -54,7 +54,7 @@ fn load_local(asm: &mut Assembler, dst: Reg, local: Local, local_count: usize) -
         size_log2: 3, // 8-byte LDR
         load: true,
         rt: dst,
-        rn: SP,
+        rn: FP,
         imm12: idx,
     });
     Ok(())
@@ -66,10 +66,48 @@ fn store_local(asm: &mut Assembler, src: Reg, local: Local, local_count: usize) 
         size_log2: 3, // 8-byte STR
         load: false,
         rt: src,
-        rn: SP,
+        rn: FP,
         imm12: idx,
     });
     Ok(())
+}
+
+fn emit_call_args(
+    asm: &mut Assembler,
+    args: &[Operand],
+    local_count: usize,
+) -> Result<u16, CodegenError> {
+    let stack_bytes: u16 = if args.len() > 8 {
+        let extra = args.len() - 8;
+        let bytes = (extra * 8 + 15) & !15;
+        if bytes > 4080 {
+            return Err(CodegenError::FrameTooLarge);
+        }
+        let bytes_u16 = bytes as u16;
+        emit_sub_sp(asm, bytes_u16);
+        let mut k = 0;
+        while k < extra {
+            load_operand(asm, X9, args[8 + k], local_count)?;
+            asm.emit(Inst::MemImm {
+                size_log2: 3,
+                load: false,
+                rt: X9,
+                rn: SP,
+                imm12: k as u16,
+            });
+            k += 1;
+        }
+        bytes_u16
+    } else {
+        0
+    };
+    let reg_count = if args.len() < 8 { args.len() } else { 8 };
+    let mut ai = 0;
+    while ai < reg_count {
+        load_operand(asm, ARG_REGS[ai], args[ai], local_count)?;
+        ai += 1;
+    }
+    Ok(stack_bytes)
 }
 
 fn load_operand(asm: &mut Assembler, dst: Reg, op: Operand, local_count: usize) -> Result<(), CodegenError> {
@@ -117,7 +155,7 @@ fn emit_function(
     data_len: u64,
     relocs: &mut Vec<PendingReloc>,
 ) -> Result<(), CodegenError> {
-    if func.param_count > 6 || func.param_count > func.local_count {
+    if func.param_count > func.local_count {
         return Err(CodegenError::TooManyParams);
     }
     // Frame layout: [SP, #0..#16] = saved (FP, LR), [SP, #16..] = locals (8 bytes each), 16-byte aligned.
@@ -149,10 +187,25 @@ fn emit_function(
         shift12: false,
     });
 
-    // Spill incoming AAPCS64 arguments x0..x5 into locals 0..param_count
+    // Spill incoming AAPCS64 arguments (x0..x7 + caller stack at [FP + frame_bytes])
     let mut p = 0;
     while p < func.param_count {
-        store_local(asm, ARG_REGS[p], Local(p), func.local_count)?;
+        if p < 8 {
+            store_local(asm, ARG_REGS[p], Local(p), func.local_count)?;
+        } else {
+            let word_idx = (frame_bytes / 8) + (p - 8);
+            if word_idx > 4095 {
+                return Err(CodegenError::FrameTooLarge);
+            }
+            asm.emit(Inst::MemImm {
+                size_log2: 3,
+                load: true,
+                rt: X9,
+                rn: FP,
+                imm12: word_idx as u16,
+            });
+            store_local(asm, X9, Local(p), func.local_count)?;
+        }
         p += 1;
     }
 
@@ -175,7 +228,7 @@ fn emit_function(
         let block = &func.blocks[bi];
         let mut si = 0;
         while si < block.stmts.len() {
-            match block.stmts[si] {
+            match block.stmts[si].clone() {
                 Stmt::Assign { dst, src } => {
                     load_operand(asm, X9, src, func.local_count)?;
                     store_local(asm, X9, dst, func.local_count)?;
@@ -251,14 +304,9 @@ fn emit_function(
                     if callee >= fn_labels.len() {
                         return Err(CodegenError::InvalidCallee);
                     }
-                    let mut ai = 0;
-                    while ai < 6 {
-                        if let Some(arg) = args[ai] {
-                            load_operand(asm, ARG_REGS[ai], arg, func.local_count)?;
-                        }
-                        ai += 1;
-                    }
+                    let stack_bytes = emit_call_args(asm, &args, func.local_count)?;
                     asm.branch(true, fn_labels[callee]);
+                    emit_add_sp(asm, stack_bytes);
                     store_local(asm, X0, dst, func.local_count)?;
                 }
                 Stmt::Load64 { dst, addr } => {
@@ -312,7 +360,7 @@ fn emit_function(
                         sub: false,
                         set_flags: false,
                         rd: X9,
-                        rn: SP,
+                        rn: FP,
                         imm12: byte_off,
                         shift12: false,
                     });
@@ -381,14 +429,9 @@ fn emit_function(
                 }
                 Stmt::CallIndirect { dst, callee, args } => {
                     load_operand(asm, X11, callee, func.local_count)?;
-                    let mut ai = 0;
-                    while ai < 6 {
-                        if let Some(arg) = args[ai] {
-                            load_operand(asm, ARG_REGS[ai], arg, func.local_count)?;
-                        }
-                        ai += 1;
-                    }
+                    let stack_bytes = emit_call_args(asm, &args, func.local_count)?;
                     asm.emit(Inst::BranchReg { op: 1, rn: X11 });
+                    emit_add_sp(asm, stack_bytes);
                     store_local(asm, X0, dst, func.local_count)?;
                 }
                 Stmt::DataAddr { dst, offset } => {

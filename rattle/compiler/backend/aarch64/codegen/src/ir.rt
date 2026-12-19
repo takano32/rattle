@@ -83,13 +83,13 @@ pub enum CmpOp {
 }
 
 /// Straight-line statement inside a basic block.
-#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+#[derive(Clone, PartialEq, Eq, Debug)]
 pub enum Stmt {
     Assign { dst: Local, src: Operand },
     Binary { dst: Local, op: BinOp, lhs: Operand, rhs: Operand },
     Compare { dst: Local, op: CmpOp, lhs: Operand, rhs: Operand },
-    /// Direct call to `callee` (index in `Program::functions`) with up to 6 arguments (`x0`..`x5`).
-    Call { dst: Local, callee: usize, args: [Option<Operand>; 6] },
+    /// Direct call to `callee` (index in `Program::functions`) with AAPCS64 arguments (`x0`..`x7` + stack).
+    Call { dst: Local, callee: usize, args: Vec<Operand> },
     /// Load 64-bit word from `[addr]`.
     Load64 { dst: Local, addr: Operand },
     /// Store 64-bit word `val` to `[addr]`.
@@ -102,8 +102,8 @@ pub enum Stmt {
     AddrOf { dst: Local, slot: Local },
     /// Unary 64-bit operation.
     Unary { dst: Local, op: UnOp, src: Operand },
-    /// Indirect call through function pointer `callee` with up to 6 arguments (`x0`..`x5`).
-    CallIndirect { dst: Local, callee: Operand, args: [Option<Operand>; 6] },
+    /// Indirect call through function pointer `callee` with AAPCS64 arguments (`x0`..`x7` + stack).
+    CallIndirect { dst: Local, callee: Operand, args: Vec<Operand> },
     /// PC-relative PIE address (`ADRP` + `ADD`) of `Program::data[offset]`.
     DataAddr { dst: Local, offset: u64 },
     /// PC-relative PIE address (`ADRP` + `ADD`) of `Program::functions[callee]`.
@@ -204,7 +204,7 @@ pub struct Block {
     pub term: Term,
 }
 
-/// A compiled function (parameters occupy locals `0..param_count`, up to 6 args in `x0`..`x5`).
+/// A compiled function (parameters occupy locals `0..param_count`, `x0`..`x7` + caller stack).
 #[derive(Clone, Debug)]
 pub struct Function {
     pub param_count: usize,
