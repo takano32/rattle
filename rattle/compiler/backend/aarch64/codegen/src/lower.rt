@@ -3,7 +3,7 @@
 
 //! Single-pass AArch64 baseline lowering from [`Program`] to a static PIE ELF64 image.
 
-use crate::ir::{BinOp, CmpOp, FloatCmpOp, FloatOp, Function, Local, Operand, Program, Stmt, Term, UnOp};
+use crate::ir::{BinOp, CheckedOp, CmpOp, FloatCmpOp, FloatOp, Function, Local, Operand, Program, Stmt, Term, UnOp};
 use aarch64_assembler::{Assembler, FixupError, Label};
 use aarch64_elf::{AArch64Reloc, PAGE_BYTES, RelocError, apply_reloc, build_pie};
 use aarch64_encode::{
@@ -1034,6 +1034,80 @@ fn emit_function(
                     asm.emit_imm64(X9, 0);
                     asm.bind(end_u);
                     store_local(asm, X9, dst, func.local_count)?;
+                }
+                Stmt::Checked { dst, overflow, op, lhs, rhs } => {
+                    load_operand(asm, X9, lhs, func.local_count)?;
+                    load_operand(asm, X10, rhs, func.local_count)?;
+                    match op {
+                        CheckedOp::UAdd | CheckedOp::SAdd => {
+                            asm.emit(Inst::AluReg {
+                                width: Width::W64,
+                                op: AluOp::Adds,
+                                rd: X11,
+                                rn: X9,
+                                rm: X10,
+                                shift: ShiftKind::Lsl,
+                                amount: 0,
+                            });
+                            let cond = match op {
+                                CheckedOp::UAdd => BranchCond::Cs,
+                                _ => BranchCond::Vs,
+                            };
+                            asm.emit_imm64(X12, 1);
+                            asm.emit(Inst::Csel { width: Width::W64, rd: X13, rn: X12, rm: XZR, cond });
+                        }
+                        CheckedOp::USub | CheckedOp::SSub => {
+                            asm.emit(Inst::AluReg {
+                                width: Width::W64,
+                                op: AluOp::Subs,
+                                rd: X11,
+                                rn: X9,
+                                rm: X10,
+                                shift: ShiftKind::Lsl,
+                                amount: 0,
+                            });
+                            let cond = match op {
+                                CheckedOp::USub => BranchCond::Cc,
+                                _ => BranchCond::Vs,
+                            };
+                            asm.emit_imm64(X12, 1);
+                            asm.emit(Inst::Csel { width: Width::W64, rd: X13, rn: X12, rm: XZR, cond });
+                        }
+                        CheckedOp::UMul => {
+                            asm.emit(Inst::Madd { width: Width::W64, rd: X11, rn: X9, rm: X10, ra: XZR });
+                            asm.emit(Inst::MulHigh { signed: false, rd: X12, rn: X9, rm: X10 });
+                            asm.emit(Inst::AluReg {
+                                width: Width::W64,
+                                op: AluOp::Subs,
+                                rd: XZR,
+                                rn: X12,
+                                rm: XZR,
+                                shift: ShiftKind::Lsl,
+                                amount: 0,
+                            });
+                            asm.emit_imm64(X12, 1);
+                            asm.emit(Inst::Csel { width: Width::W64, rd: X13, rn: X12, rm: XZR, cond: BranchCond::Ne });
+                        }
+                        CheckedOp::SMul => {
+                            asm.emit(Inst::Madd { width: Width::W64, rd: X11, rn: X9, rm: X10, ra: XZR });
+                            asm.emit(Inst::MulHigh { signed: true, rd: X12, rn: X9, rm: X10 });
+                            asm.emit_imm64(X13, 63);
+                            asm.emit(Inst::ShiftVar { width: Width::W64, kind: ShiftKind::Asr, rd: X13, rn: X11, rm: X13 });
+                            asm.emit(Inst::AluReg {
+                                width: Width::W64,
+                                op: AluOp::Subs,
+                                rd: XZR,
+                                rn: X12,
+                                rm: X13,
+                                shift: ShiftKind::Lsl,
+                                amount: 0,
+                            });
+                            asm.emit_imm64(X12, 1);
+                            asm.emit(Inst::Csel { width: Width::W64, rd: X13, rn: X12, rm: XZR, cond: BranchCond::Ne });
+                        }
+                    }
+                    store_local(asm, X11, dst, func.local_count)?;
+                    store_local(asm, X13, overflow, func.local_count)?;
                 }
             }
             si += 1;

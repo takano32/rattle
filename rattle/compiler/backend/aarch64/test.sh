@@ -810,6 +810,52 @@ fn gen_memmove_cmp(out_path: &str) {
     std::fs::write(out_path, elf).unwrap();
 }
 
+fn gen_checked_arith(out_path: &str) {
+    // Test all 6 CheckedOp variants in both overflowing (ovf=1) and non-overflowing (ovf=0) cases.
+    let main_fn = Function {
+        param_count: 0,
+        local_count: 16,
+        blocks: vec![Block {
+            stmts: vec![
+                // Overflowing cases (all 6 should set overflow=1)
+                Stmt::Checked { dst: Local(0), overflow: Local(1), op: CheckedOp::UAdd, lhs: Operand::Const(u64::MAX), rhs: Operand::Const(1) },
+                Stmt::Checked { dst: Local(0), overflow: Local(2), op: CheckedOp::SAdd, lhs: Operand::Const(i64::MAX as u64), rhs: Operand::Const(1) },
+                Stmt::Checked { dst: Local(0), overflow: Local(3), op: CheckedOp::USub, lhs: Operand::Const(5), rhs: Operand::Const(10) },
+                Stmt::Checked { dst: Local(0), overflow: Local(4), op: CheckedOp::SSub, lhs: Operand::Const(i64::MIN as u64), rhs: Operand::Const(1) },
+                Stmt::Checked { dst: Local(0), overflow: Local(5), op: CheckedOp::UMul, lhs: Operand::Const(1u64 << 40), rhs: Operand::Const(1u64 << 30) },
+                Stmt::Checked { dst: Local(0), overflow: Local(6), op: CheckedOp::SMul, lhs: Operand::Const(i64::MIN as u64), rhs: Operand::Const((-1i64) as u64) },
+                // Non-overflowing cases (all 6 should set overflow=0; last SMul computes (-6)*(-7)=42)
+                Stmt::Checked { dst: Local(0), overflow: Local(7), op: CheckedOp::UAdd, lhs: Operand::Const(20), rhs: Operand::Const(22) },
+                Stmt::Checked { dst: Local(0), overflow: Local(8), op: CheckedOp::SAdd, lhs: Operand::Const((-10i64) as u64), rhs: Operand::Const(10) },
+                Stmt::Checked { dst: Local(0), overflow: Local(9), op: CheckedOp::USub, lhs: Operand::Const(10), rhs: Operand::Const(5) },
+                Stmt::Checked { dst: Local(0), overflow: Local(10), op: CheckedOp::SSub, lhs: Operand::Const(10), rhs: Operand::Const((-5i64) as u64) },
+                Stmt::Checked { dst: Local(0), overflow: Local(11), op: CheckedOp::UMul, lhs: Operand::Const(6), rhs: Operand::Const(7) },
+                Stmt::Checked { dst: Local(13), overflow: Local(12), op: CheckedOp::SMul, lhs: Operand::Const((-6i64) as u64), rhs: Operand::Const((-7i64) as u64) },
+                // ovf_sum = L1+L2+L3+L4+L5+L6 (expected 6)
+                Stmt::Binary { dst: Local(14), op: BinOp::Add, lhs: Operand::Copy(Local(1)), rhs: Operand::Copy(Local(2)) },
+                Stmt::Binary { dst: Local(14), op: BinOp::Add, lhs: Operand::Copy(Local(14)), rhs: Operand::Copy(Local(3)) },
+                Stmt::Binary { dst: Local(14), op: BinOp::Add, lhs: Operand::Copy(Local(14)), rhs: Operand::Copy(Local(4)) },
+                Stmt::Binary { dst: Local(14), op: BinOp::Add, lhs: Operand::Copy(Local(14)), rhs: Operand::Copy(Local(5)) },
+                Stmt::Binary { dst: Local(14), op: BinOp::Add, lhs: Operand::Copy(Local(14)), rhs: Operand::Copy(Local(6)) },
+                // ok_sum = L7+L8+L9+L10+L11+L12 (expected 0)
+                Stmt::Binary { dst: Local(15), op: BinOp::Add, lhs: Operand::Copy(Local(7)), rhs: Operand::Copy(Local(8)) },
+                Stmt::Binary { dst: Local(15), op: BinOp::Add, lhs: Operand::Copy(Local(15)), rhs: Operand::Copy(Local(9)) },
+                Stmt::Binary { dst: Local(15), op: BinOp::Add, lhs: Operand::Copy(Local(15)), rhs: Operand::Copy(Local(10)) },
+                Stmt::Binary { dst: Local(15), op: BinOp::Add, lhs: Operand::Copy(Local(15)), rhs: Operand::Copy(Local(11)) },
+                Stmt::Binary { dst: Local(15), op: BinOp::Add, lhs: Operand::Copy(Local(15)), rhs: Operand::Copy(Local(12)) },
+                // result = L13 (42) + ovf_sum (6) - 6 - ok_sum * 10 (0) = 42
+                Stmt::Binary { dst: Local(13), op: BinOp::Add, lhs: Operand::Copy(Local(13)), rhs: Operand::Copy(Local(14)) },
+                Stmt::Binary { dst: Local(13), op: BinOp::Sub, lhs: Operand::Copy(Local(13)), rhs: Operand::Const(6) },
+                Stmt::Binary { dst: Local(15), op: BinOp::Mul, lhs: Operand::Copy(Local(15)), rhs: Operand::Const(10) },
+                Stmt::Binary { dst: Local(13), op: BinOp::Sub, lhs: Operand::Copy(Local(13)), rhs: Operand::Copy(Local(15)) },
+            ],
+            term: Term::Return(Operand::Copy(Local(13))),
+        }],
+    };
+    let elf = compile_program_pie(&Program { functions: vec![main_fn], main: 0, data: Vec::new() }).unwrap();
+    std::fs::write(out_path, elf).unwrap();
+}
+
 fn main() {
     let dir = std::env::args().nth(1).unwrap();
     gen_fib10(&format!("{dir}/fib10"));
@@ -826,6 +872,7 @@ fn main() {
     gen_args_abi(&format!("{dir}/args_abi"));
     gen_mem_alloca(&format!("{dir}/mem_alloca"));
     gen_memmove_cmp(&format!("{dir}/memmove_cmp"));
+    gen_checked_arith(&format!("{dir}/checked_arith"));
     gen_runtime_pie(&format!("{dir}/runtime_pie"));
 }
 RS
@@ -839,7 +886,7 @@ rustc --edition 2024 -Awarnings -L dependency="$TMP" \
   "$TMP/driver.rs" -o "$TMP/driver"
 
 "$TMP/driver" "$TMP"
-chmod +x "$TMP/fib10" "$TMP/alu_ops" "$TMP/array_loop" "$TMP/globals_fnptr" "$TMP/atomics_llsc" "$TMP/atomics32_f64" "$TMP/float_conv_cmp" "$TMP/signed_f32" "$TMP/switch_fmath" "$TMP/rem_fsqrt" "$TMP/bitops_mulh" "$TMP/args_abi" "$TMP/mem_alloca" "$TMP/memmove_cmp" "$TMP/runtime_pie"
+chmod +x "$TMP/fib10" "$TMP/alu_ops" "$TMP/array_loop" "$TMP/globals_fnptr" "$TMP/atomics_llsc" "$TMP/atomics32_f64" "$TMP/float_conv_cmp" "$TMP/signed_f32" "$TMP/switch_fmath" "$TMP/rem_fsqrt" "$TMP/bitops_mulh" "$TMP/args_abi" "$TMP/mem_alloca" "$TMP/memmove_cmp" "$TMP/checked_arith" "$TMP/runtime_pie"
 
 set +e
 run_a64 "$TMP/fib10"; rc_fib=$?
@@ -856,6 +903,7 @@ run_a64 "$TMP/bitops_mulh"; rc_bm=$?
 run_a64 "$TMP/args_abi"; rc_abi=$?
 run_a64 "$TMP/mem_alloca"; rc_ma=$?
 run_a64 "$TMP/memmove_cmp"; rc_mc=$?
+run_a64 "$TMP/checked_arith"; rc_chk=$?
 stderr_rt=$(run_a64 "$TMP/runtime_pie" 2>&1 >/dev/null); rc_rt=$?
 set -e
 
@@ -873,6 +921,7 @@ echo "  bitops_mulh    => exit $rc_bm (expected 42)"
 echo "  args_abi       => exit $rc_abi (expected 42)"
 echo "  mem_alloca     => exit $rc_ma (expected 42)"
 echo "  memmove_cmp    => exit $rc_mc (expected 42)"
+echo "  checked_arith  => exit $rc_chk (expected 42)"
 echo "  runtime_pie    => exit $rc_rt, stderr=\"$stderr_rt\""
 
 test "$rc_fib" -eq 55
@@ -889,6 +938,7 @@ test "$rc_bm" -eq 42
 test "$rc_abi" -eq 42
 test "$rc_ma" -eq 42
 test "$rc_mc" -eq 42
+test "$rc_chk" -eq 42
 test "$rc_rt" -eq 0
 test "$stderr_rt" = "AArch64 PIE OK!"
 echo "ALL AARCH64 BACKEND TESTS PASSED."

@@ -69,6 +69,17 @@ pub enum BinOp {
     SMulH,
 }
 
+/// 64-bit overflow-checking arithmetic operations.
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+pub enum CheckedOp {
+    UAdd,
+    SAdd,
+    USub,
+    SSub,
+    UMul,
+    SMul,
+}
+
 /// 64-bit comparison predicates (yields 0 or 1).
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub enum CmpOp {
@@ -192,6 +203,8 @@ pub enum Stmt {
     MemMove { dst: Operand, src: Operand, len: Operand },
     /// Lexicographic unsigned byte comparison of `len` bytes at `lhs` vs `rhs` (returns -1, 0, or +1).
     MemCmp { dst: Local, lhs: Operand, rhs: Operand, len: Operand },
+    /// Overflow-checking 64-bit arithmetic: writes wrapped result to `dst` and overflow flag (0/1) to `overflow`.
+    Checked { dst: Local, overflow: Local, op: CheckedOp, lhs: Operand, rhs: Operand },
 }
 
 /// Basic block terminator.
