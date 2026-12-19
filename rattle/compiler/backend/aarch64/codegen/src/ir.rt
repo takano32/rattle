@@ -182,6 +182,12 @@ pub enum Stmt {
     FloatAbs32 { dst: Local, src: Operand },
     /// IEEE-754 `f32` square root (`FSQRT S`).
     FloatSqrt32 { dst: Local, src: Operand },
+    /// Dynamic 16-byte-aligned stack allocation (`SP -= align16(bytes)`), returning base pointer in `dst`.
+    Alloca { dst: Local, bytes: Operand },
+    /// Fill `len` bytes at `dst` with low 8 bits of `byte`.
+    MemSet { dst: Operand, byte: Operand, len: Operand },
+    /// Copy `len` bytes from `src` to `dst` (non-overlapping).
+    MemCopy { dst: Operand, src: Operand, len: Operand },
 }
 
 /// Basic block terminator.

@@ -809,6 +809,132 @@ fn emit_function(
                     asm.emit(Inst::FmovFromS { rd: X9, rn: Vreg { n: 0 } });
                     store_local(asm, X9, dst, func.local_count)?;
                 }
+                Stmt::Alloca { dst, bytes } => {
+                    load_operand(asm, X9, bytes, func.local_count)?;
+                    // Round up to 16-byte alignment: (bytes + 15) & !15
+                    asm.emit(Inst::AddSubImm {
+                        width: Width::W64,
+                        sub: false,
+                        set_flags: false,
+                        rd: X9,
+                        rn: X9,
+                        imm12: 15,
+                        shift12: false,
+                    });
+                    asm.emit_imm64(X10, !15u64);
+                    asm.emit(Inst::AluReg {
+                        width: Width::W64,
+                        op: AluOp::And,
+                        rd: X9,
+                        rn: X9,
+                        rm: X10,
+                        shift: ShiftKind::Lsl,
+                        amount: 0,
+                    });
+                    // X10 = SP - X9; SP = X10
+                    asm.emit(Inst::AddSubImm {
+                        width: Width::W64,
+                        sub: false,
+                        set_flags: false,
+                        rd: X10,
+                        rn: SP,
+                        imm12: 0,
+                        shift12: false,
+                    });
+                    asm.emit(Inst::AluReg {
+                        width: Width::W64,
+                        op: AluOp::Sub,
+                        rd: X10,
+                        rn: X10,
+                        rm: X9,
+                        shift: ShiftKind::Lsl,
+                        amount: 0,
+                    });
+                    asm.emit(Inst::AddSubImm {
+                        width: Width::W64,
+                        sub: false,
+                        set_flags: false,
+                        rd: SP,
+                        rn: X10,
+                        imm12: 0,
+                        shift12: false,
+                    });
+                    store_local(asm, X10, dst, func.local_count)?;
+                }
+                Stmt::MemSet { dst, byte, len } => {
+                    load_operand(asm, X9, dst, func.local_count)?;
+                    load_operand(asm, X10, byte, func.local_count)?;
+                    load_operand(asm, X11, len, func.local_count)?;
+                    let loop_u = asm.label();
+                    let loop_t = loop_u.label();
+                    let done_u = asm.label();
+                    let done_t = done_u.label();
+                    asm.bind(loop_u);
+                    asm.compare_branch(Width::W64, false, X11, done_t);
+                    asm.emit(Inst::MemImm { size_log2: 0, load: false, rt: X10, rn: X9, imm12: 0 });
+                    asm.emit(Inst::AddSubImm {
+                        width: Width::W64,
+                        sub: false,
+                        set_flags: false,
+                        rd: X9,
+                        rn: X9,
+                        imm12: 1,
+                        shift12: false,
+                    });
+                    asm.emit(Inst::AddSubImm {
+                        width: Width::W64,
+                        sub: true,
+                        set_flags: false,
+                        rd: X11,
+                        rn: X11,
+                        imm12: 1,
+                        shift12: false,
+                    });
+                    asm.branch(false, loop_t);
+                    asm.bind(done_u);
+                }
+                Stmt::MemCopy { dst, src, len } => {
+                    load_operand(asm, X9, dst, func.local_count)?;
+                    load_operand(asm, X10, src, func.local_count)?;
+                    load_operand(asm, X11, len, func.local_count)?;
+                    let loop_u = asm.label();
+                    let loop_t = loop_u.label();
+                    let done_u = asm.label();
+                    let done_t = done_u.label();
+                    asm.bind(loop_u);
+                    asm.compare_branch(Width::W64, false, X11, done_t);
+                    asm.emit(Inst::MemImm { size_log2: 0, load: true, rt: X12, rn: X10, imm12: 0 });
+                    asm.emit(Inst::MemImm { size_log2: 0, load: false, rt: X12, rn: X9, imm12: 0 });
+                    asm.emit(Inst::AddSubImm {
+                        width: Width::W64,
+                        sub: false,
+                        set_flags: false,
+                        rd: X9,
+                        rn: X9,
+                        imm12: 1,
+                        shift12: false,
+                    });
+                    asm.emit(Inst::AddSubImm {
+                        width: Width::W64,
+                        sub: false,
+                        set_flags: false,
+                        rd: X10,
+                        rn: X10,
+                        imm12: 1,
+                        shift12: false,
+                    });
+                    asm.emit(Inst::AddSubImm {
+                        width: Width::W64,
+                        sub: true,
+                        set_flags: false,
+                        rd: X11,
+                        rn: X11,
+                        imm12: 1,
+                        shift12: false,
+                    });
+                    asm.branch(false, loop_t);
+                    asm.bind(done_u);
+                }
             }
             si += 1;
         }
@@ -860,6 +986,16 @@ fn emit_function(
             Term::Return(val) => {
                 let val = *val;
                 load_operand(asm, X0, val, func.local_count)?;
+                // Restore SP = FP to unwind any dynamic Alloca before restoring (FP, LR)
+                asm.emit(Inst::AddSubImm {
+                    width: Width::W64,
+                    sub: false,
+                    set_flags: false,
+                    rd: SP,
+                    rn: FP,
+                    imm12: 0,
+                    shift12: false,
+                });
                 asm.emit(Inst::Pair64 {
                     load: true,
                     mode: 1, // signed offset [SP, #0]

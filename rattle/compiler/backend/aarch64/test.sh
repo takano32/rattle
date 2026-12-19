@@ -718,6 +718,53 @@ fn gen_args_abi(out_path: &str) {
     std::fs::write(out_path, elf).unwrap();
 }
 
+fn gen_mem_alloca(out_path: &str) {
+    // helper(byte_val, len): alloca two buffers, memset buf1, memcpy buf1->buf2, zero buf1, sum 6 sampled bytes of buf2
+    let helper = Function {
+        param_count: 2,
+        local_count: 10,
+        blocks: vec![Block {
+            stmts: vec![
+                Stmt::Alloca { dst: Local(2), bytes: Operand::Copy(Local(1)) },
+                Stmt::Alloca { dst: Local(3), bytes: Operand::Copy(Local(1)) },
+                Stmt::MemSet { dst: Operand::Copy(Local(2)), byte: Operand::Copy(Local(0)), len: Operand::Copy(Local(1)) },
+                Stmt::MemCopy { dst: Operand::Copy(Local(3)), src: Operand::Copy(Local(2)), len: Operand::Copy(Local(1)) },
+                Stmt::MemSet { dst: Operand::Copy(Local(2)), byte: Operand::Const(0), len: Operand::Copy(Local(1)) },
+                // Sample buf2[0], buf2[10], buf2[20], buf2[30], buf2[40], buf2[63]
+                Stmt::Load8 { dst: Local(4), addr: Operand::Copy(Local(3)) },
+                Stmt::Binary { dst: Local(5), op: BinOp::Add, lhs: Operand::Copy(Local(3)), rhs: Operand::Const(10) },
+                Stmt::Load8 { dst: Local(6), addr: Operand::Copy(Local(5)) },
+                Stmt::Binary { dst: Local(4), op: BinOp::Add, lhs: Operand::Copy(Local(4)), rhs: Operand::Copy(Local(6)) },
+                Stmt::Binary { dst: Local(5), op: BinOp::Add, lhs: Operand::Copy(Local(3)), rhs: Operand::Const(20) },
+                Stmt::Load8 { dst: Local(6), addr: Operand::Copy(Local(5)) },
+                Stmt::Binary { dst: Local(4), op: BinOp::Add, lhs: Operand::Copy(Local(4)), rhs: Operand::Copy(Local(6)) },
+                Stmt::Binary { dst: Local(5), op: BinOp::Add, lhs: Operand::Copy(Local(3)), rhs: Operand::Const(30) },
+                Stmt::Load8 { dst: Local(6), addr: Operand::Copy(Local(5)) },
+                Stmt::Binary { dst: Local(4), op: BinOp::Add, lhs: Operand::Copy(Local(4)), rhs: Operand::Copy(Local(6)) },
+                Stmt::Binary { dst: Local(5), op: BinOp::Add, lhs: Operand::Copy(Local(3)), rhs: Operand::Const(40) },
+                Stmt::Load8 { dst: Local(6), addr: Operand::Copy(Local(5)) },
+                Stmt::Binary { dst: Local(4), op: BinOp::Add, lhs: Operand::Copy(Local(4)), rhs: Operand::Copy(Local(6)) },
+                Stmt::Binary { dst: Local(5), op: BinOp::Add, lhs: Operand::Copy(Local(3)), rhs: Operand::Const(63) },
+                Stmt::Load8 { dst: Local(6), addr: Operand::Copy(Local(5)) },
+                Stmt::Binary { dst: Local(4), op: BinOp::Add, lhs: Operand::Copy(Local(4)), rhs: Operand::Copy(Local(6)) },
+            ],
+            term: Term::Return(Operand::Copy(Local(4))),
+        }],
+    };
+    let main_fn = Function {
+        param_count: 0,
+        local_count: 1,
+        blocks: vec![Block {
+            stmts: vec![
+                Stmt::Call { dst: Local(0), callee: 0, args: vec![Operand::Const(7), Operand::Const(64)] },
+            ],
+            term: Term::Return(Operand::Copy(Local(0))),
+        }],
+    };
+    let elf = compile_program_pie(&Program { functions: vec![helper, main_fn], main: 1, data: Vec::new() }).unwrap();
+    std::fs::write(out_path, elf).unwrap();
+}
+
 fn main() {
     let dir = std::env::args().nth(1).unwrap();
     gen_fib10(&format!("{dir}/fib10"));
@@ -732,6 +779,7 @@ fn main() {
     gen_rem_fsqrt(&format!("{dir}/rem_fsqrt"));
     gen_bitops_mulh(&format!("{dir}/bitops_mulh"));
     gen_args_abi(&format!("{dir}/args_abi"));
+    gen_mem_alloca(&format!("{dir}/mem_alloca"));
     gen_runtime_pie(&format!("{dir}/runtime_pie"));
 }
 RS
@@ -745,7 +793,7 @@ rustc --edition 2024 -Awarnings -L dependency="$TMP" \
   "$TMP/driver.rs" -o "$TMP/driver"
 
 "$TMP/driver" "$TMP"
-chmod +x "$TMP/fib10" "$TMP/alu_ops" "$TMP/array_loop" "$TMP/globals_fnptr" "$TMP/atomics_llsc" "$TMP/atomics32_f64" "$TMP/float_conv_cmp" "$TMP/signed_f32" "$TMP/switch_fmath" "$TMP/rem_fsqrt" "$TMP/bitops_mulh" "$TMP/args_abi" "$TMP/runtime_pie"
+chmod +x "$TMP/fib10" "$TMP/alu_ops" "$TMP/array_loop" "$TMP/globals_fnptr" "$TMP/atomics_llsc" "$TMP/atomics32_f64" "$TMP/float_conv_cmp" "$TMP/signed_f32" "$TMP/switch_fmath" "$TMP/rem_fsqrt" "$TMP/bitops_mulh" "$TMP/args_abi" "$TMP/mem_alloca" "$TMP/runtime_pie"
 
 set +e
 run_a64 "$TMP/fib10"; rc_fib=$?
@@ -760,6 +808,7 @@ run_a64 "$TMP/switch_fmath"; rc_sw=$?
 run_a64 "$TMP/rem_fsqrt"; rc_rem=$?
 run_a64 "$TMP/bitops_mulh"; rc_bm=$?
 run_a64 "$TMP/args_abi"; rc_abi=$?
+run_a64 "$TMP/mem_alloca"; rc_ma=$?
 stderr_rt=$(run_a64 "$TMP/runtime_pie" 2>&1 >/dev/null); rc_rt=$?
 set -e
 
@@ -775,6 +824,7 @@ echo "  switch_fmath   => exit $rc_sw (expected 42)"
 echo "  rem_fsqrt      => exit $rc_rem (expected 42)"
 echo "  bitops_mulh    => exit $rc_bm (expected 42)"
 echo "  args_abi       => exit $rc_abi (expected 42)"
+echo "  mem_alloca     => exit $rc_ma (expected 42)"
 echo "  runtime_pie    => exit $rc_rt, stderr=\"$stderr_rt\""
 
 test "$rc_fib" -eq 55
@@ -789,6 +839,7 @@ test "$rc_sw" -eq 42
 test "$rc_rem" -eq 42
 test "$rc_bm" -eq 42
 test "$rc_abi" -eq 42
+test "$rc_ma" -eq 42
 test "$rc_rt" -eq 0
 test "$stderr_rt" = "AArch64 PIE OK!"
 echo "ALL AARCH64 BACKEND TESTS PASSED."
