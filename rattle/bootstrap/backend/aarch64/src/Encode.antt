@@ -1,0 +1,87 @@
+-- Copyright 2026 Anthropic PBC
+-- SPDX-License-Identifier: Apache-2.0
+
+-- Pure AnTT executable AArch64 (A64) 32-bit instruction encoder.
+
+from Prim.Native.Nat use ℕ, ◌%◌, ◌*◌, ◌+◌, ◌/◌
+from std.List use List, [], ◌++◌, ◌∷◌
+
+abbrev pub Reg : Type 0
+Reg = ℕ
+
+abbrev pub x0 : Reg
+x0 = 0
+
+abbrev pub x1 : Reg
+x1 = 1
+
+abbrev pub x2 : Reg
+x2 = 2
+
+abbrev pub x8 : Reg
+x8 = 8
+
+abbrev pub xzr : Reg
+xzr = 31
+
+abbrev pub sp : Reg
+sp = 31
+
+pub data Inst : Type 0 where
+  -- ADD (immediate, 64-bit): rd = rn + imm12
+  add_imm : (rd rn imm12 : ℕ) → Inst
+  -- SUB (immediate, 64-bit): rd = rn - imm12
+  sub_imm : (rd rn imm12 : ℕ) → Inst
+  -- ADD (shifted register, 64-bit, shift=0): rd = rn + rm
+  add_reg : (rd rn rm : ℕ) → Inst
+  -- SUB (shifted register, 64-bit, shift=0): rd = rn - rm
+  sub_reg : (rd rn rm : ℕ) → Inst
+  -- MOVZ (64-bit): rd = imm16 << (hw * 16)
+  movz : (rd imm16 hw : ℕ) → Inst
+  -- MOVK (64-bit): rd |= imm16 << (hw * 16)
+  movk : (rd imm16 hw : ℕ) → Inst
+  -- SVC #imm16 (Linux syscall uses 0)
+  svc : (imm16 : ℕ) → Inst
+  -- RET (x30)
+  ret : Inst
+  -- NOP
+  nop : Inst
+
+abbrev pub r5 : ℕ → ℕ
+r5 n = n % 32
+
+-- Encodes a single A64 instruction as its 32-bit unsigned word.
+-- Bit positions are expressed as exact powers of two so AnTT reduces them natively.
+abbrev pub encode_word : Inst → ℕ
+encode_word (add_imm rd rn imm12) =
+    2432696320 + (imm12 % 4096) * 1024 + r5 rn * 32 + r5 rd
+encode_word (sub_imm rd rn imm12) =
+    3506438144 + (imm12 % 4096) * 1024 + r5 rn * 32 + r5 rd
+encode_word (add_reg rd rn rm) =
+    2332033024 + r5 rm * 65536 + r5 rn * 32 + r5 rd
+encode_word (sub_reg rd rn rm) =
+    3405774848 + r5 rm * 65536 + r5 rn * 32 + r5 rd
+encode_word (movz rd imm16 hw) =
+    3531603968 + (hw % 4) * 2097152 + (imm16 % 65536) * 32 + r5 rd
+encode_word (movk rd imm16 hw) =
+    4068474880 + (hw % 4) * 2097152 + (imm16 % 65536) * 32 + r5 rd
+encode_word (svc imm16) =
+    3556769793 + (imm16 % 65536) * 32
+encode_word ret = 3596551104
+encode_word nop = 3573751839
+
+abbrev pub u16_le : ℕ → List ℕ
+u16_le n = [ n % 256, (n / 256) % 256 ]
+
+abbrev pub u32_le : ℕ → List ℕ
+u32_le n = u16_le n ++ u16_le (n / 65536)
+
+abbrev pub u64_le : ℕ → List ℕ
+u64_le n = u32_le n ++ u32_le (n / 4294967296)
+
+abbrev pub encode_inst : Inst → List ℕ
+encode_inst i = u32_le (encode_word i)
+
+abbrev pub encode_all : List Inst → List ℕ
+encode_all [] = []
+encode_all (i ∷ rest) = encode_inst i ++ encode_all rest

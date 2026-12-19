@@ -1,0 +1,70 @@
+-- Copyright 2026 Anthropic PBC
+-- SPDX-License-Identifier: Apache-2.0
+
+-- Pure AnTT executable EM_AARCH64 (183) static PIE (ET_DYN) ELF64 image builder.
+
+from Prim.Native.Nat use ℕ, ◌-◌
+from RattleMiniAArch64.Encode use u16_le, u32_le, u64_le
+from native.List use length, replicate
+from std.List use List, [], ◌++◌, ◌∷◌
+
+abbrev pub em_aarch64 : ℕ
+em_aarch64 = 183
+
+abbrev pub et_dyn : ℕ
+et_dyn = 3
+
+abbrev pub page_bytes : ℕ
+page_bytes = 4096
+
+abbrev pub phdr : (kind flags off vaddr filesz memsz align : ℕ) → List ℕ
+phdr kind flags off vaddr filesz memsz align =
+    u32_le kind
+    ++ u32_le flags
+    ++ u64_le off
+    ++ u64_le vaddr
+    ++ u64_le vaddr
+    ++ u64_le filesz
+    ++ u64_le memsz
+    ++ u64_le align
+
+-- Minimal EM_AARCH64 static PIE with 4 program headers (288 bytes header + dynamic = 320 bytes):
+--   1. PT_PHDR    (6, R=4)
+--   2. PT_LOAD    (1, R=4,  0x0000..0x1000)
+--   3. PT_LOAD    (1, RX=5, 0x1000..0x1000 + len(text))
+--   4. PT_DYNAMIC (2, R=4,  DT_FLAGS_1 = DF_1_PIE, DT_NULL = 0)
+abbrev pub build_pie : List ℕ → List ℕ
+build_pie text =
+    let text_len : ℕ = length text in
+    let phdr_off : ℕ = 64 in
+    let phdr_cnt : ℕ = 4 in
+    let phdr_bytes : ℕ = 224 in
+    let dyn_off : ℕ = 288 in
+    let dyn_bytes : ℕ = 32 in
+    let hdr : List ℕ =
+      [ 0x7f, 69, 76, 70, 2, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0 ]
+      ++ u16_le et_dyn
+      ++ u16_le em_aarch64
+      ++ u32_le 1
+      ++ u64_le page_bytes   -- e_entry = 0x1000
+      ++ u64_le phdr_off     -- e_phoff = 64
+      ++ u64_le 0            -- e_shoff = 0
+      ++ u32_le 0            -- e_flags = 0
+      ++ u16_le 64           -- e_ehsize
+      ++ u16_le 56           -- e_phentsize
+      ++ u16_le phdr_cnt     -- e_phnum = 4
+      ++ u16_le 0
+      ++ u16_le 0
+      ++ u16_le 0
+    in
+    let phdrs : List ℕ =
+      phdr 6 4 phdr_off phdr_off phdr_bytes phdr_bytes 8
+      ++ phdr 1 4 0 0 page_bytes page_bytes page_bytes
+      ++ phdr 1 5 page_bytes page_bytes text_len text_len page_bytes
+      ++ phdr 2 4 dyn_off dyn_off dyn_bytes dyn_bytes 8
+    in
+    let dyn : List ℕ =
+      u64_le 0x6ffffffb ++ u64_le 0x08000000  -- DT_FLAGS_1 = DF_1_PIE
+      ++ u64_le 0 ++ u64_le 0                 -- DT_NULL
+    in
+    hdr ++ phdrs ++ dyn ++ replicate (page_bytes - 320) 0 ++ text

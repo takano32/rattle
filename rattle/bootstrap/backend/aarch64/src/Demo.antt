@@ -1,0 +1,29 @@
+-- Copyright 2026 Anthropic PBC
+-- SPDX-License-Identifier: Apache-2.0
+
+-- Minimal AArch64 program compiled directly by AnTT:
+--   x1 = 30
+--   x2 = 12
+--   x0 = x1 + x2   (= 42)
+--   x8 = 94        (SYS_EXIT_GROUP on AArch64 Linux)
+--   svc #0
+
+from Prim.Native.Nat use ℕ
+from RattleMiniAArch64.Elf use build_pie
+from RattleMiniAArch64.Encode use Inst, add_reg, encode_all, movz, svc, x0, x1, x2, x8
+from std.List use List, [], ◌∷◌
+
+abbrev pub demo_insts : List Inst
+demo_insts =
+    [ movz x1 30 0
+    , movz x2 12 0
+    , add_reg x0 x1 x2
+    , movz x8 94 0
+    , svc 0
+    ]
+
+abbrev pub demo_code : List ℕ
+demo_code = encode_all demo_insts
+
+abbrev pub demo_elf : List ℕ
+demo_elf = build_pie demo_code
