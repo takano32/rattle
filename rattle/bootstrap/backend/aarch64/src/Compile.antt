@@ -9,7 +9,8 @@
 from Prim.Native.Nat use suc, zero, ℕ, ◌*◌, ◌+◌, ◌-◌, ◌<◌
 from RattleMiniAArch64.Elf use build_pie
 from RattleMiniAArch64.Encode use
-    Inst, Reg, add_imm, add_reg, encode_all, movk, movz, mul_reg, nop, ret, sub_imm, sub_reg, svc,
+    Inst, Reg, add_imm, add_reg, b_back, b_fwd, cbnz, cbz, encode_all, movk, movz, mul_reg, nop,
+    ret, sub_imm, sub_reg, svc,
     x0, x8
 from native.Decide use ℕ_discrete
 from native.Nat use ne_of_gt
@@ -64,6 +65,10 @@ step (movz rd imm16 hw) s = set_reg rd (shift16 imm16 hw) s
 step (movk rd imm16 hw) s = set_reg rd (s rd + shift16 imm16 hw) s
 step (svc _) s = s
 step ret s = s
+step (cbz _ _) s = s
+step (cbnz _ _) s = s
+step (b_fwd _) s = s
+step (b_back _) s = s
 step nop s = s
 
 abbrev pub run : List Inst → Regs → Regs

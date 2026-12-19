@@ -1,0 +1,43 @@
+-- Copyright 2026 Anthropic PBC
+-- SPDX-License-Identifier: Apache-2.0
+
+-- Pure AnTT AArch64 loop program computing sum(1..n) = 1 + 2 + ... + n
+-- using CBZ + ADD + SUB + backward B, emitted as a standalone EM_AARCH64 static PIE.
+
+from Prim.Native.Nat use suc, zero, ℕ, ◌+◌
+from RattleMiniAArch64.Elf use build_pie
+from RattleMiniAArch64.Encode use
+    Inst, add_reg, b_back, cbz, encode_all, movz, sub_imm, svc, x0, x1, x8
+from std.List use List, [], ◌∷◌
+from std.Path use refl, ◌≡◌
+
+abbrev pub sum_to : ℕ → ℕ
+sum_to zero = zero
+sum_to (suc n) = suc n + sum_to n
+
+pub sum_to_9 : sum_to 9 ≡ 45
+sum_to_9 = refl
+
+-- A64 loop:
+--   0: movz x0, #0
+--   1: movz x1, #n
+--   2: cbz  x1, +4     (-> 6)
+--   3: add  x0, x0, x1
+--   4: sub  x1, x1, #1
+--   5: b    -3         (-> 2)
+--   6: movz x8, #94    (SYS_EXIT_GROUP)
+--   7: svc  #0
+abbrev pub sum_loop_insts : ℕ → List Inst
+sum_loop_insts n =
+    [ movz x0 0 0
+    , movz x1 n 0
+    , cbz x1 4
+    , add_reg x0 x0 x1
+    , sub_imm x1 x1 1
+    , b_back 3
+    , movz x8 94 0
+    , svc 0
+    ]
+
+abbrev pub loop_sum9_elf : List ℕ
+loop_sum9_elf = build_pie (encode_all (sum_loop_insts 9))

@@ -3,7 +3,7 @@
 
 -- Pure AnTT executable AArch64 (A64) 32-bit instruction encoder.
 
-from Prim.Native.Nat use ℕ, ◌%◌, ◌*◌, ◌+◌, ◌/◌
+from Prim.Native.Nat use ℕ, ◌%◌, ◌*◌, ◌+◌, ◌-◌, ◌/◌
 from std.List use List, [], ◌++◌, ◌∷◌
 
 abbrev pub Reg : Type 0
@@ -46,6 +46,14 @@ pub data Inst : Type 0 where
   svc : (imm16 : ℕ) → Inst
   -- RET (x30)
   ret : Inst
+  -- CBZ (64-bit, forward pc-relative offset in instructions): if rt == 0 goto pc + off
+  cbz : (rt off : ℕ) → Inst
+  -- CBNZ (64-bit, forward pc-relative offset in instructions): if rt != 0 goto pc + off
+  cbnz : (rt off : ℕ) → Inst
+  -- B (forward pc-relative offset in instructions): goto pc + off
+  b_fwd : (off : ℕ) → Inst
+  -- B (backward pc-relative offset in instructions): goto pc - off
+  b_back : (off : ℕ) → Inst
   -- NOP
   nop : Inst
 
@@ -72,6 +80,14 @@ encode_word (movk rd imm16 hw) =
 encode_word (svc imm16) =
     3556769793 + (imm16 % 65536) * 32
 encode_word ret = 3596551104
+encode_word (cbz rt off) =
+    3019898880 + (off % 524288) * 32 + r5 rt
+encode_word (cbnz rt off) =
+    3036676096 + (off % 524288) * 32 + r5 rt
+encode_word (b_fwd off) =
+    335544320 + off % 67108864
+encode_word (b_back off) =
+    335544320 + (67108864 - off % 67108864) % 67108864
 encode_word nop = 3573751839
 
 abbrev pub u16_le : ℕ → List ℕ
