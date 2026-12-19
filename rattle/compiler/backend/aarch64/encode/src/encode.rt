@@ -231,6 +231,22 @@ pub fn encode_word(inst: Inst) -> u32 {
         Inst::Fcmp64 { rn, rm } => 0x1E60_2000 | (v(rm) << 16) | (v(rn) << 5),
         Inst::Scvtf64 { rd, rn } => 0x9E62_0000 | (r(rn) << 5) | v(rd),
         Inst::Fcvtzs64 { rd, rn } => 0x9E78_0000 | (v(rn) << 5) | r(rd),
+        Inst::MemSignedImm { size_log2, rt, rn, imm12 } => {
+            (((size_log2 as u32) & 0b11) << 30)
+                | 0x3980_0000
+                | (((imm12 as u32) & 0xfff) << 10)
+                | (r(rn) << 5)
+                | r(rt)
+        }
+        Inst::FmovToS { rd, rn } => 0x1E27_0000 | (r(rn) << 5) | v(rd),
+        Inst::FmovFromS { rd, rn } => 0x1E26_0000 | (v(rn) << 5) | r(rd),
+        Inst::Fcmp32 { rn, rm } => 0x1E20_2000 | (v(rm) << 16) | (v(rn) << 5),
+        Inst::Scvtf32 { rd, rn } => 0x9E22_0000 | (r(rn) << 5) | v(rd),
+        Inst::Fcvtzs32 { rd, rn } => 0x9E38_0000 | (v(rn) << 5) | r(rd),
+        Inst::Fcvt { to_double, rd, rn } => {
+            let base: u32 = if to_double { 0x1E22_C000 } else { 0x1E62_4000 };
+            base | (v(rn) << 5) | v(rd)
+        }
     }
 }
 

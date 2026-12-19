@@ -147,4 +147,18 @@ pub enum Inst {
     Scvtf64 { rd: Vreg, rn: Reg },
     /// `FCVTZS Xd, Dn` (IEEE-754 double to signed 64-bit integer, round toward zero).
     Fcvtzs64 { rd: Reg, rn: Vreg },
+    /// `LDRSB`/`LDRSH`/`LDRSW Xt, [Xn, #imm12]` (sign-extending load into 64-bit `Xt`, `size_log2` in 0..=2).
+    MemSignedImm { size_log2: u8, rt: Reg, rn: Reg, imm12: u16 },
+    /// `FMOV Sd, Wn` (bitcast 32-bit GP register to single FP register).
+    FmovToS { rd: Vreg, rn: Reg },
+    /// `FMOV Wd, Sn` (bitcast single FP register to 32-bit GP register, zero-extended to 64-bit).
+    FmovFromS { rd: Reg, rn: Vreg },
+    /// `FCMP Sn, Sm` (32-bit IEEE-754 single comparison, sets NZCV).
+    Fcmp32 { rn: Vreg, rm: Vreg },
+    /// `SCVTF Sd, Xn` (signed 64-bit integer to IEEE-754 single).
+    Scvtf32 { rd: Vreg, rn: Reg },
+    /// `FCVTZS Xd, Sn` (IEEE-754 single to signed 64-bit integer, round toward zero).
+    Fcvtzs32 { rd: Reg, rn: Vreg },
+    /// `FCVT Dd, Sn` (f32 -> f64) when `to_double == true`, or `FCVT Sd, Dn` (f64 -> f32) when `false`.
+    Fcvt { to_double: bool, rd: Vreg, rn: Vreg },
 }

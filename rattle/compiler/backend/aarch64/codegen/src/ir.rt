@@ -136,6 +136,24 @@ pub enum Stmt {
     Load16 { dst: Local, addr: Operand },
     /// Store low 16 bits of `val` to `[addr]`.
     Store16 { addr: Operand, val: Operand },
+    /// Load signed 8-bit integer from `[addr]` (sign-extended to 64 bits via `LDRSB`).
+    LoadI8 { dst: Local, addr: Operand },
+    /// Load signed 16-bit integer from `[addr]` (sign-extended to 64 bits via `LDRSH`).
+    LoadI16 { dst: Local, addr: Operand },
+    /// Load signed 32-bit integer from `[addr]` (sign-extended to 64 bits via `LDRSW`).
+    LoadI32 { dst: Local, addr: Operand },
+    /// IEEE-754 single-precision (`f32`) binary operation (`FADD`/`FSUB`/`FMUL`/`FDIV`, low 32 bits).
+    FloatBin32 { dst: Local, op: FloatOp, lhs: Operand, rhs: Operand },
+    /// IEEE-754 single-precision (`f32`) comparison (`FCMP` + `CSEL`, yields 0 or 1).
+    FloatCmp32 { dst: Local, op: FloatCmpOp, lhs: Operand, rhs: Operand },
+    /// Signed 64-bit integer to `f32` bits (`SCVTF` + `FMOV`).
+    IntToFloat32 { dst: Local, src: Operand },
+    /// `f32` bits to signed 64-bit integer, truncating toward zero (`FMOV` + `FCVTZS`).
+    FloatToInt32 { dst: Local, src: Operand },
+    /// Widen `f32` bits to `f64` bits (`FCVT D, S`).
+    Float32To64 { dst: Local, src: Operand },
+    /// Narrow `f64` bits to `f32` bits (`FCVT S, D`).
+    Float64To32 { dst: Local, src: Operand },
 }
 
 /// Basic block terminator.
