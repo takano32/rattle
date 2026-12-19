@@ -171,4 +171,8 @@ pub enum Inst {
     Msub { width: Width, rd: Reg, rn: Reg, rm: Reg, ra: Reg },
     /// `FSQRT Dd/Sd, Dn/Sn` (IEEE-754 square root).
     Fsqrt { double: bool, rd: Vreg, rn: Vreg },
+    /// Single-source integer bit ops (`kind`: 0=`RBIT`, 1=`REV`, 2=`CLZ`).
+    BitOp { width: Width, kind: u8, rd: Reg, rn: Reg },
+    /// `SMULH` (`signed == true`) or `UMULH` (`signed == false`), 64x64->128 high 64 bits.
+    MulHigh { signed: bool, rd: Reg, rn: Reg, rm: Reg },
 }

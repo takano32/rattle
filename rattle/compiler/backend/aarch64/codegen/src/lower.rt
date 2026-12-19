@@ -205,6 +205,8 @@ fn emit_function(
                                 BinOp::Shl => Inst::ShiftVar { width: Width::W64, kind: ShiftKind::Lsl, rd: X9, rn: X9, rm: X10 },
                                 BinOp::LShr => Inst::ShiftVar { width: Width::W64, kind: ShiftKind::Lsr, rd: X9, rn: X9, rm: X10 },
                                 BinOp::AShr => Inst::ShiftVar { width: Width::W64, kind: ShiftKind::Asr, rd: X9, rn: X9, rm: X10 },
+                                BinOp::UMulH => Inst::MulHigh { signed: false, rd: X9, rn: X9, rm: X10 },
+                                BinOp::SMulH => Inst::MulHigh { signed: true, rd: X9, rn: X9, rm: X10 },
                                 BinOp::URem | BinOp::SRem => unreachable!(),
                             };
                             asm.emit(inst);
@@ -360,6 +362,19 @@ fn emit_function(
                                 rm: XZR,
                                 cond: BranchCond::Eq,
                             });
+                        }
+                        UnOp::Clz => {
+                            asm.emit(Inst::BitOp { width: Width::W64, kind: 2, rd: X9, rn: X9 });
+                        }
+                        UnOp::Ctz => {
+                            asm.emit(Inst::BitOp { width: Width::W64, kind: 0, rd: X9, rn: X9 });
+                            asm.emit(Inst::BitOp { width: Width::W64, kind: 2, rd: X9, rn: X9 });
+                        }
+                        UnOp::BitRev => {
+                            asm.emit(Inst::BitOp { width: Width::W64, kind: 0, rd: X9, rn: X9 });
+                        }
+                        UnOp::ByteSwap => {
+                            asm.emit(Inst::BitOp { width: Width::W64, kind: 1, rd: X9, rn: X9 });
                         }
                     }
                     store_local(asm, X9, dst, func.local_count)?;

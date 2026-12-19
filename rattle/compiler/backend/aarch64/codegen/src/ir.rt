@@ -23,6 +23,10 @@ pub enum UnOp {
     Neg,
     BitNot,
     LogicNot,
+    Clz,
+    Ctz,
+    BitRev,
+    ByteSwap,
 }
 
 /// IEEE-754 double-precision (`f64`) binary operations (operating on 64-bit bit patterns).
@@ -61,6 +65,8 @@ pub enum BinOp {
     Shl,
     LShr,
     AShr,
+    UMulH,
+    SMulH,
 }
 
 /// 64-bit comparison predicates (yields 0 or 1).

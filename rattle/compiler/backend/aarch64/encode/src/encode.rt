@@ -271,6 +271,21 @@ pub fn encode_word(inst: Inst) -> u32 {
             let base: u32 = if double { 0x1E61_C000 } else { 0x1E21_C000 };
             base | (v(rn) << 5) | v(rd)
         }
+        Inst::BitOp { width, kind, rd, rn } => {
+            let base: u32 = match (width, kind) {
+                (Width::W64, 0) => 0xDAC0_0000, // RBIT X
+                (Width::W32, 0) => 0x5AC0_0000, // RBIT W
+                (Width::W64, 1) => 0xDAC0_0C00, // REV X
+                (Width::W32, 1) => 0x5AC0_0800, // REV W
+                (Width::W64, _) => 0xDAC0_1000, // CLZ X
+                (Width::W32, _) => 0x5AC0_1000, // CLZ W
+            };
+            base | (r(rn) << 5) | r(rd)
+        }
+        Inst::MulHigh { signed, rd, rn, rm } => {
+            let base: u32 = if signed { 0x9B40_7C00 } else { 0x9BC0_7C00 };
+            base | (r(rm) << 16) | (r(rn) << 5) | r(rd)
+        }
     }
 }
 
