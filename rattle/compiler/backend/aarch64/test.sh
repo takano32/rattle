@@ -358,12 +358,63 @@ fn gen_globals_and_fnptr(out_path: &str) {
     std::fs::write(out_path, elf).unwrap();
 }
 
+fn gen_atomics_llsc(out_path: &str) {
+    // Exercises AtomicStore64, AtomicLoad64, AtomicFetchAdd64, AtomicSwap64,
+    // and failing + succeeding AtomicCas64 on a static .data word -> returns 42.
+    // 1. store 10 -> load == 10
+    // 2. fetch_add 15 -> old == 10, mem == 25
+    // 3. cas(expected=99, new=100) -> fails, observed == 25, mem == 25
+    // 4. cas(expected=25, new=30) -> succeeds, observed == 25, mem == 30
+    // 5. swap(42) -> old == 30, mem == 42
+    // 6. load == 42; verify old values sum (10 + 25 + 25 + 30 == 90) -> return 42
+    let main_fn = Function {
+        param_count: 0,
+        local_count: 10,
+        blocks: vec![
+            Block {
+                stmts: vec![
+                    Stmt::DataAddr { dst: Local(0), offset: 0 },
+                    Stmt::AtomicStore64 { addr: Operand::Copy(Local(0)), val: Operand::Const(10) },
+                    Stmt::AtomicLoad64 { dst: Local(1), addr: Operand::Copy(Local(0)) },
+                    Stmt::AtomicFetchAdd64 { dst: Local(2), addr: Operand::Copy(Local(0)), delta: Operand::Const(15) },
+                    Stmt::AtomicCas64 {
+                        dst: Local(3),
+                        addr: Operand::Copy(Local(0)),
+                        expected: Operand::Const(99),
+                        new: Operand::Const(100),
+                    },
+                    Stmt::AtomicCas64 {
+                        dst: Local(4),
+                        addr: Operand::Copy(Local(0)),
+                        expected: Operand::Const(25),
+                        new: Operand::Const(30),
+                    },
+                    Stmt::AtomicSwap64 { dst: Local(5), addr: Operand::Copy(Local(0)), val: Operand::Const(42) },
+                    Stmt::AtomicLoad64 { dst: Local(6), addr: Operand::Copy(Local(0)) },
+                    // check: l1(10) + l2(10) + l3(25) + l4(25) + l5(30) == 100
+                    Stmt::Binary { dst: Local(7), op: BinOp::Add, lhs: Operand::Copy(Local(1)), rhs: Operand::Copy(Local(2)) },
+                    Stmt::Binary { dst: Local(7), op: BinOp::Add, lhs: Operand::Copy(Local(7)), rhs: Operand::Copy(Local(3)) },
+                    Stmt::Binary { dst: Local(7), op: BinOp::Add, lhs: Operand::Copy(Local(7)), rhs: Operand::Copy(Local(4)) },
+                    Stmt::Binary { dst: Local(7), op: BinOp::Add, lhs: Operand::Copy(Local(7)), rhs: Operand::Copy(Local(5)) },
+                    Stmt::Compare { dst: Local(8), op: CmpOp::Eq, lhs: Operand::Copy(Local(7)), rhs: Operand::Const(100) },
+                ],
+                term: Term::Branch { cond: Operand::Copy(Local(8)), if_nonzero: 1, if_zero: 2 },
+            },
+            Block { stmts: vec![], term: Term::Return(Operand::Copy(Local(6))) },
+            Block { stmts: vec![], term: Term::Return(Operand::Copy(Local(7))) },
+        ],
+    };
+    let elf = compile_program_pie(&Program { functions: vec![main_fn], main: 0, data: vec![0u8; 8] }).unwrap();
+    std::fs::write(out_path, elf).unwrap();
+}
+
 fn main() {
     let dir = std::env::args().nth(1).unwrap();
     gen_fib10(&format!("{dir}/fib10"));
     gen_alu_ops(&format!("{dir}/alu_ops"));
     gen_array_loop(&format!("{dir}/array_loop"));
     gen_globals_and_fnptr(&format!("{dir}/globals_fnptr"));
+    gen_atomics_llsc(&format!("{dir}/atomics_llsc"));
     gen_runtime_pie(&format!("{dir}/runtime_pie"));
 }
 RS
@@ -377,13 +428,14 @@ rustc --edition 2024 -Awarnings -L dependency="$TMP" \
   "$TMP/driver.rs" -o "$TMP/driver"
 
 "$TMP/driver" "$TMP"
-chmod +x "$TMP/fib10" "$TMP/alu_ops" "$TMP/array_loop" "$TMP/globals_fnptr" "$TMP/runtime_pie"
+chmod +x "$TMP/fib10" "$TMP/alu_ops" "$TMP/array_loop" "$TMP/globals_fnptr" "$TMP/atomics_llsc" "$TMP/runtime_pie"
 
 set +e
 run_a64 "$TMP/fib10"; rc_fib=$?
 run_a64 "$TMP/alu_ops"; rc_alu=$?
 run_a64 "$TMP/array_loop"; rc_arr=$?
 run_a64 "$TMP/globals_fnptr"; rc_gfn=$?
+run_a64 "$TMP/atomics_llsc"; rc_atm=$?
 stderr_rt=$(run_a64 "$TMP/runtime_pie" 2>&1 >/dev/null); rc_rt=$?
 set -e
 
@@ -391,12 +443,14 @@ echo "  fib(10)       => exit $rc_fib (expected 55)"
 echo "  alu_ops       => exit $rc_alu (expected 42)"
 echo "  array_loop    => exit $rc_arr (expected 42)"
 echo "  globals_fnptr => exit $rc_gfn (expected 42)"
+echo "  atomics_llsc  => exit $rc_atm (expected 42)"
 echo "  runtime_pie   => exit $rc_rt, stderr=\"$stderr_rt\""
 
 test "$rc_fib" -eq 55
 test "$rc_alu" -eq 42
 test "$rc_arr" -eq 42
 test "$rc_gfn" -eq 42
+test "$rc_atm" -eq 42
 test "$rc_rt" -eq 0
 test "$stderr_rt" = "AArch64 PIE OK!"
 echo "ALL AARCH64 BACKEND TESTS PASSED."

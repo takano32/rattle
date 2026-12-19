@@ -80,6 +80,16 @@ pub enum Stmt {
     DataAddr { dst: Local, offset: u64 },
     /// PC-relative PIE address (`ADRP` + `ADD`) of `Program::functions[callee]`.
     FuncAddr { dst: Local, callee: usize },
+    /// Acquire atomic 64-bit load (`LDAR`).
+    AtomicLoad64 { dst: Local, addr: Operand },
+    /// Release atomic 64-bit store (`STLR`).
+    AtomicStore64 { addr: Operand, val: Operand },
+    /// Sequentially-consistent 64-bit atomic swap via `LDAXR`/`STLXR` (returns previous value).
+    AtomicSwap64 { dst: Local, addr: Operand, val: Operand },
+    /// Sequentially-consistent 64-bit atomic fetch-add via `LDAXR`/`STLXR` (returns previous value).
+    AtomicFetchAdd64 { dst: Local, addr: Operand, delta: Operand },
+    /// Sequentially-consistent 64-bit compare-exchange via `LDAXR`/`STLXR` (returns observed old value).
+    AtomicCas64 { dst: Local, addr: Operand, expected: Operand, new: Operand },
 }
 
 /// Basic block terminator.
