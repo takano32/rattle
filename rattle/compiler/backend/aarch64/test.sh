@@ -256,3 +256,29 @@ test "$rc_alu" -eq 42
 test "$rc_rt" -eq 0
 test "$stderr_rt" = "AArch64 PIE OK!"
 echo "ALL AARCH64 BACKEND TESTS PASSED."
+
+ANTT_BIN="${ANTT:-$(command -v antt || true)}"
+if [ -n "$ANTT_BIN" ] && [ -x "$ANTT_BIN" ]; then
+  echo "[6/6] Verifying pure AnTT bootstrap/backend/aarch64..."
+  RATTLE_DIR="$(cd "$ROOT/../../.." && pwd)"
+  "$ANTT_BIN" check -j 1 "$RATTLE_DIR/bootstrap/backend/aarch64/src"
+  for spec in "Demo.antt:demo_elf:42" "Compile.antt:sample_elf:42"; do
+    IFS=: read -r file sym expected <<< "$spec"
+    out=$("$ANTT_BIN" nf --whole "$RATTLE_DIR/bootstrap/backend/aarch64/src/$file" "$sym")
+    python3 - "$out" "$TMP/$sym" << 'PY'
+import os, re, sys
+data = bytes(int(x) for x in re.findall(r'\d+', sys.argv[1]))
+with open(sys.argv[2], "wb") as f:
+    f.write(data)
+os.chmod(sys.argv[2], 0o755)
+PY
+    set +e
+    run_a64 "$TMP/$sym"; rc=$?
+    set -e
+    echo "  antt $file:$sym => exit $rc (expected $expected)"
+    test "$rc" -eq "$expected"
+  done
+  echo "ALL ANTT BOOTSTRAP AARCH64 TESTS PASSED."
+else
+  echo "[6/6] Skipping pure AnTT bootstrap/backend/aarch64 tests (set ANTT=/path/to/antt to run)."
+fi

@@ -12,10 +12,20 @@ Experimental AArch64 (`aarch64-linux`) backend crates for Rattle, targeting stan
 | `runtime/` | AAPCS64 Linux runtime helpers (`_start`, `report` via `pwritev2` with `-ENOSYS` `writev` fallback, `map_pages`, `unmap_pages`, `remap_pages`, `futex_wait`, `futex_wake`, `sched_yield`, `exit_group`) |
 | `codegen/` | Baseline single-pass CFG IR → AArch64 static PIE compiler (`compile_program_pie`) |
 
+## Pure AnTT Bootstrap Backend
+
+`rattle/bootstrap/backend/aarch64/` (`RattleMiniAArch64`) provides a pure AnTT A64 encoder (`Encode.antt`), static PIE ELF64 builder (`Elf.antt`), minimal syscall demo (`Demo.antt`), and a verified arithmetic expression compiler (`Compile.antt`) with zero-hole soundness (`compile_expr_sound`) and register-frame (`compile_expr_preserves`) theorems.
+
 ## Running the Test Suite
 
 Runs natively on `aarch64` Linux, or automatically via `qemu-aarch64` on `x86_64` Linux:
 
 ```bash
 ./rattle/compiler/backend/aarch64/test.sh
+```
+
+To also run the pure AnTT proof checks and `antt nf` PIE execution tests, set `ANTT` (or have `antt` on `PATH`):
+
+```bash
+ANTT=/path/to/antt ./rattle/compiler/backend/aarch64/test.sh
 ```

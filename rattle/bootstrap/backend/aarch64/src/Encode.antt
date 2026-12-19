@@ -36,6 +36,8 @@ pub data Inst : Type 0 where
   add_reg : (rd rn rm : ℕ) → Inst
   -- SUB (shifted register, 64-bit, shift=0): rd = rn - rm
   sub_reg : (rd rn rm : ℕ) → Inst
+  -- MUL (64-bit, alias of MADD rd, rn, rm, xzr): rd = rn * rm
+  mul_reg : (rd rn rm : ℕ) → Inst
   -- MOVZ (64-bit): rd = imm16 << (hw * 16)
   movz : (rd imm16 hw : ℕ) → Inst
   -- MOVK (64-bit): rd |= imm16 << (hw * 16)
@@ -61,6 +63,8 @@ encode_word (add_reg rd rn rm) =
     2332033024 + r5 rm * 65536 + r5 rn * 32 + r5 rd
 encode_word (sub_reg rd rn rm) =
     3405774848 + r5 rm * 65536 + r5 rn * 32 + r5 rd
+encode_word (mul_reg rd rn rm) =
+    2600500224 + r5 rm * 65536 + r5 rn * 32 + r5 rd
 encode_word (movz rd imm16 hw) =
     3531603968 + (hw % 4) * 2097152 + (imm16 % 65536) * 32 + r5 rd
 encode_word (movk rd imm16 hw) =

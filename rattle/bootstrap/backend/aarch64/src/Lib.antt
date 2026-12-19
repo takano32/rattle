@@ -4,3 +4,4 @@
 pub mod Encode
 pub mod Elf
 pub mod Demo
+pub mod Compile

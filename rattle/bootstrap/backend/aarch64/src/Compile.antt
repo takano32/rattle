@@ -1,0 +1,226 @@
+-- Copyright 2026 Anthropic PBC
+-- SPDX-License-Identifier: Apache-2.0
+
+-- Verified arithmetic-expression compiler targeting AArch64 (A64) static PIE.
+-- Proves end-to-end register-semantics soundness (`compile_expr_sound`) and
+-- register preservation (`compile_expr_preserves`) with zero holes, and emits
+-- an executable EM_AARCH64 static PIE (`sample_elf`) computing (5 + 4) * 6 - 12 = 42.
+
+from Prim.Native.Nat use suc, zero, ℕ, ◌*◌, ◌+◌, ◌-◌, ◌<◌
+from RattleMiniAArch64.Elf use build_pie
+from RattleMiniAArch64.Encode use
+    Inst, Reg, add_imm, add_reg, encode_all, movk, movz, mul_reg, nop, ret, sub_imm, sub_reg, svc,
+    x0, x8
+from native.Decide use ℕ_discrete
+from native.Nat use ne_of_gt
+from std.List use List, [], ◌++◌, ◌∷◌
+from std.Logic use ◌≢◌
+from std.Path use ap, ap₂, refl, ◌∙◌, ◌≡◌
+
+pub data Expr : Type 0 where
+  lit : (n : ℕ) → Expr
+  add : Expr → Expr → Expr
+  sub : Expr → Expr → Expr
+  mul : Expr → Expr → Expr
+
+abbrev pub eval : Expr → ℕ
+eval (lit n) = n
+eval (add a b) = eval a + eval b
+eval (sub a b) = eval a - eval b
+eval (mul a b) = eval a * eval b
+
+-- Register-stack compiler: evaluates `e` into register `dst`, using registers `> dst` as scratch.
+abbrev pub compile_expr : Reg → Expr → List Inst
+compile_expr dst (lit n) = [ movz dst n 0 ]
+compile_expr dst (add a b) =
+    compile_expr dst a ++ (compile_expr (suc dst) b ++ [ add_reg dst dst (suc dst) ])
+compile_expr dst (sub a b) =
+    compile_expr dst a ++ (compile_expr (suc dst) b ++ [ sub_reg dst dst (suc dst) ])
+compile_expr dst (mul a b) =
+    compile_expr dst a ++ (compile_expr (suc dst) b ++ [ mul_reg dst dst (suc dst) ])
+
+abbrev pub compile_program : Expr → List ℕ
+compile_program e =
+    build_pie (encode_all (compile_expr x0 e ++ [ movz x8 94 0, svc 0 ]))
+
+-- Abstract A64 register-file semantics (for arithmetic straight-line code).
+abbrev pub Regs : Type 0
+Regs = Reg → ℕ
+
+abbrev pub set_reg : Reg → ℕ → Regs → Regs
+set_reg r v s k = elim (ℕ_discrete r k) [ yes _ ↦ v | no _ ↦ s k ]
+
+abbrev pub shift16 : ℕ → ℕ → ℕ
+shift16 v zero = v
+shift16 v (suc hw) = shift16 (v * 65536) hw
+
+abbrev pub step : Inst → Regs → Regs
+step (add_imm rd rn imm12) s = set_reg rd (s rn + imm12) s
+step (sub_imm rd rn imm12) s = set_reg rd (s rn - imm12) s
+step (add_reg rd rn rm) s = set_reg rd (s rn + s rm) s
+step (sub_reg rd rn rm) s = set_reg rd (s rn - s rm) s
+step (mul_reg rd rn rm) s = set_reg rd (s rn * s rm) s
+step (movz rd imm16 hw) s = set_reg rd (shift16 imm16 hw) s
+step (movk rd imm16 hw) s = set_reg rd (s rd + shift16 imm16 hw) s
+step (svc _) s = s
+step ret s = s
+step nop s = s
+
+abbrev pub run : List Inst → Regs → Regs
+run [] s = s
+run (i ∷ rest) s = run rest (step i s)
+
+-- Sequencing lemma for instruction lists.
+pub run_append : (xs ys : List Inst) (s : Regs) → run (xs ++ ys) s ≡ run ys (run xs s)
+run_append [] ys s = refl
+run_append (i ∷ xs) ys s = run_append xs ys (step i s)
+
+-- Register update laws.
+pub set_reg_eq : (r : Reg) (v : ℕ) (s : Regs) → set_reg r v s r ≡ v
+set_reg_eq r v s =
+    elim (ℕ_discrete r r) as (λ d. elim d [ yes _ ↦ v | no _ ↦ s r ] ≡ v)
+      [ yes _ ↦ refl | no ne ↦ absurd (ne refl) ]
+
+pub set_reg_ne : {r k : Reg} → r ≢ k → (v : ℕ) (s : Regs) → set_reg r v s k ≡ s k
+set_reg_ne {r} {k} h v s =
+    elim (ℕ_discrete r k) as (λ d. elim d [ yes _ ↦ v | no _ ↦ s k ] ≡ s k)
+      [ yes eq ↦ absurd (h eq) | no _ ↦ refl ]
+
+-- Frame theorem: compiling into `dst` never modifies any register `k < dst`.
+pub compile_expr_preserves :
+    (e : Expr) (dst k : Reg) (s : Regs) → k < dst → run (compile_expr dst e) s k ≡ s k
+compile_expr_preserves (lit n) dst k s h =
+    set_reg_ne (ne_of_gt h) n s
+compile_expr_preserves (add a b) dst k s h =
+    let s1 : Regs = run (compile_expr dst a) s in
+    let s2 : Regs = run (compile_expr (suc dst) b) s1 in
+    let h' : k < suc dst = omega in
+    let p_app1 :
+            run (compile_expr dst a ++ (compile_expr (suc dst) b ++ [ add_reg dst dst (suc dst) ])) s k
+          ≡ run (compile_expr (suc dst) b ++ [ add_reg dst dst (suc dst) ]) s1 k =
+        ap (λ (st : Regs). st k)
+          (run_append (compile_expr dst a)
+            (compile_expr (suc dst) b ++ [ add_reg dst dst (suc dst) ]) s) in
+    let p_app2 :
+            run (compile_expr (suc dst) b ++ [ add_reg dst dst (suc dst) ]) s1 k
+          ≡ set_reg dst (s2 dst + s2 (suc dst)) s2 k =
+        ap (λ (st : Regs). st k)
+          (run_append (compile_expr (suc dst) b) [ add_reg dst dst (suc dst) ] s1) in
+    p_app1
+      ∙ p_app2
+      ∙ set_reg_ne (ne_of_gt h) (s2 dst + s2 (suc dst)) s2
+      ∙ compile_expr_preserves b (suc dst) k s1 h'
+      ∙ compile_expr_preserves a dst k s h
+compile_expr_preserves (sub a b) dst k s h =
+    let s1 : Regs = run (compile_expr dst a) s in
+    let s2 : Regs = run (compile_expr (suc dst) b) s1 in
+    let h' : k < suc dst = omega in
+    let p_app1 :
+            run (compile_expr dst a ++ (compile_expr (suc dst) b ++ [ sub_reg dst dst (suc dst) ])) s k
+          ≡ run (compile_expr (suc dst) b ++ [ sub_reg dst dst (suc dst) ]) s1 k =
+        ap (λ (st : Regs). st k)
+          (run_append (compile_expr dst a)
+            (compile_expr (suc dst) b ++ [ sub_reg dst dst (suc dst) ]) s) in
+    let p_app2 :
+            run (compile_expr (suc dst) b ++ [ sub_reg dst dst (suc dst) ]) s1 k
+          ≡ set_reg dst (s2 dst - s2 (suc dst)) s2 k =
+        ap (λ (st : Regs). st k)
+          (run_append (compile_expr (suc dst) b) [ sub_reg dst dst (suc dst) ] s1) in
+    p_app1
+      ∙ p_app2
+      ∙ set_reg_ne (ne_of_gt h) (s2 dst - s2 (suc dst)) s2
+      ∙ compile_expr_preserves b (suc dst) k s1 h'
+      ∙ compile_expr_preserves a dst k s h
+compile_expr_preserves (mul a b) dst k s h =
+    let s1 : Regs = run (compile_expr dst a) s in
+    let s2 : Regs = run (compile_expr (suc dst) b) s1 in
+    let h' : k < suc dst = omega in
+    let p_app1 :
+            run (compile_expr dst a ++ (compile_expr (suc dst) b ++ [ mul_reg dst dst (suc dst) ])) s k
+          ≡ run (compile_expr (suc dst) b ++ [ mul_reg dst dst (suc dst) ]) s1 k =
+        ap (λ (st : Regs). st k)
+          (run_append (compile_expr dst a)
+            (compile_expr (suc dst) b ++ [ mul_reg dst dst (suc dst) ]) s) in
+    let p_app2 :
+            run (compile_expr (suc dst) b ++ [ mul_reg dst dst (suc dst) ]) s1 k
+          ≡ set_reg dst (s2 dst * s2 (suc dst)) s2 k =
+        ap (λ (st : Regs). st k)
+          (run_append (compile_expr (suc dst) b) [ mul_reg dst dst (suc dst) ] s1) in
+    p_app1
+      ∙ p_app2
+      ∙ set_reg_ne (ne_of_gt h) (s2 dst * s2 (suc dst)) s2
+      ∙ compile_expr_preserves b (suc dst) k s1 h'
+      ∙ compile_expr_preserves a dst k s h
+
+-- Soundness theorem: running compiled A64 instructions puts `eval e` in `dst`.
+pub compile_expr_sound :
+    (e : Expr) (dst : Reg) (s : Regs) → run (compile_expr dst e) s dst ≡ eval e
+compile_expr_sound (lit n) dst s =
+    set_reg_eq dst n s
+compile_expr_sound (add a b) dst s =
+    let s1 : Regs = run (compile_expr dst a) s in
+    let s2 : Regs = run (compile_expr (suc dst) b) s1 in
+    let p_app1 :
+            run (compile_expr dst a ++ (compile_expr (suc dst) b ++ [ add_reg dst dst (suc dst) ])) s dst
+          ≡ run (compile_expr (suc dst) b ++ [ add_reg dst dst (suc dst) ]) s1 dst =
+        ap (λ (st : Regs). st dst)
+          (run_append (compile_expr dst a)
+            (compile_expr (suc dst) b ++ [ add_reg dst dst (suc dst) ]) s) in
+    let p_app2 :
+            run (compile_expr (suc dst) b ++ [ add_reg dst dst (suc dst) ]) s1 dst
+          ≡ set_reg dst (s2 dst + s2 (suc dst)) s2 dst =
+        ap (λ (st : Regs). st dst)
+          (run_append (compile_expr (suc dst) b) [ add_reg dst dst (suc dst) ] s1) in
+    let p_a : s2 dst ≡ eval a =
+        compile_expr_preserves b (suc dst) dst s1 omega ∙ compile_expr_sound a dst s in
+    let p_b : s2 (suc dst) ≡ eval b =
+        compile_expr_sound b (suc dst) s1 in
+    p_app1 ∙ p_app2 ∙ set_reg_eq dst (s2 dst + s2 (suc dst)) s2 ∙ ap₂ ◌+◌ p_a p_b
+compile_expr_sound (sub a b) dst s =
+    let s1 : Regs = run (compile_expr dst a) s in
+    let s2 : Regs = run (compile_expr (suc dst) b) s1 in
+    let p_app1 :
+            run (compile_expr dst a ++ (compile_expr (suc dst) b ++ [ sub_reg dst dst (suc dst) ])) s dst
+          ≡ run (compile_expr (suc dst) b ++ [ sub_reg dst dst (suc dst) ]) s1 dst =
+        ap (λ (st : Regs). st dst)
+          (run_append (compile_expr dst a)
+            (compile_expr (suc dst) b ++ [ sub_reg dst dst (suc dst) ]) s) in
+    let p_app2 :
+            run (compile_expr (suc dst) b ++ [ sub_reg dst dst (suc dst) ]) s1 dst
+          ≡ set_reg dst (s2 dst - s2 (suc dst)) s2 dst =
+        ap (λ (st : Regs). st dst)
+          (run_append (compile_expr (suc dst) b) [ sub_reg dst dst (suc dst) ] s1) in
+    let p_a : s2 dst ≡ eval a =
+        compile_expr_preserves b (suc dst) dst s1 omega ∙ compile_expr_sound a dst s in
+    let p_b : s2 (suc dst) ≡ eval b =
+        compile_expr_sound b (suc dst) s1 in
+    p_app1 ∙ p_app2 ∙ set_reg_eq dst (s2 dst - s2 (suc dst)) s2 ∙ ap₂ ◌-◌ p_a p_b
+compile_expr_sound (mul a b) dst s =
+    let s1 : Regs = run (compile_expr dst a) s in
+    let s2 : Regs = run (compile_expr (suc dst) b) s1 in
+    let p_app1 :
+            run (compile_expr dst a ++ (compile_expr (suc dst) b ++ [ mul_reg dst dst (suc dst) ])) s dst
+          ≡ run (compile_expr (suc dst) b ++ [ mul_reg dst dst (suc dst) ]) s1 dst =
+        ap (λ (st : Regs). st dst)
+          (run_append (compile_expr dst a)
+            (compile_expr (suc dst) b ++ [ mul_reg dst dst (suc dst) ]) s) in
+    let p_app2 :
+            run (compile_expr (suc dst) b ++ [ mul_reg dst dst (suc dst) ]) s1 dst
+          ≡ set_reg dst (s2 dst * s2 (suc dst)) s2 dst =
+        ap (λ (st : Regs). st dst)
+          (run_append (compile_expr (suc dst) b) [ mul_reg dst dst (suc dst) ] s1) in
+    let p_a : s2 dst ≡ eval a =
+        compile_expr_preserves b (suc dst) dst s1 omega ∙ compile_expr_sound a dst s in
+    let p_b : s2 (suc dst) ≡ eval b =
+        compile_expr_sound b (suc dst) s1 in
+    p_app1 ∙ p_app2 ∙ set_reg_eq dst (s2 dst * s2 (suc dst)) s2 ∙ ap₂ ◌*◌ p_a p_b
+
+-- Concrete verified example: (5 + 4) * 6 - 12 = 42.
+abbrev pub sample_expr : Expr
+sample_expr = sub (mul (add (lit 5) (lit 4)) (lit 6)) (lit 12)
+
+pub sample_eval_42 : eval sample_expr ≡ 42
+sample_eval_42 = refl
+
+abbrev pub sample_elf : List ℕ
+sample_elf = compile_program sample_expr
