@@ -3,7 +3,7 @@
 
 //! Single-pass AArch64 baseline lowering from [`Program`] to a static PIE ELF64 image.
 
-use crate::ir::{BinOp, CmpOp, FloatOp, Function, Local, Operand, Program, Stmt, Term, UnOp};
+use crate::ir::{BinOp, CmpOp, FloatCmpOp, FloatOp, Function, Local, Operand, Program, Stmt, Term, UnOp};
 use aarch64_assembler::{Assembler, FixupError, Label};
 use aarch64_elf::{AArch64Reloc, PAGE_BYTES, RelocError, apply_reloc, build_pie};
 use aarch64_encode::{
@@ -557,6 +557,46 @@ fn emit_function(
                     asm.emit(Inst::FloatBin { double: true, op: fop, rd: Vreg { n: 0 }, rn: Vreg { n: 0 }, rm: Vreg { n: 1 } });
                     asm.emit(Inst::FmovFromD { rd: X9, rn: Vreg { n: 0 } });
                     store_local(asm, X9, dst, func.local_count)?;
+                }
+                Stmt::FloatCmp64 { dst, op, lhs, rhs } => {
+                    load_operand(asm, X9, lhs, func.local_count)?;
+                    load_operand(asm, X10, rhs, func.local_count)?;
+                    asm.emit(Inst::FmovToD { rd: Vreg { n: 0 }, rn: X9 });
+                    asm.emit(Inst::FmovToD { rd: Vreg { n: 1 }, rn: X10 });
+                    asm.emit(Inst::Fcmp64 { rn: Vreg { n: 0 }, rm: Vreg { n: 1 } });
+                    asm.emit_imm64(X11, 1);
+                    let cond = match op {
+                        FloatCmpOp::Eq => BranchCond::Eq,
+                        FloatCmpOp::Ne => BranchCond::Ne,
+                        FloatCmpOp::Lt => BranchCond::Mi, // ordered < (false on NaN)
+                        FloatCmpOp::Le => BranchCond::Ls, // ordered <= (false on NaN)
+                        FloatCmpOp::Gt => BranchCond::Gt, // ordered > (false on NaN)
+                        FloatCmpOp::Ge => BranchCond::Ge, // ordered >= (false on NaN)
+                    };
+                    asm.emit(Inst::Csel { width: Width::W64, rd: X9, rn: X11, rm: XZR, cond });
+                    store_local(asm, X9, dst, func.local_count)?;
+                }
+                Stmt::IntToFloat64 { dst, src } => {
+                    load_operand(asm, X9, src, func.local_count)?;
+                    asm.emit(Inst::Scvtf64 { rd: Vreg { n: 0 }, rn: X9 });
+                    asm.emit(Inst::FmovFromD { rd: X9, rn: Vreg { n: 0 } });
+                    store_local(asm, X9, dst, func.local_count)?;
+                }
+                Stmt::FloatToInt64 { dst, src } => {
+                    load_operand(asm, X9, src, func.local_count)?;
+                    asm.emit(Inst::FmovToD { rd: Vreg { n: 0 }, rn: X9 });
+                    asm.emit(Inst::Fcvtzs64 { rd: X9, rn: Vreg { n: 0 } });
+                    store_local(asm, X9, dst, func.local_count)?;
+                }
+                Stmt::Load16 { dst, addr } => {
+                    load_operand(asm, X9, addr, func.local_count)?;
+                    asm.emit(Inst::MemImm { size_log2: 1, load: true, rt: X9, rn: X9, imm12: 0 });
+                    store_local(asm, X9, dst, func.local_count)?;
+                }
+                Stmt::Store16 { addr, val } => {
+                    load_operand(asm, X9, addr, func.local_count)?;
+                    load_operand(asm, X10, val, func.local_count)?;
+                    asm.emit(Inst::MemImm { size_log2: 1, load: false, rt: X10, rn: X9, imm12: 0 });
                 }
             }
             si += 1;

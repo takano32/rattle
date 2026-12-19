@@ -228,6 +228,9 @@ pub fn encode_word(inst: Inst) -> u32 {
         }
         Inst::FmovToD { rd, rn } => 0x9E67_0000 | (r(rn) << 5) | v(rd),
         Inst::FmovFromD { rd, rn } => 0x9E66_0000 | (v(rn) << 5) | r(rd),
+        Inst::Fcmp64 { rn, rm } => 0x1E60_2000 | (v(rm) << 16) | (v(rn) << 5),
+        Inst::Scvtf64 { rd, rn } => 0x9E62_0000 | (r(rn) << 5) | v(rd),
+        Inst::Fcvtzs64 { rd, rn } => 0x9E78_0000 | (v(rn) << 5) | r(rd),
     }
 }
 

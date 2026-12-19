@@ -460,6 +460,46 @@ fn gen_atomics32_f64(out_path: &str) {
     std::fs::write(out_path, elf).unwrap();
 }
 
+fn gen_float_conv_cmp(out_path: &str) {
+    // Exercises IntToFloat64, FloatToInt64, FloatCmp64 (including NaN -> false on Lt),
+    // and Load16/Store16 -> returns 42.
+    let main_fn = Function {
+        param_count: 0,
+        local_count: 12,
+        blocks: vec![
+            Block {
+                stmts: vec![
+                    // 84 -> 84.0 / 2.0 = 42.0 -> + 0.75 = 42.75 -> trunc to int = 42
+                    Stmt::IntToFloat64 { dst: Local(0), src: Operand::Const(84) },
+                    Stmt::FloatBin64 { dst: Local(0), op: FloatOp::Div, lhs: Operand::Copy(Local(0)), rhs: Operand::Const(2.0f64.to_bits()) },
+                    Stmt::FloatBin64 { dst: Local(0), op: FloatOp::Add, lhs: Operand::Copy(Local(0)), rhs: Operand::Const(0.75f64.to_bits()) },
+                    Stmt::FloatToInt64 { dst: Local(1), src: Operand::Copy(Local(0)) },
+                    // Ordered comparisons: 3.5 < 42.75 (1), NaN < 42.75 (0), 42.75 > 3.5 (1)
+                    Stmt::FloatCmp64 { dst: Local(2), op: FloatCmpOp::Lt, lhs: Operand::Const(3.5f64.to_bits()), rhs: Operand::Copy(Local(0)) },
+                    Stmt::FloatCmp64 { dst: Local(3), op: FloatCmpOp::Lt, lhs: Operand::Const(f64::NAN.to_bits()), rhs: Operand::Copy(Local(0)) },
+                    Stmt::FloatCmp64 { dst: Local(4), op: FloatCmpOp::Gt, lhs: Operand::Copy(Local(0)), rhs: Operand::Const(3.5f64.to_bits()) },
+                    // Store16 / Load16 on stack slot Local(11)
+                    Stmt::AddrOf { dst: Local(5), slot: Local(11) },
+                    Stmt::Store64 { addr: Operand::Copy(Local(5)), val: Operand::Const(0xFFFF_FFFF_FFFF_0000) },
+                    Stmt::Store16 { addr: Operand::Copy(Local(5)), val: Operand::Const(0x1234) },
+                    Stmt::Load16 { dst: Local(6), addr: Operand::Copy(Local(5)) },
+                    // Check: l2 == 1, l3 == 0, l4 == 1, l6 == 0x1234
+                    Stmt::Unary { dst: Local(7), op: UnOp::LogicNot, src: Operand::Copy(Local(3)) },
+                    Stmt::Compare { dst: Local(8), op: CmpOp::Eq, lhs: Operand::Copy(Local(6)), rhs: Operand::Const(0x1234) },
+                    Stmt::Binary { dst: Local(9), op: BinOp::And, lhs: Operand::Copy(Local(2)), rhs: Operand::Copy(Local(4)) },
+                    Stmt::Binary { dst: Local(9), op: BinOp::And, lhs: Operand::Copy(Local(9)), rhs: Operand::Copy(Local(7)) },
+                    Stmt::Binary { dst: Local(10), op: BinOp::And, lhs: Operand::Copy(Local(9)), rhs: Operand::Copy(Local(8)) },
+                ],
+                term: Term::Branch { cond: Operand::Copy(Local(10)), if_nonzero: 1, if_zero: 2 },
+            },
+            Block { stmts: vec![], term: Term::Return(Operand::Copy(Local(1))) },
+            Block { stmts: vec![], term: Term::Return(Operand::Const(97)) },
+        ],
+    };
+    let elf = compile_program_pie(&Program { functions: vec![main_fn], main: 0, data: vec![] }).unwrap();
+    std::fs::write(out_path, elf).unwrap();
+}
+
 fn main() {
     let dir = std::env::args().nth(1).unwrap();
     gen_fib10(&format!("{dir}/fib10"));
@@ -468,6 +508,7 @@ fn main() {
     gen_globals_and_fnptr(&format!("{dir}/globals_fnptr"));
     gen_atomics_llsc(&format!("{dir}/atomics_llsc"));
     gen_atomics32_f64(&format!("{dir}/atomics32_f64"));
+    gen_float_conv_cmp(&format!("{dir}/float_conv_cmp"));
     gen_runtime_pie(&format!("{dir}/runtime_pie"));
 }
 RS
@@ -481,7 +522,7 @@ rustc --edition 2024 -Awarnings -L dependency="$TMP" \
   "$TMP/driver.rs" -o "$TMP/driver"
 
 "$TMP/driver" "$TMP"
-chmod +x "$TMP/fib10" "$TMP/alu_ops" "$TMP/array_loop" "$TMP/globals_fnptr" "$TMP/atomics_llsc" "$TMP/atomics32_f64" "$TMP/runtime_pie"
+chmod +x "$TMP/fib10" "$TMP/alu_ops" "$TMP/array_loop" "$TMP/globals_fnptr" "$TMP/atomics_llsc" "$TMP/atomics32_f64" "$TMP/float_conv_cmp" "$TMP/runtime_pie"
 
 set +e
 run_a64 "$TMP/fib10"; rc_fib=$?
@@ -490,16 +531,18 @@ run_a64 "$TMP/array_loop"; rc_arr=$?
 run_a64 "$TMP/globals_fnptr"; rc_gfn=$?
 run_a64 "$TMP/atomics_llsc"; rc_atm=$?
 run_a64 "$TMP/atomics32_f64"; rc_a32f=$?
+run_a64 "$TMP/float_conv_cmp"; rc_fcmp=$?
 stderr_rt=$(run_a64 "$TMP/runtime_pie" 2>&1 >/dev/null); rc_rt=$?
 set -e
 
-echo "  fib(10)       => exit $rc_fib (expected 55)"
-echo "  alu_ops       => exit $rc_alu (expected 42)"
-echo "  array_loop    => exit $rc_arr (expected 42)"
-echo "  globals_fnptr => exit $rc_gfn (expected 42)"
-echo "  atomics_llsc  => exit $rc_atm (expected 42)"
-echo "  atomics32_f64 => exit $rc_a32f (expected 42)"
-echo "  runtime_pie   => exit $rc_rt, stderr=\"$stderr_rt\""
+echo "  fib(10)        => exit $rc_fib (expected 55)"
+echo "  alu_ops        => exit $rc_alu (expected 42)"
+echo "  array_loop     => exit $rc_arr (expected 42)"
+echo "  globals_fnptr  => exit $rc_gfn (expected 42)"
+echo "  atomics_llsc   => exit $rc_atm (expected 42)"
+echo "  atomics32_f64  => exit $rc_a32f (expected 42)"
+echo "  float_conv_cmp => exit $rc_fcmp (expected 42)"
+echo "  runtime_pie    => exit $rc_rt, stderr=\"$stderr_rt\""
 
 test "$rc_fib" -eq 55
 test "$rc_alu" -eq 42
@@ -507,6 +550,7 @@ test "$rc_arr" -eq 42
 test "$rc_gfn" -eq 42
 test "$rc_atm" -eq 42
 test "$rc_a32f" -eq 42
+test "$rc_fcmp" -eq 42
 test "$rc_rt" -eq 0
 test "$stderr_rt" = "AArch64 PIE OK!"
 echo "ALL AARCH64 BACKEND TESTS PASSED."

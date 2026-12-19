@@ -34,6 +34,17 @@ pub enum FloatOp {
     Div,
 }
 
+/// IEEE-754 double-precision (`f64`) comparison predicates (yields 0 or 1; ordered false on NaN except `Ne`).
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+pub enum FloatCmpOp {
+    Eq,
+    Ne,
+    Lt,
+    Le,
+    Gt,
+    Ge,
+}
+
 /// 64-bit binary arithmetic / bitwise operations.
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub enum BinOp {
@@ -115,6 +126,16 @@ pub enum Stmt {
     AtomicCas32 { dst: Local, addr: Operand, expected: Operand, new: Operand },
     /// IEEE-754 double-precision (`f64`) binary operation (`FADD`/`FSUB`/`FMUL`/`FDIV`).
     FloatBin64 { dst: Local, op: FloatOp, lhs: Operand, rhs: Operand },
+    /// IEEE-754 double-precision (`f64`) comparison (`FCMP` + `CSEL`, yields 0 or 1).
+    FloatCmp64 { dst: Local, op: FloatCmpOp, lhs: Operand, rhs: Operand },
+    /// Signed 64-bit integer to `f64` bits (`SCVTF` + `FMOV`).
+    IntToFloat64 { dst: Local, src: Operand },
+    /// `f64` bits to signed 64-bit integer, truncating toward zero (`FMOV` + `FCVTZS`).
+    FloatToInt64 { dst: Local, src: Operand },
+    /// Load unsigned 16-bit halfword from `[addr]` (zero-extended to 64 bits).
+    Load16 { dst: Local, addr: Operand },
+    /// Store low 16 bits of `val` to `[addr]`.
+    Store16 { addr: Operand, val: Operand },
 }
 
 /// Basic block terminator.

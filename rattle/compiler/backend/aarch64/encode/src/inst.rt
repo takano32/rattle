@@ -141,4 +141,10 @@ pub enum Inst {
     FmovToD { rd: Vreg, rn: Reg },
     /// `FMOV Xd, Dn` (bitcast double FP register to 64-bit GP register).
     FmovFromD { rd: Reg, rn: Vreg },
+    /// `FCMP Dn, Dm` (64-bit IEEE-754 double comparison, sets NZCV).
+    Fcmp64 { rn: Vreg, rm: Vreg },
+    /// `SCVTF Dd, Xn` (signed 64-bit integer to IEEE-754 double).
+    Scvtf64 { rd: Vreg, rn: Reg },
+    /// `FCVTZS Xd, Dn` (IEEE-754 double to signed 64-bit integer, round toward zero).
+    Fcvtzs64 { rd: Reg, rn: Vreg },
 }
