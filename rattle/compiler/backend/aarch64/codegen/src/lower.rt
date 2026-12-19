@@ -3,7 +3,7 @@
 
 //! Single-pass AArch64 baseline lowering from [`Program`] to a static PIE ELF64 image.
 
-use crate::ir::{BinOp, CmpOp, Function, Local, Operand, Program, Stmt, Term};
+use crate::ir::{BinOp, CmpOp, Function, Local, Operand, Program, Stmt, Term, UnOp};
 use aarch64_assembler::{Assembler, FixupError, Label};
 use aarch64_elf::build_pie;
 use aarch64_encode::{
@@ -254,6 +254,101 @@ fn emit_function(
                         rn: X9,
                         imm12: 0,
                     });
+                }
+                Stmt::Load8 { dst, addr } => {
+                    load_operand(asm, X9, addr, func.local_count)?;
+                    asm.emit(Inst::MemImm {
+                        size_log2: 0,
+                        load: true,
+                        rt: X9,
+                        rn: X9,
+                        imm12: 0,
+                    });
+                    store_local(asm, X9, dst, func.local_count)?;
+                }
+                Stmt::Store8 { addr, val } => {
+                    load_operand(asm, X9, addr, func.local_count)?;
+                    load_operand(asm, X10, val, func.local_count)?;
+                    asm.emit(Inst::MemImm {
+                        size_log2: 0,
+                        load: false,
+                        rt: X10,
+                        rn: X9,
+                        imm12: 0,
+                    });
+                }
+                Stmt::AddrOf { dst, slot } => {
+                    let byte_off = slot_word_index(slot, func.local_count)? * 8;
+                    asm.emit(Inst::AddSubImm {
+                        width: Width::W64,
+                        sub: false,
+                        set_flags: false,
+                        rd: X9,
+                        rn: SP,
+                        imm12: byte_off,
+                        shift12: false,
+                    });
+                    store_local(asm, X9, dst, func.local_count)?;
+                }
+                Stmt::Unary { dst, op, src } => {
+                    load_operand(asm, X9, src, func.local_count)?;
+                    match op {
+                        UnOp::Neg => {
+                            asm.emit(Inst::AluReg {
+                                width: Width::W64,
+                                op: AluOp::Sub,
+                                rd: X9,
+                                rn: XZR,
+                                rm: X9,
+                                shift: ShiftKind::Lsl,
+                                amount: 0,
+                            });
+                        }
+                        UnOp::BitNot => {
+                            asm.emit_imm64(X10, u64::MAX);
+                            asm.emit(Inst::AluReg {
+                                width: Width::W64,
+                                op: AluOp::Eor,
+                                rd: X9,
+                                rn: X9,
+                                rm: X10,
+                                shift: ShiftKind::Lsl,
+                                amount: 0,
+                            });
+                        }
+                        UnOp::LogicNot => {
+                            asm.emit(Inst::AluReg {
+                                width: Width::W64,
+                                op: AluOp::Subs,
+                                rd: XZR,
+                                rn: X9,
+                                rm: XZR,
+                                shift: ShiftKind::Lsl,
+                                amount: 0,
+                            });
+                            asm.emit_imm64(X11, 1);
+                            asm.emit(Inst::Csel {
+                                width: Width::W64,
+                                rd: X9,
+                                rn: X11,
+                                rm: XZR,
+                                cond: BranchCond::Eq,
+                            });
+                        }
+                    }
+                    store_local(asm, X9, dst, func.local_count)?;
+                }
+                Stmt::CallIndirect { dst, callee, args } => {
+                    load_operand(asm, X11, callee, func.local_count)?;
+                    let mut ai = 0;
+                    while ai < 6 {
+                        if let Some(arg) = args[ai] {
+                            load_operand(asm, ARG_REGS[ai], arg, func.local_count)?;
+                        }
+                        ai += 1;
+                    }
+                    asm.emit(Inst::BranchReg { op: 1, rn: X11 });
+                    store_local(asm, X0, dst, func.local_count)?;
                 }
             }
             si += 1;

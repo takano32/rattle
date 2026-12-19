@@ -17,6 +17,14 @@ pub enum Operand {
     Copy(Local),
 }
 
+/// 64-bit unary operations.
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+pub enum UnOp {
+    Neg,
+    BitNot,
+    LogicNot,
+}
+
 /// 64-bit binary arithmetic / bitwise operations.
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub enum BinOp {
@@ -58,6 +66,16 @@ pub enum Stmt {
     Load64 { dst: Local, addr: Operand },
     /// Store 64-bit word `val` to `[addr]`.
     Store64 { addr: Operand, val: Operand },
+    /// Load unsigned 8-bit byte from `[addr]` (zero-extended to 64 bits).
+    Load8 { dst: Local, addr: Operand },
+    /// Store low 8 bits of `val` to `[addr]`.
+    Store8 { addr: Operand, val: Operand },
+    /// Take the byte address of stack slot `slot` (`SP + offset`) into `dst`.
+    AddrOf { dst: Local, slot: Local },
+    /// Unary 64-bit operation.
+    Unary { dst: Local, op: UnOp, src: Operand },
+    /// Indirect call through function pointer `callee` with up to 6 arguments (`x0`..`x5`).
+    CallIndirect { dst: Local, callee: Operand, args: [Option<Operand>; 6] },
 }
 
 /// Basic block terminator.

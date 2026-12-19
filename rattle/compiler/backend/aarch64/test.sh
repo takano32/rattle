@@ -222,10 +222,94 @@ fn gen_runtime_pie(out_path: &str) {
     std::fs::write(out_path, elf).unwrap();
 }
 
+fn gen_array_loop(out_path: &str) {
+    // sum_array(ptr: Local(0), len: Local(1)) -> sum of u64 elements
+    // Local(2) = i, Local(3) = acc, Local(4) = cond, Local(5) = byte_off, Local(6) = elem_ptr, Local(7) = elem
+    let sum_array = Function {
+        param_count: 2,
+        local_count: 8,
+        blocks: vec![
+            Block {
+                stmts: vec![
+                    Stmt::Assign { dst: Local(2), src: Operand::Const(0) },
+                    Stmt::Assign { dst: Local(3), src: Operand::Const(0) },
+                ],
+                term: Term::Goto(1),
+            },
+            Block {
+                stmts: vec![Stmt::Compare {
+                    dst: Local(4),
+                    op: CmpOp::ULt,
+                    lhs: Operand::Copy(Local(2)),
+                    rhs: Operand::Copy(Local(1)),
+                }],
+                term: Term::Branch { cond: Operand::Copy(Local(4)), if_nonzero: 2, if_zero: 3 },
+            },
+            Block {
+                stmts: vec![
+                    Stmt::Binary { dst: Local(5), op: BinOp::Shl, lhs: Operand::Copy(Local(2)), rhs: Operand::Const(3) },
+                    Stmt::Binary { dst: Local(6), op: BinOp::Add, lhs: Operand::Copy(Local(0)), rhs: Operand::Copy(Local(5)) },
+                    Stmt::Load64 { dst: Local(7), addr: Operand::Copy(Local(6)) },
+                    Stmt::Binary { dst: Local(3), op: BinOp::Add, lhs: Operand::Copy(Local(3)), rhs: Operand::Copy(Local(7)) },
+                    Stmt::Binary { dst: Local(2), op: BinOp::Add, lhs: Operand::Copy(Local(2)), rhs: Operand::Const(1) },
+                ],
+                term: Term::Goto(1),
+            },
+            Block { stmts: vec![], term: Term::Return(Operand::Copy(Local(3))) },
+        ],
+    };
+
+    // main: stack array [10, 20, 5, 7] in Local(0..4), byte slot in Local(4),
+    // exercises AddrOf, Store64/Load64 loop, Store8/Load8, Unary::{Neg, BitNot, LogicNot} -> returns 42
+    let main_fn = Function {
+        param_count: 0,
+        local_count: 14,
+        blocks: vec![
+            Block {
+                stmts: vec![
+                    Stmt::AddrOf { dst: Local(5), slot: Local(0) },
+                    Stmt::Store64 { addr: Operand::Copy(Local(5)), val: Operand::Const(10) },
+                    Stmt::Binary { dst: Local(6), op: BinOp::Add, lhs: Operand::Copy(Local(5)), rhs: Operand::Const(8) },
+                    Stmt::Store64 { addr: Operand::Copy(Local(6)), val: Operand::Const(20) },
+                    Stmt::Binary { dst: Local(6), op: BinOp::Add, lhs: Operand::Copy(Local(5)), rhs: Operand::Const(16) },
+                    Stmt::Store64 { addr: Operand::Copy(Local(6)), val: Operand::Const(5) },
+                    Stmt::Binary { dst: Local(6), op: BinOp::Add, lhs: Operand::Copy(Local(5)), rhs: Operand::Const(24) },
+                    Stmt::Store64 { addr: Operand::Copy(Local(6)), val: Operand::Const(7) },
+                    // sum = sum_array(&arr[0], 4) == 42
+                    Stmt::Call {
+                        dst: Local(7),
+                        callee: 0,
+                        args: [Some(Operand::Copy(Local(5))), Some(Operand::Const(4)), None, None, None, None],
+                    },
+                    // Double-negate: -(-42) == 42
+                    Stmt::Unary { dst: Local(8), op: UnOp::Neg, src: Operand::Copy(Local(7)) },
+                    Stmt::Unary { dst: Local(8), op: UnOp::Neg, src: Operand::Copy(Local(8)) },
+                    // Store low byte into Local(4) and Load8 back -> 42
+                    Stmt::AddrOf { dst: Local(9), slot: Local(4) },
+                    Stmt::Store64 { addr: Operand::Copy(Local(9)), val: Operand::Const(0xFFFF_FFFF_FFFF_FF00) },
+                    Stmt::Store8 { addr: Operand::Copy(Local(9)), val: Operand::Copy(Local(8)) },
+                    Stmt::Load8 { dst: Local(10), addr: Operand::Copy(Local(9)) },
+                    // LogicNot(0) == 1, LogicNot(42) == 0 -> BitNot(BitNot(10)) == 42
+                    Stmt::Unary { dst: Local(11), op: UnOp::LogicNot, src: Operand::Const(0) },
+                    Stmt::Unary { dst: Local(12), op: UnOp::BitNot, src: Operand::Copy(Local(10)) },
+                    Stmt::Unary { dst: Local(12), op: UnOp::BitNot, src: Operand::Copy(Local(12)) },
+                    Stmt::Compare { dst: Local(13), op: CmpOp::Eq, lhs: Operand::Copy(Local(11)), rhs: Operand::Const(1) },
+                ],
+                term: Term::Branch { cond: Operand::Copy(Local(13)), if_nonzero: 1, if_zero: 2 },
+            },
+            Block { stmts: vec![], term: Term::Return(Operand::Copy(Local(12))) },
+            Block { stmts: vec![], term: Term::Return(Operand::Const(99)) },
+        ],
+    };
+    let elf = compile_program_pie(&Program { functions: vec![sum_array, main_fn], main: 1 }).unwrap();
+    std::fs::write(out_path, elf).unwrap();
+}
+
 fn main() {
     let dir = std::env::args().nth(1).unwrap();
     gen_fib10(&format!("{dir}/fib10"));
     gen_alu_ops(&format!("{dir}/alu_ops"));
+    gen_array_loop(&format!("{dir}/array_loop"));
     gen_runtime_pie(&format!("{dir}/runtime_pie"));
 }
 RS
@@ -239,20 +323,23 @@ rustc --edition 2024 -Awarnings -L dependency="$TMP" \
   "$TMP/driver.rs" -o "$TMP/driver"
 
 "$TMP/driver" "$TMP"
-chmod +x "$TMP/fib10" "$TMP/alu_ops" "$TMP/runtime_pie"
+chmod +x "$TMP/fib10" "$TMP/alu_ops" "$TMP/array_loop" "$TMP/runtime_pie"
 
 set +e
 run_a64 "$TMP/fib10"; rc_fib=$?
 run_a64 "$TMP/alu_ops"; rc_alu=$?
+run_a64 "$TMP/array_loop"; rc_arr=$?
 stderr_rt=$(run_a64 "$TMP/runtime_pie" 2>&1 >/dev/null); rc_rt=$?
 set -e
 
 echo "  fib(10)     => exit $rc_fib (expected 55)"
 echo "  alu_ops     => exit $rc_alu (expected 42)"
+echo "  array_loop  => exit $rc_arr (expected 42)"
 echo "  runtime_pie => exit $rc_rt, stderr=\"$stderr_rt\""
 
 test "$rc_fib" -eq 55
 test "$rc_alu" -eq 42
+test "$rc_arr" -eq 42
 test "$rc_rt" -eq 0
 test "$stderr_rt" = "AArch64 PIE OK!"
 echo "ALL AARCH64 BACKEND TESTS PASSED."
