@@ -27,7 +27,7 @@ pub mod symbols;
 use crate::Rope;
 use crate::contents::PADDING;
 use crate::section::{self, PAGE_BYTES, POINTER_ENTRY_BYTES, Section, Sizes};
-pub use format::SYMBOL_BYTES;
+pub use format::{EM_AARCH64, EM_X86_64, R_AARCH64_RELATIVE, R_X86_64_RELATIVE, SYMBOL_BYTES, TargetMachine};
 use format::*;
 use pool::Pool;
 use sections::{SECTION_COUNT, SHSTRTAB_INDEX, SectionTable};
@@ -141,6 +141,31 @@ fn write_header(out: &mut Vec<u8>, entry: u64, section_table: u64)
     put_u16s(out, &[HEADER_BYTES as u16]);
     put_u16s(out, &[SEGMENT_BYTES as u16, SEGMENT_COUNT]);
     put_u16s(out, &[SECTION_BYTES as u16, SECTION_COUNT, SHSTRTAB_INDEX]);
+}
+
+pub(crate) fn write_header_for(
+    out: &mut Vec<u8>,
+    machine: format::TargetMachine,
+    entry: u64,
+    section_table: u64,
+) {
+    out.extend_from_slice(&IDENTIFICATION);
+    put_u16s(out, &[ET_DYN, machine.e_machine()]);
+    put_u32s(out, &[EV_CURRENT]);
+    put_u64s(out, &[entry, SEGMENTS_OFFSET, section_table]);
+    put_u32s(out, &[0]); // No flags.
+    put_u16s(out, &[HEADER_BYTES as u16]);
+    put_u16s(out, &[SEGMENT_BYTES as u16, SEGMENT_COUNT]);
+    put_u16s(out, &[SECTION_BYTES as u16, SECTION_COUNT, SHSTRTAB_INDEX]);
+}
+
+pub(crate) fn relocation_for(
+    out: &mut Vec<u8>,
+    machine: format::TargetMachine,
+    place: u64,
+    target: u64,
+) {
+    put_u64s(out, &[place, machine.relative_reloc(), target]);
 }
 
 fn segments(sizes: &Sizes) -> [Segment; SEGMENT_COUNT as usize]

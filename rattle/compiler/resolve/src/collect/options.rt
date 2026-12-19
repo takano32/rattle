@@ -170,7 +170,7 @@ pub enum BuildTarget {
 }
 
 impl BuildTarget {
-    fn named(name: &str) -> Option<BuildTarget> {
+    pub fn named(name: &str) -> Option<BuildTarget> {
         match name {
             "x86_64-linux" => Some(BuildTarget::X64Linux),
             "aarch64-linux" => Some(BuildTarget::AArch64Linux),

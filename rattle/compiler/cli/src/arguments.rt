@@ -5,6 +5,7 @@
 
 use driver::Tests;
 use limits::{CompilationConfig, EffortConfig};
+use resolve::BuildTarget;
 use runtime::RuntimeConfig;
 
 pub const USAGE: &str = "\
@@ -86,6 +87,7 @@ options:
                             (default: 100 KiB)
   --threads COUNT           how many threads to use (default: 1, or for build, up to one per processor)
   --seed NUMBER             what decides the interpret step's choices, such as its schedule (default: 0)
+  --target TARGET           target platform (`x86_64-linux` or `aarch64-linux`, default: `x86_64-linux`)
 
 options of build, object and verdict, which by default make a dev build. That specializes generic
 code, inlines small functions and allocates registers, and compiles quickly:
@@ -232,6 +234,7 @@ pub struct Arguments<'a> {
     pub if_io_tests: Vec<&'a str>,
     pub threads: Option<usize>,
     pub seed: Option<u64>,
+    pub target: BuildTarget,
 }
 
 impl<'a> Arguments<'a> {
@@ -288,6 +291,7 @@ impl<'a> Arguments<'a> {
             if_io_tests: Vec::new(),
             threads: None,
             seed: None,
+            target: BuildTarget::X64Linux,
         };
 
         let mut allows_unproved = false;
@@ -617,6 +621,7 @@ impl<'a> Arguments<'a> {
             "--foreign-stack" => self.foreign_stack = parse_size(value)?,
             "--threads" => self.threads = Some(parse_count(value)?),
             "--seed" => self.seed = Some(parse_amount(value)?),
+            "--target" => self.target = parse_target(value)?,
             _ => set_effort(&mut self.effort, option, value)?,
         }
         Ok(())
@@ -837,4 +842,10 @@ fn parse_size(word: &str) -> Result<u64, String> {
         Ok(size) => Ok(size),
         Err(_) => Err(format!("error: `{word}` isn't a number of bytes")),
     }
+}
+
+fn parse_target(value: &str) -> Result<BuildTarget, String> {
+    BuildTarget::named(value).ok_or_else(|| {
+        format!("error: unknown target `{value}` (expected `x86_64-linux` or `aarch64-linux`)")
+    })
 }

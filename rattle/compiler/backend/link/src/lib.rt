@@ -34,6 +34,7 @@ mod stubs;
 
 use base::Name;
 use layout::Layout;
+pub use elf::{EM_AARCH64, EM_X86_64, R_AARCH64_RELATIVE, R_X86_64_RELATIVE, TargetMachine};
 pub use locals::thread_locals;
 pub use object::Rope;
 use object::{Object, Runtime, Symbol};

@@ -95,6 +95,31 @@ pub const DF_1_PIE: u64 = 0x800_0000;
 
 pub const R_X86_64_RELATIVE: u64 = 8;
 
+pub const R_AARCH64_RELATIVE: u64 = 1027;
+
+/// ELF target machine selection for static PIE header and relative relocation emission.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum TargetMachine {
+    X86_64,
+    AArch64,
+}
+
+impl TargetMachine {
+    pub fn e_machine(self) -> u16 {
+        match self {
+            TargetMachine::X86_64 => EM_X86_64,
+            TargetMachine::AArch64 => EM_AARCH64,
+        }
+    }
+
+    pub fn relative_reloc(self) -> u64 {
+        match self {
+            TargetMachine::X86_64 => R_X86_64_RELATIVE,
+            TargetMachine::AArch64 => R_AARCH64_RELATIVE,
+        }
+    }
+}
+
 pub const NT_GNU_BUILD_ID: u32 = 3;
 
 pub const STB_GLOBAL: u8 = 1;

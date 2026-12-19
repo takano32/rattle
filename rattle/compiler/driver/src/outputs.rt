@@ -40,8 +40,26 @@ use std::sync::Arc;
 
 pub type Errors = Vec<Diagnostic>;
 
-/// The only one that has a backend.
+/// Default target when none is explicitly selected.
 const TARGET: BuildTarget = BuildTarget::X64Linux;
+
+/// Targets recognized by the compiler driver (including experimental AArch64 backend).
+pub fn is_supported_target(target: BuildTarget) -> bool {
+    matches!(target, BuildTarget::X64Linux | BuildTarget::AArch64Linux)
+}
+
+/// Checks whether `session`'s crate allows `target` and the driver supports it.
+pub fn check_target_supported(session: &Session, target: BuildTarget) -> Result<(), Errors> {
+    if !is_supported_target(target) || !session.passes.scope.definitions.targets().contains(&target) {
+        let root = ItemId::root(session.name.as_str());
+        return Err(vec![Diagnostic::new(
+            root,
+            Span::new(0, 0),
+            Error::UnsupportedTarget(target),
+        )]);
+    }
+    Ok(())
+}
 
 impl Session {
     /// What dependents are checked against. Of the bodies, it reads a `const fn`'s, and those that decide a
