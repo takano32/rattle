@@ -116,7 +116,7 @@ fn gen_fib10(out_path: &str) {
             term: Term::Return(Operand::Copy(Local(0))),
         }],
     };
-    let elf = compile_program_pie(&Program { functions: vec![fib, main_fn], main: 1 }).unwrap();
+    let elf = compile_program_pie(&Program { functions: vec![fib, main_fn], main: 1, data: vec![] }).unwrap();
     std::fs::write(out_path, elf).unwrap();
 }
 
@@ -142,7 +142,7 @@ fn gen_alu_ops(out_path: &str) {
             Block { stmts: vec![], term: Term::Return(Operand::Const(1)) },
         ],
     };
-    let elf = compile_program_pie(&Program { functions: vec![main_fn], main: 0 }).unwrap();
+    let elf = compile_program_pie(&Program { functions: vec![main_fn], main: 0, data: vec![] }).unwrap();
     std::fs::write(out_path, elf).unwrap();
 }
 
@@ -301,7 +301,60 @@ fn gen_array_loop(out_path: &str) {
             Block { stmts: vec![], term: Term::Return(Operand::Const(99)) },
         ],
     };
-    let elf = compile_program_pie(&Program { functions: vec![sum_array, main_fn], main: 1 }).unwrap();
+    let elf = compile_program_pie(&Program { functions: vec![sum_array, main_fn], main: 1, data: vec![] }).unwrap();
+    std::fs::write(out_path, elf).unwrap();
+}
+
+fn gen_globals_and_fnptr(out_path: &str) {
+    // helper add_two(a, b) -> a + b
+    let add_two = Function {
+        param_count: 2,
+        local_count: 3,
+        blocks: vec![Block {
+            stmts: vec![Stmt::Binary {
+                dst: Local(2),
+                op: BinOp::Add,
+                lhs: Operand::Copy(Local(0)),
+                rhs: Operand::Copy(Local(1)),
+            }],
+            term: Term::Return(Operand::Copy(Local(2))),
+        }],
+    };
+    // Static .data: [0..8] = 12u64, [8] = 10u8, [9] = 20u8
+    // main reads global 12, adds bytes 10 + 20 via indirect call to add_two(12, 30) = 42,
+    // stores 42 back to global, reloads and returns 42.
+    let main_fn = Function {
+        param_count: 0,
+        local_count: 9,
+        blocks: vec![Block {
+            stmts: vec![
+                Stmt::DataAddr { dst: Local(0), offset: 0 },
+                Stmt::Load64 { dst: Local(1), addr: Operand::Copy(Local(0)) },
+                Stmt::DataAddr { dst: Local(2), offset: 8 },
+                Stmt::Load8 { dst: Local(3), addr: Operand::Copy(Local(2)) },
+                Stmt::DataAddr { dst: Local(4), offset: 9 },
+                Stmt::Load8 { dst: Local(5), addr: Operand::Copy(Local(4)) },
+                Stmt::FuncAddr { dst: Local(6), callee: 0 },
+                Stmt::CallIndirect {
+                    dst: Local(7),
+                    callee: Operand::Copy(Local(6)),
+                    args: [Some(Operand::Copy(Local(3))), Some(Operand::Copy(Local(5))), None, None, None, None],
+                },
+                Stmt::CallIndirect {
+                    dst: Local(8),
+                    callee: Operand::Copy(Local(6)),
+                    args: [Some(Operand::Copy(Local(1))), Some(Operand::Copy(Local(7))), None, None, None, None],
+                },
+                Stmt::Store64 { addr: Operand::Copy(Local(0)), val: Operand::Copy(Local(8)) },
+                Stmt::Load64 { dst: Local(8), addr: Operand::Copy(Local(0)) },
+            ],
+            term: Term::Return(Operand::Copy(Local(8))),
+        }],
+    };
+    let mut data = 12u64.to_le_bytes().to_vec();
+    data.push(10);
+    data.push(20);
+    let elf = compile_program_pie(&Program { functions: vec![add_two, main_fn], main: 1, data }).unwrap();
     std::fs::write(out_path, elf).unwrap();
 }
 
@@ -310,6 +363,7 @@ fn main() {
     gen_fib10(&format!("{dir}/fib10"));
     gen_alu_ops(&format!("{dir}/alu_ops"));
     gen_array_loop(&format!("{dir}/array_loop"));
+    gen_globals_and_fnptr(&format!("{dir}/globals_fnptr"));
     gen_runtime_pie(&format!("{dir}/runtime_pie"));
 }
 RS
@@ -323,23 +377,26 @@ rustc --edition 2024 -Awarnings -L dependency="$TMP" \
   "$TMP/driver.rs" -o "$TMP/driver"
 
 "$TMP/driver" "$TMP"
-chmod +x "$TMP/fib10" "$TMP/alu_ops" "$TMP/array_loop" "$TMP/runtime_pie"
+chmod +x "$TMP/fib10" "$TMP/alu_ops" "$TMP/array_loop" "$TMP/globals_fnptr" "$TMP/runtime_pie"
 
 set +e
 run_a64 "$TMP/fib10"; rc_fib=$?
 run_a64 "$TMP/alu_ops"; rc_alu=$?
 run_a64 "$TMP/array_loop"; rc_arr=$?
+run_a64 "$TMP/globals_fnptr"; rc_gfn=$?
 stderr_rt=$(run_a64 "$TMP/runtime_pie" 2>&1 >/dev/null); rc_rt=$?
 set -e
 
-echo "  fib(10)     => exit $rc_fib (expected 55)"
-echo "  alu_ops     => exit $rc_alu (expected 42)"
-echo "  array_loop  => exit $rc_arr (expected 42)"
-echo "  runtime_pie => exit $rc_rt, stderr=\"$stderr_rt\""
+echo "  fib(10)       => exit $rc_fib (expected 55)"
+echo "  alu_ops       => exit $rc_alu (expected 42)"
+echo "  array_loop    => exit $rc_arr (expected 42)"
+echo "  globals_fnptr => exit $rc_gfn (expected 42)"
+echo "  runtime_pie   => exit $rc_rt, stderr=\"$stderr_rt\""
 
 test "$rc_fib" -eq 55
 test "$rc_alu" -eq 42
 test "$rc_arr" -eq 42
+test "$rc_gfn" -eq 42
 test "$rc_rt" -eq 0
 test "$stderr_rt" = "AArch64 PIE OK!"
 echo "ALL AARCH64 BACKEND TESTS PASSED."

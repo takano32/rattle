@@ -76,6 +76,10 @@ pub enum Stmt {
     Unary { dst: Local, op: UnOp, src: Operand },
     /// Indirect call through function pointer `callee` with up to 6 arguments (`x0`..`x5`).
     CallIndirect { dst: Local, callee: Operand, args: [Option<Operand>; 6] },
+    /// PC-relative PIE address (`ADRP` + `ADD`) of `Program::data[offset]`.
+    DataAddr { dst: Local, offset: u64 },
+    /// PC-relative PIE address (`ADRP` + `ADD`) of `Program::functions[callee]`.
+    FuncAddr { dst: Local, callee: usize },
 }
 
 /// Basic block terminator.
@@ -109,4 +113,5 @@ pub struct Function {
 pub struct Program {
     pub functions: Vec<Function>,
     pub main: usize,
+    pub data: Vec<u8>,
 }

@@ -5,7 +5,7 @@
 
 use crate::ir::{BinOp, CmpOp, Function, Local, Operand, Program, Stmt, Term, UnOp};
 use aarch64_assembler::{Assembler, FixupError, Label};
-use aarch64_elf::build_pie;
+use aarch64_elf::{AArch64Reloc, PAGE_BYTES, RelocError, apply_reloc, build_pie};
 use aarch64_encode::{
     AluOp, BranchCond, Inst, Reg, ShiftKind, Width, FP, LR, SP, X0, X1, X2, X3, X4, X5, X9, X10,
     X11, XZR,
@@ -22,7 +22,18 @@ pub enum CodegenError {
     InvalidBlock,
     InvalidCallee,
     FrameTooLarge,
+    InvalidDataOffset,
     Fixup(FixupError),
+    Reloc(RelocError),
+}
+
+enum PendingReloc {
+    Data { adrp_off: usize, add_off: usize, data_offset: u64 },
+    Func { adrp_off: usize, add_off: usize, callee: usize },
+}
+
+fn align_up(v: u64, align: u64) -> u64 {
+    (v + align - 1) & !(align - 1)
 }
 
 /// Byte offset from `SP` (above the saved `[FP, LR]` pair at `[SP, #0..#16]`) for local `idx`.
@@ -103,6 +114,8 @@ fn emit_function(
     asm: &mut Assembler,
     func: &Function,
     fn_labels: &[Label],
+    data_len: u64,
+    relocs: &mut Vec<PendingReloc>,
 ) -> Result<(), CodegenError> {
     if func.param_count > 6 || func.param_count > func.local_count {
         return Err(CodegenError::TooManyParams);
@@ -350,6 +363,44 @@ fn emit_function(
                     asm.emit(Inst::BranchReg { op: 1, rn: X11 });
                     store_local(asm, X0, dst, func.local_count)?;
                 }
+                Stmt::DataAddr { dst, offset } => {
+                    if offset > data_len {
+                        return Err(CodegenError::InvalidDataOffset);
+                    }
+                    let adrp_off = asm.position();
+                    asm.emit(Inst::Adr { page: true, rd: X9, imm21: 0 });
+                    let add_off = asm.position();
+                    asm.emit(Inst::AddSubImm {
+                        width: Width::W64,
+                        sub: false,
+                        set_flags: false,
+                        rd: X9,
+                        rn: X9,
+                        imm12: 0,
+                        shift12: false,
+                    });
+                    relocs.push(PendingReloc::Data { adrp_off, add_off, data_offset: offset });
+                    store_local(asm, X9, dst, func.local_count)?;
+                }
+                Stmt::FuncAddr { dst, callee } => {
+                    if callee >= fn_labels.len() {
+                        return Err(CodegenError::InvalidCallee);
+                    }
+                    let adrp_off = asm.position();
+                    asm.emit(Inst::Adr { page: true, rd: X9, imm21: 0 });
+                    let add_off = asm.position();
+                    asm.emit(Inst::AddSubImm {
+                        width: Width::W64,
+                        sub: false,
+                        set_flags: false,
+                        rd: X9,
+                        rn: X9,
+                        imm12: 0,
+                        shift12: false,
+                    });
+                    relocs.push(PendingReloc::Func { adrp_off, add_off, callee });
+                    store_local(asm, X9, dst, func.local_count)?;
+                }
             }
             si += 1;
         }
@@ -409,19 +460,54 @@ pub fn compile_program_pie(program: &Program) -> Result<Vec<u8>, CodegenError> {
     // Entry point `_start` at offset 0 of `.text`
     emit_start(&mut asm, fn_labels[program.main]);
 
-    // Emit each function body
+    // Emit each function body and record offsets + PC-relative ADRP/ADD relocations.
+    let mut fn_offsets = Vec::with_capacity(program.functions.len());
+    let mut relocs = Vec::new();
+    let data_len = program.data.len() as u64;
     let mut i = 0;
     while i < program.functions.len() {
         if let Some(u) = fn_unbounds[i].take() {
             asm.bind(u);
         }
-        emit_function(&mut asm, &program.functions[i], &fn_labels)?;
+        fn_offsets.push(asm.position() as u64);
+        emit_function(&mut asm, &program.functions[i], &fn_labels, data_len, &mut relocs)?;
         i += 1;
     }
 
-    let text = match asm.finish() {
+    let mut text = match asm.finish() {
         Ok(bytes) => bytes,
         Err(e) => return Err(CodegenError::Fixup(e)),
     };
-    Ok(build_pie(&text, 0, &[], 0))
+    let data_vaddr = align_up(PAGE_BYTES + text.len() as u64, PAGE_BYTES);
+    let mut ri = 0;
+    while ri < relocs.len() {
+        let (adrp_off, add_off, target_vaddr) = match relocs[ri] {
+            PendingReloc::Data { adrp_off, add_off, data_offset } => {
+                (adrp_off, add_off, data_vaddr + data_offset)
+            }
+            PendingReloc::Func { adrp_off, add_off, callee } => {
+                (adrp_off, add_off, PAGE_BYTES + fn_offsets[callee])
+            }
+        };
+        if let Err(e) = apply_reloc(
+            &mut text,
+            adrp_off,
+            PAGE_BYTES + adrp_off as u64,
+            target_vaddr,
+            AArch64Reloc::AdrpPage21,
+        ) {
+            return Err(CodegenError::Reloc(e));
+        }
+        if let Err(e) = apply_reloc(
+            &mut text,
+            add_off,
+            PAGE_BYTES + add_off as u64,
+            target_vaddr,
+            AArch64Reloc::AddLo12,
+        ) {
+            return Err(CodegenError::Reloc(e));
+        }
+        ri += 1;
+    }
+    Ok(build_pie(&text, 0, &program.data, 0))
 }
