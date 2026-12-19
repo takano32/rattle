@@ -167,4 +167,8 @@ pub enum Inst {
     Fcvtzu { double: bool, rd: Reg, rn: Vreg },
     /// `FNEG` (`abs == false`) or `FABS` (`abs == true`) on `f64` or `f32`.
     FloatUnary { double: bool, abs: bool, rd: Vreg, rn: Vreg },
+    /// `MSUB Rd, Rn, Rm, Ra` (`Ra - Rn * Rm`).
+    Msub { width: Width, rd: Reg, rn: Reg, rm: Reg, ra: Reg },
+    /// `FSQRT Dd/Sd, Dn/Sn` (IEEE-754 square root).
+    Fsqrt { double: bool, rd: Vreg, rn: Vreg },
 }

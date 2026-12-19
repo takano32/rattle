@@ -183,20 +183,33 @@ fn emit_function(
                 Stmt::Binary { dst, op, lhs, rhs } => {
                     load_operand(asm, X9, lhs, func.local_count)?;
                     load_operand(asm, X10, rhs, func.local_count)?;
-                    let inst = match op {
-                        BinOp::Add => Inst::AluReg { width: Width::W64, op: AluOp::Add, rd: X9, rn: X9, rm: X10, shift: ShiftKind::Lsl, amount: 0 },
-                        BinOp::Sub => Inst::AluReg { width: Width::W64, op: AluOp::Sub, rd: X9, rn: X9, rm: X10, shift: ShiftKind::Lsl, amount: 0 },
-                        BinOp::And => Inst::AluReg { width: Width::W64, op: AluOp::And, rd: X9, rn: X9, rm: X10, shift: ShiftKind::Lsl, amount: 0 },
-                        BinOp::Or => Inst::AluReg { width: Width::W64, op: AluOp::Orr, rd: X9, rn: X9, rm: X10, shift: ShiftKind::Lsl, amount: 0 },
-                        BinOp::Xor => Inst::AluReg { width: Width::W64, op: AluOp::Eor, rd: X9, rn: X9, rm: X10, shift: ShiftKind::Lsl, amount: 0 },
-                        BinOp::Mul => Inst::Madd { width: Width::W64, rd: X9, rn: X9, rm: X10, ra: XZR },
-                        BinOp::UDiv => Inst::Div { width: Width::W64, signed: false, rd: X9, rn: X9, rm: X10 },
-                        BinOp::SDiv => Inst::Div { width: Width::W64, signed: true, rd: X9, rn: X9, rm: X10 },
-                        BinOp::Shl => Inst::ShiftVar { width: Width::W64, kind: ShiftKind::Lsl, rd: X9, rn: X9, rm: X10 },
-                        BinOp::LShr => Inst::ShiftVar { width: Width::W64, kind: ShiftKind::Lsr, rd: X9, rn: X9, rm: X10 },
-                        BinOp::AShr => Inst::ShiftVar { width: Width::W64, kind: ShiftKind::Asr, rd: X9, rn: X9, rm: X10 },
-                    };
-                    asm.emit(inst);
+                    match op {
+                        BinOp::URem => {
+                            asm.emit(Inst::Div { width: Width::W64, signed: false, rd: X11, rn: X9, rm: X10 });
+                            asm.emit(Inst::Msub { width: Width::W64, rd: X9, rn: X11, rm: X10, ra: X9 });
+                        }
+                        BinOp::SRem => {
+                            asm.emit(Inst::Div { width: Width::W64, signed: true, rd: X11, rn: X9, rm: X10 });
+                            asm.emit(Inst::Msub { width: Width::W64, rd: X9, rn: X11, rm: X10, ra: X9 });
+                        }
+                        _ => {
+                            let inst = match op {
+                                BinOp::Add => Inst::AluReg { width: Width::W64, op: AluOp::Add, rd: X9, rn: X9, rm: X10, shift: ShiftKind::Lsl, amount: 0 },
+                                BinOp::Sub => Inst::AluReg { width: Width::W64, op: AluOp::Sub, rd: X9, rn: X9, rm: X10, shift: ShiftKind::Lsl, amount: 0 },
+                                BinOp::And => Inst::AluReg { width: Width::W64, op: AluOp::And, rd: X9, rn: X9, rm: X10, shift: ShiftKind::Lsl, amount: 0 },
+                                BinOp::Or => Inst::AluReg { width: Width::W64, op: AluOp::Orr, rd: X9, rn: X9, rm: X10, shift: ShiftKind::Lsl, amount: 0 },
+                                BinOp::Xor => Inst::AluReg { width: Width::W64, op: AluOp::Eor, rd: X9, rn: X9, rm: X10, shift: ShiftKind::Lsl, amount: 0 },
+                                BinOp::Mul => Inst::Madd { width: Width::W64, rd: X9, rn: X9, rm: X10, ra: XZR },
+                                BinOp::UDiv => Inst::Div { width: Width::W64, signed: false, rd: X9, rn: X9, rm: X10 },
+                                BinOp::SDiv => Inst::Div { width: Width::W64, signed: true, rd: X9, rn: X9, rm: X10 },
+                                BinOp::Shl => Inst::ShiftVar { width: Width::W64, kind: ShiftKind::Lsl, rd: X9, rn: X9, rm: X10 },
+                                BinOp::LShr => Inst::ShiftVar { width: Width::W64, kind: ShiftKind::Lsr, rd: X9, rn: X9, rm: X10 },
+                                BinOp::AShr => Inst::ShiftVar { width: Width::W64, kind: ShiftKind::Asr, rd: X9, rn: X9, rm: X10 },
+                                BinOp::URem | BinOp::SRem => unreachable!(),
+                            };
+                            asm.emit(inst);
+                        }
+                    }
                     store_local(asm, X9, dst, func.local_count)?;
                 }
                 Stmt::Compare { dst, op, lhs, rhs } => {
@@ -696,6 +709,46 @@ fn emit_function(
                     asm.emit(Inst::FmovToD { rd: Vreg { n: 0 }, rn: X9 });
                     asm.emit(Inst::FloatUnary { double: true, abs: true, rd: Vreg { n: 0 }, rn: Vreg { n: 0 } });
                     asm.emit(Inst::FmovFromD { rd: X9, rn: Vreg { n: 0 } });
+                    store_local(asm, X9, dst, func.local_count)?;
+                }
+                Stmt::FloatSqrt64 { dst, src } => {
+                    load_operand(asm, X9, src, func.local_count)?;
+                    asm.emit(Inst::FmovToD { rd: Vreg { n: 0 }, rn: X9 });
+                    asm.emit(Inst::Fsqrt { double: true, rd: Vreg { n: 0 }, rn: Vreg { n: 0 } });
+                    asm.emit(Inst::FmovFromD { rd: X9, rn: Vreg { n: 0 } });
+                    store_local(asm, X9, dst, func.local_count)?;
+                }
+                Stmt::UintToFloat32 { dst, src } => {
+                    load_operand(asm, X9, src, func.local_count)?;
+                    asm.emit(Inst::Ucvtf { double: false, rd: Vreg { n: 0 }, rn: X9 });
+                    asm.emit(Inst::FmovFromS { rd: X9, rn: Vreg { n: 0 } });
+                    store_local(asm, X9, dst, func.local_count)?;
+                }
+                Stmt::FloatToUint32 { dst, src } => {
+                    load_operand(asm, X9, src, func.local_count)?;
+                    asm.emit(Inst::FmovToS { rd: Vreg { n: 0 }, rn: X9 });
+                    asm.emit(Inst::Fcvtzu { double: false, rd: X9, rn: Vreg { n: 0 } });
+                    store_local(asm, X9, dst, func.local_count)?;
+                }
+                Stmt::FloatNeg32 { dst, src } => {
+                    load_operand(asm, X9, src, func.local_count)?;
+                    asm.emit(Inst::FmovToS { rd: Vreg { n: 0 }, rn: X9 });
+                    asm.emit(Inst::FloatUnary { double: false, abs: false, rd: Vreg { n: 0 }, rn: Vreg { n: 0 } });
+                    asm.emit(Inst::FmovFromS { rd: X9, rn: Vreg { n: 0 } });
+                    store_local(asm, X9, dst, func.local_count)?;
+                }
+                Stmt::FloatAbs32 { dst, src } => {
+                    load_operand(asm, X9, src, func.local_count)?;
+                    asm.emit(Inst::FmovToS { rd: Vreg { n: 0 }, rn: X9 });
+                    asm.emit(Inst::FloatUnary { double: false, abs: true, rd: Vreg { n: 0 }, rn: Vreg { n: 0 } });
+                    asm.emit(Inst::FmovFromS { rd: X9, rn: Vreg { n: 0 } });
+                    store_local(asm, X9, dst, func.local_count)?;
+                }
+                Stmt::FloatSqrt32 { dst, src } => {
+                    load_operand(asm, X9, src, func.local_count)?;
+                    asm.emit(Inst::FmovToS { rd: Vreg { n: 0 }, rn: X9 });
+                    asm.emit(Inst::Fsqrt { double: false, rd: Vreg { n: 0 }, rn: Vreg { n: 0 } });
+                    asm.emit(Inst::FmovFromS { rd: X9, rn: Vreg { n: 0 } });
                     store_local(asm, X9, dst, func.local_count)?;
                 }
             }

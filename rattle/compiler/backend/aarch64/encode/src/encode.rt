@@ -264,6 +264,13 @@ pub fn encode_word(inst: Inst) -> u32 {
             };
             base | (v(rn) << 5) | v(rd)
         }
+        Inst::Msub { width, rd, rn, rm, ra } => {
+            sf(width) | 0x1B00_8000 | (r(rm) << 16) | (r(ra) << 10) | (r(rn) << 5) | r(rd)
+        }
+        Inst::Fsqrt { double, rd, rn } => {
+            let base: u32 = if double { 0x1E61_C000 } else { 0x1E21_C000 };
+            base | (v(rn) << 5) | v(rd)
+        }
     }
 }
 

@@ -53,6 +53,8 @@ pub enum BinOp {
     Mul,
     UDiv,
     SDiv,
+    URem,
+    SRem,
     And,
     Or,
     Xor,
@@ -162,6 +164,18 @@ pub enum Stmt {
     FloatNeg64 { dst: Local, src: Operand },
     /// IEEE-754 `f64` absolute value (`FABS D`).
     FloatAbs64 { dst: Local, src: Operand },
+    /// IEEE-754 `f64` square root (`FSQRT D`).
+    FloatSqrt64 { dst: Local, src: Operand },
+    /// Unsigned 64-bit integer to `f32` bits (`UCVTF S, X`).
+    UintToFloat32 { dst: Local, src: Operand },
+    /// `f32` bits to unsigned 64-bit integer (`FCVTZU X, S`).
+    FloatToUint32 { dst: Local, src: Operand },
+    /// IEEE-754 `f32` negate (`FNEG S`).
+    FloatNeg32 { dst: Local, src: Operand },
+    /// IEEE-754 `f32` absolute value (`FABS S`).
+    FloatAbs32 { dst: Local, src: Operand },
+    /// IEEE-754 `f32` square root (`FSQRT S`).
+    FloatSqrt32 { dst: Local, src: Operand },
 }
 
 /// Basic block terminator.

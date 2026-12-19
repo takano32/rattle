@@ -588,6 +588,38 @@ fn gen_switch_fmath(out_path: &str) {
     std::fs::write(out_path, elf).unwrap();
 }
 
+fn gen_rem_fsqrt(out_path: &str) {
+    // r_u = 100u64 % 7u64 (= 2)
+    // r_s = (-25i64) % 7i64 (= -4)
+    // d = sqrt(144.0_f64) -> i64 (= 12)
+    // f = u64(49) -> f32 -> fneg -> fabs -> fsqrt (= 7.0_f32) -> u64 (= 7)
+    // sum = 2 + (-4) + 12 + 7 + 25 = 42
+    let main_fn = Function {
+        param_count: 0,
+        local_count: 10,
+        blocks: vec![Block {
+            stmts: vec![
+                Stmt::Binary { dst: Local(0), op: BinOp::URem, lhs: Operand::Const(100), rhs: Operand::Const(7) },
+                Stmt::Binary { dst: Local(1), op: BinOp::SRem, lhs: Operand::Const((-25i64) as u64), rhs: Operand::Const(7) },
+                Stmt::FloatSqrt64 { dst: Local(2), src: Operand::Const(144.0_f64.to_bits()) },
+                Stmt::FloatToInt64 { dst: Local(3), src: Operand::Copy(Local(2)) },
+                Stmt::UintToFloat32 { dst: Local(4), src: Operand::Const(49) },
+                Stmt::FloatNeg32 { dst: Local(4), src: Operand::Copy(Local(4)) },
+                Stmt::FloatAbs32 { dst: Local(4), src: Operand::Copy(Local(4)) },
+                Stmt::FloatSqrt32 { dst: Local(4), src: Operand::Copy(Local(4)) },
+                Stmt::FloatToUint32 { dst: Local(5), src: Operand::Copy(Local(4)) },
+                Stmt::Binary { dst: Local(6), op: BinOp::Add, lhs: Operand::Copy(Local(0)), rhs: Operand::Copy(Local(1)) },
+                Stmt::Binary { dst: Local(7), op: BinOp::Add, lhs: Operand::Copy(Local(6)), rhs: Operand::Copy(Local(3)) },
+                Stmt::Binary { dst: Local(8), op: BinOp::Add, lhs: Operand::Copy(Local(7)), rhs: Operand::Copy(Local(5)) },
+                Stmt::Binary { dst: Local(9), op: BinOp::Add, lhs: Operand::Copy(Local(8)), rhs: Operand::Const(25) },
+            ],
+            term: Term::Return(Operand::Copy(Local(9))),
+        }],
+    };
+    let elf = compile_program_pie(&Program { functions: vec![main_fn], main: 0, data: Vec::new() }).unwrap();
+    std::fs::write(out_path, elf).unwrap();
+}
+
 fn main() {
     let dir = std::env::args().nth(1).unwrap();
     gen_fib10(&format!("{dir}/fib10"));
@@ -599,6 +631,7 @@ fn main() {
     gen_float_conv_cmp(&format!("{dir}/float_conv_cmp"));
     gen_signed_and_f32(&format!("{dir}/signed_f32"));
     gen_switch_fmath(&format!("{dir}/switch_fmath"));
+    gen_rem_fsqrt(&format!("{dir}/rem_fsqrt"));
     gen_runtime_pie(&format!("{dir}/runtime_pie"));
 }
 RS
@@ -612,7 +645,7 @@ rustc --edition 2024 -Awarnings -L dependency="$TMP" \
   "$TMP/driver.rs" -o "$TMP/driver"
 
 "$TMP/driver" "$TMP"
-chmod +x "$TMP/fib10" "$TMP/alu_ops" "$TMP/array_loop" "$TMP/globals_fnptr" "$TMP/atomics_llsc" "$TMP/atomics32_f64" "$TMP/float_conv_cmp" "$TMP/signed_f32" "$TMP/switch_fmath" "$TMP/runtime_pie"
+chmod +x "$TMP/fib10" "$TMP/alu_ops" "$TMP/array_loop" "$TMP/globals_fnptr" "$TMP/atomics_llsc" "$TMP/atomics32_f64" "$TMP/float_conv_cmp" "$TMP/signed_f32" "$TMP/switch_fmath" "$TMP/rem_fsqrt" "$TMP/runtime_pie"
 
 set +e
 run_a64 "$TMP/fib10"; rc_fib=$?
@@ -624,6 +657,7 @@ run_a64 "$TMP/atomics32_f64"; rc_a32f=$?
 run_a64 "$TMP/float_conv_cmp"; rc_fcmp=$?
 run_a64 "$TMP/signed_f32"; rc_sf32=$?
 run_a64 "$TMP/switch_fmath"; rc_sw=$?
+run_a64 "$TMP/rem_fsqrt"; rc_rem=$?
 stderr_rt=$(run_a64 "$TMP/runtime_pie" 2>&1 >/dev/null); rc_rt=$?
 set -e
 
@@ -636,6 +670,7 @@ echo "  atomics32_f64  => exit $rc_a32f (expected 42)"
 echo "  float_conv_cmp => exit $rc_fcmp (expected 42)"
 echo "  signed_f32     => exit $rc_sf32 (expected 42)"
 echo "  switch_fmath   => exit $rc_sw (expected 42)"
+echo "  rem_fsqrt      => exit $rc_rem (expected 42)"
 echo "  runtime_pie    => exit $rc_rt, stderr=\"$stderr_rt\""
 
 test "$rc_fib" -eq 55
@@ -647,6 +682,7 @@ test "$rc_a32f" -eq 42
 test "$rc_fcmp" -eq 42
 test "$rc_sf32" -eq 42
 test "$rc_sw" -eq 42
+test "$rc_rem" -eq 42
 test "$rc_rt" -eq 0
 test "$stderr_rt" = "AArch64 PIE OK!"
 echo "ALL AARCH64 BACKEND TESTS PASSED."
