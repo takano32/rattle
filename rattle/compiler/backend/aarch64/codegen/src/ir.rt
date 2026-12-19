@@ -154,15 +154,25 @@ pub enum Stmt {
     Float32To64 { dst: Local, src: Operand },
     /// Narrow `f64` bits to `f32` bits (`FCVT S, D`).
     Float64To32 { dst: Local, src: Operand },
+    /// Unsigned 64-bit integer to `f64` bits (`UCVTF D, X`).
+    UintToFloat64 { dst: Local, src: Operand },
+    /// `f64` bits to unsigned 64-bit integer (`FCVTZU X, D`).
+    FloatToUint64 { dst: Local, src: Operand },
+    /// IEEE-754 `f64` negate (`FNEG D`).
+    FloatNeg64 { dst: Local, src: Operand },
+    /// IEEE-754 `f64` absolute value (`FABS D`).
+    FloatAbs64 { dst: Local, src: Operand },
 }
 
 /// Basic block terminator.
-#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+#[derive(Clone, PartialEq, Eq, Debug)]
 pub enum Term {
     /// Unconditional jump to block index.
     Goto(usize),
     /// Branch to `if_nonzero` when `cond != 0`, else `if_zero`.
     Branch { cond: Operand, if_nonzero: usize, if_zero: usize },
+    /// Multi-way switch on `scrutinee`, branching to the first matching `(value, block)` or `otherwise`.
+    Switch { scrutinee: Operand, targets: Vec<(u64, usize)>, otherwise: usize },
     /// Return `value` in `x0`.
     Return(Operand),
 }

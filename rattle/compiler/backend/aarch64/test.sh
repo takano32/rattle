@@ -545,6 +545,49 @@ fn gen_signed_and_f32(out_path: &str) {
     std::fs::write(out_path, elf).unwrap();
 }
 
+fn gen_switch_fmath(out_path: &str) {
+    // classify(x): match x { 1 => 10, 2 => 20, _ => 12 }
+    let classify = Function {
+        param_count: 1,
+        local_count: 1,
+        blocks: vec![
+            Block {
+                stmts: vec![],
+                term: Term::Switch {
+                    scrutinee: Operand::Copy(Local(0)),
+                    targets: vec![(1, 1), (2, 2)],
+                    otherwise: 3,
+                },
+            },
+            Block { stmts: vec![], term: Term::Return(Operand::Const(10)) },
+            Block { stmts: vec![], term: Term::Return(Operand::Const(20)) },
+            Block { stmts: vec![], term: Term::Return(Operand::Const(12)) },
+        ],
+    };
+    // main: classify(1) + classify(2) + classify(99) = 10 + 20 + 12 = 42
+    // -> UintToFloat64 -> FloatNeg64 (-42.0) -> FloatAbs64 (42.0) -> FloatToUint64 == 42
+    let main_fn = Function {
+        param_count: 0,
+        local_count: 5,
+        blocks: vec![Block {
+            stmts: vec![
+                Stmt::Call { dst: Local(0), callee: 0, args: [Some(Operand::Const(1)), None, None, None, None, None] },
+                Stmt::Call { dst: Local(1), callee: 0, args: [Some(Operand::Const(2)), None, None, None, None, None] },
+                Stmt::Call { dst: Local(2), callee: 0, args: [Some(Operand::Const(99)), None, None, None, None, None] },
+                Stmt::Binary { dst: Local(3), op: BinOp::Add, lhs: Operand::Copy(Local(0)), rhs: Operand::Copy(Local(1)) },
+                Stmt::Binary { dst: Local(3), op: BinOp::Add, lhs: Operand::Copy(Local(3)), rhs: Operand::Copy(Local(2)) },
+                Stmt::UintToFloat64 { dst: Local(4), src: Operand::Copy(Local(3)) },
+                Stmt::FloatNeg64 { dst: Local(4), src: Operand::Copy(Local(4)) },
+                Stmt::FloatAbs64 { dst: Local(4), src: Operand::Copy(Local(4)) },
+                Stmt::FloatToUint64 { dst: Local(4), src: Operand::Copy(Local(4)) },
+            ],
+            term: Term::Return(Operand::Copy(Local(4))),
+        }],
+    };
+    let elf = compile_program_pie(&Program { functions: vec![classify, main_fn], main: 1, data: vec![] }).unwrap();
+    std::fs::write(out_path, elf).unwrap();
+}
+
 fn main() {
     let dir = std::env::args().nth(1).unwrap();
     gen_fib10(&format!("{dir}/fib10"));
@@ -555,6 +598,7 @@ fn main() {
     gen_atomics32_f64(&format!("{dir}/atomics32_f64"));
     gen_float_conv_cmp(&format!("{dir}/float_conv_cmp"));
     gen_signed_and_f32(&format!("{dir}/signed_f32"));
+    gen_switch_fmath(&format!("{dir}/switch_fmath"));
     gen_runtime_pie(&format!("{dir}/runtime_pie"));
 }
 RS
@@ -568,7 +612,7 @@ rustc --edition 2024 -Awarnings -L dependency="$TMP" \
   "$TMP/driver.rs" -o "$TMP/driver"
 
 "$TMP/driver" "$TMP"
-chmod +x "$TMP/fib10" "$TMP/alu_ops" "$TMP/array_loop" "$TMP/globals_fnptr" "$TMP/atomics_llsc" "$TMP/atomics32_f64" "$TMP/float_conv_cmp" "$TMP/signed_f32" "$TMP/runtime_pie"
+chmod +x "$TMP/fib10" "$TMP/alu_ops" "$TMP/array_loop" "$TMP/globals_fnptr" "$TMP/atomics_llsc" "$TMP/atomics32_f64" "$TMP/float_conv_cmp" "$TMP/signed_f32" "$TMP/switch_fmath" "$TMP/runtime_pie"
 
 set +e
 run_a64 "$TMP/fib10"; rc_fib=$?
@@ -579,6 +623,7 @@ run_a64 "$TMP/atomics_llsc"; rc_atm=$?
 run_a64 "$TMP/atomics32_f64"; rc_a32f=$?
 run_a64 "$TMP/float_conv_cmp"; rc_fcmp=$?
 run_a64 "$TMP/signed_f32"; rc_sf32=$?
+run_a64 "$TMP/switch_fmath"; rc_sw=$?
 stderr_rt=$(run_a64 "$TMP/runtime_pie" 2>&1 >/dev/null); rc_rt=$?
 set -e
 
@@ -590,6 +635,7 @@ echo "  atomics_llsc   => exit $rc_atm (expected 42)"
 echo "  atomics32_f64  => exit $rc_a32f (expected 42)"
 echo "  float_conv_cmp => exit $rc_fcmp (expected 42)"
 echo "  signed_f32     => exit $rc_sf32 (expected 42)"
+echo "  switch_fmath   => exit $rc_sw (expected 42)"
 echo "  runtime_pie    => exit $rc_rt, stderr=\"$stderr_rt\""
 
 test "$rc_fib" -eq 55
@@ -600,6 +646,7 @@ test "$rc_atm" -eq 42
 test "$rc_a32f" -eq 42
 test "$rc_fcmp" -eq 42
 test "$rc_sf32" -eq 42
+test "$rc_sw" -eq 42
 test "$rc_rt" -eq 0
 test "$stderr_rt" = "AArch64 PIE OK!"
 echo "ALL AARCH64 BACKEND TESTS PASSED."

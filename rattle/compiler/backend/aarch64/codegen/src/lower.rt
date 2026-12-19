@@ -672,18 +672,46 @@ fn emit_function(
                     asm.emit(Inst::FmovFromS { rd: X9, rn: Vreg { n: 0 } });
                     store_local(asm, X9, dst, func.local_count)?;
                 }
+                Stmt::UintToFloat64 { dst, src } => {
+                    load_operand(asm, X9, src, func.local_count)?;
+                    asm.emit(Inst::Ucvtf { double: true, rd: Vreg { n: 0 }, rn: X9 });
+                    asm.emit(Inst::FmovFromD { rd: X9, rn: Vreg { n: 0 } });
+                    store_local(asm, X9, dst, func.local_count)?;
+                }
+                Stmt::FloatToUint64 { dst, src } => {
+                    load_operand(asm, X9, src, func.local_count)?;
+                    asm.emit(Inst::FmovToD { rd: Vreg { n: 0 }, rn: X9 });
+                    asm.emit(Inst::Fcvtzu { double: true, rd: X9, rn: Vreg { n: 0 } });
+                    store_local(asm, X9, dst, func.local_count)?;
+                }
+                Stmt::FloatNeg64 { dst, src } => {
+                    load_operand(asm, X9, src, func.local_count)?;
+                    asm.emit(Inst::FmovToD { rd: Vreg { n: 0 }, rn: X9 });
+                    asm.emit(Inst::FloatUnary { double: true, abs: false, rd: Vreg { n: 0 }, rn: Vreg { n: 0 } });
+                    asm.emit(Inst::FmovFromD { rd: X9, rn: Vreg { n: 0 } });
+                    store_local(asm, X9, dst, func.local_count)?;
+                }
+                Stmt::FloatAbs64 { dst, src } => {
+                    load_operand(asm, X9, src, func.local_count)?;
+                    asm.emit(Inst::FmovToD { rd: Vreg { n: 0 }, rn: X9 });
+                    asm.emit(Inst::FloatUnary { double: true, abs: true, rd: Vreg { n: 0 }, rn: Vreg { n: 0 } });
+                    asm.emit(Inst::FmovFromD { rd: X9, rn: Vreg { n: 0 } });
+                    store_local(asm, X9, dst, func.local_count)?;
+                }
             }
             si += 1;
         }
 
-        match block.term {
+        match &block.term {
             Term::Goto(target) => {
+                let target = *target;
                 if target >= block_labels.len() {
                     return Err(CodegenError::InvalidBlock);
                 }
                 asm.branch(false, block_labels[target]);
             }
             Term::Branch { cond, if_nonzero, if_zero } => {
+                let (cond, if_nonzero, if_zero) = (*cond, *if_nonzero, *if_zero);
                 if if_nonzero >= block_labels.len() || if_zero >= block_labels.len() {
                     return Err(CodegenError::InvalidBlock);
                 }
@@ -691,7 +719,35 @@ fn emit_function(
                 asm.compare_branch(Width::W64, true, X9, block_labels[if_nonzero]);
                 asm.branch(false, block_labels[if_zero]);
             }
+            Term::Switch { scrutinee, targets, otherwise } => {
+                let otherwise = *otherwise;
+                if otherwise >= block_labels.len() {
+                    return Err(CodegenError::InvalidBlock);
+                }
+                load_operand(asm, X9, *scrutinee, func.local_count)?;
+                let mut ti = 0;
+                while ti < targets.len() {
+                    let (val, target_blk) = targets[ti];
+                    if target_blk >= block_labels.len() {
+                        return Err(CodegenError::InvalidBlock);
+                    }
+                    asm.emit_imm64(X10, val);
+                    asm.emit(Inst::AluReg {
+                        width: Width::W64,
+                        op: AluOp::Subs,
+                        rd: XZR,
+                        rn: X9,
+                        rm: X10,
+                        shift: ShiftKind::Lsl,
+                        amount: 0,
+                    });
+                    asm.branch_cond(BranchCond::Eq, block_labels[target_blk]);
+                    ti += 1;
+                }
+                asm.branch(false, block_labels[otherwise]);
+            }
             Term::Return(val) => {
+                let val = *val;
                 load_operand(asm, X0, val, func.local_count)?;
                 asm.emit(Inst::Pair64 {
                     load: true,

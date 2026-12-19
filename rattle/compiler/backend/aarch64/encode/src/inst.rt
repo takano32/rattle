@@ -161,4 +161,10 @@ pub enum Inst {
     Fcvtzs32 { rd: Reg, rn: Vreg },
     /// `FCVT Dd, Sn` (f32 -> f64) when `to_double == true`, or `FCVT Sd, Dn` (f64 -> f32) when `false`.
     Fcvt { to_double: bool, rd: Vreg, rn: Vreg },
+    /// `UCVTF Dd/Sd, Xn` (unsigned 64-bit integer to IEEE-754 float).
+    Ucvtf { double: bool, rd: Vreg, rn: Reg },
+    /// `FCVTZU Xd, Dn/Sn` (IEEE-754 float to unsigned 64-bit integer, round toward zero).
+    Fcvtzu { double: bool, rd: Reg, rn: Vreg },
+    /// `FNEG` (`abs == false`) or `FABS` (`abs == true`) on `f64` or `f32`.
+    FloatUnary { double: bool, abs: bool, rd: Vreg, rn: Vreg },
 }

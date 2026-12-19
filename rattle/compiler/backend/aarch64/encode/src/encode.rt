@@ -247,6 +247,23 @@ pub fn encode_word(inst: Inst) -> u32 {
             let base: u32 = if to_double { 0x1E22_C000 } else { 0x1E62_4000 };
             base | (v(rn) << 5) | v(rd)
         }
+        Inst::Ucvtf { double, rd, rn } => {
+            let base: u32 = if double { 0x9E63_0000 } else { 0x9E23_0000 };
+            base | (r(rn) << 5) | v(rd)
+        }
+        Inst::Fcvtzu { double, rd, rn } => {
+            let base: u32 = if double { 0x9E79_0000 } else { 0x9E39_0000 };
+            base | (v(rn) << 5) | r(rd)
+        }
+        Inst::FloatUnary { double, abs, rd, rn } => {
+            let base: u32 = match (double, abs) {
+                (true, false) => 0x1E61_4000,  // FNEG D
+                (true, true) => 0x1E60_C000,   // FABS D
+                (false, false) => 0x1E21_4000, // FNEG S
+                (false, true) => 0x1E20_C000,  // FABS S
+            };
+            base | (v(rn) << 5) | v(rd)
+        }
     }
 }
 
