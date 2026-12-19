@@ -935,6 +935,106 @@ fn emit_function(
                     asm.branch(false, loop_t);
                     asm.bind(done_u);
                 }
+                Stmt::MemMove { dst, src, len } => {
+                    load_operand(asm, X9, dst, func.local_count)?;
+                    load_operand(asm, X10, src, func.local_count)?;
+                    load_operand(asm, X11, len, func.local_count)?;
+                    let fwd_u = asm.label();
+                    let fwd_t = fwd_u.label();
+                    let bwd_u = asm.label();
+                    let bwd_t = bwd_u.label();
+                    let done_u = asm.label();
+                    let done_t = done_u.label();
+                    asm.compare_branch(Width::W64, false, X11, done_t);
+                    // CMP X9, X10; B.LS fwd_loop (unsigned dst <= src -> forward copy)
+                    asm.emit(Inst::AluReg {
+                        width: Width::W64,
+                        op: AluOp::Subs,
+                        rd: XZR,
+                        rn: X9,
+                        rm: X10,
+                        shift: ShiftKind::Lsl,
+                        amount: 0,
+                    });
+                    asm.branch_cond(BranchCond::Ls, fwd_t);
+                    // Backward copy: X9 += len, X10 += len
+                    asm.emit(Inst::AluReg {
+                        width: Width::W64,
+                        op: AluOp::Add,
+                        rd: X9,
+                        rn: X9,
+                        rm: X11,
+                        shift: ShiftKind::Lsl,
+                        amount: 0,
+                    });
+                    asm.emit(Inst::AluReg {
+                        width: Width::W64,
+                        op: AluOp::Add,
+                        rd: X10,
+                        rn: X10,
+                        rm: X11,
+                        shift: ShiftKind::Lsl,
+                        amount: 0,
+                    });
+                    asm.bind(bwd_u);
+                    asm.compare_branch(Width::W64, false, X11, done_t);
+                    asm.emit(Inst::AddSubImm { width: Width::W64, sub: true, set_flags: false, rd: X9, rn: X9, imm12: 1, shift12: false });
+                    asm.emit(Inst::AddSubImm { width: Width::W64, sub: true, set_flags: false, rd: X10, rn: X10, imm12: 1, shift12: false });
+                    asm.emit(Inst::MemImm { size_log2: 0, load: true, rt: X12, rn: X10, imm12: 0 });
+                    asm.emit(Inst::MemImm { size_log2: 0, load: false, rt: X12, rn: X9, imm12: 0 });
+                    asm.emit(Inst::AddSubImm { width: Width::W64, sub: true, set_flags: false, rd: X11, rn: X11, imm12: 1, shift12: false });
+                    asm.branch(false, bwd_t);
+                    // Forward copy
+                    asm.bind(fwd_u);
+                    asm.compare_branch(Width::W64, false, X11, done_t);
+                    asm.emit(Inst::MemImm { size_log2: 0, load: true, rt: X12, rn: X10, imm12: 0 });
+                    asm.emit(Inst::MemImm { size_log2: 0, load: false, rt: X12, rn: X9, imm12: 0 });
+                    asm.emit(Inst::AddSubImm { width: Width::W64, sub: false, set_flags: false, rd: X9, rn: X9, imm12: 1, shift12: false });
+                    asm.emit(Inst::AddSubImm { width: Width::W64, sub: false, set_flags: false, rd: X10, rn: X10, imm12: 1, shift12: false });
+                    asm.emit(Inst::AddSubImm { width: Width::W64, sub: true, set_flags: false, rd: X11, rn: X11, imm12: 1, shift12: false });
+                    asm.branch(false, fwd_t);
+                    asm.bind(done_u);
+                }
+                Stmt::MemCmp { dst, lhs, rhs, len } => {
+                    load_operand(asm, X9, lhs, func.local_count)?;
+                    load_operand(asm, X10, rhs, func.local_count)?;
+                    load_operand(asm, X11, len, func.local_count)?;
+                    let loop_u = asm.label();
+                    let loop_t = loop_u.label();
+                    let diff_u = asm.label();
+                    let diff_t = diff_u.label();
+                    let done_u = asm.label();
+                    let done_t = done_u.label();
+                    asm.bind(loop_u);
+                    asm.compare_branch(Width::W64, false, X11, done_t);
+                    asm.emit(Inst::MemImm { size_log2: 0, load: true, rt: X12, rn: X9, imm12: 0 });
+                    asm.emit(Inst::MemImm { size_log2: 0, load: true, rt: X13, rn: X10, imm12: 0 });
+                    asm.emit(Inst::AluReg {
+                        width: Width::W64,
+                        op: AluOp::Subs,
+                        rd: X12,
+                        rn: X12,
+                        rm: X13,
+                        shift: ShiftKind::Lsl,
+                        amount: 0,
+                    });
+                    asm.branch_cond(BranchCond::Ne, diff_t);
+                    asm.emit(Inst::AddSubImm { width: Width::W64, sub: false, set_flags: false, rd: X9, rn: X9, imm12: 1, shift12: false });
+                    asm.emit(Inst::AddSubImm { width: Width::W64, sub: false, set_flags: false, rd: X10, rn: X10, imm12: 1, shift12: false });
+                    asm.emit(Inst::AddSubImm { width: Width::W64, sub: true, set_flags: false, rd: X11, rn: X11, imm12: 1, shift12: false });
+                    asm.branch(false, loop_t);
+                    asm.bind(diff_u);
+                    asm.emit_imm64(X10, 1);
+                    asm.emit_imm64(X11, (-1i64) as u64);
+                    asm.emit(Inst::Csel { width: Width::W64, rd: X9, rn: X11, rm: X10, cond: BranchCond::Lt });
+                    let end_u = asm.label();
+                    let end_t = end_u.label();
+                    asm.branch(false, end_t);
+                    asm.bind(done_u);
+                    asm.emit_imm64(X9, 0);
+                    asm.bind(end_u);
+                    store_local(asm, X9, dst, func.local_count)?;
+                }
             }
             si += 1;
         }

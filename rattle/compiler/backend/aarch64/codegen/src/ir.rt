@@ -188,6 +188,10 @@ pub enum Stmt {
     MemSet { dst: Operand, byte: Operand, len: Operand },
     /// Copy `len` bytes from `src` to `dst` (non-overlapping).
     MemCopy { dst: Operand, src: Operand, len: Operand },
+    /// Overlap-safe copy of `len` bytes from `src` to `dst` (forward if `dst <= src`, else backward).
+    MemMove { dst: Operand, src: Operand, len: Operand },
+    /// Lexicographic unsigned byte comparison of `len` bytes at `lhs` vs `rhs` (returns -1, 0, or +1).
+    MemCmp { dst: Local, lhs: Operand, rhs: Operand, len: Operand },
 }
 
 /// Basic block terminator.
