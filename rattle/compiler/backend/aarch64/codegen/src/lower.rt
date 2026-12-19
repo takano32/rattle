@@ -3,12 +3,12 @@
 
 //! Single-pass AArch64 baseline lowering from [`Program`] to a static PIE ELF64 image.
 
-use crate::ir::{BinOp, CmpOp, Function, Local, Operand, Program, Stmt, Term, UnOp};
+use crate::ir::{BinOp, CmpOp, FloatOp, Function, Local, Operand, Program, Stmt, Term, UnOp};
 use aarch64_assembler::{Assembler, FixupError, Label};
 use aarch64_elf::{AArch64Reloc, PAGE_BYTES, RelocError, apply_reloc, build_pie};
 use aarch64_encode::{
     AluOp, BranchCond, Inst, Reg, ShiftKind, Width, FP, LR, SP, X0, X1, X2, X3, X4, X5, X9, X10,
-    X11, X12, X13, XZR,
+    Vreg, X11, X12, X13, XZR,
 };
 use aarch64_runtime::emit_start;
 
@@ -466,6 +466,97 @@ fn emit_function(
                     asm.compare_branch(Width::W32, true, X12, retry_t);
                     asm.bind(done);
                     store_local(asm, X11, dst, func.local_count)?;
+                }
+                Stmt::Load32 { dst, addr } => {
+                    load_operand(asm, X9, addr, func.local_count)?;
+                    asm.emit(Inst::MemImm { size_log2: 2, load: true, rt: X9, rn: X9, imm12: 0 });
+                    store_local(asm, X9, dst, func.local_count)?;
+                }
+                Stmt::Store32 { addr, val } => {
+                    load_operand(asm, X9, addr, func.local_count)?;
+                    load_operand(asm, X10, val, func.local_count)?;
+                    asm.emit(Inst::MemImm { size_log2: 2, load: false, rt: X10, rn: X9, imm12: 0 });
+                }
+                Stmt::AtomicLoad32 { dst, addr } => {
+                    load_operand(asm, X9, addr, func.local_count)?;
+                    asm.emit(Inst::AtomicOrder { size_log2: 2, load: true, rt: X9, rn: X9 });
+                    store_local(asm, X9, dst, func.local_count)?;
+                }
+                Stmt::AtomicStore32 { addr, val } => {
+                    load_operand(asm, X9, addr, func.local_count)?;
+                    load_operand(asm, X10, val, func.local_count)?;
+                    asm.emit(Inst::AtomicOrder { size_log2: 2, load: false, rt: X10, rn: X9 });
+                }
+                Stmt::AtomicSwap32 { dst, addr, val } => {
+                    load_operand(asm, X9, addr, func.local_count)?;
+                    load_operand(asm, X10, val, func.local_count)?;
+                    let retry = asm.label();
+                    let retry_t = retry.label();
+                    asm.bind(retry);
+                    asm.emit(Inst::Ldaxr { size_log2: 2, rt: X11, rn: X9 });
+                    asm.emit(Inst::Stlxr { size_log2: 2, rs: X12, rt: X10, rn: X9 });
+                    asm.compare_branch(Width::W32, true, X12, retry_t);
+                    store_local(asm, X11, dst, func.local_count)?;
+                }
+                Stmt::AtomicFetchAdd32 { dst, addr, delta } => {
+                    load_operand(asm, X9, addr, func.local_count)?;
+                    load_operand(asm, X10, delta, func.local_count)?;
+                    let retry = asm.label();
+                    let retry_t = retry.label();
+                    asm.bind(retry);
+                    asm.emit(Inst::Ldaxr { size_log2: 2, rt: X11, rn: X9 });
+                    asm.emit(Inst::AluReg {
+                        width: Width::W32,
+                        op: AluOp::Add,
+                        rd: X13,
+                        rn: X11,
+                        rm: X10,
+                        shift: ShiftKind::Lsl,
+                        amount: 0,
+                    });
+                    asm.emit(Inst::Stlxr { size_log2: 2, rs: X12, rt: X13, rn: X9 });
+                    asm.compare_branch(Width::W32, true, X12, retry_t);
+                    store_local(asm, X11, dst, func.local_count)?;
+                }
+                Stmt::AtomicCas32 { dst, addr, expected, new } => {
+                    load_operand(asm, X9, addr, func.local_count)?;
+                    load_operand(asm, X10, expected, func.local_count)?;
+                    load_operand(asm, X13, new, func.local_count)?;
+                    let retry = asm.label();
+                    let retry_t = retry.label();
+                    let done = asm.label();
+                    let done_t = done.label();
+                    asm.bind(retry);
+                    asm.emit(Inst::Ldaxr { size_log2: 2, rt: X11, rn: X9 });
+                    asm.emit(Inst::AluReg {
+                        width: Width::W32,
+                        op: AluOp::Subs,
+                        rd: XZR,
+                        rn: X11,
+                        rm: X10,
+                        shift: ShiftKind::Lsl,
+                        amount: 0,
+                    });
+                    asm.branch_cond(BranchCond::Ne, done_t);
+                    asm.emit(Inst::Stlxr { size_log2: 2, rs: X12, rt: X13, rn: X9 });
+                    asm.compare_branch(Width::W32, true, X12, retry_t);
+                    asm.bind(done);
+                    store_local(asm, X11, dst, func.local_count)?;
+                }
+                Stmt::FloatBin64 { dst, op, lhs, rhs } => {
+                    load_operand(asm, X9, lhs, func.local_count)?;
+                    load_operand(asm, X10, rhs, func.local_count)?;
+                    asm.emit(Inst::FmovToD { rd: Vreg { n: 0 }, rn: X9 });
+                    asm.emit(Inst::FmovToD { rd: Vreg { n: 1 }, rn: X10 });
+                    let fop = match op {
+                        FloatOp::Mul => 0,
+                        FloatOp::Div => 1,
+                        FloatOp::Add => 2,
+                        FloatOp::Sub => 3,
+                    };
+                    asm.emit(Inst::FloatBin { double: true, op: fop, rd: Vreg { n: 0 }, rn: Vreg { n: 0 }, rm: Vreg { n: 1 } });
+                    asm.emit(Inst::FmovFromD { rd: X9, rn: Vreg { n: 0 } });
+                    store_local(asm, X9, dst, func.local_count)?;
                 }
             }
             si += 1;

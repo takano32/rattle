@@ -137,4 +137,8 @@ pub enum Inst {
     Stlxr { size_log2: u8, rs: Reg, rt: Reg, rn: Reg },
     /// Scalar IEEE-754 `FADD`/`FSUB`/`FMUL`/`FDIV` (`op`: 0=mul, 1=div, 2=add, 3=sub).
     FloatBin { double: bool, op: u8, rd: Vreg, rn: Vreg, rm: Vreg },
+    /// `FMOV Dd, Xn` (bitcast 64-bit GP register to double FP register).
+    FmovToD { rd: Vreg, rn: Reg },
+    /// `FMOV Xd, Dn` (bitcast double FP register to 64-bit GP register).
+    FmovFromD { rd: Reg, rn: Vreg },
 }

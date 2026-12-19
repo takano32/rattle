@@ -25,6 +25,15 @@ pub enum UnOp {
     LogicNot,
 }
 
+/// IEEE-754 double-precision (`f64`) binary operations (operating on 64-bit bit patterns).
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+pub enum FloatOp {
+    Add,
+    Sub,
+    Mul,
+    Div,
+}
+
 /// 64-bit binary arithmetic / bitwise operations.
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub enum BinOp {
@@ -90,6 +99,22 @@ pub enum Stmt {
     AtomicFetchAdd64 { dst: Local, addr: Operand, delta: Operand },
     /// Sequentially-consistent 64-bit compare-exchange via `LDAXR`/`STLXR` (returns observed old value).
     AtomicCas64 { dst: Local, addr: Operand, expected: Operand, new: Operand },
+    /// Load unsigned 32-bit word from `[addr]` (zero-extended to 64 bits).
+    Load32 { dst: Local, addr: Operand },
+    /// Store low 32 bits of `val` to `[addr]`.
+    Store32 { addr: Operand, val: Operand },
+    /// Acquire atomic 32-bit load (`LDAR W`).
+    AtomicLoad32 { dst: Local, addr: Operand },
+    /// Release atomic 32-bit store (`STLR W`).
+    AtomicStore32 { addr: Operand, val: Operand },
+    /// Sequentially-consistent 32-bit atomic swap via `LDAXR`/`STLXR` (returns previous u32).
+    AtomicSwap32 { dst: Local, addr: Operand, val: Operand },
+    /// Sequentially-consistent 32-bit atomic fetch-add via `LDAXR`/`STLXR` (returns previous u32).
+    AtomicFetchAdd32 { dst: Local, addr: Operand, delta: Operand },
+    /// Sequentially-consistent 32-bit compare-exchange via `LDAXR`/`STLXR` (returns observed old u32).
+    AtomicCas32 { dst: Local, addr: Operand, expected: Operand, new: Operand },
+    /// IEEE-754 double-precision (`f64`) binary operation (`FADD`/`FSUB`/`FMUL`/`FDIV`).
+    FloatBin64 { dst: Local, op: FloatOp, lhs: Operand, rhs: Operand },
 }
 
 /// Basic block terminator.
