@@ -151,6 +151,8 @@ fn gen_runtime_pie(out_path: &str) {
     let main_lbl = asm.label();
     let map_lbl = asm.label();
     let map_t = map_lbl.label();
+    let remap_lbl = asm.label();
+    let remap_t = remap_lbl.label();
     let unmap_lbl = asm.label();
     let unmap_t = unmap_lbl.label();
     let report_lbl = asm.label();
@@ -164,6 +166,8 @@ fn gen_runtime_pie(out_path: &str) {
     emit_start(&mut asm, main_lbl.label());
     asm.bind(map_lbl);
     emit_map_pages(&mut asm);
+    asm.bind(remap_lbl);
+    emit_remap_pages(&mut asm);
     asm.bind(unmap_lbl);
     emit_unmap_pages(&mut asm);
     asm.bind(report_lbl);
@@ -179,6 +183,20 @@ fn gen_runtime_pie(out_path: &str) {
     asm.branch(true, map_t);
     asm.jump_if_failed(fail_lbl.label());
     asm.emit(Inst::AluReg { width: Width::W64, op: AluOp::Add, rd: X19, rn: X0, rm: XZR, shift: ShiftKind::Lsl, amount: 0 });
+
+    // Write sentinel 0x2A to mapped page, mremap 4096 -> 8192 (MREMAP_MAYMOVE=1), verify 0x2A preserved
+    asm.emit_imm64(X1, 0x2A);
+    asm.emit(Inst::MemImm { size_log2: 3, load: false, rt: X1, rn: X19, imm12: 0 });
+    asm.emit(Inst::AluReg { width: Width::W64, op: AluOp::Add, rd: X0, rn: X19, rm: XZR, shift: ShiftKind::Lsl, amount: 0 });
+    asm.emit_imm64(X1, 4096);
+    asm.emit_imm64(X2, 8192);
+    asm.emit_imm64(X3, 1); // MREMAP_MAYMOVE
+    asm.branch(true, remap_t);
+    asm.jump_if_failed(fail_lbl.label());
+    asm.emit(Inst::AluReg { width: Width::W64, op: AluOp::Add, rd: X19, rn: X0, rm: XZR, shift: ShiftKind::Lsl, amount: 0 });
+    asm.emit(Inst::MemImm { size_log2: 3, load: true, rt: X0, rn: X19, imm12: 0 });
+    asm.emit(Inst::AddSubImm { width: Width::W64, sub: true, set_flags: true, rd: XZR, rn: X0, imm12: 0x2A, shift12: false });
+    asm.branch_cond(BranchCond::Ne, fail_lbl.label());
 
     // Address message in .data via ADRP + ADD relocations
     let adrp_off = asm.position();
@@ -198,7 +216,7 @@ fn gen_runtime_pie(out_path: &str) {
     asm.jump_if_failed(fail_lbl.label());
 
     asm.emit(Inst::AluReg { width: Width::W64, op: AluOp::Add, rd: X0, rn: X19, rm: XZR, shift: ShiftKind::Lsl, amount: 0 });
-    asm.emit_imm64(X1, 4096);
+    asm.emit_imm64(X1, 8192);
     asm.branch(true, unmap_t);
     asm.jump_if_failed(fail_lbl.label());
 
@@ -726,7 +744,7 @@ if [ -n "$ANTT_BIN" ] && [ -x "$ANTT_BIN" ]; then
   echo "[6/6] Verifying pure AnTT bootstrap/backend/aarch64..."
   RATTLE_DIR="$(cd "$ROOT/../../.." && pwd)"
   "$ANTT_BIN" check -j 1 "$RATTLE_DIR/bootstrap/backend/aarch64/src"
-  for spec in "Demo.antt:demo_elf:42" "Compile.antt:sample_elf:42" "LoopDemo.antt:loop_sum9_elf:45"; do
+  for spec in "Demo.antt:demo_elf:42" "Compile.antt:sample_elf:42" "LoopDemo.antt:loop_sum9_elf:45" "BranchDemo.antt:max_demo_elf:42"; do
     IFS=: read -r file sym expected <<< "$spec"
     out=$("$ANTT_BIN" nf --whole "$RATTLE_DIR/bootstrap/backend/aarch64/src/$file" "$sym")
     python3 - "$out" "$TMP/$sym" << 'PY'

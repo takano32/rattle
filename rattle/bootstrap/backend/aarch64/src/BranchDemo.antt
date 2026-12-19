@@ -1,0 +1,97 @@
+-- Copyright 2026 Anthropic PBC
+-- SPDX-License-Identifier: Apache-2.0
+
+-- Pure AnTT AArch64 conditional-select (`CMP` + `CSEL CS`) program computing
+-- `max(a, b)` emitted as a standalone EM_AARCH64 static PIE, together with a
+-- flag-aware A64 VM and a zero-hole soundness proof (`max_prog_sound`) for all a b : ℕ.
+
+from Prim.Native.Nat use suc, zero, ℕ
+from RattleMiniAArch64.Elf use build_pie
+from RattleMiniAArch64.Encode use
+    Inst, Reg, cond_cs, csel, encode_all, movz, subs_reg, svc, x0, x1, x8, xzr
+from std.Bool use Bool, false, true
+from std.List use List, [], ◌∷◌
+from std.Path use refl, ◌≡◌
+
+abbrev pub nat_ge : ℕ → ℕ → Bool
+nat_ge _ zero = true
+nat_ge zero (suc _) = false
+nat_ge (suc a) (suc b) = nat_ge a b
+
+abbrev pub nat_max : ℕ → ℕ → ℕ
+nat_max a b =
+    elim (nat_ge a b)
+      [ true ↦ a
+      | false ↦ b
+      ]
+
+pub nat_max_17_42 : nat_max 17 42 ≡ 42
+nat_max_17_42 = refl
+
+-- A64 straight-line max(a, b):
+--   movz x0, #a
+--   movz x1, #b
+--   cmp  x0, x1           (subs xzr, x0, x1)
+--   csel x0, x0, x1, cs   (unsigned >=)
+--   movz x8, #94          (SYS_EXIT_GROUP)
+--   svc  #0
+abbrev pub max_insts : ℕ → ℕ → List Inst
+max_insts a b =
+    [ movz x0 a 0
+    , movz x1 b 0
+    , subs_reg xzr x0 x1
+    , csel x0 x0 x1 cond_cs
+    , movz x8 94 0
+    , svc 0
+    ]
+
+abbrev pub max_demo_elf : List ℕ
+max_demo_elf = build_pie (encode_all (max_insts 17 42))
+
+-- Flag-aware A64 machine state (`cf` tracks unsigned `rn >= rm` from `SUBS`).
+pub record FlagMachine : Type 0 where
+  pub r0 : ℕ
+  pub r1 : ℕ
+  pub r8 : ℕ
+  pub cf : Bool
+  pub halted : Bool
+
+abbrev pub mk_fm : ℕ → ℕ → ℕ → Bool → Bool → FlagMachine
+mk_fm r0 r1 r8 cf h = record { r0 = r0; r1 = r1; r8 = r8; cf = cf; halted = h }
+
+abbrev pub init_flag_machine : FlagMachine
+init_flag_machine = mk_fm 0 0 0 false false
+
+abbrev pub fm_read : Reg → FlagMachine → ℕ
+fm_read zero m = m.r0
+fm_read (suc zero) m = m.r1
+fm_read (suc (suc (suc (suc (suc (suc (suc (suc zero)))))))) m = m.r8
+fm_read _ _ = 0
+
+abbrev pub fm_write : Reg → ℕ → FlagMachine → FlagMachine
+fm_write zero v m = mk_fm v m.r1 m.r8 m.cf false
+fm_write (suc zero) v m = mk_fm m.r0 v m.r8 m.cf false
+fm_write (suc (suc (suc (suc (suc (suc (suc (suc zero)))))))) v m =
+    mk_fm m.r0 m.r1 v m.cf false
+fm_write _ _ m = m
+
+abbrev pub fm_step : Inst → FlagMachine → FlagMachine
+fm_step (movz rd imm16 zero) m = fm_write rd imm16 m
+fm_step (subs_reg _ rn rm) m =
+    mk_fm m.r0 m.r1 m.r8 (nat_ge (fm_read rn m) (fm_read rm m)) false
+fm_step (csel rd rn rm _) m =
+    fm_write rd (elim m.cf [ true ↦ fm_read rn m | false ↦ fm_read rm m ]) m
+fm_step (svc _) m = mk_fm m.r0 m.r1 m.r8 m.cf true
+fm_step _ m = m
+
+abbrev pub run_flag_prog : List Inst → FlagMachine → FlagMachine
+run_flag_prog [] m = m
+run_flag_prog (i ∷ rest) m =
+    elim m.halted
+      [ true ↦ m
+      | false ↦ run_flag_prog rest (fm_step i m)
+      ]
+
+-- Zero-hole soundness theorem: for all a, b : ℕ, `max_insts a b` halts with `x0 == nat_max a b`.
+pub max_prog_sound : (a b : ℕ) → (run_flag_prog (max_insts a b) init_flag_machine).r0 ≡ nat_max a b
+max_prog_sound a b = refl

@@ -54,8 +54,32 @@ pub data Inst : Type 0 where
   b_fwd : (off : ℕ) → Inst
   -- B (backward pc-relative offset in instructions): goto pc - off
   b_back : (off : ℕ) → Inst
+  -- SUBS (shifted register, 64-bit, shift=0): rd = rn - rm, sets NZCV (CMP when rd = xzr)
+  subs_reg : (rd rn rm : ℕ) → Inst
+  -- CSEL (64-bit): rd = if cond then rn else rm
+  csel : (rd rn rm cond : ℕ) → Inst
+  -- B.cond (forward pc-relative offset in instructions): if cond goto pc + off
+  b_cond_fwd : (cond off : ℕ) → Inst
   -- NOP
   nop : Inst
+
+abbrev pub cond_eq : ℕ
+cond_eq = 0
+
+abbrev pub cond_ne : ℕ
+cond_ne = 1
+
+abbrev pub cond_cs : ℕ
+cond_cs = 2
+
+abbrev pub cond_cc : ℕ
+cond_cc = 3
+
+abbrev pub cond_hi : ℕ
+cond_hi = 8
+
+abbrev pub cond_ls : ℕ
+cond_ls = 9
 
 abbrev pub r5 : ℕ → ℕ
 r5 n = n % 32
@@ -88,6 +112,12 @@ encode_word (b_fwd off) =
     335544320 + off % 67108864
 encode_word (b_back off) =
     335544320 + (67108864 - off % 67108864) % 67108864
+encode_word (subs_reg rd rn rm) =
+    3942645760 + r5 rm * 65536 + r5 rn * 32 + r5 rd
+encode_word (csel rd rn rm cond) =
+    2592079872 + r5 rm * 65536 + (cond % 16) * 4096 + r5 rn * 32 + r5 rd
+encode_word (b_cond_fwd cond off) =
+    1409286144 + (off % 524288) * 32 + cond % 16
 encode_word nop = 3573751839
 
 abbrev pub u16_le : ℕ → List ℕ
