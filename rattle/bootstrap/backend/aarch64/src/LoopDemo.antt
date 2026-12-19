@@ -2,14 +2,19 @@
 -- SPDX-License-Identifier: Apache-2.0
 
 -- Pure AnTT AArch64 loop program computing sum(1..n) = 1 + 2 + ... + n
--- using CBZ + ADD + SUB + backward B, emitted as a standalone EM_AARCH64 static PIE.
+-- using CBZ + ADD + SUB + backward B, emitted as a standalone EM_AARCH64 static PIE,
+-- together with a fuel-bounded PC-based A64 VM and a zero-hole soundness proof
+-- (`sum_loop_sound`) for all n : ℕ.
 
-from Prim.Native.Nat use suc, zero, ℕ, ◌+◌
+from Prim.Native.Nat use suc, zero, ℕ, ◌*◌, ◌+◌, ◌-◌
 from RattleMiniAArch64.Elf use build_pie
 from RattleMiniAArch64.Encode use
-    Inst, add_reg, b_back, cbz, encode_all, movz, sub_imm, svc, x0, x1, x8
+    Inst, Reg, add_reg, b_back, cbz, encode_all, movz, sub_imm, svc, x0, x1, x8
+from native.Nat use add-zero, add_assoc, zero-add
+from std.Bool use Bool, false, true
 from std.List use List, [], ◌∷◌
-from std.Path use refl, ◌≡◌
+from std.Option use Option, none, some
+from std.Path use ap, refl, sym, ◌∙◌, ◌≡◌
 
 abbrev pub sum_to : ℕ → ℕ
 sum_to zero = zero
@@ -41,3 +46,93 @@ sum_loop_insts n =
 
 abbrev pub loop_sum9_elf : List ℕ
 loop_sum9_elf = build_pie (encode_all (sum_loop_insts 9))
+
+-- Minimal PC-based A64 machine state for the loop registers (x0, x1, x8).
+pub record Machine : Type 0 where
+  pub pc : ℕ
+  pub r0 : ℕ
+  pub r1 : ℕ
+  pub r8 : ℕ
+  pub halted : Bool
+
+abbrev pub mk_machine : ℕ → ℕ → ℕ → ℕ → Bool → Machine
+mk_machine pc r0 r1 r8 h = record { pc = pc; r0 = r0; r1 = r1; r8 = r8; halted = h }
+
+abbrev pub init_machine : Machine
+init_machine = mk_machine 0 0 0 0 false
+
+abbrev pub fetch : List Inst → ℕ → Option Inst
+fetch [] _ = none
+fetch (i ∷ _) zero = some i
+fetch (_ ∷ rest) (suc k) = fetch rest k
+
+abbrev pub read_reg : Reg → Machine → ℕ
+read_reg zero m = m.r0
+read_reg (suc zero) m = m.r1
+read_reg (suc (suc (suc (suc (suc (suc (suc (suc zero)))))))) m = m.r8
+read_reg _ _ = 0
+
+abbrev pub write_reg : Reg → ℕ → Machine → Machine
+write_reg zero v m = mk_machine (suc m.pc) v m.r1 m.r8 false
+write_reg (suc zero) v m = mk_machine (suc m.pc) m.r0 v m.r8 false
+write_reg (suc (suc (suc (suc (suc (suc (suc (suc zero)))))))) v m =
+    mk_machine (suc m.pc) m.r0 m.r1 v false
+write_reg _ _ m = mk_machine (suc m.pc) m.r0 m.r1 m.r8 false
+
+abbrev pub exec_inst : Inst → Machine → Machine
+exec_inst (movz rd imm16 zero) m = write_reg rd imm16 m
+exec_inst (add_reg rd rn rm) m = write_reg rd (read_reg rn m + read_reg rm m) m
+exec_inst (sub_imm rd rn imm12) m = write_reg rd (read_reg rn m - imm12) m
+exec_inst (cbz rt off) m =
+    elim (read_reg rt m)
+      [ zero ↦ mk_machine (m.pc + off) m.r0 m.r1 m.r8 false
+      | suc _ ↦ mk_machine (suc m.pc) m.r0 m.r1 m.r8 false
+      ]
+exec_inst (b_back off) m = mk_machine (m.pc - off) m.r0 m.r1 m.r8 false
+exec_inst (svc _) m = mk_machine m.pc m.r0 m.r1 m.r8 true
+exec_inst _ m = mk_machine (suc m.pc) m.r0 m.r1 m.r8 false
+
+abbrev pub vm_step : List Inst → Machine → Machine
+vm_step prog m =
+    elim m.halted
+      [ true ↦ m
+      | false ↦
+          elim (fetch prog m.pc)
+            [ none ↦ mk_machine m.pc m.r0 m.r1 m.r8 true
+            | some i ↦ exec_inst i m
+            ]
+      ]
+
+abbrev pub vm_run : ℕ → List Inst → Machine → Machine
+vm_run zero _ m = m
+vm_run (suc fuel) prog m = vm_run fuel prog (vm_step prog m)
+
+-- Loop invariant: starting at pc=2 with x0=acc and x1=i, running (4*i + 3) steps halts with x0 = acc + sum_to i.
+pub sum_loop_inv :
+    (n i acc : ℕ)
+    → (vm_run (i * 4 + 3) (sum_loop_insts n) (mk_machine 2 acc i 0 false)).r0 ≡ acc + sum_to i
+sum_loop_inv n zero acc = sym (add-zero acc)
+sum_loop_inv n (suc k) acc =
+    let p_fuel : suc k * 4 + 3 ≡ suc (suc (suc (suc (k * 4 + 3)))) = omega in
+    let p_sub : suc k - 1 ≡ k = omega in
+    let p_step1 :
+            (vm_run (suc k * 4 + 3) (sum_loop_insts n) (mk_machine 2 acc (suc k) 0 false)).r0
+          ≡ (vm_run (k * 4 + 3) (sum_loop_insts n) (mk_machine 2 (acc + suc k) (suc k - 1) 0 false)).r0 =
+        ap (λ (f : ℕ). (vm_run f (sum_loop_insts n) (mk_machine 2 acc (suc k) 0 false)).r0) p_fuel in
+    let p_step2 :
+            (vm_run (k * 4 + 3) (sum_loop_insts n) (mk_machine 2 (acc + suc k) (suc k - 1) 0 false)).r0
+          ≡ (vm_run (k * 4 + 3) (sum_loop_insts n) (mk_machine 2 (acc + suc k) k 0 false)).r0 =
+        ap (λ (r : ℕ). (vm_run (k * 4 + 3) (sum_loop_insts n) (mk_machine 2 (acc + suc k) r 0 false)).r0) p_sub in
+    let p_step = p_step1 ∙ p_step2 in
+    p_step ∙ sum_loop_inv n k (acc + suc k) ∙ add_assoc acc (suc k) (sum_to k)
+
+-- End-to-end soundness theorem: for EVERY n : ℕ, running `sum_loop_insts n` for (n*4 + 5) steps leaves `sum_to n` in x0.
+pub sum_loop_sound :
+    (n : ℕ) → (vm_run (n * 4 + 5) (sum_loop_insts n) init_machine).r0 ≡ sum_to n
+sum_loop_sound n =
+    let p_fuel : n * 4 + 5 ≡ suc (suc (n * 4 + 3)) = omega in
+    let p_init :
+            (vm_run (n * 4 + 5) (sum_loop_insts n) init_machine).r0
+          ≡ (vm_run (n * 4 + 3) (sum_loop_insts n) (mk_machine 2 0 n 0 false)).r0 =
+        ap (λ (f : ℕ). (vm_run f (sum_loop_insts n) init_machine).r0) p_fuel in
+    p_init ∙ sum_loop_inv n n 0 ∙ zero-add (sum_to n)
