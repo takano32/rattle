@@ -3047,6 +3047,75 @@ pub fn encode_word(inst: Inst) -> u32 {
                 _ => 0x85c0_6000 | (((pg as u32) & 7) << 10) | ((rn.n as u32 & 31) << 5) | ((rt as u32) & 15), // PRFD
             }
         }
+        Inst::SveCmpImm { op, double, pd, pg, zn, imm } => {
+            let sz: u32 = if double { 3 } else { 2 };
+            let p = ((pg as u32) & 7) << 10;
+            if op < 6 {
+                let base: u32 = match op {
+                    0 => 0x2500_8000, // CMPEQ
+                    1 => 0x2500_8010, // CMPNE
+                    2 => 0x2500_0010, // CMPGT
+                    3 => 0x2500_0000, // CMPGE
+                    4 => 0x2500_2000, // CMPLT
+                    _ => 0x2500_2010, // CMPLE
+                };
+                base | (sz << 22) | (((imm as u32) & 31) << 16) | p | ((zn.n as u32 & 31) << 5) | ((pd as u32) & 15)
+            } else {
+                let base: u32 = match op {
+                    6 => 0x2420_0010, // CMPHI
+                    7 => 0x2420_0000, // CMPHS
+                    8 => 0x2420_2000, // CMPLO
+                    _ => 0x2420_2010, // CMPLS
+                };
+                base | (sz << 22) | (((imm as u32) & 127) << 14) | p | ((zn.n as u32 & 31) << 5) | ((pd as u32) & 15)
+            }
+        }
+        Inst::SveLast { op, double, pg, rd_zd, zn } => {
+            let sz: u32 = if double { 3 } else { 2 };
+            let base: u32 = match op {
+                0 => 0x0520_a000, // LASTA scalar
+                1 => 0x0521_a000, // LASTB scalar
+                2 => 0x0530_a000, // CLASTA scalar
+                3 => 0x0531_a000, // CLASTB scalar
+                4 => 0x0528_8000, // CLASTA vec
+                _ => 0x0529_8000, // CLASTB vec
+            };
+            base | (sz << 22) | (((pg as u32) & 7) << 10) | ((zn.n as u32 & 31) << 5) | ((rd_zd as u32) & 31)
+        }
+        Inst::SveUnpkInsr { op, double, pg, zd, rn_zn } => {
+            let sz: u32 = if double { 3 } else { 2 };
+            match op {
+                0 => 0x0531_3800 | (sz << 22) | (((rn_zn as u32) & 31) << 5) | (zd.n as u32 & 31), // SUNPKHI
+                1 => 0x0530_3800 | (sz << 22) | (((rn_zn as u32) & 31) << 5) | (zd.n as u32 & 31), // SUNPKLO
+                2 => 0x0533_3800 | (sz << 22) | (((rn_zn as u32) & 31) << 5) | (zd.n as u32 & 31), // UUNPKHI
+                3 => 0x0532_3800 | (sz << 22) | (((rn_zn as u32) & 31) << 5) | (zd.n as u32 & 31), // UUNPKLO
+                4 => 0x0524_3800 | (sz << 22) | (((rn_zn as u32) & 31) << 5) | (zd.n as u32 & 31), // INSR
+                5 => 0x0528_a000 | (sz << 22) | (((pg as u32) & 7) << 10) | (((rn_zn as u32) & 31) << 5) | (zd.n as u32 & 31), // CPY/MOV
+                6 => 0x0420_bc00 | (((rn_zn as u32) & 31) << 5) | (zd.n as u32 & 31),             // MOVPRFX unpred
+                _ => 0x0410_2000 | (sz << 22) | (((pg as u32) & 7) << 10) | (((rn_zn as u32) & 31) << 5) | (zd.n as u32 & 31), // MOVPRFX pred
+            }
+        }
+        Inst::SveSatIncDec { op, rd, pm } => {
+            let base: u32 = match op {
+                0 => 0x04b0_f3e0,  // SQINCW
+                1 => 0x04f0_f3e0,  // SQINCD
+                2 => 0x04b0_f7e0,  // UQINCW
+                3 => 0x04f0_f7e0,  // UQINCD
+                4 => 0x04b0_fbe0,  // SQDECW
+                5 => 0x04f0_fbe0,  // SQDECD
+                6 => 0x04b0_ffe0,  // UQDECW
+                7 => 0x04f0_ffe0,  // UQDECD
+                8 => 0x25a8_8c00,  // SQINCP.s
+                9 => 0x25a9_8c00,  // UQINCP.s
+                10 => 0x25aa_8c00, // SQDECP.s
+                _ => 0x25ab_8c00,  // UQDECP.s
+            };
+            if op < 8 {
+                base | (rd.n as u32 & 31)
+            } else {
+                base | (((pm as u32) & 15) << 5) | (rd.n as u32 & 31)
+            }
+        }
     }
 }
 

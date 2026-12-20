@@ -1147,6 +1147,14 @@ pub enum Stmt {
     SveMemNtFfTest { mode: u8, buf: Operand, val: Operand, dst: Local },
     /// SVE spill/fill LDR/STR Z/P & PRFW/PRFD test (`mode`: 0=Z spill/fill, 1=P spill/fill, 2=PRFW+PRFD).
     SveSpillPrfTest { mode: u8, buf: Operand, val: Operand, dst: Local },
+    /// SVE compare immediate active count (`op`: 0..=9; `double`: .s vs .d; `imm`).
+    SveCmpImmCount { op: u8, double: bool, imm: i8, val: Operand, dst: Local },
+    /// SVE LASTA/LASTB/CLASTA/CLASTB test (`op`: 0..=5; `double`: .s vs .d).
+    SveLastTest { op: u8, double: bool, dst: Local },
+    /// SVE unpack, INSR, CPY, MOVPRFX test (`op`: 0..=7; `double`: .s vs .d).
+    SveUnpkInsrTest { op: u8, double: bool, val: Operand, dst: Local },
+    /// SVE saturating inc/dec test (`op`: 0..=11).
+    SveSatIncDecTest { op: u8, val: Operand, dst: Local },
 }
 
 /// Basic block terminator.

@@ -725,4 +725,12 @@ pub enum Inst {
     SveMemNtFf { op: u8, pg: u8, zt: Vreg, rn: Reg },
     /// SVE spill/fill LDR/STR Z/P & prefetch (`op`: 0=LDR Z, 1=STR Z, 2=LDR P, 3=STR P, 4=PRFW, 5=PRFD; `imm9` for LDR/STR).
     SveSpillPrf { op: u8, pg: u8, rt: u8, rn: Reg, imm9: i16 },
+    /// SVE compare vector with immediate (`op`: 0=CMPEQ, 1=CMPNE, 2=CMPGT, 3=CMPGE, 4=CMPLT, 5=CMPLE, 6=CMPHI, 7=CMPHS, 8=CMPLO, 9=CMPLS; `double`: .s vs .d).
+    SveCmpImm { op: u8, double: bool, pd: u8, pg: u8, zn: Vreg, imm: i8 },
+    /// SVE extract/cond-extract last active (`op`: 0=LASTA, 1=LASTB, 2=CLASTA scalar, 3=CLASTB scalar, 4=CLASTA vec, 5=CLASTB vec; `double`: .s vs .d).
+    SveLast { op: u8, double: bool, pg: u8, rd_zd: u8, zn: Vreg },
+    /// SVE unpack, INSR, CPY(MOV), MOVPRFX (`op`: 0=SUNPKHI, 1=SUNPKLO, 2=UUNPKHI, 3=UUNPKLO, 4=INSR, 5=CPY, 6=MOVPRFX unpred, 7=MOVPRFX pred; `double`: .s vs .d).
+    SveUnpkInsr { op: u8, double: bool, pg: u8, zd: Vreg, rn_zn: u8 },
+    /// SVE saturating inc/dec by VL or predicate (`op`: 0=SQINCW, 1=SQINCD, 2=UQINCW, 3=UQINCD, 4=SQDECW, 5=SQDECD, 6=UQDECW, 7=UQDECD, 8=SQINCP.s, 9=UQINCP.s, 10=SQDECP.s, 11=UQDECP.s).
+    SveSatIncDec { op: u8, rd: Reg, pm: u8 },
 }
