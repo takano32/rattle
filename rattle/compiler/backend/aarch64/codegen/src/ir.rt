@@ -942,6 +942,14 @@ pub enum Stmt {
     VecFp16MovImm { imm8: u8, dst: Local },
     /// Armv8.2-A scalar FP16 recip/abs-diff/cmp/mulx (`op`: 0..=8), returning raw 16-bit result in `dst`.
     Fp16ScalarRecipExt { op: u8, dst: Local, lhs: Operand, rhs: Operand },
+    /// NEON indexed integer/saturating op (`op`: 0..=6, `size`: 1=.8h, 2=.4s), returning low 64 bits (`D0`).
+    VecIntElem { op: u8, size: u8, index: u8, dst: Local, acc: Operand, a: Operand, b_lo: Operand, b_hi: Operand },
+    /// NEON indexed widening mul/mac (`op`: 0..=8, `high`, `size`: 1=H->S, 2=S->D), returning low 64 bits (`D0`).
+    VecWideElem { op: u8, high: bool, size: u8, index: u8, dst: Local, acc: Operand, a_lo: Operand, a_hi: Operand, b_lo: Operand, b_hi: Operand },
+    /// Armv8.2/8.6-A indexed dot product (`op`: 0=SDOT, 1=UDOT, 2=SUDOT, 3=BFDOT), returning low 64 bits (`D0`).
+    VecDotElem { op: u8, index: u8, dst: Local, acc: Operand, a: Operand, b_lo: Operand, b_hi: Operand },
+    /// Armv8.3-A indexed `FCMLA` (`.4s`/`.8h`), returning low 64 bits (`D0`).
+    VecFcmlaElem { size: u8, rot: u8, index: u8, dst: Local, acc: Operand, a: Operand, b_lo: Operand, b_hi: Operand },
 }
 
 /// Basic block terminator.

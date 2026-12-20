@@ -2064,6 +2064,42 @@ fn gen_encode_corpus(out_path: &str, expect_path: &str) {
         (Inst::Fp16ScalarRecipExt { op: 6, rd: Vreg { n: 0 }, rn: Vreg { n: 1 }, rm: Vreg { n: 2 } }, "facge\th0, h1, h2"),
         (Inst::Fp16ScalarRecipExt { op: 7, rd: Vreg { n: 0 }, rn: Vreg { n: 1 }, rm: Vreg { n: 2 } }, "facgt\th0, h1, h2"),
         (Inst::Fp16ScalarRecipExt { op: 8, rd: Vreg { n: 0 }, rn: Vreg { n: 1 }, rm: Vreg { n: 2 } }, "fmulx\th0, h1, h2"),
+        (Inst::VecIntElem { op: 0, size: 1, rd: Vreg { n: 0 }, rn: Vreg { n: 1 }, rm: Vreg { n: 2 }, index: 3 }, "mul\tv0.8h, v1.8h, v2.h[3]"),
+        (Inst::VecIntElem { op: 0, size: 2, rd: Vreg { n: 0 }, rn: Vreg { n: 1 }, rm: Vreg { n: 2 }, index: 2 }, "mul\tv0.4s, v1.4s, v2.s[2]"),
+        (Inst::VecIntElem { op: 1, size: 1, rd: Vreg { n: 0 }, rn: Vreg { n: 1 }, rm: Vreg { n: 2 }, index: 1 }, "mla\tv0.8h, v1.8h, v2.h[1]"),
+        (Inst::VecIntElem { op: 1, size: 2, rd: Vreg { n: 0 }, rn: Vreg { n: 1 }, rm: Vreg { n: 2 }, index: 3 }, "mla\tv0.4s, v1.4s, v2.s[3]"),
+        (Inst::VecIntElem { op: 2, size: 1, rd: Vreg { n: 0 }, rn: Vreg { n: 1 }, rm: Vreg { n: 2 }, index: 2 }, "mls\tv0.8h, v1.8h, v2.h[2]"),
+        (Inst::VecIntElem { op: 2, size: 2, rd: Vreg { n: 0 }, rn: Vreg { n: 1 }, rm: Vreg { n: 2 }, index: 1 }, "mls\tv0.4s, v1.4s, v2.s[1]"),
+        (Inst::VecIntElem { op: 3, size: 1, rd: Vreg { n: 0 }, rn: Vreg { n: 1 }, rm: Vreg { n: 2 }, index: 4 }, "sqdmulh\tv0.8h, v1.8h, v2.h[4]"),
+        (Inst::VecIntElem { op: 3, size: 2, rd: Vreg { n: 0 }, rn: Vreg { n: 1 }, rm: Vreg { n: 2 }, index: 1 }, "sqdmulh\tv0.4s, v1.4s, v2.s[1]"),
+        (Inst::VecIntElem { op: 4, size: 1, rd: Vreg { n: 0 }, rn: Vreg { n: 1 }, rm: Vreg { n: 2 }, index: 2 }, "sqrdmulh\tv0.8h, v1.8h, v2.h[2]"),
+        (Inst::VecIntElem { op: 4, size: 2, rd: Vreg { n: 0 }, rn: Vreg { n: 1 }, rm: Vreg { n: 2 }, index: 3 }, "sqrdmulh\tv0.4s, v1.4s, v2.s[3]"),
+        (Inst::VecIntElem { op: 5, size: 1, rd: Vreg { n: 0 }, rn: Vreg { n: 1 }, rm: Vreg { n: 2 }, index: 1 }, "sqrdmlah\tv0.8h, v1.8h, v2.h[1]"),
+        (Inst::VecIntElem { op: 5, size: 2, rd: Vreg { n: 0 }, rn: Vreg { n: 1 }, rm: Vreg { n: 2 }, index: 2 }, "sqrdmlah\tv0.4s, v1.4s, v2.s[2]"),
+        (Inst::VecIntElem { op: 6, size: 1, rd: Vreg { n: 0 }, rn: Vreg { n: 1 }, rm: Vreg { n: 2 }, index: 1 }, "sqrdmlsh\tv0.8h, v1.8h, v2.h[1]"),
+        (Inst::VecIntElem { op: 6, size: 2, rd: Vreg { n: 0 }, rn: Vreg { n: 1 }, rm: Vreg { n: 2 }, index: 2 }, "sqrdmlsh\tv0.4s, v1.4s, v2.s[2]"),
+        (Inst::VecWideElem { op: 0, high: false, size: 1, rd: Vreg { n: 0 }, rn: Vreg { n: 1 }, rm: Vreg { n: 2 }, index: 2 }, "smull\tv0.4s, v1.4h, v2.h[2]"),
+        (Inst::VecWideElem { op: 0, high: true, size: 2, rd: Vreg { n: 0 }, rn: Vreg { n: 1 }, rm: Vreg { n: 2 }, index: 1 }, "smull2\tv0.2d, v1.4s, v2.s[1]"),
+        (Inst::VecWideElem { op: 1, high: false, size: 1, rd: Vreg { n: 0 }, rn: Vreg { n: 1 }, rm: Vreg { n: 2 }, index: 3 }, "umull\tv0.4s, v1.4h, v2.h[3]"),
+        (Inst::VecWideElem { op: 1, high: true, size: 2, rd: Vreg { n: 0 }, rn: Vreg { n: 1 }, rm: Vreg { n: 2 }, index: 2 }, "umull2\tv0.2d, v1.4s, v2.s[2]"),
+        (Inst::VecWideElem { op: 2, high: false, size: 1, rd: Vreg { n: 0 }, rn: Vreg { n: 1 }, rm: Vreg { n: 2 }, index: 1 }, "smlal\tv0.4s, v1.4h, v2.h[1]"),
+        (Inst::VecWideElem { op: 2, high: true, size: 2, rd: Vreg { n: 0 }, rn: Vreg { n: 1 }, rm: Vreg { n: 2 }, index: 1 }, "smlal2\tv0.2d, v1.4s, v2.s[1]"),
+        (Inst::VecWideElem { op: 3, high: false, size: 1, rd: Vreg { n: 0 }, rn: Vreg { n: 1 }, rm: Vreg { n: 2 }, index: 1 }, "umlal\tv0.4s, v1.4h, v2.h[1]"),
+        (Inst::VecWideElem { op: 3, high: true, size: 2, rd: Vreg { n: 0 }, rn: Vreg { n: 1 }, rm: Vreg { n: 2 }, index: 1 }, "umlal2\tv0.2d, v1.4s, v2.s[1]"),
+        (Inst::VecWideElem { op: 4, high: false, size: 1, rd: Vreg { n: 0 }, rn: Vreg { n: 1 }, rm: Vreg { n: 2 }, index: 1 }, "smlsl\tv0.4s, v1.4h, v2.h[1]"),
+        (Inst::VecWideElem { op: 5, high: false, size: 2, rd: Vreg { n: 0 }, rn: Vreg { n: 1 }, rm: Vreg { n: 2 }, index: 1 }, "umlsl\tv0.2d, v1.2s, v2.s[1]"),
+        (Inst::VecWideElem { op: 6, high: false, size: 1, rd: Vreg { n: 0 }, rn: Vreg { n: 1 }, rm: Vreg { n: 2 }, index: 2 }, "sqdmull\tv0.4s, v1.4h, v2.h[2]"),
+        (Inst::VecWideElem { op: 6, high: true, size: 2, rd: Vreg { n: 0 }, rn: Vreg { n: 1 }, rm: Vreg { n: 2 }, index: 1 }, "sqdmull2\tv0.2d, v1.4s, v2.s[1]"),
+        (Inst::VecWideElem { op: 7, high: false, size: 1, rd: Vreg { n: 0 }, rn: Vreg { n: 1 }, rm: Vreg { n: 2 }, index: 2 }, "sqdmlal\tv0.4s, v1.4h, v2.h[2]"),
+        (Inst::VecWideElem { op: 7, high: true, size: 1, rd: Vreg { n: 0 }, rn: Vreg { n: 1 }, rm: Vreg { n: 2 }, index: 3 }, "sqdmlal2\tv0.4s, v1.8h, v2.h[3]"),
+        (Inst::VecWideElem { op: 8, high: false, size: 2, rd: Vreg { n: 0 }, rn: Vreg { n: 1 }, rm: Vreg { n: 2 }, index: 1 }, "sqdmlsl\tv0.2d, v1.2s, v2.s[1]"),
+        (Inst::VecWideElem { op: 8, high: true, size: 1, rd: Vreg { n: 0 }, rn: Vreg { n: 1 }, rm: Vreg { n: 2 }, index: 5 }, "sqdmlsl2\tv0.4s, v1.8h, v2.h[5]"),
+        (Inst::VecDotElem { op: 0, rd: Vreg { n: 0 }, rn: Vreg { n: 1 }, rm: Vreg { n: 2 }, index: 2 }, "sdot\tv0.4s, v1.16b, v2.4b[2]"),
+        (Inst::VecDotElem { op: 1, rd: Vreg { n: 0 }, rn: Vreg { n: 1 }, rm: Vreg { n: 2 }, index: 3 }, "udot\tv0.4s, v1.16b, v2.4b[3]"),
+        (Inst::VecDotElem { op: 2, rd: Vreg { n: 0 }, rn: Vreg { n: 1 }, rm: Vreg { n: 2 }, index: 2 }, "sudot\tv0.4s, v1.16b, v2.4b[2]"),
+        (Inst::VecDotElem { op: 3, rd: Vreg { n: 0 }, rn: Vreg { n: 1 }, rm: Vreg { n: 2 }, index: 1 }, "bfdot\tv0.4s, v1.8h, v2.2h[1]"),
+        (Inst::VecFcmlaElem { size: 2, rot: 0, rd: Vreg { n: 0 }, rn: Vreg { n: 1 }, rm: Vreg { n: 2 }, index: 1 }, "fcmla\tv0.4s, v1.4s, v2.s[1], #0"),
+        (Inst::VecFcmlaElem { size: 1, rot: 1, rd: Vreg { n: 0 }, rn: Vreg { n: 1 }, rm: Vreg { n: 2 }, index: 2 }, "fcmla\tv0.8h, v1.8h, v2.h[2], #90"),
         (Inst::FloatMadd { double: true, sub: false, rd: Vreg { n: 0 }, rn: Vreg { n: 1 }, rm: Vreg { n: 2 }, ra: Vreg { n: 3 } }, "fmadd\td0, d1, d2, d3"),
         (Inst::FloatMadd { double: true, sub: true, rd: Vreg { n: 0 }, rn: Vreg { n: 1 }, rm: Vreg { n: 2 }, ra: Vreg { n: 3 } }, "fmsub\td0, d1, d2, d3"),
         (Inst::FloatMadd { double: false, sub: false, rd: Vreg { n: 0 }, rn: Vreg { n: 1 }, rm: Vreg { n: 2 }, ra: Vreg { n: 3 } }, "fmadd\ts0, s1, s2, s3"),
@@ -7734,6 +7770,113 @@ fn gen_fp16_elem_complex(out_path: &str) {
     std::fs::write(out_path, elf).unwrap();
 }
 
+fn gen_neon_elem_indexed(out_path: &str) {
+    // Local(0)=pass, Local(1)=tmp, Local(2)=cmp, Local(3)=ret
+    let pack4h = |a: u16, b: u16, c: u16, d: u16| -> u64 {
+        (a as u64) | ((b as u64) << 16) | ((c as u64) << 32) | ((d as u64) << 48)
+    };
+    let pack2s = |a: u32, b: u32| -> u64 { (a as u64) | ((b as u64) << 32) };
+
+    let mut stmts = vec![
+        Stmt::Assign { dst: Local(0), src: Operand::Const(0) },
+    ];
+    let mut total: u64 = 0;
+    let check_eq = |stmts: &mut Vec<Stmt>, total: &mut u64, loc: Local, expected: u64| {
+        *total += 1;
+        stmts.push(Stmt::Compare { dst: Local(2), op: CmpOp::Eq, lhs: Operand::Copy(loc), rhs: Operand::Const(expected) });
+        stmts.push(Stmt::Binary { dst: Local(0), op: BinOp::Add, lhs: Operand::Copy(Local(0)), rhs: Operand::Copy(Local(2)) });
+    };
+
+    // 1. Indexed MUL / MLA / MLS / SQDMULH / SQRDMULH / SQRDMLAH / SQRDMLSH (9 checks)
+    let ah = pack4h(2, 3, 4, 5);
+    let bh_lo = pack4h(10, 7, 5, 3);
+    let bh_hi = pack4h(0x4000, 11, 13, 17);
+    stmts.push(Stmt::VecIntElem { op: 0, size: 1, index: 3, dst: Local(1), acc: Operand::Const(0), a: Operand::Const(ah), b_lo: Operand::Const(bh_lo), b_hi: Operand::Const(bh_hi) }); // *3
+    check_eq(&mut stmts, &mut total, Local(1), pack4h(6, 9, 12, 15));
+    stmts.push(Stmt::VecIntElem { op: 1, size: 1, index: 1, dst: Local(1), acc: Operand::Const(pack4h(1, 2, 3, 4)), a: Operand::Const(ah), b_lo: Operand::Const(bh_lo), b_hi: Operand::Const(bh_hi) }); // acc + a*7
+    check_eq(&mut stmts, &mut total, Local(1), pack4h(15, 23, 31, 39));
+    stmts.push(Stmt::VecIntElem { op: 2, size: 1, index: 2, dst: Local(1), acc: Operand::Const(pack4h(50, 50, 50, 50)), a: Operand::Const(ah), b_lo: Operand::Const(bh_lo), b_hi: Operand::Const(bh_hi) }); // 50 - a*5
+    check_eq(&mut stmts, &mut total, Local(1), pack4h(40, 35, 30, 25));
+    let as_lo = pack2s(10, 20);
+    let bs_lo = pack2s(3, 5);
+    let bs_hi = pack2s(7, 9);
+    stmts.push(Stmt::VecIntElem { op: 0, size: 2, index: 2, dst: Local(1), acc: Operand::Const(0), a: Operand::Const(as_lo), b_lo: Operand::Const(bs_lo), b_hi: Operand::Const(bs_hi) }); // *7
+    check_eq(&mut stmts, &mut total, Local(1), pack2s(70, 140));
+    stmts.push(Stmt::VecIntElem { op: 1, size: 2, index: 3, dst: Local(1), acc: Operand::Const(pack2s(5, 6)), a: Operand::Const(as_lo), b_lo: Operand::Const(bs_lo), b_hi: Operand::Const(bs_hi) }); // + *9
+    check_eq(&mut stmts, &mut total, Local(1), pack2s(95, 186));
+    stmts.push(Stmt::VecIntElem { op: 2, size: 2, index: 1, dst: Local(1), acc: Operand::Const(pack2s(200, 200)), a: Operand::Const(as_lo), b_lo: Operand::Const(bs_lo), b_hi: Operand::Const(bs_hi) }); // - *5
+    check_eq(&mut stmts, &mut total, Local(1), pack2s(150, 100));
+    // SQDMULH / SQRDMULH / SQRDMLAH / SQRDMLSH (.8h with 0x4000 at index 4)
+    let q15 = pack4h(0x4000, 0x2000, 0x4000, 0x2000);
+    stmts.push(Stmt::VecIntElem { op: 3, size: 1, index: 4, dst: Local(1), acc: Operand::Const(0), a: Operand::Const(q15), b_lo: Operand::Const(bh_lo), b_hi: Operand::Const(bh_hi) }); // SQDMULH
+    check_eq(&mut stmts, &mut total, Local(1), pack4h(0x2000, 0x1000, 0x2000, 0x1000));
+    stmts.push(Stmt::VecIntElem { op: 5, size: 1, index: 4, dst: Local(1), acc: Operand::Const(pack4h(0x1000, 0x1000, 0x1000, 0x1000)), a: Operand::Const(q15), b_lo: Operand::Const(bh_lo), b_hi: Operand::Const(bh_hi) }); // SQRDMLAH
+    check_eq(&mut stmts, &mut total, Local(1), pack4h(0x3000, 0x2000, 0x3000, 0x2000));
+    stmts.push(Stmt::VecIntElem { op: 6, size: 1, index: 4, dst: Local(1), acc: Operand::Const(pack4h(0x3000, 0x3000, 0x3000, 0x3000)), a: Operand::Const(q15), b_lo: Operand::Const(bh_lo), b_hi: Operand::Const(bh_hi) }); // SQRDMLSH
+    check_eq(&mut stmts, &mut total, Local(1), pack4h(0x1000, 0x2000, 0x1000, 0x2000));
+
+    // 2. Indexed widening SMULL / UMULL / SMLAL / UMLAL / SMLSL / UMLSL / SQDMULL / SQDMLAL2 / SQDMLSL2 (9 checks)
+    stmts.push(Stmt::VecWideElem { op: 0, high: false, size: 1, index: 2, dst: Local(1), acc: Operand::Const(0), a_lo: Operand::Const(pack4h((-3i16) as u16, 4, 0, 0)), a_hi: Operand::Const(0), b_lo: Operand::Const(bh_lo), b_hi: Operand::Const(0) }); // *5 -> [-15, 20]
+    check_eq(&mut stmts, &mut total, Local(1), pack2s((-15i32) as u32, 20));
+    stmts.push(Stmt::VecWideElem { op: 0, high: true, size: 2, index: 1, dst: Local(1), acc: Operand::Const(0), a_lo: Operand::Const(0), a_hi: Operand::Const(pack2s((-10i32) as u32, 0)), b_lo: Operand::Const(bs_lo), b_hi: Operand::Const(0) }); // SMULL2: -10 * 5 = -50
+    check_eq(&mut stmts, &mut total, Local(1), (-50i64) as u64);
+    stmts.push(Stmt::VecWideElem { op: 1, high: false, size: 1, index: 3, dst: Local(1), acc: Operand::Const(0), a_lo: Operand::Const(pack4h(100, 200, 0, 0)), a_hi: Operand::Const(0), b_lo: Operand::Const(bh_lo), b_hi: Operand::Const(0) }); // UMULL *3 -> [300, 600]
+    check_eq(&mut stmts, &mut total, Local(1), pack2s(300, 600));
+    stmts.push(Stmt::VecWideElem { op: 2, high: false, size: 1, index: 1, dst: Local(1), acc: Operand::Const(pack2s(10, 20)), a_lo: Operand::Const(pack4h((-2i16) as u16, 3, 0, 0)), a_hi: Operand::Const(0), b_lo: Operand::Const(bh_lo), b_hi: Operand::Const(0) }); // SMLAL *7 -> [-4, 41]
+    check_eq(&mut stmts, &mut total, Local(1), pack2s((-4i32) as u32, 41));
+    stmts.push(Stmt::VecWideElem { op: 3, high: true, size: 2, index: 1, dst: Local(1), acc: Operand::Const(1000), a_lo: Operand::Const(0), a_hi: Operand::Const(pack2s(40, 0)), b_lo: Operand::Const(bs_lo), b_hi: Operand::Const(0) }); // UMLAL2: 1000 + 40*5 = 1200
+    check_eq(&mut stmts, &mut total, Local(1), 1200);
+    stmts.push(Stmt::VecWideElem { op: 4, high: false, size: 1, index: 1, dst: Local(1), acc: Operand::Const(pack2s(100, 100)), a_lo: Operand::Const(pack4h(2, 3, 0, 0)), a_hi: Operand::Const(0), b_lo: Operand::Const(bh_lo), b_hi: Operand::Const(0) }); // SMLSL *7 -> [86, 79]
+    check_eq(&mut stmts, &mut total, Local(1), pack2s(86, 79));
+    stmts.push(Stmt::VecWideElem { op: 5, high: false, size: 2, index: 1, dst: Local(1), acc: Operand::Const(500), a_lo: Operand::Const(pack2s(30, 0)), a_hi: Operand::Const(0), b_lo: Operand::Const(bs_lo), b_hi: Operand::Const(0) }); // UMLSL: 500 - 30*5 = 350
+    check_eq(&mut stmts, &mut total, Local(1), 350);
+    stmts.push(Stmt::VecWideElem { op: 6, high: false, size: 1, index: 2, dst: Local(1), acc: Operand::Const(0), a_lo: Operand::Const(pack4h(10, 20, 0, 0)), a_hi: Operand::Const(0), b_lo: Operand::Const(bh_lo), b_hi: Operand::Const(0) }); // SQDMULL: 2*a*5 -> [100, 200]
+    check_eq(&mut stmts, &mut total, Local(1), pack2s(100, 200));
+    stmts.push(Stmt::VecWideElem { op: 7, high: true, size: 1, index: 3, dst: Local(1), acc: Operand::Const(pack2s(10, 20)), a_lo: Operand::Const(0), a_hi: Operand::Const(pack4h(4, 5, 0, 0)), b_lo: Operand::Const(bh_lo), b_hi: Operand::Const(0) }); // SQDMLAL2: acc + 2*a*3 -> [34, 50]
+    check_eq(&mut stmts, &mut total, Local(1), pack2s(34, 50));
+
+    // 3. Indexed SDOT / UDOT / SUDOT / BFDOT (4 checks)
+    // a_bytes = [1, 2, 3, 4 | 5, 6, 7, 8], b_4b[2] = [2, 2, 2, 2] -> dot0 = 20, dot1 = 52
+    let a_b = 0x0807_0605_0403_0201u64;
+    let b_dot_hi = 0x0101_0101_0202_0202u64;
+    stmts.push(Stmt::VecDotElem { op: 0, index: 2, dst: Local(1), acc: Operand::Const(pack2s(10, 20)), a: Operand::Const(a_b), b_lo: Operand::Const(0), b_hi: Operand::Const(b_dot_hi) }); // SDOT -> [30, 72]
+    check_eq(&mut stmts, &mut total, Local(1), pack2s(30, 72));
+    stmts.push(Stmt::VecDotElem { op: 1, index: 3, dst: Local(1), acc: Operand::Const(0), a: Operand::Const(a_b), b_lo: Operand::Const(0), b_hi: Operand::Const(b_dot_hi) }); // UDOT *1 -> [10, 26]
+    check_eq(&mut stmts, &mut total, Local(1), pack2s(10, 26));
+    // SUDOT: signed a=[-1, 1, 2, 3] . unsigned b=[2, 2, 2, 2] = 10
+    let a_sb = 0x0000_0000_0302_01ffu64;
+    stmts.push(Stmt::VecDotElem { op: 2, index: 2, dst: Local(1), acc: Operand::Const(pack2s(5, 0)), a: Operand::Const(a_sb), b_lo: Operand::Const(0), b_hi: Operand::Const(b_dot_hi) }); // SUDOT -> [15, 0]
+    check_eq(&mut stmts, &mut total, Local(1), pack2s(15, 0));
+    // BFDOT: bf16 [1.0(0x3f80), 2.0(0x4000)] . [3.0(0x4040), 4.0(0x4080)] = 11.0f32
+    let bf_a = pack4h(0x3f80, 0x4000, 0x3f80, 0x3f80);
+    let bf_b = pack4h(0x3f80, 0x3f80, 0x4040, 0x4080); // pair 1 = [3.0, 4.0]
+    stmts.push(Stmt::VecDotElem { op: 3, index: 1, dst: Local(1), acc: Operand::Const(0), a: Operand::Const(bf_a), b_lo: Operand::Const(bf_b), b_hi: Operand::Const(0) }); // [11.0, 7.0]
+    check_eq(&mut stmts, &mut total, Local(1), pack2s(11.0f32.to_bits(), 7.0f32.to_bits()));
+
+    // 4. Indexed FCMLA (.4s & .8h) (2 checks)
+    // FCMLA .4s #0: acc=(1.0, 2.0) + a.re(=2.0) * b[1](=(3.0, 4.0)) = (7.0, 10.0)
+    let fc_acc = pack2s(1.0f32.to_bits(), 2.0f32.to_bits());
+    let fc_a = pack2s(2.0f32.to_bits(), 5.0f32.to_bits());
+    let fc_b_hi = pack2s(3.0f32.to_bits(), 4.0f32.to_bits());
+    stmts.push(Stmt::VecFcmlaElem { size: 2, rot: 0, index: 1, dst: Local(1), acc: Operand::Const(fc_acc), a: Operand::Const(fc_a), b_lo: Operand::Const(0), b_hi: Operand::Const(fc_b_hi) });
+    check_eq(&mut stmts, &mut total, Local(1), pack2s(7.0f32.to_bits(), 10.0f32.to_bits()));
+    // FCMLA .8h #90: acc=(3,4,2,4) + a.im(=1) * (-b[2].im, +b[2].re) with b[2]=(2,1) -> (3-1, 4+2, 2-1, 4+2) = (2, 6, 1, 6)
+    const H1: u16 = 0x3c00; const H2: u16 = 0x4000; const H3: u16 = 0x4200; const H4: u16 = 0x4400; const H6: u16 = 0x4600;
+    stmts.push(Stmt::VecFcmlaElem { size: 1, rot: 1, index: 2, dst: Local(1), acc: Operand::Const(pack4h(H3, H4, H2, H4)), a: Operand::Const(pack4h(H1, H1, H1, H1)), b_lo: Operand::Const(0), b_hi: Operand::Const(pack4h(H2, H1, 0, 0)) });
+    check_eq(&mut stmts, &mut total, Local(1), pack4h(H2, H6, H1, H6));
+
+    stmts.push(Stmt::Compare { dst: Local(2), op: CmpOp::Eq, lhs: Operand::Copy(Local(0)), rhs: Operand::Const(total) });
+    stmts.push(Stmt::Select { dst: Local(3), cond: Operand::Copy(Local(2)), if_nonzero: Operand::Const(42), if_zero: Operand::Copy(Local(0)) });
+
+    let main_fn = Function {
+        param_count: 0,
+        local_count: 4,
+        blocks: vec![Block { stmts, term: Term::Return(Operand::Copy(Local(3))) }],
+    };
+    let elf = compile_program_pie(&Program { functions: vec![main_fn], main: 0, data: Vec::new() }).unwrap();
+    std::fs::write(out_path, elf).unwrap();
+}
+
 fn main() {
     let dir = std::env::args().nth(1).unwrap();
     gen_fib10(&format!("{dir}/fib10"));
@@ -7818,6 +7961,7 @@ fn main() {
     gen_neon_scalar_cmp_cvt(&format!("{dir}/neon_scalar_cmp_cvt"));
     gen_fp16_neon_ext(&format!("{dir}/fp16_neon_ext"));
     gen_fp16_elem_complex(&format!("{dir}/fp16_elem_complex"));
+    gen_neon_elem_indexed(&format!("{dir}/neon_elem_indexed"));
     gen_runtime_pie(&format!("{dir}/runtime_pie"));
     gen_encode_corpus(&format!("{dir}/encode_corpus.bin"), &format!("{dir}/encode_corpus.expect"));
 }
@@ -7832,7 +7976,7 @@ rustc --edition 2024 -Awarnings -L dependency="$TMP" \
   "$TMP/driver.rs" -o "$TMP/driver"
 
 "$TMP/driver" "$TMP"
-chmod +x "$TMP/fib10" "$TMP/alu_ops" "$TMP/array_loop" "$TMP/globals_fnptr" "$TMP/atomics_llsc" "$TMP/atomics32_f64" "$TMP/float_conv_cmp" "$TMP/signed_f32" "$TMP/switch_fmath" "$TMP/rem_fsqrt" "$TMP/bitops_mulh" "$TMP/args_abi" "$TMP/mem_alloca" "$TMP/memmove_cmp" "$TMP/checked_arith" "$TMP/rot_ok" "$TMP/trap_pie" "$TMP/atomics_8_16" "$TMP/atomic_rmw_fence" "$TMP/int128_arith" "$TMP/int128_shift" "$TMP/int128_cmp" "$TMP/select_popcnt" "$TMP/float_mm_fma" "$TMP/float_round" "$TMP/sat_atomic32" "$TMP/int32_ops" "$TMP/int32_uext" "$TMP/int32_chksat" "$TMP/atomic_rmw_8_16" "$TMP/atomic_minmax" "$TMP/atomic_minmax_8_16" "$TMP/int128_bitops" "$TMP/int128_div" "$TMP/float_copysign" "$TMP/float_conv32" "$TMP/int128_chksat" "$TMP/int128_rotpop" "$TMP/neon_simd" "$TMP/neon_ops" "$TMP/neon_cmp_fma" "$TMP/neon_shuffle_cvt" "$TMP/neon_sat_round" "$TMP/neon_lane_widen" "$TMP/neon_ext_arith" "$TMP/neon_imm_abd" "$TMP/neon_mlal_hadd" "$TMP/lse_atomics" "$TMP/bitfield_crc32" "$TMP/crypto_ext" "$TMP/dot_fcmla_qdmul" "$TMP/sha1_sha3" "$TMP/sha512_i8mm" "$TMP/bf16_fjcvtzs" "$TMP/fp16_simd" "$TMP/fp16_ext_frint" "$TMP/rdma_fhm_ld2" "$TMP/ld34_ld1r_tbx" "$TMP/tbl_sli_sra" "$TMP/fminmaxp_recip" "$TMP/elem_mul_fabd" "$TMP/neon_sat_cmp" "$TMP/cmpz_qrshl_shrn" "$TMP/modimm_hn_w" "$TMP/maxp_addlv_abdl" "$TMP/fixcvt_fcvtr_qshl" "$TMP/shll_shrn_high" "$TMP/neon_high_ops" "$TMP/neon_high_narrow" "$TMP/scalar_cond_bit" "$TMP/scalar_fp_ext" "$TMP/scalar_mul_tbz_qpair" "$TMP/mem_addr_modes" "$TMP/prepost_nt_prfm" "$TMP/barrier_flagm_ext" "$TMP/casp_rcpc_flagm2" "$TMP/sysreg_fp16_bti" "$TMP/fp16_scalar_ext" "$TMP/neon_scalar_sat" "$TMP/neon_scalar_ext" "$TMP/neon_scalar_cmp_cvt" "$TMP/fp16_neon_ext" "$TMP/fp16_elem_complex" "$TMP/runtime_pie"
+chmod +x "$TMP/fib10" "$TMP/alu_ops" "$TMP/array_loop" "$TMP/globals_fnptr" "$TMP/atomics_llsc" "$TMP/atomics32_f64" "$TMP/float_conv_cmp" "$TMP/signed_f32" "$TMP/switch_fmath" "$TMP/rem_fsqrt" "$TMP/bitops_mulh" "$TMP/args_abi" "$TMP/mem_alloca" "$TMP/memmove_cmp" "$TMP/checked_arith" "$TMP/rot_ok" "$TMP/trap_pie" "$TMP/atomics_8_16" "$TMP/atomic_rmw_fence" "$TMP/int128_arith" "$TMP/int128_shift" "$TMP/int128_cmp" "$TMP/select_popcnt" "$TMP/float_mm_fma" "$TMP/float_round" "$TMP/sat_atomic32" "$TMP/int32_ops" "$TMP/int32_uext" "$TMP/int32_chksat" "$TMP/atomic_rmw_8_16" "$TMP/atomic_minmax" "$TMP/atomic_minmax_8_16" "$TMP/int128_bitops" "$TMP/int128_div" "$TMP/float_copysign" "$TMP/float_conv32" "$TMP/int128_chksat" "$TMP/int128_rotpop" "$TMP/neon_simd" "$TMP/neon_ops" "$TMP/neon_cmp_fma" "$TMP/neon_shuffle_cvt" "$TMP/neon_sat_round" "$TMP/neon_lane_widen" "$TMP/neon_ext_arith" "$TMP/neon_imm_abd" "$TMP/neon_mlal_hadd" "$TMP/lse_atomics" "$TMP/bitfield_crc32" "$TMP/crypto_ext" "$TMP/dot_fcmla_qdmul" "$TMP/sha1_sha3" "$TMP/sha512_i8mm" "$TMP/bf16_fjcvtzs" "$TMP/fp16_simd" "$TMP/fp16_ext_frint" "$TMP/rdma_fhm_ld2" "$TMP/ld34_ld1r_tbx" "$TMP/tbl_sli_sra" "$TMP/fminmaxp_recip" "$TMP/elem_mul_fabd" "$TMP/neon_sat_cmp" "$TMP/cmpz_qrshl_shrn" "$TMP/modimm_hn_w" "$TMP/maxp_addlv_abdl" "$TMP/fixcvt_fcvtr_qshl" "$TMP/shll_shrn_high" "$TMP/neon_high_ops" "$TMP/neon_high_narrow" "$TMP/scalar_cond_bit" "$TMP/scalar_fp_ext" "$TMP/scalar_mul_tbz_qpair" "$TMP/mem_addr_modes" "$TMP/prepost_nt_prfm" "$TMP/barrier_flagm_ext" "$TMP/casp_rcpc_flagm2" "$TMP/sysreg_fp16_bti" "$TMP/fp16_scalar_ext" "$TMP/neon_scalar_sat" "$TMP/neon_scalar_ext" "$TMP/neon_scalar_cmp_cvt" "$TMP/fp16_neon_ext" "$TMP/fp16_elem_complex" "$TMP/neon_elem_indexed" "$TMP/runtime_pie"
 
 set +e
 run_a64 "$TMP/fib10"; rc_fib=$?
@@ -7918,6 +8062,7 @@ run_a64 "$TMP/neon_scalar_ext"; rc_nse=$?
 run_a64 "$TMP/neon_scalar_cmp_cvt"; rc_nsc=$?
 run_a64 "$TMP/fp16_neon_ext"; rc_f16n=$?
 run_a64 "$TMP/fp16_elem_complex"; rc_f16c=$?
+run_a64 "$TMP/neon_elem_indexed"; rc_nei=$?
 stderr_rt=$(run_a64 "$TMP/runtime_pie" 2>&1 >/dev/null); rc_rt=$?
 set -e
 
@@ -8004,6 +8149,7 @@ echo "  neon_scalarext => exit $rc_nse (expected 42)"
 echo "  neon_scalarcmp => exit $rc_nsc (expected 42)"
 echo "  fp16_neon_ext  => exit $rc_f16n (expected 42)"
 echo "  fp16_elem_cplx => exit $rc_f16c (expected 42)"
+echo "  neon_elem_idx  => exit $rc_nei (expected 42)"
 echo "  runtime_pie    => exit $rc_rt, stderr=\"$stderr_rt\""
 
 test "$rc_fib" -eq 55
@@ -8089,6 +8235,7 @@ test "$rc_nse" -eq 42
 test "$rc_nsc" -eq 42
 test "$rc_f16n" -eq 42
 test "$rc_f16c" -eq 42
+test "$rc_nei" -eq 42
 test "$rc_rt" -eq 0
 test "$stderr_rt" = "AArch64 PIE OK!"
 echo "ALL AARCH64 BACKEND TESTS PASSED."

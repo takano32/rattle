@@ -1760,6 +1760,81 @@ pub fn encode_word(inst: Inst) -> u32 {
             7 => 0x7EC0_2C00 | (v(rm) << 16) | (v(rn) << 5) | v(rd), // FACGT H
             _ => 0x5E40_1C00 | (v(rm) << 16) | (v(rn) << 5) | v(rd), // FMULX H
         },
+        Inst::VecIntElem { op, size, rd, rn, rm, index } => {
+            let (idx_bits, rm_field) = if size == 1 {
+                let h = ((index as u32) >> 2) & 1;
+                let l = ((index as u32) >> 1) & 1;
+                let m = (index as u32) & 1;
+                ((l << 21) | (m << 20) | (h << 11), v(rm) & 0xf)
+            } else {
+                let h = ((index as u32) >> 1) & 1;
+                let l = (index as u32) & 1;
+                ((l << 21) | (h << 11), v(rm) & 0x1f)
+            };
+            let base: u32 = match op {
+                0 => 0x4F00_8000, // MUL
+                1 => 0x6F00_0000, // MLA
+                2 => 0x6F00_4000, // MLS
+                3 => 0x4F00_C000, // SQDMULH
+                4 => 0x4F00_D000, // SQRDMULH
+                5 => 0x6F00_D000, // SQRDMLAH
+                _ => 0x6F00_F000, // SQRDMLSH
+            };
+            base | (((size as u32) & 0x3) << 22) | idx_bits | (rm_field << 16) | (v(rn) << 5) | v(rd)
+        }
+        Inst::VecWideElem { op, high, size, rd, rn, rm, index } => {
+            let q: u32 = if high { 1 } else { 0 };
+            let (idx_bits, rm_field) = if size == 1 {
+                let h = ((index as u32) >> 2) & 1;
+                let l = ((index as u32) >> 1) & 1;
+                let m = (index as u32) & 1;
+                ((l << 21) | (m << 20) | (h << 11), v(rm) & 0xf)
+            } else {
+                let h = ((index as u32) >> 1) & 1;
+                let l = (index as u32) & 1;
+                ((l << 21) | (h << 11), v(rm) & 0x1f)
+            };
+            let base: u32 = match op {
+                0 => 0x0F00_A000, // SMULL
+                1 => 0x2F00_A000, // UMULL
+                2 => 0x0F00_2000, // SMLAL
+                3 => 0x2F00_2000, // UMLAL
+                4 => 0x0F00_6000, // SMLSL
+                5 => 0x2F00_6000, // UMLSL
+                6 => 0x0F00_B000, // SQDMULL
+                7 => 0x0F00_3000, // SQDMLAL
+                _ => 0x0F00_7000, // SQDMLSL
+            };
+            base | (q << 30) | (((size as u32) & 0x3) << 22) | idx_bits | (rm_field << 16) | (v(rn) << 5) | v(rd)
+        }
+        Inst::VecDotElem { op, rd, rn, rm, index } => {
+            let h = ((index as u32) >> 1) & 1;
+            let l = (index as u32) & 1;
+            let base: u32 = match op {
+                0 => 0x4F80_E000, // SDOT .4s, .16b, .4b[i]
+                1 => 0x6F80_E000, // UDOT .4s, .16b, .4b[i]
+                2 => 0x4F00_F000, // SUDOT .4s, .16b, .4b[i]
+                _ => 0x4F40_F000, // BFDOT .4s, .8h, .2h[i]
+            };
+            base | (l << 21) | ((v(rm) & 0xf) << 16) | (h << 11) | (v(rn) << 5) | v(rd)
+        }
+        Inst::VecFcmlaElem { size, rot, rd, rn, rm, index } => {
+            let (idx_bits, rm_field) = if size == 1 {
+                let h = ((index as u32) >> 1) & 1;
+                let l = (index as u32) & 1;
+                ((l << 21) | (h << 11), v(rm) & 0xf)
+            } else {
+                let h = (index as u32) & 1;
+                (h << 11, v(rm) & 0x1f)
+            };
+            0x6F00_1000
+                | (((size as u32) & 0x3) << 22)
+                | idx_bits
+                | (rm_field << 16)
+                | (((rot as u32) & 0x3) << 13)
+                | (v(rn) << 5)
+                | v(rd)
+        }
     }
 }
 

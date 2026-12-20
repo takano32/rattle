@@ -543,4 +543,12 @@ pub enum Inst {
     VecFp16MovImm { rd: Vreg, imm8: u8 },
     /// Armv8.2-A scalar FP16 recip/abs-diff/cmp/mulx (`op`: 0=FRECPE, 1=FRECPX, 2=FRSQRTE, 3=FRECPS, 4=FRSQRTS, 5=FABD, 6=FACGE, 7=FACGT, 8=FMULX).
     Fp16ScalarRecipExt { op: u8, rd: Vreg, rn: Vreg, rm: Vreg },
+    /// NEON indexed integer/saturating op (`op`: 0=MUL, 1=MLA, 2=MLS, 3=SQDMULH, 4=SQRDMULH, 5=SQRDMLAH, 6=SQRDMLSH; `size`: 1=.8h, 2=.4s).
+    VecIntElem { op: u8, size: u8, rd: Vreg, rn: Vreg, rm: Vreg, index: u8 },
+    /// NEON indexed widening mul/mac (`op`: 0=SMULL, 1=UMULL, 2=SMLAL, 3=UMLAL, 4=SMLSL, 5=UMLSL, 6=SQDMULL, 7=SQDMLAL, 8=SQDMLSL; `high`: `2` suffix; `size`: 1=H->S, 2=S->D).
+    VecWideElem { op: u8, high: bool, size: u8, rd: Vreg, rn: Vreg, rm: Vreg, index: u8 },
+    /// Armv8.2/8.6-A indexed dot product (`op`: 0=SDOT, 1=UDOT, 2=SUDOT, 3=BFDOT; `index`: 0..=3).
+    VecDotElem { op: u8, rd: Vreg, rn: Vreg, rm: Vreg, index: u8 },
+    /// Armv8.3-A indexed complex multiply-accumulate (`FCMLA` `.4s` / `.8h`; `size`: 1=.8h idx 0..3, 2=.4s idx 0..1; `rot`: 0..=3).
+    VecFcmlaElem { size: u8, rot: u8, rd: Vreg, rn: Vreg, rm: Vreg, index: u8 },
 }
