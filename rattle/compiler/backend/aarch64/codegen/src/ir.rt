@@ -318,6 +318,22 @@ pub enum Stmt {
     Checked32 { dst_val: Local, dst_overflow: Local, op: CheckedOp, lhs: Operand, rhs: Operand },
     /// Branchless 32-bit native (`Width::W32`) saturating arithmetic (result zero-extended to 64-bit).
     Saturating32 { dst: Local, op: SatOp, lhs: Operand, rhs: Operand },
+    /// Sequentially-consistent 8-bit atomic fetch-sub via `LDAXRB`/`STLXRB`.
+    AtomicFetchSub8 { dst: Local, addr: Operand, delta: Operand },
+    /// Sequentially-consistent 8-bit atomic fetch-and via `LDAXRB`/`STLXRB`.
+    AtomicFetchAnd8 { dst: Local, addr: Operand, mask: Operand },
+    /// Sequentially-consistent 8-bit atomic fetch-or via `LDAXRB`/`STLXRB`.
+    AtomicFetchOr8 { dst: Local, addr: Operand, mask: Operand },
+    /// Sequentially-consistent 8-bit atomic fetch-xor via `LDAXRB`/`STLXRB`.
+    AtomicFetchXor8 { dst: Local, addr: Operand, mask: Operand },
+    /// Sequentially-consistent 16-bit atomic fetch-sub via `LDAXRH`/`STLXRH`.
+    AtomicFetchSub16 { dst: Local, addr: Operand, delta: Operand },
+    /// Sequentially-consistent 16-bit atomic fetch-and via `LDAXRH`/`STLXRH`.
+    AtomicFetchAnd16 { dst: Local, addr: Operand, mask: Operand },
+    /// Sequentially-consistent 16-bit atomic fetch-or via `LDAXRH`/`STLXRH`.
+    AtomicFetchOr16 { dst: Local, addr: Operand, mask: Operand },
+    /// Sequentially-consistent 16-bit atomic fetch-xor via `LDAXRH`/`STLXRH`.
+    AtomicFetchXor16 { dst: Local, addr: Operand, mask: Operand },
 }
 
 /// Basic block terminator.

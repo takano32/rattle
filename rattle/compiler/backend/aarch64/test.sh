@@ -1553,6 +1553,67 @@ fn gen_int32_chk_sat(out_path: &str) {
     std::fs::write(out_path, elf).unwrap();
 }
 
+fn gen_atomic_rmw_8_16(out_path: &str) {
+    // Local(0): 64-bit backing slot = 0x1122_3344_5566_7788
+    // Local(1): &Local(0)
+    // Local(2): &Local(0) + 1 (byte 0x77)
+    // Local(3): &Local(0) + 2 (halfword 0x5566)
+    // Local(4): scratch result
+    // Local(5): pass count
+    // Local(6): cmp tmp
+    // Local(7): final return value
+    let mut stmts = vec![
+        Stmt::Assign { dst: Local(0), src: Operand::Const(0x1122_3344_5566_7788) },
+        Stmt::AddrOf { dst: Local(1), slot: Local(0) },
+        Stmt::Binary { dst: Local(2), op: BinOp::Add, lhs: Operand::Copy(Local(1)), rhs: Operand::Const(1) },
+        Stmt::Binary { dst: Local(3), op: BinOp::Add, lhs: Operand::Copy(Local(1)), rhs: Operand::Const(2) },
+        Stmt::Assign { dst: Local(5), src: Operand::Const(0) },
+    ];
+    fn check_eq(stmts: &mut Vec<Stmt>, expected: u64) {
+        stmts.push(Stmt::Compare { dst: Local(6), op: CmpOp::Eq, lhs: Operand::Copy(Local(4)), rhs: Operand::Const(expected) });
+        stmts.push(Stmt::Binary { dst: Local(5), op: BinOp::Add, lhs: Operand::Copy(Local(5)), rhs: Operand::Copy(Local(6)) });
+    }
+    // 8-bit RMWs on byte +1 (0x77 -> 0xF7 -> 0x37 -> 0xF7 -> 0x5D)
+    stmts.push(Stmt::AtomicFetchSub8 { dst: Local(4), addr: Operand::Copy(Local(2)), delta: Operand::Const(0xFFFF_0080) });
+    check_eq(&mut stmts, 0x77);
+    stmts.push(Stmt::AtomicFetchAnd8 { dst: Local(4), addr: Operand::Copy(Local(2)), mask: Operand::Const(0xDEAD_003F) });
+    check_eq(&mut stmts, 0xF7);
+    stmts.push(Stmt::AtomicFetchOr8 { dst: Local(4), addr: Operand::Copy(Local(2)), mask: Operand::Const(0xBEEF_00C0) });
+    check_eq(&mut stmts, 0x37);
+    stmts.push(Stmt::AtomicFetchXor8 { dst: Local(4), addr: Operand::Copy(Local(2)), mask: Operand::Const(0xCAFE_00AA) });
+    check_eq(&mut stmts, 0xF7);
+    stmts.push(Stmt::AtomicLoad8 { dst: Local(4), addr: Operand::Copy(Local(2)) });
+    check_eq(&mut stmts, 0x5D);
+
+    // 16-bit RMWs on halfword +2 (0x5566 -> 0xF566 -> 0x0560 -> 0xA565 -> 0x5A9A)
+    stmts.push(Stmt::AtomicFetchSub16 { dst: Local(4), addr: Operand::Copy(Local(3)), delta: Operand::Const(0xFFFF_6000) });
+    check_eq(&mut stmts, 0x5566);
+    stmts.push(Stmt::AtomicFetchAnd16 { dst: Local(4), addr: Operand::Copy(Local(3)), mask: Operand::Const(0xDEAD_0FF0) });
+    check_eq(&mut stmts, 0xF566);
+    stmts.push(Stmt::AtomicFetchOr16 { dst: Local(4), addr: Operand::Copy(Local(3)), mask: Operand::Const(0xBEEF_A005) });
+    check_eq(&mut stmts, 0x0560);
+    stmts.push(Stmt::AtomicFetchXor16 { dst: Local(4), addr: Operand::Copy(Local(3)), mask: Operand::Const(0xCAFE_FFFF) });
+    check_eq(&mut stmts, 0xA565);
+    stmts.push(Stmt::AtomicLoad16 { dst: Local(4), addr: Operand::Copy(Local(3)) });
+    check_eq(&mut stmts, 0x5A9A);
+
+    // Full 64-bit word check: adjacent bytes untouched
+    stmts.push(Stmt::Load64 { dst: Local(4), addr: Operand::Copy(Local(1)) });
+    check_eq(&mut stmts, 0x1122_3344_5A9A_5D88);
+
+    // Return 42 if all 11 checks passed, else pass count
+    stmts.push(Stmt::Compare { dst: Local(6), op: CmpOp::Eq, lhs: Operand::Copy(Local(5)), rhs: Operand::Const(11) });
+    stmts.push(Stmt::Select { dst: Local(7), cond: Operand::Copy(Local(6)), if_nonzero: Operand::Const(42), if_zero: Operand::Copy(Local(5)) });
+
+    let main_fn = Function {
+        param_count: 0,
+        local_count: 8,
+        blocks: vec![Block { stmts, term: Term::Return(Operand::Copy(Local(7))) }],
+    };
+    let elf = compile_program_pie(&Program { functions: vec![main_fn], main: 0, data: Vec::new() }).unwrap();
+    std::fs::write(out_path, elf).unwrap();
+}
+
 fn main() {
     let dir = std::env::args().nth(1).unwrap();
     gen_fib10(&format!("{dir}/fib10"));
@@ -1583,6 +1644,7 @@ fn main() {
     gen_int32_ops(&format!("{dir}/int32_ops"));
     gen_int32_unary_ext(&format!("{dir}/int32_uext"));
     gen_int32_chk_sat(&format!("{dir}/int32_chksat"));
+    gen_atomic_rmw_8_16(&format!("{dir}/atomic_rmw_8_16"));
     gen_runtime_pie(&format!("{dir}/runtime_pie"));
     gen_encode_corpus(&format!("{dir}/encode_corpus.bin"), &format!("{dir}/encode_corpus.expect"));
 }
@@ -1597,7 +1659,7 @@ rustc --edition 2024 -Awarnings -L dependency="$TMP" \
   "$TMP/driver.rs" -o "$TMP/driver"
 
 "$TMP/driver" "$TMP"
-chmod +x "$TMP/fib10" "$TMP/alu_ops" "$TMP/array_loop" "$TMP/globals_fnptr" "$TMP/atomics_llsc" "$TMP/atomics32_f64" "$TMP/float_conv_cmp" "$TMP/signed_f32" "$TMP/switch_fmath" "$TMP/rem_fsqrt" "$TMP/bitops_mulh" "$TMP/args_abi" "$TMP/mem_alloca" "$TMP/memmove_cmp" "$TMP/checked_arith" "$TMP/rot_ok" "$TMP/trap_pie" "$TMP/atomics_8_16" "$TMP/atomic_rmw_fence" "$TMP/int128_arith" "$TMP/int128_shift" "$TMP/int128_cmp" "$TMP/select_popcnt" "$TMP/float_mm_fma" "$TMP/float_round" "$TMP/sat_atomic32" "$TMP/int32_ops" "$TMP/int32_uext" "$TMP/int32_chksat" "$TMP/runtime_pie"
+chmod +x "$TMP/fib10" "$TMP/alu_ops" "$TMP/array_loop" "$TMP/globals_fnptr" "$TMP/atomics_llsc" "$TMP/atomics32_f64" "$TMP/float_conv_cmp" "$TMP/signed_f32" "$TMP/switch_fmath" "$TMP/rem_fsqrt" "$TMP/bitops_mulh" "$TMP/args_abi" "$TMP/mem_alloca" "$TMP/memmove_cmp" "$TMP/checked_arith" "$TMP/rot_ok" "$TMP/trap_pie" "$TMP/atomics_8_16" "$TMP/atomic_rmw_fence" "$TMP/int128_arith" "$TMP/int128_shift" "$TMP/int128_cmp" "$TMP/select_popcnt" "$TMP/float_mm_fma" "$TMP/float_round" "$TMP/sat_atomic32" "$TMP/int32_ops" "$TMP/int32_uext" "$TMP/int32_chksat" "$TMP/atomic_rmw_8_16" "$TMP/runtime_pie"
 
 set +e
 run_a64 "$TMP/fib10"; rc_fib=$?
@@ -1629,6 +1691,7 @@ run_a64 "$TMP/sat_atomic32"; rc_sat32=$?
 run_a64 "$TMP/int32_ops"; rc_i32=$?
 run_a64 "$TMP/int32_uext"; rc_uext=$?
 run_a64 "$TMP/int32_chksat"; rc_cs32=$?
+run_a64 "$TMP/atomic_rmw_8_16"; rc_rmw816=$?
 stderr_rt=$(run_a64 "$TMP/runtime_pie" 2>&1 >/dev/null); rc_rt=$?
 set -e
 
@@ -1661,6 +1724,7 @@ echo "  sat_atomic32   => exit $rc_sat32 (expected 42)"
 echo "  int32_ops      => exit $rc_i32 (expected 42)"
 echo "  int32_uext     => exit $rc_uext (expected 42)"
 echo "  int32_chksat   => exit $rc_cs32 (expected 42)"
+echo "  atomic_rmw8_16 => exit $rc_rmw816 (expected 42)"
 echo "  runtime_pie    => exit $rc_rt, stderr=\"$stderr_rt\""
 
 test "$rc_fib" -eq 55
@@ -1692,6 +1756,7 @@ test "$rc_sat32" -eq 42
 test "$rc_i32" -eq 42
 test "$rc_uext" -eq 42
 test "$rc_cs32" -eq 42
+test "$rc_rmw816" -eq 42
 test "$rc_rt" -eq 0
 test "$stderr_rt" = "AArch64 PIE OK!"
 echo "ALL AARCH64 BACKEND TESTS PASSED."
