@@ -788,6 +788,33 @@ pub fn encode_word(inst: Inst) -> u32 {
             let ex: u32 = if exact { 1u32 << 15 } else { 0 };
             0x1E28_4000 | ty | b64 | ex | (v(rn) << 5) | v(rd)
         }
+        Inst::VecRdma { sub, size, rd, rn, rm } => {
+            let base: u32 = if sub { 0x6E00_8C00 } else { 0x6E00_8400 };
+            base | (((size as u32) & 0b11) << 22) | (v(rm) << 16) | (v(rn) << 5) | v(rd)
+        }
+        Inst::VecFhm { sub, top, rd, rn, rm } => {
+            let base: u32 = match (sub, top) {
+                (false, false) => 0x4E20_EC00, // FMLAL
+                (false, true) => 0x6E20_CC00,  // FMLAL2
+                (true, false) => 0x4EA0_EC00,  // FMLSL
+                (true, true) => 0x6EA0_CC00,   // FMLSL2
+            };
+            base | (v(rm) << 16) | (v(rn) << 5) | v(rd)
+        }
+        Inst::VecRoundShiftImm { kind, size, shift, rd, rn } => {
+            let esize: u32 = 8u32 << (size & 0b11);
+            let imm = (2 * esize - (shift as u32)) & 0x7f;
+            let base: u32 = match kind {
+                0 => 0x4F00_2400, // SRSHR
+                1 => 0x6F00_2400, // URSHR
+                _ => 0x0F00_8C00, // RSHRN
+            };
+            base | (imm << 16) | (v(rn) << 5) | v(rd)
+        }
+        Inst::VecLdSt2 { load, size, rt, rn } => {
+            let base: u32 = if load { 0x4C40_8000 } else { 0x4C00_8000 };
+            base | (((size as u32) & 0b11) << 10) | (r(rn) << 5) | v(rt)
+        }
     }
 }
 

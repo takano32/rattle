@@ -305,4 +305,12 @@ pub enum Inst {
     VecFp16Unary { op: u8, rd: Vreg, rn: Vreg },
     /// Armv8.5-A scalar round to 32/64-bit integer (`FRINT32Z`/`FRINT32X`/`FRINT64Z`/`FRINT64X` on `Sd`/`Dd`).
     FloatRoundInt { double: bool, bits64: bool, exact: bool, rd: Vreg, rn: Vreg },
+    /// Armv8.1-A RDMA (`SQRDMLAH`/`SQRDMLSH`; `size`: 1=.8h, 2=.4s).
+    VecRdma { sub: bool, size: u8, rd: Vreg, rn: Vreg, rm: Vreg },
+    /// Armv8.2-A FHM FP16->FP32 widening FMA (`FMLAL`/`FMLAL2`/`FMLSL`/`FMLSL2` `.4s`).
+    VecFhm { sub: bool, top: bool, rd: Vreg, rn: Vreg, rm: Vreg },
+    /// NEON rounding right shift (`kind`: 0=SRSHR, 1=URSHR, 2=RSHRN; `size`: 0=B..3=D for RSHR, 0=8B..2=2S for RSHRN).
+    VecRoundShiftImm { kind: u8, size: u8, shift: u8, rd: Vreg, rn: Vreg },
+    /// NEON 2-element interleaved structure load/store (`LD2`/`ST2 {Vt.T, Vt2.T}, [Xn]`; `size`: 0=16B..3=2D).
+    VecLdSt2 { load: bool, size: u8, rt: Vreg, rn: Reg },
 }

@@ -678,6 +678,16 @@ pub enum Stmt {
     VecFp16Unary { op: u8, dst_addr: Operand, src_addr: Operand },
     /// Armv8.5-A scalar round to 32/64-bit integer (`FRINT32Z`/`FRINT32X`/`FRINT64Z`/`FRINT64X`).
     FloatRoundInt { double: bool, bits64: bool, exact: bool, dst: Local, src: Operand },
+    /// Armv8.1-A RDMA (`SQRDMLAH`/`SQRDMLSH` on `.8h`/`.4s`).
+    VecRdma { sub: bool, size: VecElemSize, dst_addr: Operand, acc_addr: Operand, lhs_addr: Operand, rhs_addr: Operand },
+    /// Armv8.2-A FHM FP16->FP32 widening FMA (`FMLAL`/`FMLAL2`/`FMLSL`/`FMLSL2`).
+    VecFhm { sub: bool, top: bool, dst_addr: Operand, acc_addr: Operand, lhs_addr: Operand, rhs_addr: Operand },
+    /// NEON rounding right shift (`kind`: 0=SRSHR, 1=URSHR, 2=RSHRN).
+    VecRoundShiftImm { kind: u8, size: VecElemSize, shift: u8, dst_addr: Operand, src_addr: Operand },
+    /// NEON 2-element interleaved structure store (`ST2` of `v0_addr`, `v1_addr` into 32-byte `mem_addr`).
+    VecSt2 { size: VecElemSize, mem_addr: Operand, v0_addr: Operand, v1_addr: Operand },
+    /// NEON 2-element interleaved structure load (`LD2` from 32-byte `mem_addr` into `v0_addr`, `v1_addr`).
+    VecLd2 { size: VecElemSize, mem_addr: Operand, v0_addr: Operand, v1_addr: Operand },
 }
 
 /// Basic block terminator.
