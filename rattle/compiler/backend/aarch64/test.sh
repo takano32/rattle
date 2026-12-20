@@ -1917,6 +1917,33 @@ fn gen_encode_corpus(out_path: &str, expect_path: &str) {
         (Inst::Fp16NegMadd { sub: false, rd: Vreg { n: 0 }, rn: Vreg { n: 1 }, rm: Vreg { n: 2 }, ra: Vreg { n: 3 } }, "fnmadd\th0, h1, h2, h3"),
         (Inst::Fp16NegMadd { sub: true, rd: Vreg { n: 0 }, rn: Vreg { n: 1 }, rm: Vreg { n: 2 }, ra: Vreg { n: 3 } }, "fnmsub\th0, h1, h2, h3"),
         (Inst::Fp16Nmul { rd: Vreg { n: 0 }, rn: Vreg { n: 1 }, rm: Vreg { n: 2 } }, "fnmul\th0, h1, h2"),
+        (Inst::SimdScalarBin { op: 0, size: 0, rd: Vreg { n: 0 }, rn: Vreg { n: 1 }, rm: Vreg { n: 2 } }, "sqadd\tb0, b1, b2"),
+        (Inst::SimdScalarBin { op: 0, size: 2, rd: Vreg { n: 0 }, rn: Vreg { n: 1 }, rm: Vreg { n: 2 } }, "sqadd\ts0, s1, s2"),
+        (Inst::SimdScalarBin { op: 0, size: 3, rd: Vreg { n: 0 }, rn: Vreg { n: 1 }, rm: Vreg { n: 2 } }, "sqadd\td0, d1, d2"),
+        (Inst::SimdScalarBin { op: 1, size: 1, rd: Vreg { n: 0 }, rn: Vreg { n: 1 }, rm: Vreg { n: 2 } }, "uqadd\th0, h1, h2"),
+        (Inst::SimdScalarBin { op: 1, size: 3, rd: Vreg { n: 0 }, rn: Vreg { n: 1 }, rm: Vreg { n: 2 } }, "uqadd\td0, d1, d2"),
+        (Inst::SimdScalarBin { op: 2, size: 2, rd: Vreg { n: 0 }, rn: Vreg { n: 1 }, rm: Vreg { n: 2 } }, "sqsub\ts0, s1, s2"),
+        (Inst::SimdScalarBin { op: 3, size: 3, rd: Vreg { n: 0 }, rn: Vreg { n: 1 }, rm: Vreg { n: 2 } }, "uqsub\td0, d1, d2"),
+        (Inst::SimdScalarBin { op: 4, size: 2, rd: Vreg { n: 0 }, rn: Vreg { n: 1 }, rm: Vreg { n: 2 } }, "sqshl\ts0, s1, s2"),
+        (Inst::SimdScalarBin { op: 5, size: 3, rd: Vreg { n: 0 }, rn: Vreg { n: 1 }, rm: Vreg { n: 2 } }, "uqshl\td0, d1, d2"),
+        (Inst::SimdScalarBin { op: 6, size: 3, rd: Vreg { n: 0 }, rn: Vreg { n: 1 }, rm: Vreg { n: 2 } }, "srshl\td0, d1, d2"),
+        (Inst::SimdScalarBin { op: 7, size: 3, rd: Vreg { n: 0 }, rn: Vreg { n: 1 }, rm: Vreg { n: 2 } }, "urshl\td0, d1, d2"),
+        (Inst::SimdScalarBin { op: 8, size: 2, rd: Vreg { n: 0 }, rn: Vreg { n: 1 }, rm: Vreg { n: 2 } }, "sqrshl\ts0, s1, s2"),
+        (Inst::SimdScalarBin { op: 9, size: 3, rd: Vreg { n: 0 }, rn: Vreg { n: 1 }, rm: Vreg { n: 2 } }, "uqrshl\td0, d1, d2"),
+        (Inst::SimdScalarBin { op: 10, size: 1, rd: Vreg { n: 0 }, rn: Vreg { n: 1 }, rm: Vreg { n: 2 } }, "sqdmulh\th0, h1, h2"),
+        (Inst::SimdScalarBin { op: 10, size: 2, rd: Vreg { n: 0 }, rn: Vreg { n: 1 }, rm: Vreg { n: 2 } }, "sqdmulh\ts0, s1, s2"),
+        (Inst::SimdScalarBin { op: 11, size: 2, rd: Vreg { n: 0 }, rn: Vreg { n: 1 }, rm: Vreg { n: 2 } }, "sqrdmulh\ts0, s1, s2"),
+        (Inst::SimdScalarRdma { sub: false, size: 1, rd: Vreg { n: 0 }, rn: Vreg { n: 1 }, rm: Vreg { n: 2 } }, "sqrdmlah\th0, h1, h2"),
+        (Inst::SimdScalarRdma { sub: false, size: 2, rd: Vreg { n: 0 }, rn: Vreg { n: 1 }, rm: Vreg { n: 2 } }, "sqrdmlah\ts0, s1, s2"),
+        (Inst::SimdScalarRdma { sub: true, size: 2, rd: Vreg { n: 0 }, rn: Vreg { n: 1 }, rm: Vreg { n: 2 } }, "sqrdmlsh\ts0, s1, s2"),
+        (Inst::SimdScalarUnary { op: 0, size: 2, rd: Vreg { n: 0 }, rn: Vreg { n: 1 } }, "sqabs\ts0, s1"),
+        (Inst::SimdScalarUnary { op: 1, size: 3, rd: Vreg { n: 0 }, rn: Vreg { n: 1 } }, "sqneg\td0, d1"),
+        (Inst::SimdScalarUnary { op: 2, size: 2, rd: Vreg { n: 0 }, rn: Vreg { n: 1 } }, "suqadd\ts0, s1"),
+        (Inst::SimdScalarUnary { op: 3, size: 3, rd: Vreg { n: 0 }, rn: Vreg { n: 1 } }, "usqadd\td0, d1"),
+        (Inst::SimdScalarUnary { op: 4, size: 0, rd: Vreg { n: 0 }, rn: Vreg { n: 1 } }, "sqxtn\tb0, h1"),
+        (Inst::SimdScalarUnary { op: 4, size: 2, rd: Vreg { n: 0 }, rn: Vreg { n: 1 } }, "sqxtn\ts0, d1"),
+        (Inst::SimdScalarUnary { op: 5, size: 1, rd: Vreg { n: 0 }, rn: Vreg { n: 1 } }, "uqxtn\th0, s1"),
+        (Inst::SimdScalarUnary { op: 6, size: 2, rd: Vreg { n: 0 }, rn: Vreg { n: 1 } }, "sqxtun\ts0, d1"),
         (Inst::FloatMadd { double: true, sub: false, rd: Vreg { n: 0 }, rn: Vreg { n: 1 }, rm: Vreg { n: 2 }, ra: Vreg { n: 3 } }, "fmadd\td0, d1, d2, d3"),
         (Inst::FloatMadd { double: true, sub: true, rd: Vreg { n: 0 }, rn: Vreg { n: 1 }, rm: Vreg { n: 2 }, ra: Vreg { n: 3 } }, "fmsub\td0, d1, d2, d3"),
         (Inst::FloatMadd { double: false, sub: false, rd: Vreg { n: 0 }, rn: Vreg { n: 1 }, rm: Vreg { n: 2 }, ra: Vreg { n: 3 } }, "fmadd\ts0, s1, s2, s3"),
@@ -7069,6 +7096,96 @@ fn gen_fp16_scalar_ext(out_path: &str) {
     std::fs::write(out_path, elf).unwrap();
 }
 
+fn gen_neon_scalar_sat(out_path: &str) {
+    // Local(0)=pass, Local(1)=tmp, Local(2)=cmp, Local(3)=ret
+    let mut stmts = vec![
+        Stmt::Assign { dst: Local(0), src: Operand::Const(0) },
+    ];
+    let mut total: u64 = 0;
+    let check_eq = |stmts: &mut Vec<Stmt>, total: &mut u64, loc: Local, expected: u64| {
+        *total += 1;
+        stmts.push(Stmt::Compare { dst: Local(2), op: CmpOp::Eq, lhs: Operand::Copy(loc), rhs: Operand::Const(expected) });
+        stmts.push(Stmt::Binary { dst: Local(0), op: BinOp::Add, lhs: Operand::Copy(Local(0)), rhs: Operand::Copy(Local(2)) });
+    };
+
+    // 1. SQADD / UQADD / SQSUB / UQSUB (B/H/S/D)
+    stmts.push(Stmt::SimdScalarBin { op: 0, size: 0, dst: Local(1), lhs: Operand::Const(100), rhs: Operand::Const(50) }); // SQADD B -> 127
+    check_eq(&mut stmts, &mut total, Local(1), 127);
+    stmts.push(Stmt::SimdScalarBin { op: 0, size: 3, dst: Local(1), lhs: Operand::Const(i64::MAX as u64), rhs: Operand::Const(10) }); // SQADD D -> i64::MAX
+    check_eq(&mut stmts, &mut total, Local(1), i64::MAX as u64);
+    stmts.push(Stmt::SimdScalarBin { op: 1, size: 1, dst: Local(1), lhs: Operand::Const(60000), rhs: Operand::Const(10000) }); // UQADD H -> 65535
+    check_eq(&mut stmts, &mut total, Local(1), 65535);
+    stmts.push(Stmt::SimdScalarBin { op: 2, size: 2, dst: Local(1), lhs: Operand::Const((i32::MIN as u32) as u64), rhs: Operand::Const(5) }); // SQSUB S -> i32::MIN
+    check_eq(&mut stmts, &mut total, Local(1), (i32::MIN as u32) as u64);
+    stmts.push(Stmt::SimdScalarBin { op: 3, size: 3, dst: Local(1), lhs: Operand::Const(5), rhs: Operand::Const(10) }); // UQSUB D -> 0
+    check_eq(&mut stmts, &mut total, Local(1), 0);
+
+    // 2. SQSHL / UQSHL / SRSHL / URSHL / SQRSHL / UQRSHL
+    stmts.push(Stmt::SimdScalarBin { op: 4, size: 2, dst: Local(1), lhs: Operand::Const(0x4000_0000), rhs: Operand::Const(2) }); // SQSHL S saturates to i32::MAX
+    check_eq(&mut stmts, &mut total, Local(1), i32::MAX as u64);
+    stmts.push(Stmt::SimdScalarBin { op: 5, size: 3, dst: Local(1), lhs: Operand::Const(0x8000_0000_0000_0000), rhs: Operand::Const(1) }); // UQSHL D -> u64::MAX
+    check_eq(&mut stmts, &mut total, Local(1), u64::MAX);
+    stmts.push(Stmt::SimdScalarBin { op: 6, size: 3, dst: Local(1), lhs: Operand::Const(7), rhs: Operand::Const((-1i64) as u64) }); // SRSHL D: (7+1)>>1 = 4
+    check_eq(&mut stmts, &mut total, Local(1), 4);
+    stmts.push(Stmt::SimdScalarBin { op: 7, size: 3, dst: Local(1), lhs: Operand::Const(9), rhs: Operand::Const((-2i64) as u64) }); // URSHL D: (9+2)>>2 = 2
+    check_eq(&mut stmts, &mut total, Local(1), 2);
+    stmts.push(Stmt::SimdScalarBin { op: 8, size: 2, dst: Local(1), lhs: Operand::Const(7), rhs: Operand::Const((-1i64) as u64) }); // SQRSHL S: 4
+    check_eq(&mut stmts, &mut total, Local(1), 4);
+    stmts.push(Stmt::SimdScalarBin { op: 9, size: 3, dst: Local(1), lhs: Operand::Const(11), rhs: Operand::Const((-2i64) as u64) }); // UQRSHL D: (11+2)>>2 = 3
+    check_eq(&mut stmts, &mut total, Local(1), 3);
+
+    // 3. SQDMULH / SQRDMULH / SQRDMLAH / SQRDMLSH (H / S)
+    // Q15: 0x4000 (0.5) * 0x4000 (0.5) * 2 >> 16 = 0x2000 (0.25)
+    stmts.push(Stmt::SimdScalarBin { op: 10, size: 1, dst: Local(1), lhs: Operand::Const(0x4000), rhs: Operand::Const(0x4000) });
+    check_eq(&mut stmts, &mut total, Local(1), 0x2000);
+    // Q31: 0x4000_0000 * 0x4000_0000 * 2 >> 32 = 0x2000_0000
+    stmts.push(Stmt::SimdScalarBin { op: 10, size: 2, dst: Local(1), lhs: Operand::Const(0x4000_0000), rhs: Operand::Const(0x4000_0000) });
+    check_eq(&mut stmts, &mut total, Local(1), 0x2000_0000);
+    // SQRDMULH S: 0x4000_0001 * 0x4000_0000 -> rounding gives 0x2000_0001
+    stmts.push(Stmt::SimdScalarBin { op: 11, size: 2, dst: Local(1), lhs: Operand::Const(0x4000_0001), rhs: Operand::Const(0x4000_0000) });
+    check_eq(&mut stmts, &mut total, Local(1), 0x2000_0001);
+    // SQRDMLAH H: acc=0x1000 + 0x2000 = 0x3000
+    stmts.push(Stmt::SimdScalarRdma { sub: false, size: 1, dst: Local(1), acc: Operand::Const(0x1000), lhs: Operand::Const(0x4000), rhs: Operand::Const(0x4000) });
+    check_eq(&mut stmts, &mut total, Local(1), 0x3000);
+    // SQRDMLAH S: acc=0x1000_0000 + 0x2000_0000 = 0x3000_0000
+    stmts.push(Stmt::SimdScalarRdma { sub: false, size: 2, dst: Local(1), acc: Operand::Const(0x1000_0000), lhs: Operand::Const(0x4000_0000), rhs: Operand::Const(0x4000_0000) });
+    check_eq(&mut stmts, &mut total, Local(1), 0x3000_0000);
+    // SQRDMLSH S: acc=0x3000_0000 - 0x2000_0000 = 0x1000_0000
+    stmts.push(Stmt::SimdScalarRdma { sub: true, size: 2, dst: Local(1), acc: Operand::Const(0x3000_0000), lhs: Operand::Const(0x4000_0000), rhs: Operand::Const(0x4000_0000) });
+    check_eq(&mut stmts, &mut total, Local(1), 0x1000_0000);
+
+    // 4. SQABS / SQNEG / SUQADD / USQADD / SQXTN / UQXTN / SQXTUN
+    stmts.push(Stmt::SimdScalarUnary { op: 0, size: 2, dst: Local(1), acc: Operand::Const(0), src: Operand::Const((i32::MIN as u32) as u64) }); // SQABS S -> i32::MAX
+    check_eq(&mut stmts, &mut total, Local(1), i32::MAX as u64);
+    stmts.push(Stmt::SimdScalarUnary { op: 1, size: 3, dst: Local(1), acc: Operand::Const(0), src: Operand::Const(i64::MIN as u64) }); // SQNEG D -> i64::MAX
+    check_eq(&mut stmts, &mut total, Local(1), i64::MAX as u64);
+    stmts.push(Stmt::SimdScalarUnary { op: 2, size: 2, dst: Local(1), acc: Operand::Const((-10i32 as u32) as u64), src: Operand::Const(25) }); // SUQADD S: -10 + 25 = 15
+    check_eq(&mut stmts, &mut total, Local(1), 15);
+    stmts.push(Stmt::SimdScalarUnary { op: 3, size: 3, dst: Local(1), acc: Operand::Const(10), src: Operand::Const((-20i64) as u64) }); // USQADD D: 10 + (-20) -> 0
+    check_eq(&mut stmts, &mut total, Local(1), 0);
+    stmts.push(Stmt::SimdScalarUnary { op: 4, size: 0, dst: Local(1), acc: Operand::Const(0), src: Operand::Const(500) }); // SQXTN B<-H -> 127
+    check_eq(&mut stmts, &mut total, Local(1), 127);
+    stmts.push(Stmt::SimdScalarUnary { op: 4, size: 2, dst: Local(1), acc: Operand::Const(0), src: Operand::Const((-5_000_000_000i64) as u64) }); // SQXTN S<-D -> i32::MIN
+    check_eq(&mut stmts, &mut total, Local(1), (i32::MIN as u32) as u64);
+    stmts.push(Stmt::SimdScalarUnary { op: 5, size: 1, dst: Local(1), acc: Operand::Const(0), src: Operand::Const(100_000) }); // UQXTN H<-S -> 65535
+    check_eq(&mut stmts, &mut total, Local(1), 65535);
+    stmts.push(Stmt::SimdScalarUnary { op: 6, size: 2, dst: Local(1), acc: Operand::Const(0), src: Operand::Const((-100i64) as u64) }); // SQXTUN S<-D -> 0
+    check_eq(&mut stmts, &mut total, Local(1), 0);
+    stmts.push(Stmt::SimdScalarUnary { op: 6, size: 2, dst: Local(1), acc: Operand::Const(0), src: Operand::Const(5_000_000_000) }); // SQXTUN S<-D -> u32::MAX
+    check_eq(&mut stmts, &mut total, Local(1), u32::MAX as u64);
+
+    stmts.push(Stmt::Compare { dst: Local(2), op: CmpOp::Eq, lhs: Operand::Copy(Local(0)), rhs: Operand::Const(total) });
+    stmts.push(Stmt::Select { dst: Local(3), cond: Operand::Copy(Local(2)), if_nonzero: Operand::Const(42), if_zero: Operand::Copy(Local(0)) });
+
+    let main_fn = Function {
+        param_count: 0,
+        local_count: 4,
+        blocks: vec![Block { stmts, term: Term::Return(Operand::Copy(Local(3))) }],
+    };
+    let elf = compile_program_pie(&Program { functions: vec![main_fn], main: 0, data: Vec::new() }).unwrap();
+    std::fs::write(out_path, elf).unwrap();
+}
+
 fn main() {
     let dir = std::env::args().nth(1).unwrap();
     gen_fib10(&format!("{dir}/fib10"));
@@ -7148,6 +7265,7 @@ fn main() {
     gen_casp_rcpc_flagm2(&format!("{dir}/casp_rcpc_flagm2"));
     gen_sysreg_fp16_bti(&format!("{dir}/sysreg_fp16_bti"));
     gen_fp16_scalar_ext(&format!("{dir}/fp16_scalar_ext"));
+    gen_neon_scalar_sat(&format!("{dir}/neon_scalar_sat"));
     gen_runtime_pie(&format!("{dir}/runtime_pie"));
     gen_encode_corpus(&format!("{dir}/encode_corpus.bin"), &format!("{dir}/encode_corpus.expect"));
 }
@@ -7162,7 +7280,7 @@ rustc --edition 2024 -Awarnings -L dependency="$TMP" \
   "$TMP/driver.rs" -o "$TMP/driver"
 
 "$TMP/driver" "$TMP"
-chmod +x "$TMP/fib10" "$TMP/alu_ops" "$TMP/array_loop" "$TMP/globals_fnptr" "$TMP/atomics_llsc" "$TMP/atomics32_f64" "$TMP/float_conv_cmp" "$TMP/signed_f32" "$TMP/switch_fmath" "$TMP/rem_fsqrt" "$TMP/bitops_mulh" "$TMP/args_abi" "$TMP/mem_alloca" "$TMP/memmove_cmp" "$TMP/checked_arith" "$TMP/rot_ok" "$TMP/trap_pie" "$TMP/atomics_8_16" "$TMP/atomic_rmw_fence" "$TMP/int128_arith" "$TMP/int128_shift" "$TMP/int128_cmp" "$TMP/select_popcnt" "$TMP/float_mm_fma" "$TMP/float_round" "$TMP/sat_atomic32" "$TMP/int32_ops" "$TMP/int32_uext" "$TMP/int32_chksat" "$TMP/atomic_rmw_8_16" "$TMP/atomic_minmax" "$TMP/atomic_minmax_8_16" "$TMP/int128_bitops" "$TMP/int128_div" "$TMP/float_copysign" "$TMP/float_conv32" "$TMP/int128_chksat" "$TMP/int128_rotpop" "$TMP/neon_simd" "$TMP/neon_ops" "$TMP/neon_cmp_fma" "$TMP/neon_shuffle_cvt" "$TMP/neon_sat_round" "$TMP/neon_lane_widen" "$TMP/neon_ext_arith" "$TMP/neon_imm_abd" "$TMP/neon_mlal_hadd" "$TMP/lse_atomics" "$TMP/bitfield_crc32" "$TMP/crypto_ext" "$TMP/dot_fcmla_qdmul" "$TMP/sha1_sha3" "$TMP/sha512_i8mm" "$TMP/bf16_fjcvtzs" "$TMP/fp16_simd" "$TMP/fp16_ext_frint" "$TMP/rdma_fhm_ld2" "$TMP/ld34_ld1r_tbx" "$TMP/tbl_sli_sra" "$TMP/fminmaxp_recip" "$TMP/elem_mul_fabd" "$TMP/neon_sat_cmp" "$TMP/cmpz_qrshl_shrn" "$TMP/modimm_hn_w" "$TMP/maxp_addlv_abdl" "$TMP/fixcvt_fcvtr_qshl" "$TMP/shll_shrn_high" "$TMP/neon_high_ops" "$TMP/neon_high_narrow" "$TMP/scalar_cond_bit" "$TMP/scalar_fp_ext" "$TMP/scalar_mul_tbz_qpair" "$TMP/mem_addr_modes" "$TMP/prepost_nt_prfm" "$TMP/barrier_flagm_ext" "$TMP/casp_rcpc_flagm2" "$TMP/sysreg_fp16_bti" "$TMP/fp16_scalar_ext" "$TMP/runtime_pie"
+chmod +x "$TMP/fib10" "$TMP/alu_ops" "$TMP/array_loop" "$TMP/globals_fnptr" "$TMP/atomics_llsc" "$TMP/atomics32_f64" "$TMP/float_conv_cmp" "$TMP/signed_f32" "$TMP/switch_fmath" "$TMP/rem_fsqrt" "$TMP/bitops_mulh" "$TMP/args_abi" "$TMP/mem_alloca" "$TMP/memmove_cmp" "$TMP/checked_arith" "$TMP/rot_ok" "$TMP/trap_pie" "$TMP/atomics_8_16" "$TMP/atomic_rmw_fence" "$TMP/int128_arith" "$TMP/int128_shift" "$TMP/int128_cmp" "$TMP/select_popcnt" "$TMP/float_mm_fma" "$TMP/float_round" "$TMP/sat_atomic32" "$TMP/int32_ops" "$TMP/int32_uext" "$TMP/int32_chksat" "$TMP/atomic_rmw_8_16" "$TMP/atomic_minmax" "$TMP/atomic_minmax_8_16" "$TMP/int128_bitops" "$TMP/int128_div" "$TMP/float_copysign" "$TMP/float_conv32" "$TMP/int128_chksat" "$TMP/int128_rotpop" "$TMP/neon_simd" "$TMP/neon_ops" "$TMP/neon_cmp_fma" "$TMP/neon_shuffle_cvt" "$TMP/neon_sat_round" "$TMP/neon_lane_widen" "$TMP/neon_ext_arith" "$TMP/neon_imm_abd" "$TMP/neon_mlal_hadd" "$TMP/lse_atomics" "$TMP/bitfield_crc32" "$TMP/crypto_ext" "$TMP/dot_fcmla_qdmul" "$TMP/sha1_sha3" "$TMP/sha512_i8mm" "$TMP/bf16_fjcvtzs" "$TMP/fp16_simd" "$TMP/fp16_ext_frint" "$TMP/rdma_fhm_ld2" "$TMP/ld34_ld1r_tbx" "$TMP/tbl_sli_sra" "$TMP/fminmaxp_recip" "$TMP/elem_mul_fabd" "$TMP/neon_sat_cmp" "$TMP/cmpz_qrshl_shrn" "$TMP/modimm_hn_w" "$TMP/maxp_addlv_abdl" "$TMP/fixcvt_fcvtr_qshl" "$TMP/shll_shrn_high" "$TMP/neon_high_ops" "$TMP/neon_high_narrow" "$TMP/scalar_cond_bit" "$TMP/scalar_fp_ext" "$TMP/scalar_mul_tbz_qpair" "$TMP/mem_addr_modes" "$TMP/prepost_nt_prfm" "$TMP/barrier_flagm_ext" "$TMP/casp_rcpc_flagm2" "$TMP/sysreg_fp16_bti" "$TMP/fp16_scalar_ext" "$TMP/neon_scalar_sat" "$TMP/runtime_pie"
 
 set +e
 run_a64 "$TMP/fib10"; rc_fib=$?
@@ -7243,6 +7361,7 @@ run_a64 "$TMP/barrier_flagm_ext"; rc_bfe=$?
 run_a64 "$TMP/casp_rcpc_flagm2"; rc_crf=$?
 run_a64 "$TMP/sysreg_fp16_bti"; rc_sfb=$?
 run_a64 "$TMP/fp16_scalar_ext"; rc_f16e=$?
+run_a64 "$TMP/neon_scalar_sat"; rc_nss=$?
 stderr_rt=$(run_a64 "$TMP/runtime_pie" 2>&1 >/dev/null); rc_rt=$?
 set -e
 
@@ -7324,6 +7443,7 @@ echo "  barrier_flagm  => exit $rc_bfe (expected 42)"
 echo "  casp_rcpc_flg2 => exit $rc_crf (expected 42)"
 echo "  sysreg_fp16bti => exit $rc_sfb (expected 42)"
 echo "  fp16_scalarext => exit $rc_f16e (expected 42)"
+echo "  neon_scalarsat => exit $rc_nss (expected 42)"
 echo "  runtime_pie    => exit $rc_rt, stderr=\"$stderr_rt\""
 
 test "$rc_fib" -eq 55
@@ -7404,6 +7524,7 @@ test "$rc_bfe" -eq 42
 test "$rc_crf" -eq 42
 test "$rc_sfb" -eq 42
 test "$rc_f16e" -eq 42
+test "$rc_nss" -eq 42
 test "$rc_rt" -eq 0
 test "$stderr_rt" = "AArch64 PIE OK!"
 echo "ALL AARCH64 BACKEND TESTS PASSED."

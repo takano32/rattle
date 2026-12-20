@@ -503,4 +503,10 @@ pub enum Inst {
     Fp16NegMadd { sub: bool, rd: Vreg, rn: Vreg, rm: Vreg, ra: Vreg },
     /// Armv8.2-A scalar FP16 negated multiply (`FNMUL Hd, Hn, Hm`).
     Fp16Nmul { rd: Vreg, rn: Vreg, rm: Vreg },
+    /// Advanced SIMD scalar 3-same (`op`: 0=SQADD, 1=UQADD, 2=SQSUB, 3=UQSUB, 4=SQSHL, 5=UQSHL, 6=SRSHL, 7=URSHL, 8=SQRSHL, 9=UQRSHL, 10=SQDMULH, 11=SQRDMULH; `size`: 0=B..3=D).
+    SimdScalarBin { op: u8, size: u8, rd: Vreg, rn: Vreg, rm: Vreg },
+    /// Armv8.1-A Advanced SIMD scalar RDMA (`SQRDMLAH`/`SQRDMLSH H/S`; `size`: 1=H, 2=S).
+    SimdScalarRdma { sub: bool, size: u8, rd: Vreg, rn: Vreg, rm: Vreg },
+    /// Advanced SIMD scalar 2-reg misc (`op`: 0=SQABS, 1=SQNEG, 2=SUQADD, 3=USQADD, 4=SQXTN, 5=UQXTN, 6=SQXTUN).
+    SimdScalarUnary { op: u8, size: u8, rd: Vreg, rn: Vreg },
 }

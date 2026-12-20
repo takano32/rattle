@@ -902,6 +902,12 @@ pub enum Stmt {
     Fp16NegMadd { sub: bool, dst: Local, a: Operand, b: Operand, c: Operand },
     /// Armv8.2-A `FNMUL H` on `f64` inputs (`-(a * b)`).
     Fp16Nmul { dst: Local, a: Operand, b: Operand },
+    /// Advanced SIMD scalar 3-same saturating/rounding op (`op`: 0..=11, `size`: 0=B..3=D).
+    SimdScalarBin { op: u8, size: u8, dst: Local, lhs: Operand, rhs: Operand },
+    /// Armv8.1-A Advanced SIMD scalar `SQRDMLAH`/`SQRDMLSH` (`size`: 1=H, 2=S).
+    SimdScalarRdma { sub: bool, size: u8, dst: Local, acc: Operand, lhs: Operand, rhs: Operand },
+    /// Advanced SIMD scalar 2-reg misc (`op`: 0=SQABS, 1=SQNEG, 2=SUQADD, 3=USQADD, 4=SQXTN, 5=UQXTN, 6=SQXTUN).
+    SimdScalarUnary { op: u8, size: u8, dst: Local, acc: Operand, src: Operand },
 }
 
 /// Basic block terminator.

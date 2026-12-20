@@ -1523,6 +1523,39 @@ pub fn encode_word(inst: Inst) -> u32 {
         Inst::Fp16Nmul { rd, rn, rm } => {
             0x1EE0_8800 | (v(rm) << 16) | (v(rn) << 5) | v(rd)
         }
+        Inst::SimdScalarBin { op, size, rd, rn, rm } => {
+            let base: u32 = match op {
+                0 => 0x5E20_0C00,  // SQADD
+                1 => 0x7E20_0C00,  // UQADD
+                2 => 0x5E20_2C00,  // SQSUB
+                3 => 0x7E20_2C00,  // UQSUB
+                4 => 0x5E20_4C00,  // SQSHL
+                5 => 0x7E20_4C00,  // UQSHL
+                6 => 0x5E20_5400,  // SRSHL
+                7 => 0x7E20_5400,  // URSHL
+                8 => 0x5E20_5C00,  // SQRSHL
+                9 => 0x7E20_5C00,  // UQRSHL
+                10 => 0x5E20_B400, // SQDMULH
+                _ => 0x7E20_B400,  // SQRDMULH
+            };
+            base | (((size as u32) & 0x3) << 22) | (v(rm) << 16) | (v(rn) << 5) | v(rd)
+        }
+        Inst::SimdScalarRdma { sub, size, rd, rn, rm } => {
+            let base: u32 = if sub { 0x7E00_8C00 } else { 0x7E00_8400 };
+            base | (((size as u32) & 0x3) << 22) | (v(rm) << 16) | (v(rn) << 5) | v(rd)
+        }
+        Inst::SimdScalarUnary { op, size, rd, rn } => {
+            let base: u32 = match op {
+                0 => 0x5E20_7800, // SQABS
+                1 => 0x7E20_7800, // SQNEG
+                2 => 0x5E20_3800, // SUQADD
+                3 => 0x7E20_3800, // USQADD
+                4 => 0x5E21_4800, // SQXTN
+                5 => 0x7E21_4800, // UQXTN
+                _ => 0x7E21_2800, // SQXTUN
+            };
+            base | (((size as u32) & 0x3) << 22) | (v(rn) << 5) | v(rd)
+        }
     }
 }
 
