@@ -978,6 +978,12 @@ pub enum Stmt {
     VecFhmElem { sub: bool, high: bool, q: bool, index: u8, dst: Local, acc: Operand, a: Operand, b_lo: Operand, b_hi: Operand },
     /// 64-bit (`Q=0`) NEON vector ALU (`op`: 0..=15, `size`: 0..=2), returning 64-bit `D0`.
     Vec64Alu { op: u8, size: u8, dst: Local, acc: Operand, a: Operand, b: Operand },
+    /// 64-bit (`Q=0`) NEON FP (`.2s`/`.4h`, `op`: 0..=15), returning 64-bit `D0`.
+    Vec64Fp { op: u8, dst: Local, acc: Operand, a: Operand, b: Operand },
+    /// 64-bit (`Q=0`) NEON saturating add/sub (`op`: 0..=3, `size`: 0..=2), returning 64-bit `D0`.
+    Vec64Sat { op: u8, size: u8, dst: Local, a: Operand, b: Operand },
+    /// 64-bit (`Q=0`) NEON permute/pairwise/rev/ext (`op`: 0..=10, `size`: 0..=2, `imm`: 0..=7), returning 64-bit `D0`.
+    Vec64Perm { op: u8, size: u8, imm: u8, dst: Local, a: Operand, b: Operand },
 }
 
 /// Basic block terminator.

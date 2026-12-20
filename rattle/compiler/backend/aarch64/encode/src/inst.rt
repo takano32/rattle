@@ -571,4 +571,10 @@ pub enum Inst {
     VecFhmElem { sub: bool, high: bool, q: bool, index: u8, rd: Vreg, rn: Vreg, rm: Vreg },
     /// 64-bit (`Q=0`) NEON vector ALU (`op`: 0=ADD, 1=SUB, 2=MUL, 3=MLA, 4=MLS, 5=AND, 6=ORR, 7=EOR, 8=BIC, 9=ORN, 10=BSL, 11=BIT, 12=BIF, 13=CMEQ, 14=CMGT, 15=CMGE; `size`: 0=.8b, 1=.4h, 2=.2s).
     Vec64Alu { op: u8, size: u8, rd: Vreg, rn: Vreg, rm: Vreg },
+    /// 64-bit (`Q=0`) NEON FP (`op`: 0..=8=`.2s` FADD/FSUB/FMUL/FDIV/FMAX/FMIN/FMLA/FMLS/FADDP, 9..=11=`.2s` FSQRT/FABS/FNEG, 12..=15=`.4h` FADD/FSUB/FMUL/FDIV).
+    Vec64Fp { op: u8, rd: Vreg, rn: Vreg, rm: Vreg },
+    /// 64-bit (`Q=0`) NEON saturating add/sub (`op`: 0=SQADD, 1=UQADD, 2=SQSUB, 3=UQSUB; `size`: 0=.8b, 1=.4h, 2=.2s).
+    Vec64Sat { op: u8, size: u8, rd: Vreg, rn: Vreg, rm: Vreg },
+    /// 64-bit (`Q=0`) NEON permute/pairwise/rev/ext (`op`: 0=ZIP1, 1=ZIP2, 2=UZP1, 3=UZP2, 4=TRN1, 5=TRN2, 6=ADDP, 7=EXT, 8=REV16, 9=REV32, 10=REV64).
+    Vec64Perm { op: u8, size: u8, imm: u8, rd: Vreg, rn: Vreg, rm: Vreg },
 }

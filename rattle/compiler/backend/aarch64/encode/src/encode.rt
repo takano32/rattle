@@ -1986,6 +1986,52 @@ pub fn encode_word(inst: Inst) -> u32 {
             };
             base | (v(rm) << 16) | (v(rn) << 5) | v(rd)
         }
+        Inst::Vec64Fp { op, rd, rn, rm } => {
+            match op {
+                0 => 0x0E20_D400 | (v(rm) << 16) | (v(rn) << 5) | v(rd), // FADD .2s
+                1 => 0x0EA0_D400 | (v(rm) << 16) | (v(rn) << 5) | v(rd), // FSUB .2s
+                2 => 0x2E20_DC00 | (v(rm) << 16) | (v(rn) << 5) | v(rd), // FMUL .2s
+                3 => 0x2E20_FC00 | (v(rm) << 16) | (v(rn) << 5) | v(rd), // FDIV .2s
+                4 => 0x0E20_F400 | (v(rm) << 16) | (v(rn) << 5) | v(rd), // FMAX .2s
+                5 => 0x0EA0_F400 | (v(rm) << 16) | (v(rn) << 5) | v(rd), // FMIN .2s
+                6 => 0x0E20_CC00 | (v(rm) << 16) | (v(rn) << 5) | v(rd), // FMLA .2s
+                7 => 0x0EA0_CC00 | (v(rm) << 16) | (v(rn) << 5) | v(rd), // FMLS .2s
+                8 => 0x2E20_D400 | (v(rm) << 16) | (v(rn) << 5) | v(rd), // FADDP .2s
+                9 => 0x2EA1_F800 | (v(rn) << 5) | v(rd),                 // FSQRT .2s
+                10 => 0x0EA0_F800 | (v(rn) << 5) | v(rd),                // FABS .2s
+                11 => 0x2EA0_F800 | (v(rn) << 5) | v(rd),                // FNEG .2s
+                12 => 0x0E40_1400 | (v(rm) << 16) | (v(rn) << 5) | v(rd), // FADD .4h
+                13 => 0x0EC0_1400 | (v(rm) << 16) | (v(rn) << 5) | v(rd), // FSUB .4h
+                14 => 0x2E40_1C00 | (v(rm) << 16) | (v(rn) << 5) | v(rd), // FMUL .4h
+                _ => 0x2E40_3C00 | (v(rm) << 16) | (v(rn) << 5) | v(rd),  // FDIV .4h
+            }
+        }
+        Inst::Vec64Sat { op, size, rd, rn, rm } => {
+            let sz = ((size as u32) & 0x3) << 22;
+            let base: u32 = match op {
+                0 => 0x0E20_0C00, // SQADD
+                1 => 0x2E20_0C00, // UQADD
+                2 => 0x0E20_2C00, // SQSUB
+                _ => 0x2E20_2C00, // UQSUB
+            };
+            base | sz | (v(rm) << 16) | (v(rn) << 5) | v(rd)
+        }
+        Inst::Vec64Perm { op, size, imm, rd, rn, rm } => {
+            let sz = ((size as u32) & 0x3) << 22;
+            match op {
+                0 => 0x0E00_3800 | sz | (v(rm) << 16) | (v(rn) << 5) | v(rd), // ZIP1
+                1 => 0x0E00_7800 | sz | (v(rm) << 16) | (v(rn) << 5) | v(rd), // ZIP2
+                2 => 0x0E00_1800 | sz | (v(rm) << 16) | (v(rn) << 5) | v(rd), // UZP1
+                3 => 0x0E00_5800 | sz | (v(rm) << 16) | (v(rn) << 5) | v(rd), // UZP2
+                4 => 0x0E00_2800 | sz | (v(rm) << 16) | (v(rn) << 5) | v(rd), // TRN1
+                5 => 0x0E00_6800 | sz | (v(rm) << 16) | (v(rn) << 5) | v(rd), // TRN2
+                6 => 0x0E20_BC00 | sz | (v(rm) << 16) | (v(rn) << 5) | v(rd), // ADDP
+                7 => 0x2E00_0000 | (v(rm) << 16) | (((imm as u32) & 0x7) << 11) | (v(rn) << 5) | v(rd), // EXT .8b
+                8 => 0x0E20_1800 | sz | (v(rn) << 5) | v(rd),                 // REV16
+                9 => 0x2E20_0800 | sz | (v(rn) << 5) | v(rd),                 // REV32
+                _ => 0x0E20_0800 | sz | (v(rn) << 5) | v(rd),                 // REV64
+            }
+        }
     }
 }
 
