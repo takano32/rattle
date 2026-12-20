@@ -587,4 +587,10 @@ pub enum Inst {
     Vec64Imm { op: u8, imm8: u8, rd: Vreg },
     /// 64-bit (`Q=0`) NEON `DUP` (`.8b`/`.4h`/`.2s` from `Wn` or `Vn[lane]`).
     Vec64Dup { from_elem: bool, size: u8, lane: u8, rd: Vreg, rn_gen: Reg, rn_vec: Vreg },
+    /// 64-bit (`Q=0`) NEON min/max/abd/aba/hadd/hsub (`op`: 0=SMAX, 1=UMAX, 2=SMIN, 3=UMIN, 4=SABD, 5=UABD, 6=SABA, 7=UABA, 8=SHADD, 9=UHADD, 10=SRHADD, 11=URHADD, 12=SHSUB, 13=UHSUB).
+    Vec64MinMaxH { op: u8, size: u8, rd: Vreg, rn: Vreg, rm: Vreg },
+    /// 64-bit (`Q=0`) NEON `.2s` FP convert/round/compare (`op`: 0=SCVTF, 1=UCVTF, 2=FCVTZS, 3=FCVTZU, 4=FRINTN, 5=FRINTP, 6=FRINTM, 7=FRINTZ, 8=FRINTA, 9=FRINTI, 10=FCMEQ, 11=FCMGE, 12=FCMGT).
+    Vec64FpCvtCmp { op: u8, rd: Vreg, rn: Vreg, rm: Vreg },
+    /// 64-bit (`Q=0`) NEON structure load/store `LD{1..4}`/`ST{1..4}` (`.8b`/`.4h`/`.2s`).
+    Vec64LdStStruct { load: bool, count: u8, size: u8, rt: Vreg, rn: Reg },
 }

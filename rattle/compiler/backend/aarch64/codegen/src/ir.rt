@@ -994,6 +994,14 @@ pub enum Stmt {
     Vec64Imm { op: u8, imm8: u8, dst: Local, acc: Operand },
     /// 64-bit (`Q=0`) NEON `DUP` (from `Wn` or `Vn[lane]`), returning 64-bit `D0`.
     Vec64Dup { from_elem: bool, size: u8, lane: u8, dst: Local, src: Operand },
+    /// 64-bit (`Q=0`) NEON min/max/abd/aba/hadd/hsub (`op`: 0..=13, `size`: 0..=2), returning 64-bit `D0`.
+    Vec64MinMaxH { op: u8, size: u8, dst: Local, acc: Operand, a: Operand, b: Operand },
+    /// 64-bit (`Q=0`) NEON `.2s` FP convert/round/compare (`op`: 0..=12), returning 64-bit `D0`.
+    Vec64FpCvtCmp { op: u8, dst: Local, a: Operand, b: Operand },
+    /// 64-bit (`Q=0`) NEON structure `LD{1..4}` (`count`: 1..=4, `size`: 0..=2), returning `D0` and `D(count-1)`.
+    Vec64LdStruct { count: u8, size: u8, dst_v0: Local, dst_vlast: Local, ptr: Operand },
+    /// 64-bit (`Q=0`) NEON structure `ST{1..4}` (`count`: 1..=4, `size`: 0..=2).
+    Vec64StStruct { count: u8, size: u8, ptr: Operand, v0: Operand, v1: Operand, v2: Operand, v3: Operand },
 }
 
 /// Basic block terminator.

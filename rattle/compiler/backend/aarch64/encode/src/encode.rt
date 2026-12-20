@@ -2092,6 +2092,53 @@ pub fn encode_word(inst: Inst) -> u32 {
                 0x0E00_0C00 | ((imm5 & 0x1f) << 16) | (r(rn_gen) << 5) | v(rd)
             }
         }
+        Inst::Vec64MinMaxH { op, size, rd, rn, rm } => {
+            let sz = ((size as u32) & 0x3) << 22;
+            let base: u32 = match op {
+                0 => 0x0E20_6400,  // SMAX
+                1 => 0x2E20_6400,  // UMAX
+                2 => 0x0E20_6C00,  // SMIN
+                3 => 0x2E20_6C00,  // UMIN
+                4 => 0x0E20_7400,  // SABD
+                5 => 0x2E20_7400,  // UABD
+                6 => 0x0E20_7C00,  // SABA
+                7 => 0x2E20_7C00,  // UABA
+                8 => 0x0E20_0400,  // SHADD
+                9 => 0x2E20_0400,  // UHADD
+                10 => 0x0E20_1400, // SRHADD
+                11 => 0x2E20_1400, // URHADD
+                12 => 0x0E20_2400, // SHSUB
+                _ => 0x2E20_2400,  // UHSUB
+            };
+            base | sz | (v(rm) << 16) | (v(rn) << 5) | v(rd)
+        }
+        Inst::Vec64FpCvtCmp { op, rd, rn, rm } => {
+            match op {
+                0 => 0x0E21_D800 | (v(rn) << 5) | v(rd),                 // SCVTF .2s
+                1 => 0x2E21_D800 | (v(rn) << 5) | v(rd),                 // UCVTF .2s
+                2 => 0x0EA1_B800 | (v(rn) << 5) | v(rd),                 // FCVTZS .2s
+                3 => 0x2EA1_B800 | (v(rn) << 5) | v(rd),                 // FCVTZU .2s
+                4 => 0x0E21_8800 | (v(rn) << 5) | v(rd),                 // FRINTN .2s
+                5 => 0x0EA1_8800 | (v(rn) << 5) | v(rd),                 // FRINTP .2s
+                6 => 0x0E21_9800 | (v(rn) << 5) | v(rd),                 // FRINTM .2s
+                7 => 0x0EA1_9800 | (v(rn) << 5) | v(rd),                 // FRINTZ .2s
+                8 => 0x2E21_8800 | (v(rn) << 5) | v(rd),                 // FRINTA .2s
+                9 => 0x2EA1_9800 | (v(rn) << 5) | v(rd),                 // FRINTI .2s
+                10 => 0x0E20_E400 | (v(rm) << 16) | (v(rn) << 5) | v(rd), // FCMEQ .2s
+                11 => 0x2E20_E400 | (v(rm) << 16) | (v(rn) << 5) | v(rd), // FCMGE .2s
+                _ => 0x2EA0_E400 | (v(rm) << 16) | (v(rn) << 5) | v(rd),  // FCMGT .2s
+            }
+        }
+        Inst::Vec64LdStStruct { load, count, size, rt, rn } => {
+            let base: u32 = if load { 0x0C40_0000 } else { 0x0C00_0000 };
+            let opcode: u32 = match count {
+                1 => 0x7,
+                2 => 0x8,
+                3 => 0x4,
+                _ => 0x0,
+            };
+            base | (opcode << 12) | (((size as u32) & 0x3) << 10) | (r(rn) << 5) | v(rt)
+        }
     }
 }
 
