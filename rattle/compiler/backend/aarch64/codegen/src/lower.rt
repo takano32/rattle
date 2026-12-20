@@ -2039,6 +2039,44 @@ fn emit_function(
                     asm.emit(Inst::AluReg { width: Width::W32, op: AluOp::Orr, rd: X9, rn: X9, rm: X10, shift: ShiftKind::Lsl, amount: 0 });
                     store_local(asm, X9, dst, func.local_count)?;
                 }
+                Stmt::Int32ToFloat64 { dst, src }
+                | Stmt::Uint32ToFloat64 { dst, src }
+                | Stmt::Int32ToFloat32 { dst, src }
+                | Stmt::Uint32ToFloat32 { dst, src } => {
+                    let (double, unsigned) = match block.stmts[si] {
+                        Stmt::Int32ToFloat64 { .. } => (true, false),
+                        Stmt::Uint32ToFloat64 { .. } => (true, true),
+                        Stmt::Int32ToFloat32 { .. } => (false, false),
+                        _ => (false, true),
+                    };
+                    load_operand(asm, X9, src, func.local_count)?;
+                    asm.emit(Inst::IntToFloatW { double, unsigned, rd: Vreg { n: 0 }, rn: X9 });
+                    if double {
+                        asm.emit(Inst::FmovFromD { rd: X9, rn: Vreg { n: 0 } });
+                    } else {
+                        asm.emit(Inst::FmovFromS { rd: X9, rn: Vreg { n: 0 } });
+                    }
+                    store_local(asm, X9, dst, func.local_count)?;
+                }
+                Stmt::Float64ToInt32 { dst, src }
+                | Stmt::Float64ToUint32 { dst, src }
+                | Stmt::Float32ToInt32 { dst, src }
+                | Stmt::Float32ToUint32 { dst, src } => {
+                    let (double, unsigned) = match block.stmts[si] {
+                        Stmt::Float64ToInt32 { .. } => (true, false),
+                        Stmt::Float64ToUint32 { .. } => (true, true),
+                        Stmt::Float32ToInt32 { .. } => (false, false),
+                        _ => (false, true),
+                    };
+                    load_operand(asm, X9, src, func.local_count)?;
+                    if double {
+                        asm.emit(Inst::FmovToD { rd: Vreg { n: 0 }, rn: X9 });
+                    } else {
+                        asm.emit(Inst::FmovToS { rd: Vreg { n: 0 }, rn: X9 });
+                    }
+                    asm.emit(Inst::FloatToIntW { double, unsigned, rd: X9, rn: Vreg { n: 0 } });
+                    store_local(asm, X9, dst, func.local_count)?;
+                }
             }
             si += 1;
         }

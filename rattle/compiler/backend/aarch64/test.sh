@@ -999,6 +999,14 @@ fn gen_encode_corpus(out_path: &str, expect_path: &str) {
         (Inst::FloatBin { double: true, op: 5, rd: Vreg { n: 0 }, rn: Vreg { n: 1 }, rm: Vreg { n: 2 } }, "fmin\td0, d1, d2"),
         (Inst::FloatBin { double: false, op: 4, rd: Vreg { n: 0 }, rn: Vreg { n: 1 }, rm: Vreg { n: 2 } }, "fmax\ts0, s1, s2"),
         (Inst::FloatBin { double: false, op: 5, rd: Vreg { n: 0 }, rn: Vreg { n: 1 }, rm: Vreg { n: 2 } }, "fmin\ts0, s1, s2"),
+        (Inst::IntToFloatW { double: true, unsigned: false, rd: Vreg { n: 0 }, rn: X1 }, "scvtf\td0, w1"),
+        (Inst::IntToFloatW { double: false, unsigned: false, rd: Vreg { n: 0 }, rn: X1 }, "scvtf\ts0, w1"),
+        (Inst::IntToFloatW { double: true, unsigned: true, rd: Vreg { n: 0 }, rn: X1 }, "ucvtf\td0, w1"),
+        (Inst::IntToFloatW { double: false, unsigned: true, rd: Vreg { n: 0 }, rn: X1 }, "ucvtf\ts0, w1"),
+        (Inst::FloatToIntW { double: true, unsigned: false, rd: X0, rn: Vreg { n: 1 } }, "fcvtzs\tw0, d1"),
+        (Inst::FloatToIntW { double: false, unsigned: false, rd: X0, rn: Vreg { n: 1 } }, "fcvtzs\tw0, s1"),
+        (Inst::FloatToIntW { double: true, unsigned: true, rd: X0, rn: Vreg { n: 1 } }, "fcvtzu\tw0, d1"),
+        (Inst::FloatToIntW { double: false, unsigned: true, rd: X0, rn: Vreg { n: 1 } }, "fcvtzu\tw0, s1"),
         (Inst::FloatMadd { double: true, sub: false, rd: Vreg { n: 0 }, rn: Vreg { n: 1 }, rm: Vreg { n: 2 }, ra: Vreg { n: 3 } }, "fmadd\td0, d1, d2, d3"),
         (Inst::FloatMadd { double: true, sub: true, rd: Vreg { n: 0 }, rn: Vreg { n: 1 }, rm: Vreg { n: 2 }, ra: Vreg { n: 3 } }, "fmsub\td0, d1, d2, d3"),
         (Inst::FloatMadd { double: false, sub: false, rd: Vreg { n: 0 }, rn: Vreg { n: 1 }, rm: Vreg { n: 2 }, ra: Vreg { n: 3 } }, "fmadd\ts0, s1, s2, s3"),
@@ -2001,6 +2009,68 @@ fn gen_float_copysign(out_path: &str) {
     std::fs::write(out_path, elf).unwrap();
 }
 
+fn gen_float_conv32(out_path: &str) {
+    let f64b = |v: f64| Operand::Const(v.to_bits());
+    let f32b = |v: f32| Operand::Const(v.to_bits() as u64);
+    let mut stmts = vec![
+        Stmt::Assign { dst: Local(1), src: Operand::Const(0) },
+    ];
+    fn check(stmts: &mut Vec<Stmt>, expected: u64) {
+        stmts.push(Stmt::Compare { dst: Local(2), op: CmpOp::Eq, lhs: Operand::Copy(Local(0)), rhs: Operand::Const(expected) });
+        stmts.push(Stmt::Binary { dst: Local(1), op: BinOp::Add, lhs: Operand::Copy(Local(1)), rhs: Operand::Copy(Local(2)) });
+    }
+
+    // i32/u32 -> f64 (upper 32-bit garbage ignored)
+    stmts.push(Stmt::Int32ToFloat64 { dst: Local(0), src: Operand::Const(0xDEAD_0000_FFFF_FFD6) });
+    check(&mut stmts, (-42.0f64).to_bits());
+    stmts.push(Stmt::Int32ToFloat64 { dst: Local(0), src: Operand::Const(i32::MIN as u32 as u64) });
+    check(&mut stmts, (-2147483648.0f64).to_bits());
+    stmts.push(Stmt::Uint32ToFloat64 { dst: Local(0), src: Operand::Const(0xBEEF_0000_FFFF_FFFF) });
+    check(&mut stmts, (4294967295.0f64).to_bits());
+
+    // f64 -> i32/u32 (truncation, saturation, NaN -> 0)
+    stmts.push(Stmt::Float64ToInt32 { dst: Local(0), src: f64b(-42.9) });
+    check(&mut stmts, (-42i32) as u32 as u64);
+    stmts.push(Stmt::Float64ToInt32 { dst: Local(0), src: f64b(1e20) });
+    check(&mut stmts, i32::MAX as u32 as u64);
+    stmts.push(Stmt::Float64ToInt32 { dst: Local(0), src: f64b(-1e20) });
+    check(&mut stmts, i32::MIN as u32 as u64);
+    stmts.push(Stmt::Float64ToInt32 { dst: Local(0), src: f64b(f64::NAN) });
+    check(&mut stmts, 0);
+    stmts.push(Stmt::Float64ToUint32 { dst: Local(0), src: f64b(3_000_000_000.9) });
+    check(&mut stmts, 3_000_000_000);
+    stmts.push(Stmt::Float64ToUint32 { dst: Local(0), src: f64b(-5.0) });
+    check(&mut stmts, 0);
+    stmts.push(Stmt::Float64ToUint32 { dst: Local(0), src: f64b(1e20) });
+    check(&mut stmts, u32::MAX as u64);
+
+    // i32/u32 <-> f32
+    stmts.push(Stmt::Int32ToFloat32 { dst: Local(0), src: Operand::Const(0xCAFE_0000_FFFF_FF9C) });
+    check(&mut stmts, (-100.0f32).to_bits() as u64);
+    stmts.push(Stmt::Uint32ToFloat32 { dst: Local(0), src: Operand::Const(0xFACE_0000_8000_0000) });
+    check(&mut stmts, (2147483648.0f32).to_bits() as u64);
+    stmts.push(Stmt::Float32ToInt32 { dst: Local(0), src: f32b(-123.75) });
+    check(&mut stmts, (-123i32) as u32 as u64);
+    stmts.push(Stmt::Float32ToInt32 { dst: Local(0), src: f32b(f32::INFINITY) });
+    check(&mut stmts, i32::MAX as u32 as u64);
+    stmts.push(Stmt::Float32ToUint32 { dst: Local(0), src: f32b(2147483648.0) });
+    check(&mut stmts, 0x8000_0000);
+    stmts.push(Stmt::Float32ToUint32 { dst: Local(0), src: f32b(-1.0) });
+    check(&mut stmts, 0);
+
+    // Return 42 if all 16 checks passed, else pass count
+    stmts.push(Stmt::Compare { dst: Local(2), op: CmpOp::Eq, lhs: Operand::Copy(Local(1)), rhs: Operand::Const(16) });
+    stmts.push(Stmt::Select { dst: Local(3), cond: Operand::Copy(Local(2)), if_nonzero: Operand::Const(42), if_zero: Operand::Copy(Local(1)) });
+
+    let main_fn = Function {
+        param_count: 0,
+        local_count: 4,
+        blocks: vec![Block { stmts, term: Term::Return(Operand::Copy(Local(3))) }],
+    };
+    let elf = compile_program_pie(&Program { functions: vec![main_fn], main: 0, data: Vec::new() }).unwrap();
+    std::fs::write(out_path, elf).unwrap();
+}
+
 fn main() {
     let dir = std::env::args().nth(1).unwrap();
     gen_fib10(&format!("{dir}/fib10"));
@@ -2037,6 +2107,7 @@ fn main() {
     gen_int128_bitops(&format!("{dir}/int128_bitops"));
     gen_int128_div(&format!("{dir}/int128_div"));
     gen_float_copysign(&format!("{dir}/float_copysign"));
+    gen_float_conv32(&format!("{dir}/float_conv32"));
     gen_runtime_pie(&format!("{dir}/runtime_pie"));
     gen_encode_corpus(&format!("{dir}/encode_corpus.bin"), &format!("{dir}/encode_corpus.expect"));
 }
@@ -2051,7 +2122,7 @@ rustc --edition 2024 -Awarnings -L dependency="$TMP" \
   "$TMP/driver.rs" -o "$TMP/driver"
 
 "$TMP/driver" "$TMP"
-chmod +x "$TMP/fib10" "$TMP/alu_ops" "$TMP/array_loop" "$TMP/globals_fnptr" "$TMP/atomics_llsc" "$TMP/atomics32_f64" "$TMP/float_conv_cmp" "$TMP/signed_f32" "$TMP/switch_fmath" "$TMP/rem_fsqrt" "$TMP/bitops_mulh" "$TMP/args_abi" "$TMP/mem_alloca" "$TMP/memmove_cmp" "$TMP/checked_arith" "$TMP/rot_ok" "$TMP/trap_pie" "$TMP/atomics_8_16" "$TMP/atomic_rmw_fence" "$TMP/int128_arith" "$TMP/int128_shift" "$TMP/int128_cmp" "$TMP/select_popcnt" "$TMP/float_mm_fma" "$TMP/float_round" "$TMP/sat_atomic32" "$TMP/int32_ops" "$TMP/int32_uext" "$TMP/int32_chksat" "$TMP/atomic_rmw_8_16" "$TMP/atomic_minmax" "$TMP/atomic_minmax_8_16" "$TMP/int128_bitops" "$TMP/int128_div" "$TMP/float_copysign" "$TMP/runtime_pie"
+chmod +x "$TMP/fib10" "$TMP/alu_ops" "$TMP/array_loop" "$TMP/globals_fnptr" "$TMP/atomics_llsc" "$TMP/atomics32_f64" "$TMP/float_conv_cmp" "$TMP/signed_f32" "$TMP/switch_fmath" "$TMP/rem_fsqrt" "$TMP/bitops_mulh" "$TMP/args_abi" "$TMP/mem_alloca" "$TMP/memmove_cmp" "$TMP/checked_arith" "$TMP/rot_ok" "$TMP/trap_pie" "$TMP/atomics_8_16" "$TMP/atomic_rmw_fence" "$TMP/int128_arith" "$TMP/int128_shift" "$TMP/int128_cmp" "$TMP/select_popcnt" "$TMP/float_mm_fma" "$TMP/float_round" "$TMP/sat_atomic32" "$TMP/int32_ops" "$TMP/int32_uext" "$TMP/int32_chksat" "$TMP/atomic_rmw_8_16" "$TMP/atomic_minmax" "$TMP/atomic_minmax_8_16" "$TMP/int128_bitops" "$TMP/int128_div" "$TMP/float_copysign" "$TMP/float_conv32" "$TMP/runtime_pie"
 
 set +e
 run_a64 "$TMP/fib10"; rc_fib=$?
@@ -2089,6 +2160,7 @@ run_a64 "$TMP/atomic_minmax_8_16"; rc_amm816=$?
 run_a64 "$TMP/int128_bitops"; rc_i128b=$?
 run_a64 "$TMP/int128_div"; rc_i128d=$?
 run_a64 "$TMP/float_copysign"; rc_fcs=$?
+run_a64 "$TMP/float_conv32"; rc_fc32=$?
 stderr_rt=$(run_a64 "$TMP/runtime_pie" 2>&1 >/dev/null); rc_rt=$?
 set -e
 
@@ -2127,6 +2199,7 @@ echo "  atomic_mm_8_16 => exit $rc_amm816 (expected 42)"
 echo "  int128_bitops  => exit $rc_i128b (expected 42)"
 echo "  int128_div     => exit $rc_i128d (expected 42)"
 echo "  float_copysign => exit $rc_fcs (expected 42)"
+echo "  float_conv32   => exit $rc_fc32 (expected 42)"
 echo "  runtime_pie    => exit $rc_rt, stderr=\"$stderr_rt\""
 
 test "$rc_fib" -eq 55
@@ -2164,6 +2237,7 @@ test "$rc_amm816" -eq 42
 test "$rc_i128b" -eq 42
 test "$rc_i128d" -eq 42
 test "$rc_fcs" -eq 42
+test "$rc_fc32" -eq 42
 test "$rc_rt" -eq 0
 test "$stderr_rt" = "AArch64 PIE OK!"
 echo "ALL AARCH64 BACKEND TESTS PASSED."

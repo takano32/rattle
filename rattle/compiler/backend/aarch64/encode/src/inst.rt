@@ -183,4 +183,8 @@ pub enum Inst {
     FloatMadd { double: bool, sub: bool, rd: Vreg, rn: Vreg, rm: Vreg, ra: Vreg },
     /// `FRINTM`/`FRINTP`/`FRINTZ`/`FRINTA Dd/Sd, Dn/Sn` (`mode`: 0=Floor/M, 1=Ceil/P, 2=Trunc/Z, 3=Round/A).
     FloatRound { double: bool, mode: u8, rd: Vreg, rn: Vreg },
+    /// `SCVTF`/`UCVTF Dd/Sd, Wn` (32-bit signed/unsigned integer to IEEE-754 float).
+    IntToFloatW { double: bool, unsigned: bool, rd: Vreg, rn: Reg },
+    /// `FCVTZS`/`FCVTZU Wd, Dn/Sn` (IEEE-754 float to 32-bit signed/unsigned integer, round toward zero).
+    FloatToIntW { double: bool, unsigned: bool, rd: Reg, rn: Vreg },
 }

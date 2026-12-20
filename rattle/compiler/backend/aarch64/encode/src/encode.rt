@@ -331,6 +331,16 @@ pub fn encode_word(inst: Inst) -> u32 {
                 | (v(rn) << 5)
                 | v(rd)
         }
+        Inst::IntToFloatW { double, unsigned, rd, rn } => {
+            let base: u32 = (if double { 0x1E62_0000 } else { 0x1E22_0000 })
+                | (if unsigned { 0x0001_0000 } else { 0 });
+            base | (r(rn) << 5) | v(rd)
+        }
+        Inst::FloatToIntW { double, unsigned, rd, rn } => {
+            let base: u32 = (if double { 0x1E78_0000 } else { 0x1E38_0000 })
+                | (if unsigned { 0x0001_0000 } else { 0 });
+            base | (v(rn) << 5) | r(rd)
+        }
     }
 }
 

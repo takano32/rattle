@@ -398,6 +398,22 @@ pub enum Stmt {
     FloatCopysign64 { dst: Local, mag: Operand, sign: Operand },
     /// IEEE-754 `f32` copysign (`(mag & 0x7FFF_FFFF) | (sign & 0x8000_0000)`).
     FloatCopysign32 { dst: Local, mag: Operand, sign: Operand },
+    /// Convert signed 32-bit integer (`Wn`) to `f64` (`SCVTF D0, W9`).
+    Int32ToFloat64 { dst: Local, src: Operand },
+    /// Convert unsigned 32-bit integer (`Wn`) to `f64` (`UCVTF D0, W9`).
+    Uint32ToFloat64 { dst: Local, src: Operand },
+    /// Convert `f64` to signed 32-bit integer (`FCVTZS W9, D0`, zero-extended to 64-bit).
+    Float64ToInt32 { dst: Local, src: Operand },
+    /// Convert `f64` to unsigned 32-bit integer (`FCVTZU W9, D0`, zero-extended to 64-bit).
+    Float64ToUint32 { dst: Local, src: Operand },
+    /// Convert signed 32-bit integer (`Wn`) to `f32` (`SCVTF S0, W9`).
+    Int32ToFloat32 { dst: Local, src: Operand },
+    /// Convert unsigned 32-bit integer (`Wn`) to `f32` (`UCVTF S0, W9`).
+    Uint32ToFloat32 { dst: Local, src: Operand },
+    /// Convert `f32` to signed 32-bit integer (`FCVTZS W9, S0`, zero-extended to 64-bit).
+    Float32ToInt32 { dst: Local, src: Operand },
+    /// Convert `f32` to unsigned 32-bit integer (`FCVTZU W9, S0`, zero-extended to 64-bit).
+    Float32ToUint32 { dst: Local, src: Operand },
 }
 
 /// Basic block terminator.
