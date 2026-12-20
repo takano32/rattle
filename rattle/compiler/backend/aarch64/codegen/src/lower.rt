@@ -2920,6 +2920,37 @@ fn emit_function(
                     asm.emit(Inst::LseCas { size_log2, rs: X0, rt: X10, rn: X9 });
                     store_local(asm, X0, dst, func.local_count)?;
                 }
+                Stmt::BitfieldExtract { wide, signed, dst, src, lsb, width } => {
+                    load_operand(asm, X9, src, func.local_count)?;
+                    let op = if signed { 0 } else { 2 };
+                    let imms = lsb.wrapping_add(width).wrapping_sub(1);
+                    asm.emit(Inst::Bitfield { wide, op, rd: X0, rn: X9, immr: lsb, imms });
+                    store_local(asm, X0, dst, func.local_count)?;
+                }
+                Stmt::BitfieldInsert { wide, from_lsb, dst, base, src, lsb, width } => {
+                    load_operand(asm, X0, base, func.local_count)?;
+                    load_operand(asm, X9, src, func.local_count)?;
+                    let reg_bits: u8 = if wide { 64 } else { 32 };
+                    let (immr, imms) = if from_lsb {
+                        (lsb, lsb.wrapping_add(width).wrapping_sub(1))
+                    } else {
+                        ((reg_bits - (lsb % reg_bits)) % reg_bits, width.wrapping_sub(1))
+                    };
+                    asm.emit(Inst::Bitfield { wide, op: 1, rd: X0, rn: X9, immr, imms });
+                    store_local(asm, X0, dst, func.local_count)?;
+                }
+                Stmt::BitExtr { wide, dst, hi, lo, lsb } => {
+                    load_operand(asm, X9, hi, func.local_count)?;
+                    load_operand(asm, X10, lo, func.local_count)?;
+                    asm.emit(Inst::Extr { wide, rd: X0, rn: X9, rm: X10, lsb });
+                    store_local(asm, X0, dst, func.local_count)?;
+                }
+                Stmt::Crc32 { castagnoli, size_log2, dst, acc, val } => {
+                    load_operand(asm, X9, acc, func.local_count)?;
+                    load_operand(asm, X10, val, func.local_count)?;
+                    asm.emit(Inst::Crc32 { castagnoli, size_log2, rd: X0, rn: X9, rm: X10 });
+                    store_local(asm, X0, dst, func.local_count)?;
+                }
             }
             si += 1;
         }

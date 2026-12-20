@@ -616,6 +616,14 @@ pub enum Stmt {
     LseAtomicRmw { size_log2: u8, op: LseAtomicOp, dst: Local, addr: Operand, val: Operand },
     /// Armv8.1-A LSE acquire-release compare-and-swap (`CASAL*`; returns observed old value in `dst`).
     LseAtomicCas { size_log2: u8, dst: Local, addr: Operand, expected: Operand, new: Operand },
+    /// Scalar bitfield extract (`UBFX` when `!signed`, `SBFX` when `signed`; `wide`: true=64-bit, false=32-bit).
+    BitfieldExtract { wide: bool, signed: bool, dst: Local, src: Operand, lsb: u8, width: u8 },
+    /// Scalar bitfield insert (`BFI` when `!from_lsb`, `BFXIL` when `from_lsb`; `wide`: true=64-bit, false=32-bit).
+    BitfieldInsert { wide: bool, from_lsb: bool, dst: Local, base: Operand, src: Operand, lsb: u8, width: u8 },
+    /// Scalar extract from concatenated register pair (`EXTR`: `(hi:lo) >> lsb`; `wide`: true=64-bit, false=32-bit).
+    BitExtr { wide: bool, dst: Local, hi: Operand, lo: Operand, lsb: u8 },
+    /// Armv8-A CRC32 / CRC32C (`size_log2`: 0=B, 1=H, 2=W, 3=X; `castagnoli`: false=IEEE 802.3, true=Castagnoli).
+    Crc32 { castagnoli: bool, size_log2: u8, dst: Local, acc: Operand, val: Operand },
 }
 
 /// Basic block terminator.

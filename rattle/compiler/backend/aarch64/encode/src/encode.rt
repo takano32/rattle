@@ -645,6 +645,38 @@ pub fn encode_word(inst: Inst) -> u32 {
         Inst::LseCas { size_log2, rs, rt, rn } => {
             (((size_log2 as u32) & 0b11) << 30) | 0x08E0_FC00 | (r(rs) << 16) | (r(rn) << 5) | r(rt)
         }
+        Inst::Bitfield { wide, op, rd, rn, immr, imms } => {
+            let sf = if wide { 1u32 } else { 0u32 };
+            (sf << 31)
+                | (((op as u32) & 0b11) << 29)
+                | 0x1300_0000
+                | (sf << 22)
+                | (((immr as u32) & 0x3f) << 16)
+                | (((imms as u32) & 0x3f) << 10)
+                | (r(rn) << 5)
+                | r(rd)
+        }
+        Inst::Extr { wide, rd, rn, rm, lsb } => {
+            let sf = if wide { 1u32 } else { 0u32 };
+            (sf << 31)
+                | 0x1380_0000
+                | (sf << 22)
+                | (r(rm) << 16)
+                | (((lsb as u32) & 0x3f) << 10)
+                | (r(rn) << 5)
+                | r(rd)
+        }
+        Inst::Crc32 { castagnoli, size_log2, rd, rn, rm } => {
+            let sf = if size_log2 == 3 { 1u32 } else { 0u32 };
+            let c = if castagnoli { 1u32 } else { 0u32 };
+            (sf << 31)
+                | 0x1AC0_4000
+                | (r(rm) << 16)
+                | (c << 12)
+                | (((size_log2 as u32) & 0b11) << 10)
+                | (r(rn) << 5)
+                | r(rd)
+        }
     }
 }
 

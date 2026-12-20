@@ -1255,6 +1255,24 @@ fn gen_encode_corpus(out_path: &str, expect_path: &str) {
         (Inst::LseCas { size_log2: 1, rs: X0, rt: X1, rn: X2 }, "casalh\tw0, w1, [x2]"),
         (Inst::LseCas { size_log2: 2, rs: X0, rt: X1, rn: X2 }, "casal\tw0, w1, [x2]"),
         (Inst::LseCas { size_log2: 3, rs: X0, rt: X1, rn: X2 }, "casal\tx0, x1, [x2]"),
+        (Inst::Bitfield { wide: true, op: 2, rd: X0, rn: X1, immr: 4, imms: 15 }, "ubfx\tx0, x1, #4, #12"),
+        (Inst::Bitfield { wide: false, op: 2, rd: X0, rn: X1, immr: 4, imms: 15 }, "ubfx\tw0, w1, #4, #12"),
+        (Inst::Bitfield { wide: true, op: 0, rd: X2, rn: X3, immr: 8, imms: 23 }, "sbfx\tx2, x3, #8, #16"),
+        (Inst::Bitfield { wide: false, op: 0, rd: X2, rn: X3, immr: 8, imms: 23 }, "sbfx\tw2, w3, #8, #16"),
+        (Inst::Bitfield { wide: true, op: 1, rd: X4, rn: X5, immr: 52, imms: 7 }, "bfi\tx4, x5, #12, #8"),
+        (Inst::Bitfield { wide: false, op: 1, rd: X4, rn: X5, immr: 20, imms: 7 }, "bfi\tw4, w5, #12, #8"),
+        (Inst::Bitfield { wide: true, op: 1, rd: X6, rn: X7, immr: 4, imms: 15 }, "bfxil\tx6, x7, #4, #12"),
+        (Inst::Bitfield { wide: false, op: 1, rd: X6, rn: X7, immr: 4, imms: 15 }, "bfxil\tw6, w7, #4, #12"),
+        (Inst::Extr { wide: true, rd: X0, rn: X1, rm: X2, lsb: 16 }, "extr\tx0, x1, x2, #16"),
+        (Inst::Extr { wide: false, rd: X0, rn: X1, rm: X2, lsb: 16 }, "extr\tw0, w1, w2, #16"),
+        (Inst::Crc32 { castagnoli: false, size_log2: 0, rd: X0, rn: X1, rm: X2 }, "crc32b\tw0, w1, w2"),
+        (Inst::Crc32 { castagnoli: false, size_log2: 1, rd: X0, rn: X1, rm: X2 }, "crc32h\tw0, w1, w2"),
+        (Inst::Crc32 { castagnoli: false, size_log2: 2, rd: X0, rn: X1, rm: X2 }, "crc32w\tw0, w1, w2"),
+        (Inst::Crc32 { castagnoli: false, size_log2: 3, rd: X0, rn: X1, rm: X2 }, "crc32x\tw0, w1, x2"),
+        (Inst::Crc32 { castagnoli: true, size_log2: 0, rd: X3, rn: X4, rm: X5 }, "crc32cb\tw3, w4, w5"),
+        (Inst::Crc32 { castagnoli: true, size_log2: 1, rd: X3, rn: X4, rm: X5 }, "crc32ch\tw3, w4, w5"),
+        (Inst::Crc32 { castagnoli: true, size_log2: 2, rd: X3, rn: X4, rm: X5 }, "crc32cw\tw3, w4, w5"),
+        (Inst::Crc32 { castagnoli: true, size_log2: 3, rd: X3, rn: X4, rm: X5 }, "crc32cx\tw3, w4, x5"),
         (Inst::FloatMadd { double: true, sub: false, rd: Vreg { n: 0 }, rn: Vreg { n: 1 }, rm: Vreg { n: 2 }, ra: Vreg { n: 3 } }, "fmadd\td0, d1, d2, d3"),
         (Inst::FloatMadd { double: true, sub: true, rd: Vreg { n: 0 }, rn: Vreg { n: 1 }, rm: Vreg { n: 2 }, ra: Vreg { n: 3 } }, "fmsub\td0, d1, d2, d3"),
         (Inst::FloatMadd { double: false, sub: false, rd: Vreg { n: 0 }, rn: Vreg { n: 1 }, rm: Vreg { n: 2 }, ra: Vreg { n: 3 } }, "fmadd\ts0, s1, s2, s3"),
@@ -3308,6 +3326,92 @@ fn gen_lse_atomics(out_path: &str) {
     std::fs::write(out_path, elf).unwrap();
 }
 
+fn gen_bitfield_crc32(out_path: &str) {
+    // Local(0)=res, Local(1)=tmp, Local(2)=pass, Local(3)=cmp, Local(4)=ret
+    let mut stmts = vec![
+        Stmt::Assign { dst: Local(2), src: Operand::Const(0) },
+    ];
+    let check = |stmts: &mut Vec<Stmt>, got: Local, expected: u64| {
+        stmts.push(Stmt::Compare { dst: Local(3), op: CmpOp::Eq, lhs: Operand::Copy(got), rhs: Operand::Const(expected) });
+        stmts.push(Stmt::Binary { dst: Local(2), op: BinOp::Add, lhs: Operand::Copy(Local(2)), rhs: Operand::Copy(Local(3)) });
+    };
+
+    // 1. UBFX 64-bit & 32-bit (2 checks)
+    stmts.push(Stmt::BitfieldExtract { wide: true, signed: false, dst: Local(0), src: Operand::Const(0xDEAD_BEEF_CAFE_BABE), lsb: 16, width: 16 });
+    check(&mut stmts, Local(0), 0xCAFE);
+    stmts.push(Stmt::BitfieldExtract { wide: false, signed: false, dst: Local(0), src: Operand::Const(0x1234_5678), lsb: 4, width: 12 });
+    check(&mut stmts, Local(0), 0x567);
+
+    // 2. SBFX 64-bit & 32-bit (positive & negative sign extension, 3 checks)
+    stmts.push(Stmt::BitfieldExtract { wide: true, signed: true, dst: Local(0), src: Operand::Const(0x0000_0000_00F0_0000), lsb: 16, width: 8 });
+    check(&mut stmts, Local(0), (-16i64) as u64);
+    stmts.push(Stmt::BitfieldExtract { wide: true, signed: true, dst: Local(0), src: Operand::Const(0x0000_0000_007F_0000), lsb: 16, width: 8 });
+    check(&mut stmts, Local(0), 127);
+    stmts.push(Stmt::BitfieldExtract { wide: false, signed: true, dst: Local(0), src: Operand::Const(0x0000_8000), lsb: 8, width: 8 });
+    check(&mut stmts, Local(0), 0xFFFF_FF80); // 32-bit SBFX zero-extends Wd to Xd
+
+    // 3. BFI 64-bit & 32-bit (2 checks)
+    stmts.push(Stmt::BitfieldInsert { wide: true, from_lsb: false, dst: Local(0), base: Operand::Const(0x1122_3344_5566_7788), src: Operand::Const(0xABCD), lsb: 16, width: 16 });
+    check(&mut stmts, Local(0), 0x1122_3344_ABCD_7788);
+    stmts.push(Stmt::BitfieldInsert { wide: false, from_lsb: false, dst: Local(0), base: Operand::Const(0xFFFF_0000), src: Operand::Const(0x5A), lsb: 4, width: 8 });
+    check(&mut stmts, Local(0), 0xFFFF_05A0);
+
+    // 4. BFXIL 64-bit & 32-bit (2 checks)
+    stmts.push(Stmt::BitfieldInsert { wide: true, from_lsb: true, dst: Local(0), base: Operand::Const(0x1122_3344_5566_7788), src: Operand::Const(0xDEAD_BEEF_CAFE_0000), lsb: 16, width: 16 });
+    check(&mut stmts, Local(0), 0x1122_3344_5566_CAFE);
+    stmts.push(Stmt::BitfieldInsert { wide: false, from_lsb: true, dst: Local(0), base: Operand::Const(0xABCD_0000), src: Operand::Const(0x0001_2340), lsb: 4, width: 12 });
+    check(&mut stmts, Local(0), 0xABCD_0234);
+
+    // 5. EXTR 64-bit & 32-bit (2 checks)
+    stmts.push(Stmt::BitExtr { wide: true, dst: Local(0), hi: Operand::Const(0x0123_4567_89AB_CDEF), lo: Operand::Const(0xFEDC_BA98_7654_3210), lsb: 16 });
+    check(&mut stmts, Local(0), 0xCDEF_FEDC_BA98_7654);
+    stmts.push(Stmt::BitExtr { wide: false, dst: Local(0), hi: Operand::Const(0x1234_5678), lo: Operand::Const(0x9ABC_DEF0), lsb: 8 });
+    check(&mut stmts, Local(0), 0x789A_BCDE);
+
+    // 6. IEEE 802.3 CRC32 (B/H/W/X) from seed 0x12345678 (4 checks)
+    stmts.push(Stmt::Crc32 { castagnoli: false, size_log2: 0, dst: Local(0), acc: Operand::Const(0x1234_5678), val: Operand::Const(0xAB) });
+    check(&mut stmts, Local(0), 0x1fc8_b738);
+    stmts.push(Stmt::Crc32 { castagnoli: false, size_log2: 1, dst: Local(0), acc: Operand::Const(0x1234_5678), val: Operand::Const(0xCDEF) });
+    check(&mut stmts, Local(0), 0x59dd_4425);
+    stmts.push(Stmt::Crc32 { castagnoli: false, size_log2: 2, dst: Local(0), acc: Operand::Const(0x1234_5678), val: Operand::Const(0x89AB_CDEF) });
+    check(&mut stmts, Local(0), 0x40d5_5215);
+    stmts.push(Stmt::Crc32 { castagnoli: false, size_log2: 3, dst: Local(0), acc: Operand::Const(0x1234_5678), val: Operand::Const(0x0123_4567_89AB_CDEF) });
+    check(&mut stmts, Local(0), 0x9b62_eadf);
+
+    // 7. Castagnoli CRC32C (B/H/W/X) from seed 0x12345678 (4 checks)
+    stmts.push(Stmt::Crc32 { castagnoli: true, size_log2: 0, dst: Local(0), acc: Operand::Const(0x1234_5678), val: Operand::Const(0xAB) });
+    check(&mut stmts, Local(0), 0xc091_2609);
+    stmts.push(Stmt::Crc32 { castagnoli: true, size_log2: 1, dst: Local(0), acc: Operand::Const(0x1234_5678), val: Operand::Const(0xCDEF) });
+    check(&mut stmts, Local(0), 0xb54a_8725);
+    stmts.push(Stmt::Crc32 { castagnoli: true, size_log2: 2, dst: Local(0), acc: Operand::Const(0x1234_5678), val: Operand::Const(0x89AB_CDEF) });
+    check(&mut stmts, Local(0), 0xa360_621e);
+    stmts.push(Stmt::Crc32 { castagnoli: true, size_log2: 3, dst: Local(0), acc: Operand::Const(0x1234_5678), val: Operand::Const(0x0123_4567_89AB_CDEF) });
+    check(&mut stmts, Local(0), 0xa3d2_07be);
+
+    // 8. Standard "123456789" check values for CRC32 (0xCBF43926) and CRC32C (0xE3069283) (2 checks)
+    stmts.push(Stmt::Crc32 { castagnoli: false, size_log2: 3, dst: Local(1), acc: Operand::Const(0xFFFF_FFFF), val: Operand::Const(0x3837_3635_3433_3231) });
+    stmts.push(Stmt::Crc32 { castagnoli: false, size_log2: 0, dst: Local(1), acc: Operand::Copy(Local(1)), val: Operand::Const(0x39) });
+    stmts.push(Stmt::Binary { dst: Local(0), op: BinOp::Xor, lhs: Operand::Copy(Local(1)), rhs: Operand::Const(0xFFFF_FFFF) });
+    check(&mut stmts, Local(0), 0xcbf4_3926);
+
+    stmts.push(Stmt::Crc32 { castagnoli: true, size_log2: 3, dst: Local(1), acc: Operand::Const(0xFFFF_FFFF), val: Operand::Const(0x3837_3635_3433_3231) });
+    stmts.push(Stmt::Crc32 { castagnoli: true, size_log2: 0, dst: Local(1), acc: Operand::Copy(Local(1)), val: Operand::Const(0x39) });
+    stmts.push(Stmt::Binary { dst: Local(0), op: BinOp::Xor, lhs: Operand::Copy(Local(1)), rhs: Operand::Const(0xFFFF_FFFF) });
+    check(&mut stmts, Local(0), 0xe306_9283);
+
+    // Return 42 if all 21 checks passed, else pass count
+    stmts.push(Stmt::Compare { dst: Local(3), op: CmpOp::Eq, lhs: Operand::Copy(Local(2)), rhs: Operand::Const(21) });
+    stmts.push(Stmt::Select { dst: Local(4), cond: Operand::Copy(Local(3)), if_nonzero: Operand::Const(42), if_zero: Operand::Copy(Local(2)) });
+
+    let main_fn = Function {
+        param_count: 0,
+        local_count: 5,
+        blocks: vec![Block { stmts, term: Term::Return(Operand::Copy(Local(4))) }],
+    };
+    let elf = compile_program_pie(&Program { functions: vec![main_fn], main: 0, data: Vec::new() }).unwrap();
+    std::fs::write(out_path, elf).unwrap();
+}
+
 fn main() {
     let dir = std::env::args().nth(1).unwrap();
     gen_fib10(&format!("{dir}/fib10"));
@@ -3357,6 +3461,7 @@ fn main() {
     gen_neon_imm_abd(&format!("{dir}/neon_imm_abd"));
     gen_neon_mlal_hadd(&format!("{dir}/neon_mlal_hadd"));
     gen_lse_atomics(&format!("{dir}/lse_atomics"));
+    gen_bitfield_crc32(&format!("{dir}/bitfield_crc32"));
     gen_runtime_pie(&format!("{dir}/runtime_pie"));
     gen_encode_corpus(&format!("{dir}/encode_corpus.bin"), &format!("{dir}/encode_corpus.expect"));
 }
@@ -3371,7 +3476,7 @@ rustc --edition 2024 -Awarnings -L dependency="$TMP" \
   "$TMP/driver.rs" -o "$TMP/driver"
 
 "$TMP/driver" "$TMP"
-chmod +x "$TMP/fib10" "$TMP/alu_ops" "$TMP/array_loop" "$TMP/globals_fnptr" "$TMP/atomics_llsc" "$TMP/atomics32_f64" "$TMP/float_conv_cmp" "$TMP/signed_f32" "$TMP/switch_fmath" "$TMP/rem_fsqrt" "$TMP/bitops_mulh" "$TMP/args_abi" "$TMP/mem_alloca" "$TMP/memmove_cmp" "$TMP/checked_arith" "$TMP/rot_ok" "$TMP/trap_pie" "$TMP/atomics_8_16" "$TMP/atomic_rmw_fence" "$TMP/int128_arith" "$TMP/int128_shift" "$TMP/int128_cmp" "$TMP/select_popcnt" "$TMP/float_mm_fma" "$TMP/float_round" "$TMP/sat_atomic32" "$TMP/int32_ops" "$TMP/int32_uext" "$TMP/int32_chksat" "$TMP/atomic_rmw_8_16" "$TMP/atomic_minmax" "$TMP/atomic_minmax_8_16" "$TMP/int128_bitops" "$TMP/int128_div" "$TMP/float_copysign" "$TMP/float_conv32" "$TMP/int128_chksat" "$TMP/int128_rotpop" "$TMP/neon_simd" "$TMP/neon_ops" "$TMP/neon_cmp_fma" "$TMP/neon_shuffle_cvt" "$TMP/neon_sat_round" "$TMP/neon_lane_widen" "$TMP/neon_ext_arith" "$TMP/neon_imm_abd" "$TMP/neon_mlal_hadd" "$TMP/lse_atomics" "$TMP/runtime_pie"
+chmod +x "$TMP/fib10" "$TMP/alu_ops" "$TMP/array_loop" "$TMP/globals_fnptr" "$TMP/atomics_llsc" "$TMP/atomics32_f64" "$TMP/float_conv_cmp" "$TMP/signed_f32" "$TMP/switch_fmath" "$TMP/rem_fsqrt" "$TMP/bitops_mulh" "$TMP/args_abi" "$TMP/mem_alloca" "$TMP/memmove_cmp" "$TMP/checked_arith" "$TMP/rot_ok" "$TMP/trap_pie" "$TMP/atomics_8_16" "$TMP/atomic_rmw_fence" "$TMP/int128_arith" "$TMP/int128_shift" "$TMP/int128_cmp" "$TMP/select_popcnt" "$TMP/float_mm_fma" "$TMP/float_round" "$TMP/sat_atomic32" "$TMP/int32_ops" "$TMP/int32_uext" "$TMP/int32_chksat" "$TMP/atomic_rmw_8_16" "$TMP/atomic_minmax" "$TMP/atomic_minmax_8_16" "$TMP/int128_bitops" "$TMP/int128_div" "$TMP/float_copysign" "$TMP/float_conv32" "$TMP/int128_chksat" "$TMP/int128_rotpop" "$TMP/neon_simd" "$TMP/neon_ops" "$TMP/neon_cmp_fma" "$TMP/neon_shuffle_cvt" "$TMP/neon_sat_round" "$TMP/neon_lane_widen" "$TMP/neon_ext_arith" "$TMP/neon_imm_abd" "$TMP/neon_mlal_hadd" "$TMP/lse_atomics" "$TMP/bitfield_crc32" "$TMP/runtime_pie"
 
 set +e
 run_a64 "$TMP/fib10"; rc_fib=$?
@@ -3422,6 +3527,7 @@ run_a64 "$TMP/neon_ext_arith"; rc_neon7=$?
 run_a64 "$TMP/neon_imm_abd"; rc_neon8=$?
 run_a64 "$TMP/neon_mlal_hadd"; rc_neon9=$?
 run_a64 "$TMP/lse_atomics"; rc_lse=$?
+run_a64 "$TMP/bitfield_crc32"; rc_bfcrc=$?
 stderr_rt=$(run_a64 "$TMP/runtime_pie" 2>&1 >/dev/null); rc_rt=$?
 set -e
 
@@ -3473,6 +3579,7 @@ echo "  neon_ext_arith => exit $rc_neon7 (expected 42)"
 echo "  neon_imm_abd   => exit $rc_neon8 (expected 42)"
 echo "  neon_mlal_hadd => exit $rc_neon9 (expected 42)"
 echo "  lse_atomics    => exit $rc_lse (expected 42)"
+echo "  bitfield_crc32 => exit $rc_bfcrc (expected 42)"
 echo "  runtime_pie    => exit $rc_rt, stderr=\"$stderr_rt\""
 
 test "$rc_fib" -eq 55
@@ -3523,6 +3630,7 @@ test "$rc_neon7" -eq 42
 test "$rc_neon8" -eq 42
 test "$rc_neon9" -eq 42
 test "$rc_lse" -eq 42
+test "$rc_bfcrc" -eq 42
 test "$rc_rt" -eq 0
 test "$stderr_rt" = "AArch64 PIE OK!"
 echo "ALL AARCH64 BACKEND TESTS PASSED."

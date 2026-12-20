@@ -267,4 +267,10 @@ pub enum Inst {
     LseAtomic { size_log2: u8, op: u8, rs: Reg, rt: Reg, rn: Reg },
     /// Armv8.1-A LSE acquire-release compare-and-swap (`CASALB`/`CASALH`/`CASAL W`/`CASAL X`; `rs`=expected/old, `rt`=new, `rn`=addr).
     LseCas { size_log2: u8, rs: Reg, rt: Reg, rn: Reg },
+    /// Scalar bitfield move (`op`: 0=SBFM, 1=BFM, 2=UBFM; covers `SBFX`/`UBFX`/`BFI`/`BFXIL`).
+    Bitfield { wide: bool, op: u8, rd: Reg, rn: Reg, immr: u8, imms: u8 },
+    /// Scalar extract register pair (`EXTR Wd/Xd, Wn/Xn, Wm/Xm, #lsb`).
+    Extr { wide: bool, rd: Reg, rn: Reg, rm: Reg, lsb: u8 },
+    /// Armv8-A CRC32 / CRC32C (`size_log2`: 0=B, 1=H, 2=W, 3=X; `castagnoli`: false=IEEE 802.3, true=Castagnoli).
+    Crc32 { castagnoli: bool, size_log2: u8, rd: Reg, rn: Reg, rm: Reg },
 }
