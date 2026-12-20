@@ -1273,6 +1273,18 @@ fn gen_encode_corpus(out_path: &str, expect_path: &str) {
         (Inst::Crc32 { castagnoli: true, size_log2: 1, rd: X3, rn: X4, rm: X5 }, "crc32ch\tw3, w4, w5"),
         (Inst::Crc32 { castagnoli: true, size_log2: 2, rd: X3, rn: X4, rm: X5 }, "crc32cw\tw3, w4, w5"),
         (Inst::Crc32 { castagnoli: true, size_log2: 3, rd: X3, rn: X4, rm: X5 }, "crc32cx\tw3, w4, x5"),
+        (Inst::VecAes { op: 0, rd: Vreg { n: 0 }, rn: Vreg { n: 1 } }, "aese\tv0.16b, v1.16b"),
+        (Inst::VecAes { op: 1, rd: Vreg { n: 0 }, rn: Vreg { n: 1 } }, "aesd\tv0.16b, v1.16b"),
+        (Inst::VecAes { op: 2, rd: Vreg { n: 0 }, rn: Vreg { n: 1 } }, "aesmc\tv0.16b, v1.16b"),
+        (Inst::VecAes { op: 3, rd: Vreg { n: 0 }, rn: Vreg { n: 1 } }, "aesimc\tv0.16b, v1.16b"),
+        (Inst::VecPmull { high: false, size64: false, rd: Vreg { n: 0 }, rn: Vreg { n: 1 }, rm: Vreg { n: 2 } }, "pmull\tv0.8h, v1.8b, v2.8b"),
+        (Inst::VecPmull { high: true, size64: false, rd: Vreg { n: 0 }, rn: Vreg { n: 1 }, rm: Vreg { n: 2 } }, "pmull2\tv0.8h, v1.16b, v2.16b"),
+        (Inst::VecPmull { high: false, size64: true, rd: Vreg { n: 0 }, rn: Vreg { n: 1 }, rm: Vreg { n: 2 } }, "pmull\tv0.1q, v1.1d, v2.1d"),
+        (Inst::VecPmull { high: true, size64: true, rd: Vreg { n: 0 }, rn: Vreg { n: 1 }, rm: Vreg { n: 2 } }, "pmull2\tv0.1q, v1.2d, v2.2d"),
+        (Inst::VecSha256 { op: 0, rd: Vreg { n: 0 }, rn: Vreg { n: 1 }, rm: Vreg { n: 2 } }, "sha256h\tq0, q1, v2.4s"),
+        (Inst::VecSha256 { op: 1, rd: Vreg { n: 0 }, rn: Vreg { n: 1 }, rm: Vreg { n: 2 } }, "sha256h2\tq0, q1, v2.4s"),
+        (Inst::VecSha256 { op: 2, rd: Vreg { n: 0 }, rn: Vreg { n: 1 }, rm: Vreg { n: 0 } }, "sha256su0\tv0.4s, v1.4s"),
+        (Inst::VecSha256 { op: 3, rd: Vreg { n: 0 }, rn: Vreg { n: 1 }, rm: Vreg { n: 2 } }, "sha256su1\tv0.4s, v1.4s, v2.4s"),
         (Inst::FloatMadd { double: true, sub: false, rd: Vreg { n: 0 }, rn: Vreg { n: 1 }, rm: Vreg { n: 2 }, ra: Vreg { n: 3 } }, "fmadd\td0, d1, d2, d3"),
         (Inst::FloatMadd { double: true, sub: true, rd: Vreg { n: 0 }, rn: Vreg { n: 1 }, rm: Vreg { n: 2 }, ra: Vreg { n: 3 } }, "fmsub\td0, d1, d2, d3"),
         (Inst::FloatMadd { double: false, sub: false, rd: Vreg { n: 0 }, rn: Vreg { n: 1 }, rm: Vreg { n: 2 }, ra: Vreg { n: 3 } }, "fmadd\ts0, s1, s2, s3"),
@@ -3412,6 +3424,152 @@ fn gen_bitfield_crc32(out_path: &str) {
     std::fs::write(out_path, elf).unwrap();
 }
 
+fn gen_crypto_ext(out_path: &str) {
+    // Allocate 16-byte aligned scratch buffers via Alloca:
+    // Local(0)=p_state, Local(1)=p_key, Local(2)=p_tmp, Local(3)=p_a, Local(4)=p_b, Local(5)=p_out
+    // Local(6)=p_abcd, Local(7)=p_efgh, Local(8)=p_old_abcd, Local(9)=p_wk
+    // Local(10..13)=p_m0..p_m3, Local(14)=p_k, Local(15)=p_h0, Local(16)=p_h1
+    // Local(17)=pass, Local(18)=v_lo, Local(19)=v_hi, Local(20)=cmp, Local(21)=ret, Local(22)=ptr_hi
+    let mut stmts = vec![
+        Stmt::Assign { dst: Local(17), src: Operand::Const(0) },
+    ];
+    for l in 0..=16 {
+        stmts.push(Stmt::Alloca { dst: Local(l), bytes: Operand::Const(16) });
+    }
+    let set_vec = |stmts: &mut Vec<Stmt>, ptr: Local, lo: u64, hi: u64| {
+        stmts.push(Stmt::Store64 { addr: Operand::Copy(ptr), val: Operand::Const(lo) });
+        stmts.push(Stmt::Binary { dst: Local(22), op: BinOp::Add, lhs: Operand::Copy(ptr), rhs: Operand::Const(8) });
+        stmts.push(Stmt::Store64 { addr: Operand::Copy(Local(22)), val: Operand::Const(hi) });
+    };
+    let check_vec = |stmts: &mut Vec<Stmt>, ptr: Local, exp_lo: u64, exp_hi: u64| {
+        stmts.push(Stmt::Load64 { dst: Local(18), addr: Operand::Copy(ptr) });
+        stmts.push(Stmt::Binary { dst: Local(22), op: BinOp::Add, lhs: Operand::Copy(ptr), rhs: Operand::Const(8) });
+        stmts.push(Stmt::Load64 { dst: Local(19), addr: Operand::Copy(Local(22)) });
+        stmts.push(Stmt::Compare { dst: Local(20), op: CmpOp::Eq, lhs: Operand::Copy(Local(18)), rhs: Operand::Const(exp_lo) });
+        stmts.push(Stmt::Binary { dst: Local(17), op: BinOp::Add, lhs: Operand::Copy(Local(17)), rhs: Operand::Copy(Local(20)) });
+        stmts.push(Stmt::Compare { dst: Local(20), op: CmpOp::Eq, lhs: Operand::Copy(Local(19)), rhs: Operand::Const(exp_hi) });
+        stmts.push(Stmt::Binary { dst: Local(17), op: BinOp::Add, lhs: Operand::Copy(Local(17)), rhs: Operand::Copy(Local(20)) });
+    };
+
+    // 1. NIST FIPS-197 Appendix B AES-128 Encryption (10 rounds, 2 checks)
+    let rk: [(u64, u64); 11] = [
+        (0xa6d2ae2816157e2b, 0x3c4fcf098815f7ab),
+        (0xb12c548817fefaa0, 0x05766c2a3939a323),
+        (0x43b9967af295c2f2, 0x7ff659737a803559),
+        (0x3efe16477d47803d, 0x3b887a6d447e231e),
+        (0x7f5b52a841a544ef, 0x00ad0bdb3b2571b6),
+        (0x879d837cf8c6d1d4, 0xbc15f911bcb8f2ca),
+        (0xfd3e0b117aa3886d, 0xfd9300ca4186f9db),
+        (0xf3c95f5f0ef7544e, 0x4fdca64eb24fa684),
+        (0xd2ba8db52173d2ea, 0x2f298d7f60f52b31),
+        (0x21dcfa19f36677ac, 0x6e005c574129d128),
+        (0x8925eec9a8f914d0, 0xa60c63b6c80c3fe1),
+    ];
+    let pt = (0x8d305a88a8f64332u64, 0x340737e0a2983131u64);
+    let ct = (0xfb09dc021d842539u64, 0x320b6a19978511dcu64);
+    set_vec(&mut stmts, Local(0), pt.0, pt.1);
+    for r in 0..9 {
+        set_vec(&mut stmts, Local(1), rk[r].0, rk[r].1);
+        stmts.push(Stmt::VecAesKey { decrypt: false, dst_addr: Operand::Copy(Local(0)), state_addr: Operand::Copy(Local(0)), key_addr: Operand::Copy(Local(1)) });
+        stmts.push(Stmt::VecAesMix { inverse: false, dst_addr: Operand::Copy(Local(0)), src_addr: Operand::Copy(Local(0)) });
+    }
+    set_vec(&mut stmts, Local(1), rk[9].0, rk[9].1);
+    stmts.push(Stmt::VecAesKey { decrypt: false, dst_addr: Operand::Copy(Local(0)), state_addr: Operand::Copy(Local(0)), key_addr: Operand::Copy(Local(1)) });
+    set_vec(&mut stmts, Local(1), rk[10].0, rk[10].1);
+    stmts.push(Stmt::VecBit { op: VecBitOp::Xor, dst_addr: Operand::Copy(Local(0)), lhs_addr: Operand::Copy(Local(0)), rhs_addr: Operand::Copy(Local(1)) });
+    check_vec(&mut stmts, Local(0), ct.0, ct.1);
+
+    // 2. NIST FIPS-197 Appendix B AES-128 Decryption (Equivalent Inverse Cipher using AESD + AESIMC, 2 checks)
+    set_vec(&mut stmts, Local(1), rk[10].0, rk[10].1);
+    stmts.push(Stmt::VecAesKey { decrypt: true, dst_addr: Operand::Copy(Local(0)), state_addr: Operand::Copy(Local(0)), key_addr: Operand::Copy(Local(1)) });
+    stmts.push(Stmt::VecAesMix { inverse: true, dst_addr: Operand::Copy(Local(0)), src_addr: Operand::Copy(Local(0)) });
+    for r in (2..=9).rev() {
+        set_vec(&mut stmts, Local(1), rk[r].0, rk[r].1);
+        stmts.push(Stmt::VecAesMix { inverse: true, dst_addr: Operand::Copy(Local(1)), src_addr: Operand::Copy(Local(1)) });
+        stmts.push(Stmt::VecAesKey { decrypt: true, dst_addr: Operand::Copy(Local(0)), state_addr: Operand::Copy(Local(0)), key_addr: Operand::Copy(Local(1)) });
+        stmts.push(Stmt::VecAesMix { inverse: true, dst_addr: Operand::Copy(Local(0)), src_addr: Operand::Copy(Local(0)) });
+    }
+    set_vec(&mut stmts, Local(1), rk[1].0, rk[1].1);
+    stmts.push(Stmt::VecAesMix { inverse: true, dst_addr: Operand::Copy(Local(1)), src_addr: Operand::Copy(Local(1)) });
+    stmts.push(Stmt::VecAesKey { decrypt: true, dst_addr: Operand::Copy(Local(0)), state_addr: Operand::Copy(Local(0)), key_addr: Operand::Copy(Local(1)) });
+    set_vec(&mut stmts, Local(1), rk[0].0, rk[0].1);
+    stmts.push(Stmt::VecBit { op: VecBitOp::Xor, dst_addr: Operand::Copy(Local(0)), lhs_addr: Operand::Copy(Local(0)), rhs_addr: Operand::Copy(Local(1)) });
+    check_vec(&mut stmts, Local(0), pt.0, pt.1);
+
+    // 3. PMULL / PMULL2 (.1q and .8h, 8 checks)
+    set_vec(&mut stmts, Local(3), 0x0123_4567_89ab_cdef, 0x8000_0000_0000_0001);
+    set_vec(&mut stmts, Local(4), 0xfedc_ba98_7654_3210, 0x0000_0000_0000_0087);
+    stmts.push(Stmt::VecPmull { high: false, size64: true, dst_addr: Operand::Copy(Local(5)), lhs_addr: Operand::Copy(Local(3)), rhs_addr: Operand::Copy(Local(4)) });
+    check_vec(&mut stmts, Local(5), 0x40a0_7898_28c8_10f0, 0x00e0_38d8_6888_50b0);
+    stmts.push(Stmt::VecPmull { high: true, size64: true, dst_addr: Operand::Copy(Local(5)), lhs_addr: Operand::Copy(Local(3)), rhs_addr: Operand::Copy(Local(4)) });
+    check_vec(&mut stmts, Local(5), 0x8000_0000_0000_0087, 0x0000_0000_0000_0043);
+
+    set_vec(&mut stmts, Local(3), 0x0faa_55ff_8011_0503, 0x0faa_55ff_8011_0503);
+    set_vec(&mut stmts, Local(4), 0xf0c3_33ff_0213_0b07, 0xf0c3_33ff_0213_0b07);
+    stmts.push(Stmt::VecPmull { high: false, size64: false, dst_addr: Operand::Copy(Local(5)), lhs_addr: Operand::Copy(Local(3)), rhs_addr: Operand::Copy(Local(4)) });
+    check_vec(&mut stmts, Local(5), 0x0100_0123_0027_0009, 0x0550_7e7e_0f0f_5555);
+    stmts.push(Stmt::VecPmull { high: true, size64: false, dst_addr: Operand::Copy(Local(5)), lhs_addr: Operand::Copy(Local(3)), rhs_addr: Operand::Copy(Local(4)) });
+    check_vec(&mut stmts, Local(5), 0x0100_0123_0027_0009, 0x0550_7e7e_0f0f_5555);
+
+    // 4. NIST FIPS-180-4 SHA-256("abc") full 64-round hardware compression (4 checks)
+    let sha_k: [u32; 64] = [
+        0x428a2f98, 0x71374491, 0xb5c0fbcf, 0xe9b5dba5, 0x3956c25b, 0x59f111f1, 0x923f82a4, 0xab1c5ed5,
+        0xd807aa98, 0x12835b01, 0x243185be, 0x550c7dc3, 0x72be5d74, 0x80deb1fe, 0x9bdc06a7, 0xc19bf174,
+        0xe49b69c1, 0xefbe4786, 0x0fc19dc6, 0x240ca1cc, 0x2de92c6f, 0x4a7484aa, 0x5cb0a9dc, 0x76f988da,
+        0x983e5152, 0xa831c66d, 0xb00327c8, 0xbf597fc7, 0xc6e00bf3, 0xd5a79147, 0x06ca6351, 0x14292967,
+        0x27b70a85, 0x2e1b2138, 0x4d2c6dfc, 0x53380d13, 0x650a7354, 0x766a0abb, 0x81c2c92e, 0x92722c85,
+        0xa2bfe8a1, 0xa81a664b, 0xc24b8b70, 0xc76c51a3, 0xd192e819, 0xd6990624, 0xf40e3585, 0x106aa070,
+        0x19a4c116, 0x1e376c08, 0x2748774c, 0x34b0bcb5, 0x391c0cb3, 0x4ed8aa4a, 0x5b9cca4f, 0x682e6ff3,
+        0x748f82ee, 0x78a5636f, 0x84c87814, 0x8cc70208, 0x90befffa, 0xa4506ceb, 0xbef9a3f7, 0xc67178f2,
+    ];
+    let h0_lo = 0x6a09e667u64 | (0xbb67ae85u64 << 32);
+    let h0_hi = 0x3c6ef372u64 | (0xa54ff53au64 << 32);
+    let h1_lo = 0x510e527fu64 | (0x9b05688cu64 << 32);
+    let h1_hi = 0x1f83d9abu64 | (0x5be0cd19u64 << 32);
+    set_vec(&mut stmts, Local(15), h0_lo, h0_hi);
+    set_vec(&mut stmts, Local(16), h1_lo, h1_hi);
+    set_vec(&mut stmts, Local(6), h0_lo, h0_hi);
+    set_vec(&mut stmts, Local(7), h1_lo, h1_hi);
+    // Padded "abc" block: W[0]=0x61626380, W[1..14]=0, W[15]=24
+    set_vec(&mut stmts, Local(10), 0x6162_6380u64, 0);
+    set_vec(&mut stmts, Local(11), 0, 0);
+    set_vec(&mut stmts, Local(12), 0, 0);
+    set_vec(&mut stmts, Local(13), 0, 24u64 << 32);
+
+    let mut m = [Local(10), Local(11), Local(12), Local(13)];
+    for g in 0..16 {
+        let k_lo = (sha_k[4 * g] as u64) | ((sha_k[4 * g + 1] as u64) << 32);
+        let k_hi = (sha_k[4 * g + 2] as u64) | ((sha_k[4 * g + 3] as u64) << 32);
+        set_vec(&mut stmts, Local(14), k_lo, k_hi);
+        stmts.push(Stmt::VecAdd { size: VecElemSize::S4, dst_addr: Operand::Copy(Local(9)), lhs_addr: Operand::Copy(m[0]), rhs_addr: Operand::Copy(Local(14)) });
+        // Save old ABCD to Local(8)
+        stmts.push(Stmt::MemCopy { dst: Operand::Copy(Local(8)), src: Operand::Copy(Local(6)), len: Operand::Const(16) });
+        stmts.push(Stmt::VecSha256H { part2: false, dst_addr: Operand::Copy(Local(6)), d_addr: Operand::Copy(Local(6)), n_addr: Operand::Copy(Local(7)), wk_addr: Operand::Copy(Local(9)) });
+        stmts.push(Stmt::VecSha256H { part2: true, dst_addr: Operand::Copy(Local(7)), d_addr: Operand::Copy(Local(7)), n_addr: Operand::Copy(Local(8)), wk_addr: Operand::Copy(Local(9)) });
+        if g < 12 {
+            stmts.push(Stmt::VecSha256Su0 { dst_addr: Operand::Copy(m[0]), w0_addr: Operand::Copy(m[0]), w1_addr: Operand::Copy(m[1]) });
+            stmts.push(Stmt::VecSha256Su1 { dst_addr: Operand::Copy(m[0]), d_addr: Operand::Copy(m[0]), n_addr: Operand::Copy(m[2]), m_addr: Operand::Copy(m[3]) });
+        }
+        m.rotate_left(1);
+    }
+    stmts.push(Stmt::VecAdd { size: VecElemSize::S4, dst_addr: Operand::Copy(Local(6)), lhs_addr: Operand::Copy(Local(6)), rhs_addr: Operand::Copy(Local(15)) });
+    stmts.push(Stmt::VecAdd { size: VecElemSize::S4, dst_addr: Operand::Copy(Local(7)), lhs_addr: Operand::Copy(Local(7)), rhs_addr: Operand::Copy(Local(16)) });
+    check_vec(&mut stmts, Local(6), 0x8f01_cfea_ba78_16bf, 0x5dae_2223_4141_40de);
+    check_vec(&mut stmts, Local(7), 0x9617_7a9c_b003_61a3, 0xf200_15ad_b410_ff61);
+
+    // Return 42 if all 16 checks passed, else pass count
+    stmts.push(Stmt::Compare { dst: Local(20), op: CmpOp::Eq, lhs: Operand::Copy(Local(17)), rhs: Operand::Const(16) });
+    stmts.push(Stmt::Select { dst: Local(21), cond: Operand::Copy(Local(20)), if_nonzero: Operand::Const(42), if_zero: Operand::Copy(Local(17)) });
+
+    let main_fn = Function {
+        param_count: 0,
+        local_count: 23,
+        blocks: vec![Block { stmts, term: Term::Return(Operand::Copy(Local(21))) }],
+    };
+    let elf = compile_program_pie(&Program { functions: vec![main_fn], main: 0, data: Vec::new() }).unwrap();
+    std::fs::write(out_path, elf).unwrap();
+}
+
 fn main() {
     let dir = std::env::args().nth(1).unwrap();
     gen_fib10(&format!("{dir}/fib10"));
@@ -3462,6 +3620,7 @@ fn main() {
     gen_neon_mlal_hadd(&format!("{dir}/neon_mlal_hadd"));
     gen_lse_atomics(&format!("{dir}/lse_atomics"));
     gen_bitfield_crc32(&format!("{dir}/bitfield_crc32"));
+    gen_crypto_ext(&format!("{dir}/crypto_ext"));
     gen_runtime_pie(&format!("{dir}/runtime_pie"));
     gen_encode_corpus(&format!("{dir}/encode_corpus.bin"), &format!("{dir}/encode_corpus.expect"));
 }
@@ -3476,7 +3635,7 @@ rustc --edition 2024 -Awarnings -L dependency="$TMP" \
   "$TMP/driver.rs" -o "$TMP/driver"
 
 "$TMP/driver" "$TMP"
-chmod +x "$TMP/fib10" "$TMP/alu_ops" "$TMP/array_loop" "$TMP/globals_fnptr" "$TMP/atomics_llsc" "$TMP/atomics32_f64" "$TMP/float_conv_cmp" "$TMP/signed_f32" "$TMP/switch_fmath" "$TMP/rem_fsqrt" "$TMP/bitops_mulh" "$TMP/args_abi" "$TMP/mem_alloca" "$TMP/memmove_cmp" "$TMP/checked_arith" "$TMP/rot_ok" "$TMP/trap_pie" "$TMP/atomics_8_16" "$TMP/atomic_rmw_fence" "$TMP/int128_arith" "$TMP/int128_shift" "$TMP/int128_cmp" "$TMP/select_popcnt" "$TMP/float_mm_fma" "$TMP/float_round" "$TMP/sat_atomic32" "$TMP/int32_ops" "$TMP/int32_uext" "$TMP/int32_chksat" "$TMP/atomic_rmw_8_16" "$TMP/atomic_minmax" "$TMP/atomic_minmax_8_16" "$TMP/int128_bitops" "$TMP/int128_div" "$TMP/float_copysign" "$TMP/float_conv32" "$TMP/int128_chksat" "$TMP/int128_rotpop" "$TMP/neon_simd" "$TMP/neon_ops" "$TMP/neon_cmp_fma" "$TMP/neon_shuffle_cvt" "$TMP/neon_sat_round" "$TMP/neon_lane_widen" "$TMP/neon_ext_arith" "$TMP/neon_imm_abd" "$TMP/neon_mlal_hadd" "$TMP/lse_atomics" "$TMP/bitfield_crc32" "$TMP/runtime_pie"
+chmod +x "$TMP/fib10" "$TMP/alu_ops" "$TMP/array_loop" "$TMP/globals_fnptr" "$TMP/atomics_llsc" "$TMP/atomics32_f64" "$TMP/float_conv_cmp" "$TMP/signed_f32" "$TMP/switch_fmath" "$TMP/rem_fsqrt" "$TMP/bitops_mulh" "$TMP/args_abi" "$TMP/mem_alloca" "$TMP/memmove_cmp" "$TMP/checked_arith" "$TMP/rot_ok" "$TMP/trap_pie" "$TMP/atomics_8_16" "$TMP/atomic_rmw_fence" "$TMP/int128_arith" "$TMP/int128_shift" "$TMP/int128_cmp" "$TMP/select_popcnt" "$TMP/float_mm_fma" "$TMP/float_round" "$TMP/sat_atomic32" "$TMP/int32_ops" "$TMP/int32_uext" "$TMP/int32_chksat" "$TMP/atomic_rmw_8_16" "$TMP/atomic_minmax" "$TMP/atomic_minmax_8_16" "$TMP/int128_bitops" "$TMP/int128_div" "$TMP/float_copysign" "$TMP/float_conv32" "$TMP/int128_chksat" "$TMP/int128_rotpop" "$TMP/neon_simd" "$TMP/neon_ops" "$TMP/neon_cmp_fma" "$TMP/neon_shuffle_cvt" "$TMP/neon_sat_round" "$TMP/neon_lane_widen" "$TMP/neon_ext_arith" "$TMP/neon_imm_abd" "$TMP/neon_mlal_hadd" "$TMP/lse_atomics" "$TMP/bitfield_crc32" "$TMP/crypto_ext" "$TMP/runtime_pie"
 
 set +e
 run_a64 "$TMP/fib10"; rc_fib=$?
@@ -3528,6 +3687,7 @@ run_a64 "$TMP/neon_imm_abd"; rc_neon8=$?
 run_a64 "$TMP/neon_mlal_hadd"; rc_neon9=$?
 run_a64 "$TMP/lse_atomics"; rc_lse=$?
 run_a64 "$TMP/bitfield_crc32"; rc_bfcrc=$?
+run_a64 "$TMP/crypto_ext"; rc_crypto=$?
 stderr_rt=$(run_a64 "$TMP/runtime_pie" 2>&1 >/dev/null); rc_rt=$?
 set -e
 
@@ -3580,6 +3740,7 @@ echo "  neon_imm_abd   => exit $rc_neon8 (expected 42)"
 echo "  neon_mlal_hadd => exit $rc_neon9 (expected 42)"
 echo "  lse_atomics    => exit $rc_lse (expected 42)"
 echo "  bitfield_crc32 => exit $rc_bfcrc (expected 42)"
+echo "  crypto_ext     => exit $rc_crypto (expected 42)"
 echo "  runtime_pie    => exit $rc_rt, stderr=\"$stderr_rt\""
 
 test "$rc_fib" -eq 55
@@ -3631,6 +3792,7 @@ test "$rc_neon8" -eq 42
 test "$rc_neon9" -eq 42
 test "$rc_lse" -eq 42
 test "$rc_bfcrc" -eq 42
+test "$rc_crypto" -eq 42
 test "$rc_rt" -eq 0
 test "$stderr_rt" = "AArch64 PIE OK!"
 echo "ALL AARCH64 BACKEND TESTS PASSED."

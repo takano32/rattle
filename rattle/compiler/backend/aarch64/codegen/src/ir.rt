@@ -624,6 +624,18 @@ pub enum Stmt {
     BitExtr { wide: bool, dst: Local, hi: Operand, lo: Operand, lsb: u8 },
     /// Armv8-A CRC32 / CRC32C (`size_log2`: 0=B, 1=H, 2=W, 3=X; `castagnoli`: false=IEEE 802.3, true=Castagnoli).
     Crc32 { castagnoli: bool, size_log2: u8, dst: Local, acc: Operand, val: Operand },
+    /// Armv8-A AES single round (`AESE` when `!decrypt`, `AESD` when `decrypt`: `*dst = aes(state, key)`).
+    VecAesKey { decrypt: bool, dst_addr: Operand, state_addr: Operand, key_addr: Operand },
+    /// Armv8-A AES MixColumns / InvMixColumns (`AESMC` when `!inverse`, `AESIMC` when `inverse`).
+    VecAesMix { inverse: bool, dst_addr: Operand, src_addr: Operand },
+    /// Armv8-A Polynomial Multiply Long (`PMULL`/`PMULL2`; `size64`: false=8B->8H, true=1D->1Q).
+    VecPmull { high: bool, size64: bool, dst_addr: Operand, lhs_addr: Operand, rhs_addr: Operand },
+    /// Armv8-A SHA-256 hash update (`SHA256H` when `!part2`, `SHA256H2` when `part2`: `*dst = sha256h(d, n, wk)`).
+    VecSha256H { part2: bool, dst_addr: Operand, d_addr: Operand, n_addr: Operand, wk_addr: Operand },
+    /// Armv8-A SHA-256 schedule update 0 (`SHA256SU0`: `*dst = sha256su0(w0, w1)`).
+    VecSha256Su0 { dst_addr: Operand, w0_addr: Operand, w1_addr: Operand },
+    /// Armv8-A SHA-256 schedule update 1 (`SHA256SU1`: `*dst = sha256su1(d, n, m)`).
+    VecSha256Su1 { dst_addr: Operand, d_addr: Operand, n_addr: Operand, m_addr: Operand },
 }
 
 /// Basic block terminator.

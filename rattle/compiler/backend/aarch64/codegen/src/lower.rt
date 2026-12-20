@@ -2951,6 +2951,62 @@ fn emit_function(
                     asm.emit(Inst::Crc32 { castagnoli, size_log2, rd: X0, rn: X9, rm: X10 });
                     store_local(asm, X0, dst, func.local_count)?;
                 }
+                Stmt::VecAesKey { decrypt, dst_addr, state_addr, key_addr } => {
+                    load_operand(asm, X9, state_addr, func.local_count)?;
+                    load_operand(asm, X10, key_addr, func.local_count)?;
+                    load_operand(asm, X11, dst_addr, func.local_count)?;
+                    asm.emit(Inst::VecMemImm { load: true, rt: Vreg { n: 0 }, rn: X9, imm12: 0 });
+                    asm.emit(Inst::VecMemImm { load: true, rt: Vreg { n: 1 }, rn: X10, imm12: 0 });
+                    asm.emit(Inst::VecAes { op: if decrypt { 1 } else { 0 }, rd: Vreg { n: 0 }, rn: Vreg { n: 1 } });
+                    asm.emit(Inst::VecMemImm { load: false, rt: Vreg { n: 0 }, rn: X11, imm12: 0 });
+                }
+                Stmt::VecAesMix { inverse, dst_addr, src_addr } => {
+                    load_operand(asm, X9, src_addr, func.local_count)?;
+                    load_operand(asm, X11, dst_addr, func.local_count)?;
+                    asm.emit(Inst::VecMemImm { load: true, rt: Vreg { n: 1 }, rn: X9, imm12: 0 });
+                    asm.emit(Inst::VecAes { op: if inverse { 3 } else { 2 }, rd: Vreg { n: 0 }, rn: Vreg { n: 1 } });
+                    asm.emit(Inst::VecMemImm { load: false, rt: Vreg { n: 0 }, rn: X11, imm12: 0 });
+                }
+                Stmt::VecPmull { high, size64, dst_addr, lhs_addr, rhs_addr } => {
+                    load_operand(asm, X9, lhs_addr, func.local_count)?;
+                    load_operand(asm, X10, rhs_addr, func.local_count)?;
+                    load_operand(asm, X11, dst_addr, func.local_count)?;
+                    asm.emit(Inst::VecMemImm { load: true, rt: Vreg { n: 1 }, rn: X9, imm12: 0 });
+                    asm.emit(Inst::VecMemImm { load: true, rt: Vreg { n: 2 }, rn: X10, imm12: 0 });
+                    asm.emit(Inst::VecPmull { high, size64, rd: Vreg { n: 0 }, rn: Vreg { n: 1 }, rm: Vreg { n: 2 } });
+                    asm.emit(Inst::VecMemImm { load: false, rt: Vreg { n: 0 }, rn: X11, imm12: 0 });
+                }
+                Stmt::VecSha256H { part2, dst_addr, d_addr, n_addr, wk_addr } => {
+                    load_operand(asm, X9, d_addr, func.local_count)?;
+                    load_operand(asm, X10, n_addr, func.local_count)?;
+                    load_operand(asm, X11, wk_addr, func.local_count)?;
+                    load_operand(asm, X12, dst_addr, func.local_count)?;
+                    asm.emit(Inst::VecMemImm { load: true, rt: Vreg { n: 0 }, rn: X9, imm12: 0 });
+                    asm.emit(Inst::VecMemImm { load: true, rt: Vreg { n: 1 }, rn: X10, imm12: 0 });
+                    asm.emit(Inst::VecMemImm { load: true, rt: Vreg { n: 2 }, rn: X11, imm12: 0 });
+                    asm.emit(Inst::VecSha256 { op: if part2 { 1 } else { 0 }, rd: Vreg { n: 0 }, rn: Vreg { n: 1 }, rm: Vreg { n: 2 } });
+                    asm.emit(Inst::VecMemImm { load: false, rt: Vreg { n: 0 }, rn: X12, imm12: 0 });
+                }
+                Stmt::VecSha256Su0 { dst_addr, w0_addr, w1_addr } => {
+                    load_operand(asm, X9, w0_addr, func.local_count)?;
+                    load_operand(asm, X10, w1_addr, func.local_count)?;
+                    load_operand(asm, X11, dst_addr, func.local_count)?;
+                    asm.emit(Inst::VecMemImm { load: true, rt: Vreg { n: 0 }, rn: X9, imm12: 0 });
+                    asm.emit(Inst::VecMemImm { load: true, rt: Vreg { n: 1 }, rn: X10, imm12: 0 });
+                    asm.emit(Inst::VecSha256 { op: 2, rd: Vreg { n: 0 }, rn: Vreg { n: 1 }, rm: Vreg { n: 0 } });
+                    asm.emit(Inst::VecMemImm { load: false, rt: Vreg { n: 0 }, rn: X11, imm12: 0 });
+                }
+                Stmt::VecSha256Su1 { dst_addr, d_addr, n_addr, m_addr } => {
+                    load_operand(asm, X9, d_addr, func.local_count)?;
+                    load_operand(asm, X10, n_addr, func.local_count)?;
+                    load_operand(asm, X11, m_addr, func.local_count)?;
+                    load_operand(asm, X12, dst_addr, func.local_count)?;
+                    asm.emit(Inst::VecMemImm { load: true, rt: Vreg { n: 0 }, rn: X9, imm12: 0 });
+                    asm.emit(Inst::VecMemImm { load: true, rt: Vreg { n: 1 }, rn: X10, imm12: 0 });
+                    asm.emit(Inst::VecMemImm { load: true, rt: Vreg { n: 2 }, rn: X11, imm12: 0 });
+                    asm.emit(Inst::VecSha256 { op: 3, rd: Vreg { n: 0 }, rn: Vreg { n: 1 }, rm: Vreg { n: 2 } });
+                    asm.emit(Inst::VecMemImm { load: false, rt: Vreg { n: 0 }, rn: X12, imm12: 0 });
+                }
             }
             si += 1;
         }

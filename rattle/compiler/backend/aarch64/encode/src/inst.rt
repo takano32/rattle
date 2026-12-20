@@ -273,4 +273,10 @@ pub enum Inst {
     Extr { wide: bool, rd: Reg, rn: Reg, rm: Reg, lsb: u8 },
     /// Armv8-A CRC32 / CRC32C (`size_log2`: 0=B, 1=H, 2=W, 3=X; `castagnoli`: false=IEEE 802.3, true=Castagnoli).
     Crc32 { castagnoli: bool, size_log2: u8, rd: Reg, rn: Reg, rm: Reg },
+    /// Armv8-A AES (`op`: 0=AESE, 1=AESD, 2=AESMC, 3=AESIMC; `.16b`).
+    VecAes { op: u8, rd: Vreg, rn: Vreg },
+    /// Armv8-A Polynomial Multiply Long (`PMULL`/`PMULL2`; `high`: false=low, true=high; `size64`: false=8B->8H, true=1D->1Q).
+    VecPmull { high: bool, size64: bool, rd: Vreg, rn: Vreg, rm: Vreg },
+    /// Armv8-A SHA-256 (`op`: 0=SHA256H, 1=SHA256H2, 2=SHA256SU0, 3=SHA256SU1).
+    VecSha256 { op: u8, rd: Vreg, rn: Vreg, rm: Vreg },
 }
