@@ -619,4 +619,12 @@ pub enum Inst {
     PacData { op: u8, rd: Reg, rn: Reg, rm: Reg },
     /// Armv8.3-A Pointer Authentication branch/return (`op`: 0=BRAA, 1=BRAB, 2=BLRAA, 3=BLRAB, 4=BRAAZ, 5=BRABZ, 6=BLRAAZ, 7=BLRABZ, 8=RETAA, 9=RETAB).
     PacBranch { op: u8, rn: Reg, rm: Reg },
+    /// Armv8.5-A MTE tag arithmetic (`op`: 0=IRG, 1=ADDG, 2=SUBG, 3=GMI, 4=SUBP, 5=SUBPS/CMPP).
+    MteTagAlu { op: u8, rd: Reg, rn: Reg, rm: Reg, uimm6: u8, uimm4: u8 },
+    /// Armv8.5-A MTE tag memory (`op`: 0=STG, 1=STZG, 2=ST2G, 3=STZ2G, 4=LDG, 5=STGP; `mode`: 0=offset, 1=pre, 2=post; `simm9` scaled by 16).
+    MteMem { op: u8, mode: u8, simm9: i16, rt: Reg, rt2: Reg, rn: Reg },
+    /// Armv8.3-A PAC authenticated load (`LDRAA`/`LDRAB Xt, [Xn, #simm10*8]{!}`).
+    LdrPac { key_b: bool, writeback: bool, simm10: i16, rt: Reg, rn: Reg },
+    /// Armv8.5-A/8.7-A speculation barriers & timed wait (`op`: 0=SB, 1=CSDB, 2=DGH, 3=WFET, 4=WFIT).
+    SpecBarrierWait { op: u8, rt: Reg },
 }

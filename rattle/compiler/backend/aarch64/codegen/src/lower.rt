@@ -5232,6 +5232,23 @@ fn emit_function(
                         store_local(asm, X9, dst, func.local_count)?;
                     }
                 }
+                Stmt::MteTagAlu { op, dst, a, b, uimm6, uimm4 } => {
+                    load_operand(asm, X9, a, func.local_count)?;
+                    load_operand(asm, X10, b, func.local_count)?;
+                    asm.emit(Inst::MteTagAlu { op, rd: X11, rn: X9, rm: X10, uimm6, uimm4 });
+                    store_local(asm, X11, dst, func.local_count)?;
+                }
+                Stmt::LdrPacTest { key_b, writeback, simm10, dst_val, dst_ptr, base } => {
+                    load_operand(asm, X9, base, func.local_count)?;
+                    load_operand(asm, X10, Operand::Const(0), func.local_count)?;
+                    asm.emit(Inst::PacData { op: if key_b { 3 } else { 2 }, rd: X9, rn: X10, rm: X10 });
+                    asm.emit(Inst::LdrPac { key_b, writeback, simm10, rt: X11, rn: X9 });
+                    store_local(asm, X11, dst_val, func.local_count)?;
+                    store_local(asm, X9, dst_ptr, func.local_count)?;
+                }
+                Stmt::SpecBarrier { op } => {
+                    asm.emit(Inst::SpecBarrierWait { op, rt: Reg { n: 31 } });
+                }
             }
             si += 1;
         }

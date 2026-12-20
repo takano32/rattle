@@ -1051,6 +1051,12 @@ pub enum Stmt {
     ReadRng { reseed: bool, dst: Local },
     /// Armv8.3-A Pointer Authentication data op (`op`: 0..=3=PAC*, 4..=7=AUT*, 8=XPACI, 9=XPACD, 10=PACGA).
     PacOp { op: u8, dst: Local, ptr: Operand, modifier: Operand },
+    /// Armv8.5-A MTE tag arithmetic (`op`: 0=IRG, 1=ADDG, 2=SUBG, 3=GMI, 4=SUBP, 5=SUBPS).
+    MteTagAlu { op: u8, dst: Local, a: Operand, b: Operand, uimm6: u8, uimm4: u8 },
+    /// Armv8.3-A PAC authenticated load test: signs `base` with `PACDA`/`PACDB` (zero modifier), executes `LDRAA`/`LDRAB`, returns `(val, updated_ptr)`.
+    LdrPacTest { key_b: bool, writeback: bool, simm10: i16, dst_val: Local, dst_ptr: Local, base: Operand },
+    /// Armv8.5-A speculation/data-gathering barrier (`op`: 0=SB, 1=CSDB, 2=DGH).
+    SpecBarrier { op: u8 },
 }
 
 /// Basic block terminator.

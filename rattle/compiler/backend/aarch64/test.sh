@@ -2438,6 +2438,39 @@ fn gen_encode_corpus(out_path: &str, expect_path: &str) {
         (Inst::PacBranch { op: 7, rn: Reg { n: 0 }, rm: Reg { n: 0 } }, "blrabz\tx0"),
         (Inst::PacBranch { op: 8, rn: Reg { n: 0 }, rm: Reg { n: 0 } }, "retaa"),
         (Inst::PacBranch { op: 9, rn: Reg { n: 0 }, rm: Reg { n: 0 } }, "retab"),
+        (Inst::MteTagAlu { op: 0, rd: Reg { n: 0 }, rn: Reg { n: 1 }, rm: Reg { n: 2 }, uimm6: 0, uimm4: 0 }, "irg\tx0, x1, x2"),
+        (Inst::MteTagAlu { op: 0, rd: Reg { n: 0 }, rn: Reg { n: 1 }, rm: Reg { n: 31 }, uimm6: 0, uimm4: 0 }, "irg\tx0, x1"),
+        (Inst::MteTagAlu { op: 1, rd: Reg { n: 0 }, rn: Reg { n: 1 }, rm: Reg { n: 0 }, uimm6: 1, uimm4: 3 }, "addg\tx0, x1, #0x10, #0x3"),
+        (Inst::MteTagAlu { op: 2, rd: Reg { n: 0 }, rn: Reg { n: 1 }, rm: Reg { n: 0 }, uimm6: 2, uimm4: 5 }, "subg\tx0, x1, #0x20, #0x5"),
+        (Inst::MteTagAlu { op: 3, rd: Reg { n: 0 }, rn: Reg { n: 1 }, rm: Reg { n: 2 }, uimm6: 0, uimm4: 0 }, "gmi\tx0, x1, x2"),
+        (Inst::MteTagAlu { op: 4, rd: Reg { n: 0 }, rn: Reg { n: 1 }, rm: Reg { n: 2 }, uimm6: 0, uimm4: 0 }, "subp\tx0, x1, x2"),
+        (Inst::MteTagAlu { op: 5, rd: Reg { n: 0 }, rn: Reg { n: 1 }, rm: Reg { n: 2 }, uimm6: 0, uimm4: 0 }, "subps\tx0, x1, x2"),
+        (Inst::MteTagAlu { op: 5, rd: Reg { n: 31 }, rn: Reg { n: 1 }, rm: Reg { n: 2 }, uimm6: 0, uimm4: 0 }, "cmpp\tx1, x2"),
+        (Inst::MteMem { op: 0, mode: 0, simm9: 1, rt: Reg { n: 0 }, rt2: Reg { n: 0 }, rn: Reg { n: 1 } }, "stg\tx0, [x1, #16]"),
+        (Inst::MteMem { op: 0, mode: 1, simm9: 1, rt: Reg { n: 0 }, rt2: Reg { n: 0 }, rn: Reg { n: 1 } }, "stg\tx0, [x1, #16]!"),
+        (Inst::MteMem { op: 0, mode: 2, simm9: 1, rt: Reg { n: 0 }, rt2: Reg { n: 0 }, rn: Reg { n: 1 } }, "stg\tx0, [x1], #16"),
+        (Inst::MteMem { op: 1, mode: 0, simm9: 2, rt: Reg { n: 0 }, rt2: Reg { n: 0 }, rn: Reg { n: 1 } }, "stzg\tx0, [x1, #32]"),
+        (Inst::MteMem { op: 1, mode: 1, simm9: 2, rt: Reg { n: 0 }, rt2: Reg { n: 0 }, rn: Reg { n: 1 } }, "stzg\tx0, [x1, #32]!"),
+        (Inst::MteMem { op: 1, mode: 2, simm9: 2, rt: Reg { n: 0 }, rt2: Reg { n: 0 }, rn: Reg { n: 1 } }, "stzg\tx0, [x1], #32"),
+        (Inst::MteMem { op: 2, mode: 0, simm9: 3, rt: Reg { n: 0 }, rt2: Reg { n: 0 }, rn: Reg { n: 1 } }, "st2g\tx0, [x1, #48]"),
+        (Inst::MteMem { op: 2, mode: 1, simm9: 3, rt: Reg { n: 0 }, rt2: Reg { n: 0 }, rn: Reg { n: 1 } }, "st2g\tx0, [x1, #48]!"),
+        (Inst::MteMem { op: 2, mode: 2, simm9: 3, rt: Reg { n: 0 }, rt2: Reg { n: 0 }, rn: Reg { n: 1 } }, "st2g\tx0, [x1], #48"),
+        (Inst::MteMem { op: 3, mode: 0, simm9: 4, rt: Reg { n: 0 }, rt2: Reg { n: 0 }, rn: Reg { n: 1 } }, "stz2g\tx0, [x1, #64]"),
+        (Inst::MteMem { op: 3, mode: 1, simm9: 4, rt: Reg { n: 0 }, rt2: Reg { n: 0 }, rn: Reg { n: 1 } }, "stz2g\tx0, [x1, #64]!"),
+        (Inst::MteMem { op: 3, mode: 2, simm9: 4, rt: Reg { n: 0 }, rt2: Reg { n: 0 }, rn: Reg { n: 1 } }, "stz2g\tx0, [x1], #64"),
+        (Inst::MteMem { op: 4, mode: 0, simm9: 1, rt: Reg { n: 0 }, rt2: Reg { n: 0 }, rn: Reg { n: 1 } }, "ldg\tx0, [x1, #16]"),
+        (Inst::MteMem { op: 5, mode: 0, simm9: 1, rt: Reg { n: 0 }, rt2: Reg { n: 1 }, rn: Reg { n: 2 } }, "stgp\tx0, x1, [x2, #16]"),
+        (Inst::MteMem { op: 5, mode: 1, simm9: 1, rt: Reg { n: 0 }, rt2: Reg { n: 1 }, rn: Reg { n: 2 } }, "stgp\tx0, x1, [x2, #16]!"),
+        (Inst::MteMem { op: 5, mode: 2, simm9: 1, rt: Reg { n: 0 }, rt2: Reg { n: 1 }, rn: Reg { n: 2 } }, "stgp\tx0, x1, [x2], #16"),
+        (Inst::LdrPac { key_b: false, writeback: false, simm10: 2, rt: Reg { n: 0 }, rn: Reg { n: 1 } }, "ldraa\tx0, [x1, #16]"),
+        (Inst::LdrPac { key_b: false, writeback: true, simm10: 2, rt: Reg { n: 0 }, rn: Reg { n: 1 } }, "ldraa\tx0, [x1, #16]!"),
+        (Inst::LdrPac { key_b: true, writeback: false, simm10: -2, rt: Reg { n: 0 }, rn: Reg { n: 1 } }, "ldrab\tx0, [x1, #-16]"),
+        (Inst::LdrPac { key_b: true, writeback: true, simm10: -2, rt: Reg { n: 0 }, rn: Reg { n: 1 } }, "ldrab\tx0, [x1, #-16]!"),
+        (Inst::SpecBarrierWait { op: 0, rt: Reg { n: 31 } }, "sb"),
+        (Inst::SpecBarrierWait { op: 1, rt: Reg { n: 31 } }, "csdb"),
+        (Inst::SpecBarrierWait { op: 2, rt: Reg { n: 31 } }, "hint\t#0x6"),
+        (Inst::SpecBarrierWait { op: 3, rt: Reg { n: 0 } }, "wfet\tx0"),
+        (Inst::SpecBarrierWait { op: 4, rt: Reg { n: 1 } }, "wfit\tx1"),
         (Inst::FloatMadd { double: true, sub: false, rd: Vreg { n: 0 }, rn: Vreg { n: 1 }, rm: Vreg { n: 2 }, ra: Vreg { n: 3 } }, "fmadd\td0, d1, d2, d3"),
         (Inst::FloatMadd { double: true, sub: true, rd: Vreg { n: 0 }, rn: Vreg { n: 1 }, rm: Vreg { n: 2 }, ra: Vreg { n: 3 } }, "fmsub\td0, d1, d2, d3"),
         (Inst::FloatMadd { double: false, sub: false, rd: Vreg { n: 0 }, rn: Vreg { n: 1 }, rm: Vreg { n: 2 }, ra: Vreg { n: 3 } }, "fmadd\ts0, s1, s2, s3"),
@@ -9289,6 +9322,85 @@ fn gen_sm3_sm4_rng_pac(out_path: &str) {
     std::fs::write(out_path, elf).unwrap();
 }
 
+fn gen_mte_pacld_sb(out_path: &str) {
+    let mut stmts: Vec<Stmt> = Vec::new();
+    let mut total: u64 = 0;
+    stmts.push(Stmt::Assign { dst: Local(0), src: Operand::Const(0) });
+
+    let check_eq = |stmts: &mut Vec<Stmt>, total: &mut u64, got: Local, expect: u64| {
+        stmts.push(Stmt::Compare { dst: Local(9), op: CmpOp::Eq, lhs: Operand::Copy(got), rhs: Operand::Const(expect) });
+        stmts.push(Stmt::Binary { dst: Local(0), op: BinOp::Add, lhs: Operand::Copy(Local(0)), rhs: Operand::Copy(Local(9)) });
+        *total += 1;
+    };
+
+    // 1. Armv8.5-A MTE tag arithmetic (8 checks; lower-56-bit mask works under both ATA0=0 and ATA0=1)
+    let addr_mask: u64 = 0x00ff_ffff_ffff_ffff;
+    stmts.push(Stmt::MteTagAlu { op: 1, dst: Local(1), a: Operand::Const(0x1000), b: Operand::Const(0), uimm6: 1, uimm4: 3 });
+    stmts.push(Stmt::Binary { dst: Local(2), op: BinOp::And, lhs: Operand::Copy(Local(1)), rhs: Operand::Const(addr_mask) });
+    check_eq(&mut stmts, &mut total, Local(2), 0x1010);
+    stmts.push(Stmt::MteTagAlu { op: 2, dst: Local(2), a: Operand::Copy(Local(1)), b: Operand::Const(0), uimm6: 1, uimm4: 3 });
+    check_eq(&mut stmts, &mut total, Local(2), 0x1000);
+    stmts.push(Stmt::MteTagAlu { op: 1, dst: Local(1), a: Operand::Const(0x0e00_0000_0000_2000), b: Operand::Const(0), uimm6: 2, uimm4: 5 });
+    stmts.push(Stmt::Binary { dst: Local(2), op: BinOp::And, lhs: Operand::Copy(Local(1)), rhs: Operand::Const(addr_mask) });
+    check_eq(&mut stmts, &mut total, Local(2), 0x2020);
+    // GMI: explicit tagged pointer (tag 3) => bit 3 (0x8) | 0x1 = 0x9
+    stmts.push(Stmt::MteTagAlu { op: 3, dst: Local(2), a: Operand::Const(0x0300_0000_0000_1010), b: Operand::Const(0x0001), uimm6: 0, uimm4: 0 });
+    check_eq(&mut stmts, &mut total, Local(2), 0x0009);
+    // SUBP ignores top-byte tags
+    stmts.push(Stmt::MteTagAlu { op: 4, dst: Local(2), a: Operand::Const(0x0300_0000_0000_1050), b: Operand::Const(0x0700_0000_0000_1010), uimm6: 0, uimm4: 0 });
+    check_eq(&mut stmts, &mut total, Local(2), 0x40);
+    // SUBPS signed negative diff ignoring tags
+    stmts.push(Stmt::MteTagAlu { op: 5, dst: Local(2), a: Operand::Const(0x0f00_0000_0000_2000), b: Operand::Const(0x0100_0000_0000_2080), uimm6: 0, uimm4: 0 });
+    check_eq(&mut stmts, &mut total, Local(2), (-0x80i64) as u64);
+    // IRG with exclude 0xFFFE (only tag 0 allowed) and 0xFFFB (preserves lower 56 bits)
+    stmts.push(Stmt::MteTagAlu { op: 0, dst: Local(2), a: Operand::Const(0x1000), b: Operand::Const(0xFFFE), uimm6: 0, uimm4: 0 });
+    check_eq(&mut stmts, &mut total, Local(2), 0x0000_0000_0000_1000);
+    stmts.push(Stmt::MteTagAlu { op: 0, dst: Local(1), a: Operand::Const(0x1234), b: Operand::Const(0xFFFB), uimm6: 0, uimm4: 0 });
+    stmts.push(Stmt::Binary { dst: Local(2), op: BinOp::And, lhs: Operand::Copy(Local(1)), rhs: Operand::Const(addr_mask) });
+    check_eq(&mut stmts, &mut total, Local(2), 0x1234);
+
+    // 2. Armv8.3-A PAC authenticated load (LDRAA + LDRAB! = 4 checks)
+    stmts.push(Stmt::Alloca { dst: Local(3), bytes: Operand::Const(32) });
+    stmts.push(Stmt::Binary { dst: Local(4), op: BinOp::Add, lhs: Operand::Copy(Local(3)), rhs: Operand::Const(16) });
+    stmts.push(Stmt::Store64 { addr: Operand::Copy(Local(3)), val: Operand::Const(0x1122_3344_5566_7788) });
+    stmts.push(Stmt::Store64 { addr: Operand::Copy(Local(4)), val: Operand::Const(0xdead_beef_cafe_babe) });
+    // LDRAA [base, #16]
+    stmts.push(Stmt::LdrPacTest { key_b: false, writeback: false, simm10: 2, dst_val: Local(5), dst_ptr: Local(6), base: Operand::Copy(Local(3)) });
+    check_eq(&mut stmts, &mut total, Local(5), 0xdead_beef_cafe_babe);
+    // LDRAB [base, #16]! (writeback updates ptr to base+16)
+    stmts.push(Stmt::LdrPacTest { key_b: true, writeback: true, simm10: 2, dst_val: Local(5), dst_ptr: Local(6), base: Operand::Copy(Local(3)) });
+    check_eq(&mut stmts, &mut total, Local(5), 0xdead_beef_cafe_babe);
+    stmts.push(Stmt::Compare { dst: Local(9), op: CmpOp::Eq, lhs: Operand::Copy(Local(6)), rhs: Operand::Copy(Local(4)) });
+    stmts.push(Stmt::Binary { dst: Local(0), op: BinOp::Add, lhs: Operand::Copy(Local(0)), rhs: Operand::Copy(Local(9)) });
+    total += 1;
+    // LDRAA [base+16, #-16]! (negative offset + writeback returns to base)
+    stmts.push(Stmt::LdrPacTest { key_b: false, writeback: true, simm10: -2, dst_val: Local(5), dst_ptr: Local(6), base: Operand::Copy(Local(4)) });
+    check_eq(&mut stmts, &mut total, Local(5), 0x1122_3344_5566_7788);
+    stmts.push(Stmt::Compare { dst: Local(9), op: CmpOp::Eq, lhs: Operand::Copy(Local(6)), rhs: Operand::Copy(Local(3)) });
+    stmts.push(Stmt::Binary { dst: Local(0), op: BinOp::Add, lhs: Operand::Copy(Local(0)), rhs: Operand::Copy(Local(9)) });
+    total += 1;
+
+    // 3. Armv8.5-A speculation / data-gathering barriers (SB, CSDB, DGH)
+    stmts.push(Stmt::SpecBarrier { op: 0 });
+    stmts.push(Stmt::SpecBarrier { op: 1 });
+    stmts.push(Stmt::SpecBarrier { op: 2 });
+
+    stmts.push(Stmt::Compare { dst: Local(1), op: CmpOp::Eq, lhs: Operand::Copy(Local(0)), rhs: Operand::Const(total) });
+    stmts.push(Stmt::Select { dst: Local(2), cond: Operand::Copy(Local(1)), if_nonzero: Operand::Const(42), if_zero: Operand::Copy(Local(0)) });
+
+    let program = Program {
+        functions: vec![Function {
+            param_count: 0,
+            local_count: 10,
+            blocks: vec![Block { stmts, term: Term::Return(Operand::Copy(Local(2))) }],
+        }],
+        main: 0,
+        data: Vec::new(),
+    };
+    let elf = compile_program_pie(&program).unwrap();
+    std::fs::write(out_path, elf).unwrap();
+}
+
 fn main() {
     let dir = std::env::args().nth(1).unwrap();
     gen_fib10(&format!("{dir}/fib10"));
@@ -9384,6 +9496,7 @@ fn main() {
     gen_neon_v64_sat_pair(&format!("{dir}/neon_v64_sat_pair"));
     gen_neon_v64_dot_fp_ext(&format!("{dir}/neon_v64_dot_fp_ext"));
     gen_sm3_sm4_rng_pac(&format!("{dir}/sm3_sm4_rng_pac"));
+    gen_mte_pacld_sb(&format!("{dir}/mte_pacld_sb"));
     gen_runtime_pie(&format!("{dir}/runtime_pie"));
     gen_encode_corpus(&format!("{dir}/encode_corpus.bin"), &format!("{dir}/encode_corpus.expect"));
 }
@@ -9398,7 +9511,7 @@ rustc --edition 2024 -Awarnings -L dependency="$TMP" \
   "$TMP/driver.rs" -o "$TMP/driver"
 
 "$TMP/driver" "$TMP"
-chmod +x "$TMP/fib10" "$TMP/alu_ops" "$TMP/array_loop" "$TMP/globals_fnptr" "$TMP/atomics_llsc" "$TMP/atomics32_f64" "$TMP/float_conv_cmp" "$TMP/signed_f32" "$TMP/switch_fmath" "$TMP/rem_fsqrt" "$TMP/bitops_mulh" "$TMP/args_abi" "$TMP/mem_alloca" "$TMP/memmove_cmp" "$TMP/checked_arith" "$TMP/rot_ok" "$TMP/trap_pie" "$TMP/atomics_8_16" "$TMP/atomic_rmw_fence" "$TMP/int128_arith" "$TMP/int128_shift" "$TMP/int128_cmp" "$TMP/select_popcnt" "$TMP/float_mm_fma" "$TMP/float_round" "$TMP/sat_atomic32" "$TMP/int32_ops" "$TMP/int32_uext" "$TMP/int32_chksat" "$TMP/atomic_rmw_8_16" "$TMP/atomic_minmax" "$TMP/atomic_minmax_8_16" "$TMP/int128_bitops" "$TMP/int128_div" "$TMP/float_copysign" "$TMP/float_conv32" "$TMP/int128_chksat" "$TMP/int128_rotpop" "$TMP/neon_simd" "$TMP/neon_ops" "$TMP/neon_cmp_fma" "$TMP/neon_shuffle_cvt" "$TMP/neon_sat_round" "$TMP/neon_lane_widen" "$TMP/neon_ext_arith" "$TMP/neon_imm_abd" "$TMP/neon_mlal_hadd" "$TMP/lse_atomics" "$TMP/bitfield_crc32" "$TMP/crypto_ext" "$TMP/dot_fcmla_qdmul" "$TMP/sha1_sha3" "$TMP/sha512_i8mm" "$TMP/bf16_fjcvtzs" "$TMP/fp16_simd" "$TMP/fp16_ext_frint" "$TMP/rdma_fhm_ld2" "$TMP/ld34_ld1r_tbx" "$TMP/tbl_sli_sra" "$TMP/fminmaxp_recip" "$TMP/elem_mul_fabd" "$TMP/neon_sat_cmp" "$TMP/cmpz_qrshl_shrn" "$TMP/modimm_hn_w" "$TMP/maxp_addlv_abdl" "$TMP/fixcvt_fcvtr_qshl" "$TMP/shll_shrn_high" "$TMP/neon_high_ops" "$TMP/neon_high_narrow" "$TMP/scalar_cond_bit" "$TMP/scalar_fp_ext" "$TMP/scalar_mul_tbz_qpair" "$TMP/mem_addr_modes" "$TMP/prepost_nt_prfm" "$TMP/barrier_flagm_ext" "$TMP/casp_rcpc_flagm2" "$TMP/sysreg_fp16_bti" "$TMP/fp16_scalar_ext" "$TMP/neon_scalar_sat" "$TMP/neon_scalar_ext" "$TMP/neon_scalar_cmp_cvt" "$TMP/fp16_neon_ext" "$TMP/fp16_elem_complex" "$TMP/neon_elem_indexed" "$TMP/neon_struct_single" "$TMP/lse_bh_poststruct" "$TMP/lse_st_fp_elem" "$TMP/fp_elem_fhm_v64" "$TMP/neon_v64_ext" "$TMP/neon_v64_shift_red" "$TMP/neon_v64_cvt_struct" "$TMP/neon_v64_sat_pair" "$TMP/neon_v64_dot_fp_ext" "$TMP/sm3_sm4_rng_pac" "$TMP/runtime_pie"
+chmod +x "$TMP/fib10" "$TMP/alu_ops" "$TMP/array_loop" "$TMP/globals_fnptr" "$TMP/atomics_llsc" "$TMP/atomics32_f64" "$TMP/float_conv_cmp" "$TMP/signed_f32" "$TMP/switch_fmath" "$TMP/rem_fsqrt" "$TMP/bitops_mulh" "$TMP/args_abi" "$TMP/mem_alloca" "$TMP/memmove_cmp" "$TMP/checked_arith" "$TMP/rot_ok" "$TMP/trap_pie" "$TMP/atomics_8_16" "$TMP/atomic_rmw_fence" "$TMP/int128_arith" "$TMP/int128_shift" "$TMP/int128_cmp" "$TMP/select_popcnt" "$TMP/float_mm_fma" "$TMP/float_round" "$TMP/sat_atomic32" "$TMP/int32_ops" "$TMP/int32_uext" "$TMP/int32_chksat" "$TMP/atomic_rmw_8_16" "$TMP/atomic_minmax" "$TMP/atomic_minmax_8_16" "$TMP/int128_bitops" "$TMP/int128_div" "$TMP/float_copysign" "$TMP/float_conv32" "$TMP/int128_chksat" "$TMP/int128_rotpop" "$TMP/neon_simd" "$TMP/neon_ops" "$TMP/neon_cmp_fma" "$TMP/neon_shuffle_cvt" "$TMP/neon_sat_round" "$TMP/neon_lane_widen" "$TMP/neon_ext_arith" "$TMP/neon_imm_abd" "$TMP/neon_mlal_hadd" "$TMP/lse_atomics" "$TMP/bitfield_crc32" "$TMP/crypto_ext" "$TMP/dot_fcmla_qdmul" "$TMP/sha1_sha3" "$TMP/sha512_i8mm" "$TMP/bf16_fjcvtzs" "$TMP/fp16_simd" "$TMP/fp16_ext_frint" "$TMP/rdma_fhm_ld2" "$TMP/ld34_ld1r_tbx" "$TMP/tbl_sli_sra" "$TMP/fminmaxp_recip" "$TMP/elem_mul_fabd" "$TMP/neon_sat_cmp" "$TMP/cmpz_qrshl_shrn" "$TMP/modimm_hn_w" "$TMP/maxp_addlv_abdl" "$TMP/fixcvt_fcvtr_qshl" "$TMP/shll_shrn_high" "$TMP/neon_high_ops" "$TMP/neon_high_narrow" "$TMP/scalar_cond_bit" "$TMP/scalar_fp_ext" "$TMP/scalar_mul_tbz_qpair" "$TMP/mem_addr_modes" "$TMP/prepost_nt_prfm" "$TMP/barrier_flagm_ext" "$TMP/casp_rcpc_flagm2" "$TMP/sysreg_fp16_bti" "$TMP/fp16_scalar_ext" "$TMP/neon_scalar_sat" "$TMP/neon_scalar_ext" "$TMP/neon_scalar_cmp_cvt" "$TMP/fp16_neon_ext" "$TMP/fp16_elem_complex" "$TMP/neon_elem_indexed" "$TMP/neon_struct_single" "$TMP/lse_bh_poststruct" "$TMP/lse_st_fp_elem" "$TMP/fp_elem_fhm_v64" "$TMP/neon_v64_ext" "$TMP/neon_v64_shift_red" "$TMP/neon_v64_cvt_struct" "$TMP/neon_v64_sat_pair" "$TMP/neon_v64_dot_fp_ext" "$TMP/sm3_sm4_rng_pac" "$TMP/mte_pacld_sb" "$TMP/runtime_pie"
 
 set +e
 run_a64 "$TMP/fib10"; rc_fib=$?
@@ -9495,6 +9608,7 @@ run_a64 "$TMP/neon_v64_cvt_struct"; rc_nv64c=$?
 run_a64 "$TMP/neon_v64_sat_pair"; rc_nv64p=$?
 run_a64 "$TMP/neon_v64_dot_fp_ext"; rc_nv64d=$?
 run_a64 "$TMP/sm3_sm4_rng_pac"; rc_sm3p=$?
+run_a64 "$TMP/mte_pacld_sb"; rc_mte=$?
 stderr_rt=$(run_a64 "$TMP/runtime_pie" 2>&1 >/dev/null); rc_rt=$?
 set -e
 
@@ -9592,6 +9706,7 @@ echo "  neon_v64_cvtst => exit $rc_nv64c (expected 42)"
 echo "  neon_v64_satpr => exit $rc_nv64p (expected 42)"
 echo "  neon_v64_dotfp => exit $rc_nv64d (expected 42)"
 echo "  sm3_sm4_rngpac => exit $rc_sm3p (expected 42)"
+echo "  mte_pacld_sb   => exit $rc_mte (expected 42)"
 echo "  runtime_pie    => exit $rc_rt, stderr=\"$stderr_rt\""
 
 test "$rc_fib" -eq 55
@@ -9688,6 +9803,7 @@ test "$rc_nv64c" -eq 42
 test "$rc_nv64p" -eq 42
 test "$rc_nv64d" -eq 42
 test "$rc_sm3p" -eq 42
+test "$rc_mte" -eq 42
 test "$rc_rt" -eq 0
 test "$stderr_rt" = "AArch64 PIE OK!"
 echo "ALL AARCH64 BACKEND TESTS PASSED."

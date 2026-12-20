@@ -2311,6 +2311,57 @@ pub fn encode_word(inst: Inst) -> u32 {
             8 => 0xD65F_0BFF,                        // RETAA
             _ => 0xD65F_0FFF,                        // RETAB
         },
+        Inst::MteTagAlu { op, rd, rn, rm, uimm6, uimm4 } => match op {
+            0 => 0x9AC0_1000 | (r(rm) << 16) | (r(rn) << 5) | r(rd), // IRG
+            1 => 0x9180_0000 | (((uimm6 as u32) & 0x3f) << 16) | (((uimm4 as u32) & 0xf) << 10) | (r(rn) << 5) | r(rd), // ADDG
+            2 => 0xD180_0000 | (((uimm6 as u32) & 0x3f) << 16) | (((uimm4 as u32) & 0xf) << 10) | (r(rn) << 5) | r(rd), // SUBG
+            3 => 0x9AC0_1400 | (r(rm) << 16) | (r(rn) << 5) | r(rd), // GMI
+            4 => 0x9AC0_0000 | (r(rm) << 16) | (r(rn) << 5) | r(rd), // SUBP
+            _ => 0xBAC0_0000 | (r(rm) << 16) | (r(rn) << 5) | r(rd), // SUBPS / CMPP
+        },
+        Inst::MteMem { op, mode, simm9, rt, rt2, rn } => match op {
+            0..=3 => {
+                let base: u32 = match op {
+                    0 => 0xD920_0000, // STG
+                    1 => 0xD960_0000, // STZG
+                    2 => 0xD9A0_0000, // ST2G
+                    _ => 0xD9E0_0000, // STZ2G
+                };
+                let op2: u32 = match mode {
+                    1 => 0xC00, // pre-index
+                    2 => 0x400, // post-index
+                    _ => 0x800, // signed offset
+                };
+                base | (((simm9 as u32) & 0x1ff) << 12) | op2 | (r(rn) << 5) | r(rt)
+            }
+            4 => 0xD960_0000 | (((simm9 as u32) & 0x1ff) << 12) | (r(rn) << 5) | r(rt), // LDG
+            _ => {
+                let base: u32 = match mode {
+                    1 => 0x6980_0000, // STGP pre-index
+                    2 => 0x6880_0000, // STGP post-index
+                    _ => 0x6900_0000, // STGP signed offset
+                };
+                base | (((simm9 as u32) & 0x7f) << 15) | (r(rt2) << 10) | (r(rn) << 5) | r(rt)
+            }
+        },
+        Inst::LdrPac { key_b, writeback, simm10, rt, rn } => {
+            let s_bit = ((simm10 as u32) >> 9) & 1;
+            let imm9 = (simm10 as u32) & 0x1ff;
+            0xF820_0400
+                | (if key_b { 1 << 23 } else { 0 })
+                | (s_bit << 22)
+                | (imm9 << 12)
+                | (if writeback { 1 << 11 } else { 0 })
+                | (r(rn) << 5)
+                | r(rt)
+        }
+        Inst::SpecBarrierWait { op, rt } => match op {
+            0 => 0xD503_30FF,        // SB
+            1 => 0xD503_229F,        // CSDB
+            2 => 0xD503_20DF,        // DGH (hint #0x6)
+            3 => 0xD503_1000 | r(rt), // WFET
+            _ => 0xD503_1020 | r(rt), // WFIT
+        },
     }
 }
 
