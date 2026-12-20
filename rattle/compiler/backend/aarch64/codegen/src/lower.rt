@@ -2077,6 +2077,58 @@ fn emit_function(
                     asm.emit(Inst::FloatToIntW { double, unsigned, rd: X9, rn: Vreg { n: 0 } });
                     store_local(asm, X9, dst, func.local_count)?;
                 }
+                Stmt::Checked128 { dst_lo, dst_hi, dst_overflow, op, a_lo, a_hi, b_lo, b_hi } => {
+                    load_operand(asm, X0, a_lo, func.local_count)?;
+                    load_operand(asm, X1, a_hi, func.local_count)?;
+                    load_operand(asm, X2, b_lo, func.local_count)?;
+                    load_operand(asm, X3, b_hi, func.local_count)?;
+                    let is_sub = matches!(op, SatOp::USub | SatOp::SSub);
+                    let alu = if is_sub { AluOp::Subs } else { AluOp::Adds };
+                    asm.emit(Inst::AluReg { width: Width::W64, op: alu, rd: X4, rn: X0, rm: X2, shift: ShiftKind::Lsl, amount: 0 });
+                    asm.emit(Inst::AddSubCarry { width: Width::W64, sub: is_sub, set_flags: true, rd: X5, rn: X1, rm: X3 });
+                    let ovf_cond = match op {
+                        SatOp::UAdd => BranchCond::Cs,
+                        SatOp::USub => BranchCond::Cc,
+                        SatOp::SAdd | SatOp::SSub => BranchCond::Vs,
+                    };
+                    asm.emit_imm64(X9, 1);
+                    asm.emit(Inst::Csel { width: Width::W64, rd: X6, rn: X9, rm: XZR, cond: ovf_cond });
+                    store_local(asm, X4, dst_lo, func.local_count)?;
+                    store_local(asm, X5, dst_hi, func.local_count)?;
+                    store_local(asm, X6, dst_overflow, func.local_count)?;
+                }
+                Stmt::Saturating128 { dst_lo, dst_hi, op, a_lo, a_hi, b_lo, b_hi } => {
+                    load_operand(asm, X0, a_lo, func.local_count)?;
+                    load_operand(asm, X1, a_hi, func.local_count)?;
+                    load_operand(asm, X2, b_lo, func.local_count)?;
+                    load_operand(asm, X3, b_hi, func.local_count)?;
+                    let is_sub = matches!(op, SatOp::USub | SatOp::SSub);
+                    let alu = if is_sub { AluOp::Subs } else { AluOp::Adds };
+                    asm.emit(Inst::AluReg { width: Width::W64, op: alu, rd: X4, rn: X0, rm: X2, shift: ShiftKind::Lsl, amount: 0 });
+                    asm.emit(Inst::AddSubCarry { width: Width::W64, sub: is_sub, set_flags: true, rd: X5, rn: X1, rm: X3 });
+                    match op {
+                        SatOp::UAdd => {
+                            asm.emit_imm64(X9, u64::MAX);
+                            asm.emit(Inst::Csel { width: Width::W64, rd: X4, rn: X9, rm: X4, cond: BranchCond::Cs });
+                            asm.emit(Inst::Csel { width: Width::W64, rd: X5, rn: X9, rm: X5, cond: BranchCond::Cs });
+                        }
+                        SatOp::USub => {
+                            asm.emit(Inst::Csel { width: Width::W64, rd: X4, rn: X4, rm: XZR, cond: BranchCond::Cs });
+                            asm.emit(Inst::Csel { width: Width::W64, rd: X5, rn: X5, rm: XZR, cond: BranchCond::Cs });
+                        }
+                        SatOp::SAdd | SatOp::SSub => {
+                            // Wrapped hi < 0 -> positive overflow -> i128::MAX (lo=MAX, hi=0x7FFF...)
+                            // Wrapped hi >= 0 -> negative overflow -> i128::MIN (lo=0, hi=0x8000...)
+                            asm.emit(Inst::AluReg { width: Width::W64, op: AluOp::Orr, rd: X9, rn: XZR, rm: X5, shift: ShiftKind::Asr, amount: 63 });
+                            asm.emit_imm64(X10, 0x8000_0000_0000_0000);
+                            asm.emit(Inst::AluReg { width: Width::W64, op: AluOp::Eor, rd: X10, rn: X10, rm: X9, shift: ShiftKind::Lsl, amount: 0 });
+                            asm.emit(Inst::Csel { width: Width::W64, rd: X4, rn: X9, rm: X4, cond: BranchCond::Vs });
+                            asm.emit(Inst::Csel { width: Width::W64, rd: X5, rn: X10, rm: X5, cond: BranchCond::Vs });
+                        }
+                    }
+                    store_local(asm, X4, dst_lo, func.local_count)?;
+                    store_local(asm, X5, dst_hi, func.local_count)?;
+                }
             }
             si += 1;
         }

@@ -414,6 +414,16 @@ pub enum Stmt {
     Float32ToInt32 { dst: Local, src: Operand },
     /// Convert `f32` to unsigned 32-bit integer (`FCVTZU W9, S0`, zero-extended to 64-bit).
     Float32ToUint32 { dst: Local, src: Operand },
+    /// 128-bit overflow-checked add/sub (`ADDS`/`ADCS` or `SUBS`/`SBCS`, `dst_overflow` = 0/1).
+    Checked128 {
+        dst_lo: Local, dst_hi: Local, dst_overflow: Local, op: SatOp,
+        a_lo: Operand, a_hi: Operand, b_lo: Operand, b_hi: Operand,
+    },
+    /// Branchless 128-bit saturating add/sub (`ADDS`/`ADCS` or `SUBS`/`SBCS` + `CSEL`).
+    Saturating128 {
+        dst_lo: Local, dst_hi: Local, op: SatOp,
+        a_lo: Operand, a_hi: Operand, b_lo: Operand, b_hi: Operand,
+    },
 }
 
 /// Basic block terminator.
