@@ -1685,6 +1685,79 @@ fn gen_atomic_minmax(out_path: &str) {
     std::fs::write(out_path, elf).unwrap();
 }
 
+fn gen_atomic_minmax_8_16(out_path: &str) {
+    // Local(0): 0x1122_3344_FFEC_F688 (byte+1 = 0xF6 = -10i8, halfword+2 = 0xFFEC = -20i16)
+    // Local(1): &Local(0), Local(2): &Local(0)+1, Local(3): &Local(0)+2
+    // Local(4): scratch result, Local(5): pass count, Local(6): cmp tmp, Local(7): return
+    let mut stmts = vec![
+        Stmt::Assign { dst: Local(0), src: Operand::Const(0x1122_3344_FFEC_F688) },
+        Stmt::AddrOf { dst: Local(1), slot: Local(0) },
+        Stmt::Binary { dst: Local(2), op: BinOp::Add, lhs: Operand::Copy(Local(1)), rhs: Operand::Const(1) },
+        Stmt::Binary { dst: Local(3), op: BinOp::Add, lhs: Operand::Copy(Local(1)), rhs: Operand::Const(2) },
+        Stmt::Assign { dst: Local(5), src: Operand::Const(0) },
+    ];
+    fn check_eq(stmts: &mut Vec<Stmt>, expected: u64) {
+        stmts.push(Stmt::Compare { dst: Local(6), op: CmpOp::Eq, lhs: Operand::Copy(Local(4)), rhs: Operand::Const(expected) });
+        stmts.push(Stmt::Binary { dst: Local(5), op: BinOp::Add, lhs: Operand::Copy(Local(5)), rhs: Operand::Copy(Local(6)) });
+    }
+
+    // 8-bit signed & unsigned min/max on byte +1 (9 checks)
+    stmts.push(Stmt::AtomicFetchSMin8 { dst: Local(4), addr: Operand::Copy(Local(2)), val: Operand::Const(0xDEAD_0005) });
+    check_eq(&mut stmts, 0xF6);
+    stmts.push(Stmt::AtomicFetchSMin8 { dst: Local(4), addr: Operand::Copy(Local(2)), val: Operand::Const(0xBEEF_00EC) });
+    check_eq(&mut stmts, 0xF6);
+    stmts.push(Stmt::AtomicFetchSMax8 { dst: Local(4), addr: Operand::Copy(Local(2)), val: Operand::Const(0xCAFE_00E2) });
+    check_eq(&mut stmts, 0xEC);
+    stmts.push(Stmt::AtomicFetchSMax8 { dst: Local(4), addr: Operand::Copy(Local(2)), val: Operand::Const(0xFACE_0007) });
+    check_eq(&mut stmts, 0xEC);
+    stmts.push(Stmt::AtomicLoad8 { dst: Local(4), addr: Operand::Copy(Local(2)) });
+    check_eq(&mut stmts, 0x07);
+    stmts.push(Stmt::AtomicFetchUMin8 { dst: Local(4), addr: Operand::Copy(Local(2)), val: Operand::Const(0x0000_00FF) });
+    check_eq(&mut stmts, 0x07);
+    stmts.push(Stmt::AtomicFetchUMin8 { dst: Local(4), addr: Operand::Copy(Local(2)), val: Operand::Const(0x9999_0003) });
+    check_eq(&mut stmts, 0x07);
+    stmts.push(Stmt::AtomicFetchUMax8 { dst: Local(4), addr: Operand::Copy(Local(2)), val: Operand::Const(0x1234_0081) });
+    check_eq(&mut stmts, 0x03);
+    stmts.push(Stmt::AtomicLoad8 { dst: Local(4), addr: Operand::Copy(Local(2)) });
+    check_eq(&mut stmts, 0x81);
+
+    // 16-bit signed & unsigned min/max on halfword +2 (9 checks)
+    stmts.push(Stmt::AtomicFetchSMin16 { dst: Local(4), addr: Operand::Copy(Local(3)), val: Operand::Const(0xDEAD_000A) });
+    check_eq(&mut stmts, 0xFFEC);
+    stmts.push(Stmt::AtomicFetchSMin16 { dst: Local(4), addr: Operand::Copy(Local(3)), val: Operand::Const(0xBEEF_FFCE) });
+    check_eq(&mut stmts, 0xFFEC);
+    stmts.push(Stmt::AtomicFetchSMax16 { dst: Local(4), addr: Operand::Copy(Local(3)), val: Operand::Const(0xCAFE_FF9C) });
+    check_eq(&mut stmts, 0xFFCE);
+    stmts.push(Stmt::AtomicFetchSMax16 { dst: Local(4), addr: Operand::Copy(Local(3)), val: Operand::Const(0xFACE_0015) });
+    check_eq(&mut stmts, 0xFFCE);
+    stmts.push(Stmt::AtomicLoad16 { dst: Local(4), addr: Operand::Copy(Local(3)) });
+    check_eq(&mut stmts, 0x0015);
+    stmts.push(Stmt::AtomicFetchUMin16 { dst: Local(4), addr: Operand::Copy(Local(3)), val: Operand::Const(0x0000_FFFF) });
+    check_eq(&mut stmts, 0x0015);
+    stmts.push(Stmt::AtomicFetchUMin16 { dst: Local(4), addr: Operand::Copy(Local(3)), val: Operand::Const(0x9999_0009) });
+    check_eq(&mut stmts, 0x0015);
+    stmts.push(Stmt::AtomicFetchUMax16 { dst: Local(4), addr: Operand::Copy(Local(3)), val: Operand::Const(0x1234_8005) });
+    check_eq(&mut stmts, 0x0009);
+    stmts.push(Stmt::AtomicLoad16 { dst: Local(4), addr: Operand::Copy(Local(3)) });
+    check_eq(&mut stmts, 0x8005);
+
+    // Full 64-bit word check: adjacent bytes untouched
+    stmts.push(Stmt::Load64 { dst: Local(4), addr: Operand::Copy(Local(1)) });
+    check_eq(&mut stmts, 0x1122_3344_8005_8188);
+
+    // Return 42 if all 19 checks passed, else pass count
+    stmts.push(Stmt::Compare { dst: Local(6), op: CmpOp::Eq, lhs: Operand::Copy(Local(5)), rhs: Operand::Const(19) });
+    stmts.push(Stmt::Select { dst: Local(7), cond: Operand::Copy(Local(6)), if_nonzero: Operand::Const(42), if_zero: Operand::Copy(Local(5)) });
+
+    let main_fn = Function {
+        param_count: 0,
+        local_count: 8,
+        blocks: vec![Block { stmts, term: Term::Return(Operand::Copy(Local(7))) }],
+    };
+    let elf = compile_program_pie(&Program { functions: vec![main_fn], main: 0, data: Vec::new() }).unwrap();
+    std::fs::write(out_path, elf).unwrap();
+}
+
 fn main() {
     let dir = std::env::args().nth(1).unwrap();
     gen_fib10(&format!("{dir}/fib10"));
@@ -1717,6 +1790,7 @@ fn main() {
     gen_int32_chk_sat(&format!("{dir}/int32_chksat"));
     gen_atomic_rmw_8_16(&format!("{dir}/atomic_rmw_8_16"));
     gen_atomic_minmax(&format!("{dir}/atomic_minmax"));
+    gen_atomic_minmax_8_16(&format!("{dir}/atomic_minmax_8_16"));
     gen_runtime_pie(&format!("{dir}/runtime_pie"));
     gen_encode_corpus(&format!("{dir}/encode_corpus.bin"), &format!("{dir}/encode_corpus.expect"));
 }
@@ -1731,7 +1805,7 @@ rustc --edition 2024 -Awarnings -L dependency="$TMP" \
   "$TMP/driver.rs" -o "$TMP/driver"
 
 "$TMP/driver" "$TMP"
-chmod +x "$TMP/fib10" "$TMP/alu_ops" "$TMP/array_loop" "$TMP/globals_fnptr" "$TMP/atomics_llsc" "$TMP/atomics32_f64" "$TMP/float_conv_cmp" "$TMP/signed_f32" "$TMP/switch_fmath" "$TMP/rem_fsqrt" "$TMP/bitops_mulh" "$TMP/args_abi" "$TMP/mem_alloca" "$TMP/memmove_cmp" "$TMP/checked_arith" "$TMP/rot_ok" "$TMP/trap_pie" "$TMP/atomics_8_16" "$TMP/atomic_rmw_fence" "$TMP/int128_arith" "$TMP/int128_shift" "$TMP/int128_cmp" "$TMP/select_popcnt" "$TMP/float_mm_fma" "$TMP/float_round" "$TMP/sat_atomic32" "$TMP/int32_ops" "$TMP/int32_uext" "$TMP/int32_chksat" "$TMP/atomic_rmw_8_16" "$TMP/atomic_minmax" "$TMP/runtime_pie"
+chmod +x "$TMP/fib10" "$TMP/alu_ops" "$TMP/array_loop" "$TMP/globals_fnptr" "$TMP/atomics_llsc" "$TMP/atomics32_f64" "$TMP/float_conv_cmp" "$TMP/signed_f32" "$TMP/switch_fmath" "$TMP/rem_fsqrt" "$TMP/bitops_mulh" "$TMP/args_abi" "$TMP/mem_alloca" "$TMP/memmove_cmp" "$TMP/checked_arith" "$TMP/rot_ok" "$TMP/trap_pie" "$TMP/atomics_8_16" "$TMP/atomic_rmw_fence" "$TMP/int128_arith" "$TMP/int128_shift" "$TMP/int128_cmp" "$TMP/select_popcnt" "$TMP/float_mm_fma" "$TMP/float_round" "$TMP/sat_atomic32" "$TMP/int32_ops" "$TMP/int32_uext" "$TMP/int32_chksat" "$TMP/atomic_rmw_8_16" "$TMP/atomic_minmax" "$TMP/atomic_minmax_8_16" "$TMP/runtime_pie"
 
 set +e
 run_a64 "$TMP/fib10"; rc_fib=$?
@@ -1765,6 +1839,7 @@ run_a64 "$TMP/int32_uext"; rc_uext=$?
 run_a64 "$TMP/int32_chksat"; rc_cs32=$?
 run_a64 "$TMP/atomic_rmw_8_16"; rc_rmw816=$?
 run_a64 "$TMP/atomic_minmax"; rc_amm=$?
+run_a64 "$TMP/atomic_minmax_8_16"; rc_amm816=$?
 stderr_rt=$(run_a64 "$TMP/runtime_pie" 2>&1 >/dev/null); rc_rt=$?
 set -e
 
@@ -1799,6 +1874,7 @@ echo "  int32_uext     => exit $rc_uext (expected 42)"
 echo "  int32_chksat   => exit $rc_cs32 (expected 42)"
 echo "  atomic_rmw8_16 => exit $rc_rmw816 (expected 42)"
 echo "  atomic_minmax  => exit $rc_amm (expected 42)"
+echo "  atomic_mm_8_16 => exit $rc_amm816 (expected 42)"
 echo "  runtime_pie    => exit $rc_rt, stderr=\"$stderr_rt\""
 
 test "$rc_fib" -eq 55
@@ -1832,6 +1908,7 @@ test "$rc_uext" -eq 42
 test "$rc_cs32" -eq 42
 test "$rc_rmw816" -eq 42
 test "$rc_amm" -eq 42
+test "$rc_amm816" -eq 42
 test "$rc_rt" -eq 0
 test "$stderr_rt" = "AArch64 PIE OK!"
 echo "ALL AARCH64 BACKEND TESTS PASSED."
