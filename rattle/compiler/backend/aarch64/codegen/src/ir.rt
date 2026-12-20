@@ -972,6 +972,12 @@ pub enum Stmt {
     LseStoreOrd { size_log2: u8, release: bool, op: u8, addr: Operand, val: Operand },
     /// NEON/scalar indexed FP mul/mac (`op`: 0=FMUL, 1=FMLA, 2=FMLS, 3=FMULX), returning low 64 bits (`D0`).
     VecFpElemExt { op: u8, q: bool, double: bool, scalar: bool, index: u8, dst: Local, acc: Operand, a: Operand, b_lo: Operand, b_hi: Operand },
+    /// Armv8.2-A scalar FP16 indexed mul/mac (`op`: 0..=3, `index`: 0..=7), returning low 16 bits in `dst`.
+    Fp16ScalarElem { op: u8, index: u8, dst: Local, acc: Operand, a: Operand, b_lo: Operand, b_hi: Operand },
+    /// Armv8.2-A FHM indexed widening FP16->FP32 MAC (`FMLAL`/`FMLSL`/`FMLAL2`/`FMLSL2`), returning low 64 bits (`D0`).
+    VecFhmElem { sub: bool, high: bool, q: bool, index: u8, dst: Local, acc: Operand, a: Operand, b_lo: Operand, b_hi: Operand },
+    /// 64-bit (`Q=0`) NEON vector ALU (`op`: 0..=15, `size`: 0..=2), returning 64-bit `D0`.
+    Vec64Alu { op: u8, size: u8, dst: Local, acc: Operand, a: Operand, b: Operand },
 }
 
 /// Basic block terminator.

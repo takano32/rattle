@@ -2192,6 +2192,38 @@ fn gen_encode_corpus(out_path: &str, expect_path: &str) {
         (Inst::VecFpElemExt { op: 3, q: true, double: true, scalar: false, index: 1, rd: Vreg { n: 0 }, rn: Vreg { n: 1 }, rm: Vreg { n: 2 } }, "fmulx\tv0.2d, v1.2d, v2.d[1]"),
         (Inst::VecFpElemExt { op: 0, q: true, double: false, scalar: true, index: 3, rd: Vreg { n: 0 }, rn: Vreg { n: 1 }, rm: Vreg { n: 2 } }, "fmul\ts0, s1, v2.s[3]"),
         (Inst::VecFpElemExt { op: 0, q: true, double: true, scalar: true, index: 1, rd: Vreg { n: 0 }, rn: Vreg { n: 1 }, rm: Vreg { n: 2 } }, "fmul\td0, d1, v2.d[1]"),
+        (Inst::VecFpElemExt { op: 1, q: true, double: false, scalar: true, index: 3, rd: Vreg { n: 0 }, rn: Vreg { n: 1 }, rm: Vreg { n: 2 } }, "fmla\ts0, s1, v2.s[3]"),
+        (Inst::VecFpElemExt { op: 2, q: true, double: true, scalar: true, index: 1, rd: Vreg { n: 0 }, rn: Vreg { n: 1 }, rm: Vreg { n: 2 } }, "fmls\td0, d1, v2.d[1]"),
+        (Inst::VecFpElemExt { op: 3, q: true, double: false, scalar: true, index: 2, rd: Vreg { n: 0 }, rn: Vreg { n: 1 }, rm: Vreg { n: 2 } }, "fmulx\ts0, s1, v2.s[2]"),
+        (Inst::VecFpElemExt { op: 3, q: true, double: true, scalar: true, index: 0, rd: Vreg { n: 0 }, rn: Vreg { n: 1 }, rm: Vreg { n: 2 } }, "fmulx\td0, d1, v2.d[0]"),
+        (Inst::Fp16ScalarElem { op: 0, index: 5, rd: Vreg { n: 0 }, rn: Vreg { n: 1 }, rm: Vreg { n: 2 } }, "fmul\th0, h1, v2.h[5]"),
+        (Inst::Fp16ScalarElem { op: 1, index: 3, rd: Vreg { n: 0 }, rn: Vreg { n: 1 }, rm: Vreg { n: 2 } }, "fmla\th0, h1, v2.h[3]"),
+        (Inst::Fp16ScalarElem { op: 2, index: 6, rd: Vreg { n: 0 }, rn: Vreg { n: 1 }, rm: Vreg { n: 2 } }, "fmls\th0, h1, v2.h[6]"),
+        (Inst::Fp16ScalarElem { op: 3, index: 7, rd: Vreg { n: 0 }, rn: Vreg { n: 1 }, rm: Vreg { n: 2 } }, "fmulx\th0, h1, v2.h[7]"),
+        (Inst::VecFhmElem { sub: false, high: false, q: true, index: 3, rd: Vreg { n: 0 }, rn: Vreg { n: 1 }, rm: Vreg { n: 2 } }, "fmlal\tv0.4s, v1.4h, v2.h[3]"),
+        (Inst::VecFhmElem { sub: true, high: false, q: true, index: 5, rd: Vreg { n: 0 }, rn: Vreg { n: 1 }, rm: Vreg { n: 2 } }, "fmlsl\tv0.4s, v1.4h, v2.h[5]"),
+        (Inst::VecFhmElem { sub: false, high: true, q: true, index: 2, rd: Vreg { n: 0 }, rn: Vreg { n: 1 }, rm: Vreg { n: 2 } }, "fmlal2\tv0.4s, v1.4h, v2.h[2]"),
+        (Inst::VecFhmElem { sub: true, high: true, q: true, index: 7, rd: Vreg { n: 0 }, rn: Vreg { n: 1 }, rm: Vreg { n: 2 } }, "fmlsl2\tv0.4s, v1.4h, v2.h[7]"),
+        (Inst::VecFhmElem { sub: false, high: false, q: false, index: 1, rd: Vreg { n: 0 }, rn: Vreg { n: 1 }, rm: Vreg { n: 2 } }, "fmlal\tv0.2s, v1.2h, v2.h[1]"),
+        (Inst::VecFhmElem { sub: true, high: true, q: false, index: 4, rd: Vreg { n: 0 }, rn: Vreg { n: 1 }, rm: Vreg { n: 2 } }, "fmlsl2\tv0.2s, v1.2h, v2.h[4]"),
+        (Inst::Vec64Alu { op: 0, size: 0, rd: Vreg { n: 0 }, rn: Vreg { n: 1 }, rm: Vreg { n: 2 } }, "add\tv0.8b, v1.8b, v2.8b"),
+        (Inst::Vec64Alu { op: 0, size: 1, rd: Vreg { n: 0 }, rn: Vreg { n: 1 }, rm: Vreg { n: 2 } }, "add\tv0.4h, v1.4h, v2.4h"),
+        (Inst::Vec64Alu { op: 0, size: 2, rd: Vreg { n: 0 }, rn: Vreg { n: 1 }, rm: Vreg { n: 2 } }, "add\tv0.2s, v1.2s, v2.2s"),
+        (Inst::Vec64Alu { op: 1, size: 2, rd: Vreg { n: 0 }, rn: Vreg { n: 1 }, rm: Vreg { n: 2 } }, "sub\tv0.2s, v1.2s, v2.2s"),
+        (Inst::Vec64Alu { op: 2, size: 1, rd: Vreg { n: 0 }, rn: Vreg { n: 1 }, rm: Vreg { n: 2 } }, "mul\tv0.4h, v1.4h, v2.4h"),
+        (Inst::Vec64Alu { op: 3, size: 2, rd: Vreg { n: 0 }, rn: Vreg { n: 1 }, rm: Vreg { n: 2 } }, "mla\tv0.2s, v1.2s, v2.2s"),
+        (Inst::Vec64Alu { op: 4, size: 1, rd: Vreg { n: 0 }, rn: Vreg { n: 1 }, rm: Vreg { n: 2 } }, "mls\tv0.4h, v1.4h, v2.4h"),
+        (Inst::Vec64Alu { op: 5, size: 0, rd: Vreg { n: 0 }, rn: Vreg { n: 1 }, rm: Vreg { n: 2 } }, "and\tv0.8b, v1.8b, v2.8b"),
+        (Inst::Vec64Alu { op: 6, size: 0, rd: Vreg { n: 0 }, rn: Vreg { n: 1 }, rm: Vreg { n: 2 } }, "orr\tv0.8b, v1.8b, v2.8b"),
+        (Inst::Vec64Alu { op: 7, size: 0, rd: Vreg { n: 0 }, rn: Vreg { n: 1 }, rm: Vreg { n: 2 } }, "eor\tv0.8b, v1.8b, v2.8b"),
+        (Inst::Vec64Alu { op: 8, size: 0, rd: Vreg { n: 0 }, rn: Vreg { n: 1 }, rm: Vreg { n: 2 } }, "bic\tv0.8b, v1.8b, v2.8b"),
+        (Inst::Vec64Alu { op: 9, size: 0, rd: Vreg { n: 0 }, rn: Vreg { n: 1 }, rm: Vreg { n: 2 } }, "orn\tv0.8b, v1.8b, v2.8b"),
+        (Inst::Vec64Alu { op: 10, size: 0, rd: Vreg { n: 0 }, rn: Vreg { n: 1 }, rm: Vreg { n: 2 } }, "bsl\tv0.8b, v1.8b, v2.8b"),
+        (Inst::Vec64Alu { op: 11, size: 0, rd: Vreg { n: 0 }, rn: Vreg { n: 1 }, rm: Vreg { n: 2 } }, "bit\tv0.8b, v1.8b, v2.8b"),
+        (Inst::Vec64Alu { op: 12, size: 0, rd: Vreg { n: 0 }, rn: Vreg { n: 1 }, rm: Vreg { n: 2 } }, "bif\tv0.8b, v1.8b, v2.8b"),
+        (Inst::Vec64Alu { op: 13, size: 1, rd: Vreg { n: 0 }, rn: Vreg { n: 1 }, rm: Vreg { n: 2 } }, "cmeq\tv0.4h, v1.4h, v2.4h"),
+        (Inst::Vec64Alu { op: 14, size: 2, rd: Vreg { n: 0 }, rn: Vreg { n: 1 }, rm: Vreg { n: 2 } }, "cmgt\tv0.2s, v1.2s, v2.2s"),
+        (Inst::Vec64Alu { op: 15, size: 0, rd: Vreg { n: 0 }, rn: Vreg { n: 1 }, rm: Vreg { n: 2 } }, "cmge\tv0.8b, v1.8b, v2.8b"),
         (Inst::FloatMadd { double: true, sub: false, rd: Vreg { n: 0 }, rn: Vreg { n: 1 }, rm: Vreg { n: 2 }, ra: Vreg { n: 3 } }, "fmadd\td0, d1, d2, d3"),
         (Inst::FloatMadd { double: true, sub: true, rd: Vreg { n: 0 }, rn: Vreg { n: 1 }, rm: Vreg { n: 2 }, ra: Vreg { n: 3 } }, "fmsub\td0, d1, d2, d3"),
         (Inst::FloatMadd { double: false, sub: false, rd: Vreg { n: 0 }, rn: Vreg { n: 1 }, rm: Vreg { n: 2 }, ra: Vreg { n: 3 } }, "fmadd\ts0, s1, s2, s3"),
@@ -8357,6 +8389,105 @@ fn gen_lse_st_fp_elem(out_path: &str) {
     std::fs::write(out_path, elf).unwrap();
 }
 
+/// Exercises scalar indexed FP (S/D/H), Armv8.2-A FHM indexed FMLAL/FMLSL/FMLAL2/FMLSL2, and 64-bit Q=0 NEON ALU.
+fn gen_fp_elem_fhm_v64(out_path: &str) {
+    let mut stmts: Vec<Stmt> = Vec::new();
+    stmts.push(Stmt::Assign { dst: Local(0), src: Operand::Const(0) });
+    let mut total: u64 = 0;
+
+    let check_eq = |stmts: &mut Vec<Stmt>, total: &mut u64, got: Local, expected: u64| {
+        stmts.push(Stmt::Compare { dst: Local(2), op: CmpOp::Eq, lhs: Operand::Copy(got), rhs: Operand::Const(expected) });
+        stmts.push(Stmt::Binary { dst: Local(0), op: BinOp::Add, lhs: Operand::Copy(Local(0)), rhs: Operand::Copy(Local(2)) });
+        *total += 1;
+    };
+    let pack2s = |lo: u32, hi: u32| (lo as u64) | ((hi as u64) << 32);
+    let pack4h = |h0: u16, h1: u16, h2: u16, h3: u16| (h0 as u64) | ((h1 as u64) << 16) | ((h2 as u64) << 32) | ((h3 as u64) << 48);
+
+    // 1. Scalar indexed FP (S/D)
+    let f4_5 = pack2s(4.0f32.to_bits(), 5.0f32.to_bits());
+    // FMLA s0, s1, v2.s[3]: 10.0 + 3.0 * 5.0 = 25.0
+    stmts.push(Stmt::VecFpElemExt { op: 1, q: true, double: false, scalar: true, index: 3, dst: Local(1), acc: Operand::Const(10.0f32.to_bits() as u64), a: Operand::Const(3.0f32.to_bits() as u64), b_lo: Operand::Const(0), b_hi: Operand::Const(f4_5) });
+    check_eq(&mut stmts, &mut total, Local(1), 25.0f32.to_bits() as u64);
+    // FMLS d0, d1, v2.d[1]: 50.0 - 4.0 * 7.0 = 22.0
+    stmts.push(Stmt::VecFpElemExt { op: 2, q: true, double: true, scalar: true, index: 1, dst: Local(1), acc: Operand::Const(50.0f64.to_bits()), a: Operand::Const(4.0f64.to_bits()), b_lo: Operand::Const(0), b_hi: Operand::Const(7.0f64.to_bits()) });
+    check_eq(&mut stmts, &mut total, Local(1), 22.0f64.to_bits());
+    // FMULX s0, s1, v2.s[2]: 3.0 * 4.0 = 12.0
+    stmts.push(Stmt::VecFpElemExt { op: 3, q: true, double: false, scalar: true, index: 2, dst: Local(1), acc: Operand::Const(0), a: Operand::Const(3.0f32.to_bits() as u64), b_lo: Operand::Const(0), b_hi: Operand::Const(f4_5) });
+    check_eq(&mut stmts, &mut total, Local(1), 12.0f32.to_bits() as u64);
+    // FMULX d0, d1, v2.d[0]: 6.0 * 7.0 = 42.0
+    stmts.push(Stmt::VecFpElemExt { op: 3, q: true, double: true, scalar: true, index: 0, dst: Local(1), acc: Operand::Const(0), a: Operand::Const(6.0f64.to_bits()), b_lo: Operand::Const(7.0f64.to_bits()), b_hi: Operand::Const(0) });
+    check_eq(&mut stmts, &mut total, Local(1), 42.0f64.to_bits());
+
+    // 2. Scalar indexed FP16 (H)
+    const H2: u16 = 0x4000; const H3: u16 = 0x4200; const H4: u16 = 0x4400;
+    const H6: u16 = 0x4600; const H10: u16 = 0x4900; const H16: u16 = 0x4C00;
+    let h_hi = pack4h(H2, H3, H4, H6); // indices 4, 5, 6, 7
+    // FMUL h0, h1, v2.h[5]: 2.0 * 3.0 = 6.0
+    stmts.push(Stmt::Fp16ScalarElem { op: 0, index: 5, dst: Local(1), acc: Operand::Const(0), a: Operand::Const(H2 as u64), b_lo: Operand::Const(0), b_hi: Operand::Const(h_hi) });
+    check_eq(&mut stmts, &mut total, Local(1), H6 as u64);
+    // FMLA h0, h1, v2.h[6]: 2.0 + 2.0 * 4.0 = 10.0
+    stmts.push(Stmt::Fp16ScalarElem { op: 1, index: 6, dst: Local(1), acc: Operand::Const(H2 as u64), a: Operand::Const(H2 as u64), b_lo: Operand::Const(0), b_hi: Operand::Const(h_hi) });
+    check_eq(&mut stmts, &mut total, Local(1), H10 as u64);
+    // FMLS h0, h1, v2.h[5]: 16.0 - 2.0 * 3.0 = 10.0
+    stmts.push(Stmt::Fp16ScalarElem { op: 2, index: 5, dst: Local(1), acc: Operand::Const(H16 as u64), a: Operand::Const(H2 as u64), b_lo: Operand::Const(0), b_hi: Operand::Const(h_hi) });
+    check_eq(&mut stmts, &mut total, Local(1), H10 as u64);
+    // FMULX h0, h1, v2.h[4]: 3.0 * 2.0 = 6.0
+    stmts.push(Stmt::Fp16ScalarElem { op: 3, index: 4, dst: Local(1), acc: Operand::Const(0), a: Operand::Const(H3 as u64), b_lo: Operand::Const(0), b_hi: Operand::Const(h_hi) });
+    check_eq(&mut stmts, &mut total, Local(1), H6 as u64);
+
+    // 3. Armv8.2-A FHM indexed FMLAL/FMLSL/FMLAL2/FMLSL2
+    let fhm_acc = pack2s(10.0f32.to_bits(), 20.0f32.to_bits());
+    // FMLAL v0.4s, v1.4h, v2.h[5] (b[5]=3.0): [10 + 2*3, 20 + 4*3] = [16.0, 32.0]
+    stmts.push(Stmt::VecFhmElem { sub: false, high: false, q: true, index: 5, dst: Local(1), acc: Operand::Const(fhm_acc), a: Operand::Const(pack4h(H2, H4, 0, 0)), b_lo: Operand::Const(0), b_hi: Operand::Const(h_hi) });
+    check_eq(&mut stmts, &mut total, Local(1), pack2s(16.0f32.to_bits(), 32.0f32.to_bits()));
+    // FMLSL v0.2s, v1.2h, v2.h[4] (b[4]=2.0): [10 - 2*2, 20 - 4*2] = [6.0, 12.0]
+    stmts.push(Stmt::VecFhmElem { sub: true, high: false, q: false, index: 4, dst: Local(1), acc: Operand::Const(fhm_acc), a: Operand::Const(pack4h(H2, H4, 0, 0)), b_lo: Operand::Const(0), b_hi: Operand::Const(h_hi) });
+    check_eq(&mut stmts, &mut total, Local(1), pack2s(6.0f32.to_bits(), 12.0f32.to_bits()));
+    // FMLAL2 v0.2s, v1.2h, v2.h[6] (b[6]=4.0): takes lanes 1, 3 of a=[0, 2, 0, 3] -> [10 + 2*4, 20 + 3*4] = [18.0, 32.0]
+    stmts.push(Stmt::VecFhmElem { sub: false, high: true, q: false, index: 6, dst: Local(1), acc: Operand::Const(fhm_acc), a: Operand::Const(pack4h(0, 0, H2, H3)), b_lo: Operand::Const(0), b_hi: Operand::Const(h_hi) });
+    check_eq(&mut stmts, &mut total, Local(1), pack2s(18.0f32.to_bits(), 32.0f32.to_bits()));
+    // FMLSL2 v0.2s, v1.2h, v2.h[4] (b[4]=2.0): [10 - 2*2, 20 - 3*2] = [6.0, 14.0]
+    stmts.push(Stmt::VecFhmElem { sub: true, high: true, q: false, index: 4, dst: Local(1), acc: Operand::Const(fhm_acc), a: Operand::Const(pack4h(0, 0, H2, H3)), b_lo: Operand::Const(0), b_hi: Operand::Const(h_hi) });
+    check_eq(&mut stmts, &mut total, Local(1), pack2s(6.0f32.to_bits(), 14.0f32.to_bits()));
+
+    // 4. 64-bit Q=0 NEON ALU (.8b, .4h, .2s)
+    stmts.push(Stmt::Vec64Alu { op: 0, size: 2, dst: Local(1), acc: Operand::Const(0), a: Operand::Const(pack2s(10, 20)), b: Operand::Const(pack2s(3, 7)) }); // ADD .2s
+    check_eq(&mut stmts, &mut total, Local(1), pack2s(13, 27));
+    stmts.push(Stmt::Vec64Alu { op: 1, size: 2, dst: Local(1), acc: Operand::Const(0), a: Operand::Const(pack2s(10, 20)), b: Operand::Const(pack2s(3, 7)) }); // SUB .2s
+    check_eq(&mut stmts, &mut total, Local(1), pack2s(7, 13));
+    stmts.push(Stmt::Vec64Alu { op: 2, size: 1, dst: Local(1), acc: Operand::Const(0), a: Operand::Const(pack4h(2, 3, 4, 5)), b: Operand::Const(pack4h(10, 10, 10, 10)) }); // MUL .4h
+    check_eq(&mut stmts, &mut total, Local(1), pack4h(20, 30, 40, 50));
+    stmts.push(Stmt::Vec64Alu { op: 3, size: 2, dst: Local(1), acc: Operand::Const(pack2s(100, 200)), a: Operand::Const(pack2s(3, 4)), b: Operand::Const(pack2s(5, 6)) }); // MLA .2s
+    check_eq(&mut stmts, &mut total, Local(1), pack2s(115, 224));
+    stmts.push(Stmt::Vec64Alu { op: 4, size: 1, dst: Local(1), acc: Operand::Const(pack4h(50, 60, 70, 80)), a: Operand::Const(pack4h(2, 3, 4, 5)), b: Operand::Const(pack4h(5, 5, 5, 5)) }); // MLS .4h
+    check_eq(&mut stmts, &mut total, Local(1), pack4h(40, 45, 50, 55));
+    stmts.push(Stmt::Vec64Alu { op: 5, size: 0, dst: Local(1), acc: Operand::Const(0), a: Operand::Const(0xFF00_AA55_1234_5678), b: Operand::Const(0x0FF0_FFFF_00FF_F00F) }); // AND .8b
+    check_eq(&mut stmts, &mut total, Local(1), 0x0F00_AA55_0034_5008);
+    stmts.push(Stmt::Vec64Alu { op: 6, size: 0, dst: Local(1), acc: Operand::Const(0), a: Operand::Const(0xF000_0000_0000_0001), b: Operand::Const(0x0F00_0000_0000_0010) }); // ORR .8b
+    check_eq(&mut stmts, &mut total, Local(1), 0xFF00_0000_0000_0011);
+    stmts.push(Stmt::Vec64Alu { op: 7, size: 0, dst: Local(1), acc: Operand::Const(0), a: Operand::Const(0xAAAA_5555_FFFF_0000), b: Operand::Const(0xFFFF_FFFF_0000_FFFF) }); // EOR .8b
+    check_eq(&mut stmts, &mut total, Local(1), 0x5555_AAAA_FFFF_FFFF);
+    stmts.push(Stmt::Vec64Alu { op: 8, size: 0, dst: Local(1), acc: Operand::Const(0), a: Operand::Const(0xFFFF_0000_1234_5678), b: Operand::Const(0x00FF_0000_0000_00FF) }); // BIC .8b
+    check_eq(&mut stmts, &mut total, Local(1), 0xFF00_0000_1234_5600);
+    stmts.push(Stmt::Vec64Alu { op: 10, size: 0, dst: Local(1), acc: Operand::Const(0x0000_FFFF_0000_FFFF), a: Operand::Const(0x1111_2222_3333_4444), b: Operand::Const(0xAAAA_BBBB_CCCC_DDDD) }); // BSL .8b
+    check_eq(&mut stmts, &mut total, Local(1), 0xAAAA_2222_CCCC_4444);
+    stmts.push(Stmt::Vec64Alu { op: 13, size: 1, dst: Local(1), acc: Operand::Const(0), a: Operand::Const(pack4h(1, 2, 3, 4)), b: Operand::Const(pack4h(1, 9, 3, 8)) }); // CMEQ .4h
+    check_eq(&mut stmts, &mut total, Local(1), pack4h(0xFFFF, 0, 0xFFFF, 0));
+    stmts.push(Stmt::Vec64Alu { op: 14, size: 2, dst: Local(1), acc: Operand::Const(0), a: Operand::Const(pack2s(10, 5)), b: Operand::Const(pack2s(3, 9)) }); // CMGT .2s
+    check_eq(&mut stmts, &mut total, Local(1), pack2s(0xFFFF_FFFF, 0));
+
+    stmts.push(Stmt::Compare { dst: Local(2), op: CmpOp::Eq, lhs: Operand::Copy(Local(0)), rhs: Operand::Const(total) });
+    stmts.push(Stmt::Select { dst: Local(3), cond: Operand::Copy(Local(2)), if_nonzero: Operand::Const(42), if_zero: Operand::Copy(Local(0)) });
+
+    let main_fn = Function {
+        param_count: 0,
+        local_count: 4,
+        blocks: vec![Block { stmts, term: Term::Return(Operand::Copy(Local(3))) }],
+    };
+    let elf = compile_program_pie(&Program { functions: vec![main_fn], main: 0, data: Vec::new() }).unwrap();
+    std::fs::write(out_path, elf).unwrap();
+}
+
 fn main() {
     let dir = std::env::args().nth(1).unwrap();
     gen_fib10(&format!("{dir}/fib10"));
@@ -8445,6 +8576,7 @@ fn main() {
     gen_neon_struct_single(&format!("{dir}/neon_struct_single"));
     gen_lse_bh_poststruct(&format!("{dir}/lse_bh_poststruct"));
     gen_lse_st_fp_elem(&format!("{dir}/lse_st_fp_elem"));
+    gen_fp_elem_fhm_v64(&format!("{dir}/fp_elem_fhm_v64"));
     gen_runtime_pie(&format!("{dir}/runtime_pie"));
     gen_encode_corpus(&format!("{dir}/encode_corpus.bin"), &format!("{dir}/encode_corpus.expect"));
 }
@@ -8459,7 +8591,7 @@ rustc --edition 2024 -Awarnings -L dependency="$TMP" \
   "$TMP/driver.rs" -o "$TMP/driver"
 
 "$TMP/driver" "$TMP"
-chmod +x "$TMP/fib10" "$TMP/alu_ops" "$TMP/array_loop" "$TMP/globals_fnptr" "$TMP/atomics_llsc" "$TMP/atomics32_f64" "$TMP/float_conv_cmp" "$TMP/signed_f32" "$TMP/switch_fmath" "$TMP/rem_fsqrt" "$TMP/bitops_mulh" "$TMP/args_abi" "$TMP/mem_alloca" "$TMP/memmove_cmp" "$TMP/checked_arith" "$TMP/rot_ok" "$TMP/trap_pie" "$TMP/atomics_8_16" "$TMP/atomic_rmw_fence" "$TMP/int128_arith" "$TMP/int128_shift" "$TMP/int128_cmp" "$TMP/select_popcnt" "$TMP/float_mm_fma" "$TMP/float_round" "$TMP/sat_atomic32" "$TMP/int32_ops" "$TMP/int32_uext" "$TMP/int32_chksat" "$TMP/atomic_rmw_8_16" "$TMP/atomic_minmax" "$TMP/atomic_minmax_8_16" "$TMP/int128_bitops" "$TMP/int128_div" "$TMP/float_copysign" "$TMP/float_conv32" "$TMP/int128_chksat" "$TMP/int128_rotpop" "$TMP/neon_simd" "$TMP/neon_ops" "$TMP/neon_cmp_fma" "$TMP/neon_shuffle_cvt" "$TMP/neon_sat_round" "$TMP/neon_lane_widen" "$TMP/neon_ext_arith" "$TMP/neon_imm_abd" "$TMP/neon_mlal_hadd" "$TMP/lse_atomics" "$TMP/bitfield_crc32" "$TMP/crypto_ext" "$TMP/dot_fcmla_qdmul" "$TMP/sha1_sha3" "$TMP/sha512_i8mm" "$TMP/bf16_fjcvtzs" "$TMP/fp16_simd" "$TMP/fp16_ext_frint" "$TMP/rdma_fhm_ld2" "$TMP/ld34_ld1r_tbx" "$TMP/tbl_sli_sra" "$TMP/fminmaxp_recip" "$TMP/elem_mul_fabd" "$TMP/neon_sat_cmp" "$TMP/cmpz_qrshl_shrn" "$TMP/modimm_hn_w" "$TMP/maxp_addlv_abdl" "$TMP/fixcvt_fcvtr_qshl" "$TMP/shll_shrn_high" "$TMP/neon_high_ops" "$TMP/neon_high_narrow" "$TMP/scalar_cond_bit" "$TMP/scalar_fp_ext" "$TMP/scalar_mul_tbz_qpair" "$TMP/mem_addr_modes" "$TMP/prepost_nt_prfm" "$TMP/barrier_flagm_ext" "$TMP/casp_rcpc_flagm2" "$TMP/sysreg_fp16_bti" "$TMP/fp16_scalar_ext" "$TMP/neon_scalar_sat" "$TMP/neon_scalar_ext" "$TMP/neon_scalar_cmp_cvt" "$TMP/fp16_neon_ext" "$TMP/fp16_elem_complex" "$TMP/neon_elem_indexed" "$TMP/neon_struct_single" "$TMP/lse_bh_poststruct" "$TMP/lse_st_fp_elem" "$TMP/runtime_pie"
+chmod +x "$TMP/fib10" "$TMP/alu_ops" "$TMP/array_loop" "$TMP/globals_fnptr" "$TMP/atomics_llsc" "$TMP/atomics32_f64" "$TMP/float_conv_cmp" "$TMP/signed_f32" "$TMP/switch_fmath" "$TMP/rem_fsqrt" "$TMP/bitops_mulh" "$TMP/args_abi" "$TMP/mem_alloca" "$TMP/memmove_cmp" "$TMP/checked_arith" "$TMP/rot_ok" "$TMP/trap_pie" "$TMP/atomics_8_16" "$TMP/atomic_rmw_fence" "$TMP/int128_arith" "$TMP/int128_shift" "$TMP/int128_cmp" "$TMP/select_popcnt" "$TMP/float_mm_fma" "$TMP/float_round" "$TMP/sat_atomic32" "$TMP/int32_ops" "$TMP/int32_uext" "$TMP/int32_chksat" "$TMP/atomic_rmw_8_16" "$TMP/atomic_minmax" "$TMP/atomic_minmax_8_16" "$TMP/int128_bitops" "$TMP/int128_div" "$TMP/float_copysign" "$TMP/float_conv32" "$TMP/int128_chksat" "$TMP/int128_rotpop" "$TMP/neon_simd" "$TMP/neon_ops" "$TMP/neon_cmp_fma" "$TMP/neon_shuffle_cvt" "$TMP/neon_sat_round" "$TMP/neon_lane_widen" "$TMP/neon_ext_arith" "$TMP/neon_imm_abd" "$TMP/neon_mlal_hadd" "$TMP/lse_atomics" "$TMP/bitfield_crc32" "$TMP/crypto_ext" "$TMP/dot_fcmla_qdmul" "$TMP/sha1_sha3" "$TMP/sha512_i8mm" "$TMP/bf16_fjcvtzs" "$TMP/fp16_simd" "$TMP/fp16_ext_frint" "$TMP/rdma_fhm_ld2" "$TMP/ld34_ld1r_tbx" "$TMP/tbl_sli_sra" "$TMP/fminmaxp_recip" "$TMP/elem_mul_fabd" "$TMP/neon_sat_cmp" "$TMP/cmpz_qrshl_shrn" "$TMP/modimm_hn_w" "$TMP/maxp_addlv_abdl" "$TMP/fixcvt_fcvtr_qshl" "$TMP/shll_shrn_high" "$TMP/neon_high_ops" "$TMP/neon_high_narrow" "$TMP/scalar_cond_bit" "$TMP/scalar_fp_ext" "$TMP/scalar_mul_tbz_qpair" "$TMP/mem_addr_modes" "$TMP/prepost_nt_prfm" "$TMP/barrier_flagm_ext" "$TMP/casp_rcpc_flagm2" "$TMP/sysreg_fp16_bti" "$TMP/fp16_scalar_ext" "$TMP/neon_scalar_sat" "$TMP/neon_scalar_ext" "$TMP/neon_scalar_cmp_cvt" "$TMP/fp16_neon_ext" "$TMP/fp16_elem_complex" "$TMP/neon_elem_indexed" "$TMP/neon_struct_single" "$TMP/lse_bh_poststruct" "$TMP/lse_st_fp_elem" "$TMP/fp_elem_fhm_v64" "$TMP/runtime_pie"
 
 set +e
 run_a64 "$TMP/fib10"; rc_fib=$?
@@ -8549,6 +8681,7 @@ run_a64 "$TMP/neon_elem_indexed"; rc_nei=$?
 run_a64 "$TMP/neon_struct_single"; rc_nss2=$?
 run_a64 "$TMP/lse_bh_poststruct"; rc_lbp=$?
 run_a64 "$TMP/lse_st_fp_elem"; rc_lsf=$?
+run_a64 "$TMP/fp_elem_fhm_v64"; rc_fef=$?
 stderr_rt=$(run_a64 "$TMP/runtime_pie" 2>&1 >/dev/null); rc_rt=$?
 set -e
 
@@ -8639,6 +8772,7 @@ echo "  neon_elem_idx  => exit $rc_nei (expected 42)"
 echo "  neon_struct_s  => exit $rc_nss2 (expected 42)"
 echo "  lse_bh_poststr => exit $rc_lbp (expected 42)"
 echo "  lse_st_fp_elem => exit $rc_lsf (expected 42)"
+echo "  fp_elem_fhm64  => exit $rc_fef (expected 42)"
 echo "  runtime_pie    => exit $rc_rt, stderr=\"$stderr_rt\""
 
 test "$rc_fib" -eq 55
@@ -8728,6 +8862,7 @@ test "$rc_nei" -eq 42
 test "$rc_nss2" -eq 42
 test "$rc_lbp" -eq 42
 test "$rc_lsf" -eq 42
+test "$rc_fef" -eq 42
 test "$rc_rt" -eq 0
 test "$stderr_rt" = "AArch64 PIE OK!"
 echo "ALL AARCH64 BACKEND TESTS PASSED."

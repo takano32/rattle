@@ -565,4 +565,10 @@ pub enum Inst {
     LseCasOrd { size_log2: u8, ord: u8, rs: Reg, rt: Reg, rn: Reg },
     /// NEON/scalar indexed FP mul/mac (`op`: 0=FMUL, 1=FMLA, 2=FMLS, 3=FMULX; `q`: 128-bit; `double`: S vs D; `scalar`: S/D vs vector).
     VecFpElemExt { op: u8, q: bool, double: bool, scalar: bool, index: u8, rd: Vreg, rn: Vreg, rm: Vreg },
+    /// Armv8.2-A scalar FP16 indexed mul/mac (`op`: 0=FMUL, 1=FMLA, 2=FMLS, 3=FMULX; `index`: 0..=7).
+    Fp16ScalarElem { op: u8, index: u8, rd: Vreg, rn: Vreg, rm: Vreg },
+    /// Armv8.2-A FHM indexed widening FP16->FP32 MAC (`FMLAL`/`FMLSL`/`FMLAL2`/`FMLSL2`; `q`: `.4s` vs `.2s`; `index`: 0..=7).
+    VecFhmElem { sub: bool, high: bool, q: bool, index: u8, rd: Vreg, rn: Vreg, rm: Vreg },
+    /// 64-bit (`Q=0`) NEON vector ALU (`op`: 0=ADD, 1=SUB, 2=MUL, 3=MLA, 4=MLS, 5=AND, 6=ORR, 7=EOR, 8=BIC, 9=ORN, 10=BSL, 11=BIT, 12=BIF, 13=CMEQ, 14=CMGT, 15=CMGE; `size`: 0=.8b, 1=.4h, 2=.2s).
+    Vec64Alu { op: u8, size: u8, rd: Vreg, rn: Vreg, rm: Vreg },
 }
