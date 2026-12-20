@@ -524,6 +524,43 @@ pub fn encode_word(inst: Inst) -> u32 {
             };
             base | (v(rn) << 5) | v(rd)
         }
+        Inst::VecInsGen { size, lane, rd, rn } => {
+            let sz = (size as u32) & 0b11;
+            let imm5 = (((lane as u32) << (sz + 1)) | (1u32 << sz)) & 0x1f;
+            0x4E00_1C00 | (imm5 << 16) | (r(rn) << 5) | v(rd)
+        }
+        Inst::VecExtractGen { signed, size, lane, rd, rn } => {
+            let sz = (size as u32) & 0b11;
+            let imm5 = (((lane as u32) << (sz + 1)) | (1u32 << sz)) & 0x1f;
+            let base: u32 = if signed && sz < 3 {
+                0x4E00_2C00 // SMOV Xd
+            } else if sz == 3 {
+                0x4E00_3C00 // UMOV/MOV Xd, Vn.D[lane]
+            } else {
+                0x0E00_3C00 // UMOV Wd, Vn.B/H/S[lane]
+            };
+            base | (imm5 << 16) | (v(rn) << 5) | r(rd)
+        }
+        Inst::VecPairAdd { fp, size, rd, rn, rm } => {
+            let base: u32 = if fp {
+                if (size & 0b11) == 3 { 0x6E60_D400 } else { 0x6E20_D400 }
+            } else {
+                0x4E20_BC00 | (((size as u32) & 0b11) << 22)
+            };
+            base | (v(rm) << 16) | (v(rn) << 5) | v(rd)
+        }
+        Inst::VecIntWiden { unsigned, size, rd, rn } => {
+            let immh: u32 = 1u32 << ((size as u32) & 0b11);
+            let base: u32 = if unsigned { 0x2F00_A400 } else { 0x0F00_A400 };
+            base | (immh << 19) | (v(rn) << 5) | v(rd)
+        }
+        Inst::VecIntNarrow { size, rd, rn } => {
+            0x0E21_2800 | (((size as u32) & 0b11) << 22) | (v(rn) << 5) | v(rd)
+        }
+        Inst::VecFloatWidenNarrow { widen, rd, rn } => {
+            let base: u32 = if widen { 0x0E61_7800 } else { 0x0E61_6800 };
+            base | (v(rn) << 5) | v(rd)
+        }
     }
 }
 

@@ -546,6 +546,18 @@ pub enum Stmt {
     VecFloatMinMax { double: bool, min: bool, nan_prop: bool, dst_addr: Operand, lhs_addr: Operand, rhs_addr: Operand },
     /// 128-bit NEON FP rounding (`FRINTM`/`FRINTP`/`FRINTZ`/`FRINTA` on `.4s`/`.2d`).
     VecFloatRound { double: bool, mode: FloatRoundMode, dst_addr: Operand, src_addr: Operand },
+    /// 128-bit NEON insert scalar `val` into lane `lane` of `*dst_addr` (`INS V0.T[lane], Wn/Xn`).
+    VecInsertLane { size: VecElemSize, lane: u8, dst_addr: Operand, src_addr: Operand, val: Operand },
+    /// 128-bit NEON extract lane `lane` of `*src_addr` into `dst` (`SMOV` when `signed`, else `UMOV`).
+    VecExtractLane { size: VecElemSize, lane: u8, signed: bool, dst: Local, src_addr: Operand },
+    /// 128-bit NEON pairwise add (`ADDP` integer or `FADDP` FP).
+    VecPairAdd { size: VecElemSize, fp: bool, dst_addr: Operand, lhs_addr: Operand, rhs_addr: Operand },
+    /// 128-bit NEON integer widen low 64 bits to 128 bits (`SXTL`/`UXTL`; `src_size` in `B16`/`H8`/`S4`).
+    VecIntWiden { src_size: VecElemSize, unsigned: bool, dst_addr: Operand, src_addr: Operand },
+    /// 128-bit NEON integer narrow 128 bits to low 64 bits (`XTN`; `src_size` in `H8`/`S4`/`D2`, upper 64 bits zeroed).
+    VecIntNarrow { src_size: VecElemSize, dst_addr: Operand, src_addr: Operand },
+    /// 128-bit NEON FP widen (`FCVTL .2d <- .2s` when `widen`) or narrow (`FCVTN .2s <- .2d` when `!widen`).
+    VecFloatWidenNarrow { widen: bool, dst_addr: Operand, src_addr: Operand },
 }
 
 /// Basic block terminator.

@@ -235,4 +235,16 @@ pub enum Inst {
     VecIntMla { sub: bool, size: u8, rd: Vreg, rn: Vreg, rm: Vreg },
     /// 128-bit NEON FP rounding (`FRINTM`/`FRINTP`/`FRINTZ`/`FRINTA`; `mode`: 0=Floor, 1=Ceil, 2=Trunc, 3=Round).
     VecFloatRound { double: bool, mode: u8, rd: Vreg, rn: Vreg },
+    /// 128-bit NEON insert GP register into arbitrary lane (`INS Vd.T[lane], Wn/Xn`; `size`: 0=B..3=D).
+    VecInsGen { size: u8, lane: u8, rd: Vreg, rn: Reg },
+    /// 128-bit NEON extract arbitrary lane to GP register (`UMOV` / `SMOV Xd, Vn.T[lane]`; `size`: 0=B..3=D).
+    VecExtractGen { signed: bool, size: u8, lane: u8, rd: Reg, rn: Vreg },
+    /// 128-bit NEON pairwise add (`ADDP` integer `.16b`/`.8h`/`.4s`/`.2d` or `FADDP` `.4s`/`.2d`).
+    VecPairAdd { fp: bool, size: u8, rd: Vreg, rn: Vreg, rm: Vreg },
+    /// 128-bit NEON integer widen low half (`SXTL`/`UXTL`; `size`: 0=8B->8H, 1=4H->4S, 2=2S->2D).
+    VecIntWiden { unsigned: bool, size: u8, rd: Vreg, rn: Vreg },
+    /// 128-bit NEON integer narrow to low 64 bits (`XTN`; `size`: 0=8H->8B, 1=4S->4H, 2=2D->2S).
+    VecIntNarrow { size: u8, rd: Vreg, rn: Vreg },
+    /// 128-bit NEON FP widen/narrow (`FCVTL Vd.2D, Vn.2S` when `widen`, `FCVTN Vd.2S, Vn.2D` when `!widen`).
+    VecFloatWidenNarrow { widen: bool, rd: Vreg, rn: Vreg },
 }
