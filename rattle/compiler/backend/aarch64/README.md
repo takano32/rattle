@@ -18,19 +18,19 @@ AArch64 (`aarch64-linux`) backend crates, pure AnTT verified bootstrap backend, 
 - `Encode.antt`: pure AnTT A64 instruction encoder (`add`/`sub`/`subs`/`mul`/`movz`/`movk`/`csel`/`cbz`/`cbnz`/`b`/`b.cond`/`svc`)
 - `Elf.antt`: pure AnTT `EM_AARCH64` static PIE ELF64 builder
 - `Demo.antt`: minimal syscall PIE (`30 + 12 = 42`)
-- `Compile.antt`: verified arithmetic + `if_zero` conditional-select expression compiler with zero-hole soundness (`compile_expr_sound`) and register-frame (`compile_expr_preserves`) theorems (`sample_elf = 42`, `sample_if_elf = 42`)
+- `Compile.antt`: verified arithmetic + `if_zero` conditional-select + de Bruijn `let_in`/`var` expression compiler with zero-hole environment soundness (`compile_expr_sound`, `compile_closed_sound`) and register-frame (`compile_expr_preserves`) theorems (`sample_elf = 42`, `sample_if_elf = 42`, `sample_let_elf = 42`)
 - `LoopDemo.antt`: fuel-bounded PC-based A64 VM with zero-hole soundness proof `sum_loop_sound` for all `n : ℕ` and executable `sum(1..9) = 45` PIE
 - `BranchDemo.antt`: flag-aware A64 VM with zero-hole soundness proof `max_prog_sound` for all `a b : ℕ` (`CMP` + `CSEL CS`) and executable `max(17, 42) = 42` PIE
 
 ## Running the Test Suite
 
-Runs natively on `aarch64` Linux, or automatically via `qemu-aarch64` on `x86_64` Linux (24 Rust PIE + 5 AnTT PIE = 29 AArch64 PIE binaries + 90-instruction `objdump` round-trip encoding corpus):
+Runs natively on `aarch64` Linux, or automatically via `qemu-aarch64` on `x86_64` Linux (24 Rust PIE + 6 AnTT PIE = 30 AArch64 PIE binaries + 90-instruction `objdump` round-trip encoding corpus):
 
 ```bash
 ./rattle/compiler/backend/aarch64/test.sh
 ```
 
-To also run the pure AnTT proof checks (7 modules, 81 declarations) and `antt nf` PIE execution tests, set `ANTT` (or have `antt` on `PATH`):
+To also run the pure AnTT proof checks (7 modules, 95 declarations) and `antt nf` PIE execution tests, set `ANTT` (or have `antt` on `PATH`):
 
 ```bash
 ANTT=/path/to/antt ./rattle/compiler/backend/aarch64/test.sh

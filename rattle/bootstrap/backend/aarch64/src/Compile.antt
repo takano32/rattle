@@ -1,10 +1,12 @@
 -- Copyright 2026 Anthropic PBC
 -- SPDX-License-Identifier: Apache-2.0
 
--- Verified arithmetic & conditional-select expression compiler targeting AArch64 (A64) static PIE.
--- Proves end-to-end register-semantics soundness (`compile_expr_sound`) and
--- register preservation (`compile_expr_preserves`) with zero holes, and emits
--- executable EM_AARCH64 static PIEs (`sample_elf` and `sample_if_elf`).
+-- Verified arithmetic, conditional-select, and let-binding expression compiler
+-- targeting AArch64 (A64) static PIE.
+-- Proves end-to-end register-semantics soundness (`compile_expr_sound`,
+-- `compile_closed_sound`) and register preservation (`compile_expr_preserves`)
+-- with zero holes, and emits executable EM_AARCH64 static PIEs
+-- (`sample_elf`, `sample_if_elf`, and `sample_let_elf`).
 
 from Prim.Native.Nat use suc, zero, ℕ, ◌*◌, ◌+◌, ◌-◌, ◌<◌
 from RattleMiniAArch64.Elf use build_pie
@@ -12,18 +14,21 @@ from RattleMiniAArch64.Encode use
     Inst, Reg, add_imm, add_reg, b_back, b_fwd, cbnz, cbz, cond_eq, csel, encode_all, movk, movz,
     mul_reg, ret, sub_imm, sub_reg, subs_reg, svc, x0, x8, xzr
 from native.Decide use ℕ_discrete
-from native.Nat use ne_of_gt
+from native.Nat use add-zero, ne_of_gt
 from std.Bool use Bool, false, true
 from std.List use List, [], ◌++◌, ◌∷◌
 from std.Logic use ◌≢◌
-from std.Path use ap, ap₂, refl, ◌∙◌, ◌≡◌
+from std.Option use Option, none, some
+from std.Path use ap, ap₂, refl, sym, ◌∙◌, ◌≡◌
 
 pub data Expr : Type 0 where
   lit : (n : ℕ) → Expr
+  var : (i : ℕ) → Expr
   add : Expr → Expr → Expr
   sub : Expr → Expr → Expr
   mul : Expr → Expr → Expr
   if_zero : Expr → Expr → Expr → Expr
+  let_in : Expr → Expr → Expr
 
 abbrev pub is_zero : ℕ → Bool
 is_zero zero = true
@@ -33,31 +38,49 @@ abbrev pub select_nat : Bool → ℕ → ℕ → ℕ
 select_nat true t _ = t
 select_nat false _ f = f
 
-abbrev pub eval : Expr → ℕ
-eval (lit n) = n
-eval (add a b) = eval a + eval b
-eval (sub a b) = eval a - eval b
-eval (mul a b) = eval a * eval b
-eval (if_zero c t f) = select_nat (is_zero (eval c)) (eval t) (eval f)
+abbrev pub lookup_nat : ℕ → List ℕ → ℕ
+lookup_nat _ [] = 0
+lookup_nat zero (v ∷ _) = v
+lookup_nat (suc i) (_ ∷ vs) = lookup_nat i vs
 
--- Register-stack compiler: evaluates `e` into register `dst`, using registers `> dst` as scratch.
-abbrev pub compile_expr : Reg → Expr → List Inst
-compile_expr dst (lit n) = [ movz dst n 0 ]
-compile_expr dst (add a b) =
-    compile_expr dst a ++ (compile_expr (suc dst) b ++ [ add_reg dst dst (suc dst) ])
-compile_expr dst (sub a b) =
-    compile_expr dst a ++ (compile_expr (suc dst) b ++ [ sub_reg dst dst (suc dst) ])
-compile_expr dst (mul a b) =
-    compile_expr dst a ++ (compile_expr (suc dst) b ++ [ mul_reg dst dst (suc dst) ])
-compile_expr dst (if_zero c t f) =
-    compile_expr dst c
-      ++ (compile_expr (suc dst) t
-            ++ (compile_expr (suc (suc dst)) f
+abbrev pub lookup_reg : ℕ → List Reg → Option Reg
+lookup_reg _ [] = none
+lookup_reg zero (r ∷ _) = some r
+lookup_reg (suc i) (_ ∷ rs) = lookup_reg i rs
+
+abbrev pub eval : List ℕ → Expr → ℕ
+eval _ (lit n) = n
+eval env (var i) = lookup_nat i env
+eval env (add a b) = eval env a + eval env b
+eval env (sub a b) = eval env a - eval env b
+eval env (mul a b) = eval env a * eval env b
+eval env (if_zero c t f) = select_nat (is_zero (eval env c)) (eval env t) (eval env f)
+eval env (let_in rhs body) = eval (eval env rhs ∷ env) body
+
+-- Register-stack compiler: evaluates `e` into register `dst`, using registers `> dst` as scratch
+-- while reading `let`-bound variables from `cenv` (all `< dst`).
+abbrev pub compile_expr : List Reg → Reg → Expr → List Inst
+compile_expr _ dst (lit n) = [ movz dst n 0 ]
+compile_expr cenv dst (var i) =
+    elim (lookup_reg i cenv) [ none ↦ [ movz dst 0 0 ] | some r ↦ [ add_imm dst r 0 ] ]
+compile_expr cenv dst (add a b) =
+    compile_expr cenv dst a ++ (compile_expr cenv (suc dst) b ++ [ add_reg dst dst (suc dst) ])
+compile_expr cenv dst (sub a b) =
+    compile_expr cenv dst a ++ (compile_expr cenv (suc dst) b ++ [ sub_reg dst dst (suc dst) ])
+compile_expr cenv dst (mul a b) =
+    compile_expr cenv dst a ++ (compile_expr cenv (suc dst) b ++ [ mul_reg dst dst (suc dst) ])
+compile_expr cenv dst (if_zero c t f) =
+    compile_expr cenv dst c
+      ++ (compile_expr cenv (suc dst) t
+            ++ (compile_expr cenv (suc (suc dst)) f
                   ++ [ subs_reg xzr dst xzr, csel dst (suc dst) (suc (suc dst)) cond_eq ]))
+compile_expr cenv dst (let_in rhs body) =
+    compile_expr cenv dst rhs
+      ++ (compile_expr (dst ∷ cenv) (suc dst) body ++ [ add_imm dst (suc dst) 0 ])
 
 abbrev pub compile_program : Expr → List ℕ
 compile_program e =
-    build_pie (encode_all (compile_expr x0 e ++ [ movz x8 94 0, svc 0 ]))
+    build_pie (encode_all (compile_expr [] x0 e ++ [ movz x8 94 0, svc 0 ]))
 
 -- Abstract A64 state (register file + Z flag for `CMP dst, xzr` + `CSEL EQ`).
 abbrev pub Regs : Type 0
@@ -116,211 +139,342 @@ set_reg_ne {r} {k} h v s =
     elim (ℕ_discrete r k) as (λ d. elim d [ yes _ ↦ v | no _ ↦ s k ] ≡ s k)
       [ yes eq ↦ absurd (h eq) | no _ ↦ refl ]
 
+-- Environment invariants connecting `cenv : List Reg` and `env : List ℕ` at register horizon `dst`.
+abbrev pub EnvLt : List Reg → Reg → Type 0
+EnvLt cenv dst = (i : ℕ) → elim (lookup_reg i cenv) [ none ↦ zero ≡ zero | some r ↦ r < dst ]
+
+abbrev pub EnvEq : List Reg → List ℕ → State → Type 0
+EnvEq cenv env s =
+    (i : ℕ) → elim (lookup_reg i cenv) [ none ↦ lookup_nat i env ≡ 0 | some r ↦ s.regs r ≡ lookup_nat i env ]
+
+pub env_lt_nil : (dst : Reg) → EnvLt [] dst
+env_lt_nil _ _ = refl
+
+pub env_eq_nil : (s : State) → EnvEq [] [] s
+env_eq_nil _ _ = refl
+
+pub env_lt_weaken : (cenv : List Reg) (dst : Reg) → EnvLt cenv dst → EnvLt cenv (suc dst)
+env_lt_weaken cenv dst h i =
+    elim (lookup_reg i cenv)
+      as (λ o. elim o [ none ↦ zero ≡ zero | some r ↦ r < dst ] → elim o [ none ↦ zero ≡ zero | some r ↦ r < suc dst ])
+      [ none ↦ λ _ . refl
+      | some _ ↦ λ hlt . omega ]
+      (h i)
+
+pub env_lt_cons : (cenv : List Reg) (dst : Reg) → EnvLt cenv dst → EnvLt (dst ∷ cenv) (suc dst)
+env_lt_cons _ _ _ zero = omega
+env_lt_cons cenv dst h (suc j) = env_lt_weaken cenv dst h j
+
+pub env_eq_cons :
+    (cenv : List Reg) (env : List ℕ) (dst : Reg) (v : ℕ) (s : State)
+    → EnvEq cenv env s → s.regs dst ≡ v → EnvEq (dst ∷ cenv) (v ∷ env) s
+env_eq_cons _ _ _ _ _ _ pv zero = pv
+env_eq_cons _ _ _ _ _ heq _ (suc j) = heq j
+
+pub env_eq_frame :
+    (cenv : List Reg) (env : List ℕ) (dst : Reg) (s s' : State)
+    → EnvLt cenv dst
+    → EnvEq cenv env s
+    → ((k : Reg) → k < dst → s'.regs k ≡ s.regs k)
+    → EnvEq cenv env s'
+env_eq_frame cenv env dst s s' hlt heq hfr i =
+    elim (lookup_reg i cenv)
+      as (λ o.
+            elim o [ none ↦ zero ≡ zero | some r ↦ r < dst ]
+            → elim o [ none ↦ lookup_nat i env ≡ 0 | some r ↦ s.regs r ≡ lookup_nat i env ]
+            → elim o [ none ↦ lookup_nat i env ≡ 0 | some r ↦ s'.regs r ≡ lookup_nat i env ])
+      [ none ↦ λ _ h0 . h0
+      | some r ↦ λ hr he . hfr r hr ∙ he ]
+      (hlt i) (heq i)
+
 -- Frame theorem: compiling into `dst` never modifies any register `k < dst`.
 pub compile_expr_preserves :
-    (e : Expr) (dst k : Reg) (s : State) → k < dst → (run (compile_expr dst e) s).regs k ≡ s.regs k
-compile_expr_preserves (lit n) dst k s h =
+    (e : Expr) (cenv : List Reg) (dst k : Reg) (s : State)
+    → k < dst → (run (compile_expr cenv dst e) s).regs k ≡ s.regs k
+compile_expr_preserves (lit n) _ dst k s h =
     set_reg_ne (ne_of_gt h) n s.regs
-compile_expr_preserves (add a b) dst k s h =
-    let s1 : State = run (compile_expr dst a) s in
-    let s2 : State = run (compile_expr (suc dst) b) s1 in
+compile_expr_preserves (var i) cenv dst k s h =
+    elim (lookup_reg i cenv)
+      as (λ o.
+            (run (elim o [ none ↦ [ movz dst 0 0 ] | some r ↦ [ add_imm dst r 0 ] ]) s).regs k ≡ s.regs k)
+      [ none ↦ set_reg_ne (ne_of_gt h) 0 s.regs
+      | some r ↦ set_reg_ne (ne_of_gt h) (s.regs r + 0) s.regs ]
+compile_expr_preserves (add a b) cenv dst k s h =
+    let s1 : State = run (compile_expr cenv dst a) s in
+    let s2 : State = run (compile_expr cenv (suc dst) b) s1 in
     let h' : k < suc dst = omega in
     let p_app1 :
-            (run (compile_expr dst a ++ (compile_expr (suc dst) b ++ [ add_reg dst dst (suc dst) ])) s).regs k
-          ≡ (run (compile_expr (suc dst) b ++ [ add_reg dst dst (suc dst) ]) s1).regs k =
+            (run (compile_expr cenv dst a ++ (compile_expr cenv (suc dst) b ++ [ add_reg dst dst (suc dst) ])) s).regs k
+          ≡ (run (compile_expr cenv (suc dst) b ++ [ add_reg dst dst (suc dst) ]) s1).regs k =
         ap (λ (st : State). st.regs k)
-          (run_append (compile_expr dst a)
-            (compile_expr (suc dst) b ++ [ add_reg dst dst (suc dst) ]) s) in
+          (run_append (compile_expr cenv dst a)
+            (compile_expr cenv (suc dst) b ++ [ add_reg dst dst (suc dst) ]) s) in
     let p_app2 :
-            (run (compile_expr (suc dst) b ++ [ add_reg dst dst (suc dst) ]) s1).regs k
+            (run (compile_expr cenv (suc dst) b ++ [ add_reg dst dst (suc dst) ]) s1).regs k
           ≡ set_reg dst (s2.regs dst + s2.regs (suc dst)) s2.regs k =
         ap (λ (st : State). st.regs k)
-          (run_append (compile_expr (suc dst) b) [ add_reg dst dst (suc dst) ] s1) in
+          (run_append (compile_expr cenv (suc dst) b) [ add_reg dst dst (suc dst) ] s1) in
     p_app1
       ∙ p_app2
       ∙ set_reg_ne (ne_of_gt h) (s2.regs dst + s2.regs (suc dst)) s2.regs
-      ∙ compile_expr_preserves b (suc dst) k s1 h'
-      ∙ compile_expr_preserves a dst k s h
-compile_expr_preserves (sub a b) dst k s h =
-    let s1 : State = run (compile_expr dst a) s in
-    let s2 : State = run (compile_expr (suc dst) b) s1 in
+      ∙ compile_expr_preserves b cenv (suc dst) k s1 h'
+      ∙ compile_expr_preserves a cenv dst k s h
+compile_expr_preserves (sub a b) cenv dst k s h =
+    let s1 : State = run (compile_expr cenv dst a) s in
+    let s2 : State = run (compile_expr cenv (suc dst) b) s1 in
     let h' : k < suc dst = omega in
     let p_app1 :
-            (run (compile_expr dst a ++ (compile_expr (suc dst) b ++ [ sub_reg dst dst (suc dst) ])) s).regs k
-          ≡ (run (compile_expr (suc dst) b ++ [ sub_reg dst dst (suc dst) ]) s1).regs k =
+            (run (compile_expr cenv dst a ++ (compile_expr cenv (suc dst) b ++ [ sub_reg dst dst (suc dst) ])) s).regs k
+          ≡ (run (compile_expr cenv (suc dst) b ++ [ sub_reg dst dst (suc dst) ]) s1).regs k =
         ap (λ (st : State). st.regs k)
-          (run_append (compile_expr dst a)
-            (compile_expr (suc dst) b ++ [ sub_reg dst dst (suc dst) ]) s) in
+          (run_append (compile_expr cenv dst a)
+            (compile_expr cenv (suc dst) b ++ [ sub_reg dst dst (suc dst) ]) s) in
     let p_app2 :
-            (run (compile_expr (suc dst) b ++ [ sub_reg dst dst (suc dst) ]) s1).regs k
+            (run (compile_expr cenv (suc dst) b ++ [ sub_reg dst dst (suc dst) ]) s1).regs k
           ≡ set_reg dst (s2.regs dst - s2.regs (suc dst)) s2.regs k =
         ap (λ (st : State). st.regs k)
-          (run_append (compile_expr (suc dst) b) [ sub_reg dst dst (suc dst) ] s1) in
+          (run_append (compile_expr cenv (suc dst) b) [ sub_reg dst dst (suc dst) ] s1) in
     p_app1
       ∙ p_app2
       ∙ set_reg_ne (ne_of_gt h) (s2.regs dst - s2.regs (suc dst)) s2.regs
-      ∙ compile_expr_preserves b (suc dst) k s1 h'
-      ∙ compile_expr_preserves a dst k s h
-compile_expr_preserves (mul a b) dst k s h =
-    let s1 : State = run (compile_expr dst a) s in
-    let s2 : State = run (compile_expr (suc dst) b) s1 in
+      ∙ compile_expr_preserves b cenv (suc dst) k s1 h'
+      ∙ compile_expr_preserves a cenv dst k s h
+compile_expr_preserves (mul a b) cenv dst k s h =
+    let s1 : State = run (compile_expr cenv dst a) s in
+    let s2 : State = run (compile_expr cenv (suc dst) b) s1 in
     let h' : k < suc dst = omega in
     let p_app1 :
-            (run (compile_expr dst a ++ (compile_expr (suc dst) b ++ [ mul_reg dst dst (suc dst) ])) s).regs k
-          ≡ (run (compile_expr (suc dst) b ++ [ mul_reg dst dst (suc dst) ]) s1).regs k =
+            (run (compile_expr cenv dst a ++ (compile_expr cenv (suc dst) b ++ [ mul_reg dst dst (suc dst) ])) s).regs k
+          ≡ (run (compile_expr cenv (suc dst) b ++ [ mul_reg dst dst (suc dst) ]) s1).regs k =
         ap (λ (st : State). st.regs k)
-          (run_append (compile_expr dst a)
-            (compile_expr (suc dst) b ++ [ mul_reg dst dst (suc dst) ]) s) in
+          (run_append (compile_expr cenv dst a)
+            (compile_expr cenv (suc dst) b ++ [ mul_reg dst dst (suc dst) ]) s) in
     let p_app2 :
-            (run (compile_expr (suc dst) b ++ [ mul_reg dst dst (suc dst) ]) s1).regs k
+            (run (compile_expr cenv (suc dst) b ++ [ mul_reg dst dst (suc dst) ]) s1).regs k
           ≡ set_reg dst (s2.regs dst * s2.regs (suc dst)) s2.regs k =
         ap (λ (st : State). st.regs k)
-          (run_append (compile_expr (suc dst) b) [ mul_reg dst dst (suc dst) ] s1) in
+          (run_append (compile_expr cenv (suc dst) b) [ mul_reg dst dst (suc dst) ] s1) in
     p_app1
       ∙ p_app2
       ∙ set_reg_ne (ne_of_gt h) (s2.regs dst * s2.regs (suc dst)) s2.regs
-      ∙ compile_expr_preserves b (suc dst) k s1 h'
-      ∙ compile_expr_preserves a dst k s h
-compile_expr_preserves (if_zero c t f) dst k s h =
+      ∙ compile_expr_preserves b cenv (suc dst) k s1 h'
+      ∙ compile_expr_preserves a cenv dst k s h
+compile_expr_preserves (if_zero c t f) cenv dst k s h =
     let tail : List Inst = [ subs_reg xzr dst xzr, csel dst (suc dst) (suc (suc dst)) cond_eq ] in
-    let s1 : State = run (compile_expr dst c) s in
-    let s2 : State = run (compile_expr (suc dst) t) s1 in
-    let s3 : State = run (compile_expr (suc (suc dst)) f) s2 in
+    let s1 : State = run (compile_expr cenv dst c) s in
+    let s2 : State = run (compile_expr cenv (suc dst) t) s1 in
+    let s3 : State = run (compile_expr cenv (suc (suc dst)) f) s2 in
     let h1 : k < suc dst = omega in
     let h2 : k < suc (suc dst) = omega in
     let p_app1 :
-            (run (compile_expr dst c ++ (compile_expr (suc dst) t ++ (compile_expr (suc (suc dst)) f ++ tail))) s).regs k
-          ≡ (run (compile_expr (suc dst) t ++ (compile_expr (suc (suc dst)) f ++ tail)) s1).regs k =
+            (run (compile_expr cenv dst c ++ (compile_expr cenv (suc dst) t ++ (compile_expr cenv (suc (suc dst)) f ++ tail))) s).regs k
+          ≡ (run (compile_expr cenv (suc dst) t ++ (compile_expr cenv (suc (suc dst)) f ++ tail)) s1).regs k =
         ap (λ (st : State). st.regs k)
-          (run_append (compile_expr dst c)
-            (compile_expr (suc dst) t ++ (compile_expr (suc (suc dst)) f ++ tail)) s) in
+          (run_append (compile_expr cenv dst c)
+            (compile_expr cenv (suc dst) t ++ (compile_expr cenv (suc (suc dst)) f ++ tail)) s) in
     let p_app2 :
-            (run (compile_expr (suc dst) t ++ (compile_expr (suc (suc dst)) f ++ tail)) s1).regs k
-          ≡ (run (compile_expr (suc (suc dst)) f ++ tail) s2).regs k =
+            (run (compile_expr cenv (suc dst) t ++ (compile_expr cenv (suc (suc dst)) f ++ tail)) s1).regs k
+          ≡ (run (compile_expr cenv (suc (suc dst)) f ++ tail) s2).regs k =
         ap (λ (st : State). st.regs k)
-          (run_append (compile_expr (suc dst) t) (compile_expr (suc (suc dst)) f ++ tail) s1) in
+          (run_append (compile_expr cenv (suc dst) t) (compile_expr cenv (suc (suc dst)) f ++ tail) s1) in
     let p_app3 :
-            (run (compile_expr (suc (suc dst)) f ++ tail) s2).regs k
+            (run (compile_expr cenv (suc (suc dst)) f ++ tail) s2).regs k
           ≡ set_reg dst (select_nat (is_zero (s3.regs dst)) (s3.regs (suc dst)) (s3.regs (suc (suc dst)))) s3.regs k =
         ap (λ (st : State). st.regs k)
-          (run_append (compile_expr (suc (suc dst)) f) tail s2) in
+          (run_append (compile_expr cenv (suc (suc dst)) f) tail s2) in
     p_app1
       ∙ p_app2
       ∙ p_app3
       ∙ set_reg_ne (ne_of_gt h)
           (select_nat (is_zero (s3.regs dst)) (s3.regs (suc dst)) (s3.regs (suc (suc dst)))) s3.regs
-      ∙ compile_expr_preserves f (suc (suc dst)) k s2 h2
-      ∙ compile_expr_preserves t (suc dst) k s1 h1
-      ∙ compile_expr_preserves c dst k s h
-
--- Soundness theorem: running compiled A64 instructions puts `eval e` in `dst`.
-pub compile_expr_sound :
-    (e : Expr) (dst : Reg) (s : State) → (run (compile_expr dst e) s).regs dst ≡ eval e
-compile_expr_sound (lit n) dst s =
-    set_reg_eq dst n s.regs
-compile_expr_sound (add a b) dst s =
-    let s1 : State = run (compile_expr dst a) s in
-    let s2 : State = run (compile_expr (suc dst) b) s1 in
+      ∙ compile_expr_preserves f cenv (suc (suc dst)) k s2 h2
+      ∙ compile_expr_preserves t cenv (suc dst) k s1 h1
+      ∙ compile_expr_preserves c cenv dst k s h
+compile_expr_preserves (let_in rhs body) cenv dst k s h =
+    let s1 : State = run (compile_expr cenv dst rhs) s in
+    let s2 : State = run (compile_expr (dst ∷ cenv) (suc dst) body) s1 in
+    let h' : k < suc dst = omega in
     let p_app1 :
-            (run (compile_expr dst a ++ (compile_expr (suc dst) b ++ [ add_reg dst dst (suc dst) ])) s).regs dst
-          ≡ (run (compile_expr (suc dst) b ++ [ add_reg dst dst (suc dst) ]) s1).regs dst =
-        ap (λ (st : State). st.regs dst)
-          (run_append (compile_expr dst a)
-            (compile_expr (suc dst) b ++ [ add_reg dst dst (suc dst) ]) s) in
+            (run (compile_expr cenv dst rhs ++ (compile_expr (dst ∷ cenv) (suc dst) body ++ [ add_imm dst (suc dst) 0 ])) s).regs k
+          ≡ (run (compile_expr (dst ∷ cenv) (suc dst) body ++ [ add_imm dst (suc dst) 0 ]) s1).regs k =
+        ap (λ (st : State). st.regs k)
+          (run_append (compile_expr cenv dst rhs)
+            (compile_expr (dst ∷ cenv) (suc dst) body ++ [ add_imm dst (suc dst) 0 ]) s) in
     let p_app2 :
-            (run (compile_expr (suc dst) b ++ [ add_reg dst dst (suc dst) ]) s1).regs dst
+            (run (compile_expr (dst ∷ cenv) (suc dst) body ++ [ add_imm dst (suc dst) 0 ]) s1).regs k
+          ≡ set_reg dst (s2.regs (suc dst) + 0) s2.regs k =
+        ap (λ (st : State). st.regs k)
+          (run_append (compile_expr (dst ∷ cenv) (suc dst) body) [ add_imm dst (suc dst) 0 ] s1) in
+    p_app1
+      ∙ p_app2
+      ∙ set_reg_ne (ne_of_gt h) (s2.regs (suc dst) + 0) s2.regs
+      ∙ compile_expr_preserves body (dst ∷ cenv) (suc dst) k s1 h'
+      ∙ compile_expr_preserves rhs cenv dst k s h
+
+-- Soundness theorem: running compiled A64 instructions under matching `cenv`/`env` puts `eval env e` in `dst`.
+pub compile_expr_sound :
+    (e : Expr) (cenv : List Reg) (env : List ℕ) (dst : Reg) (s : State)
+    → EnvLt cenv dst → EnvEq cenv env s
+    → (run (compile_expr cenv dst e) s).regs dst ≡ eval env e
+compile_expr_sound (lit n) _ _ dst s _ _ =
+    set_reg_eq dst n s.regs
+compile_expr_sound (var i) cenv env dst s _ heq =
+    elim (lookup_reg i cenv)
+      as (λ o.
+            elim o [ none ↦ lookup_nat i env ≡ 0 | some r ↦ s.regs r ≡ lookup_nat i env ]
+            → (run (elim o [ none ↦ [ movz dst 0 0 ] | some r ↦ [ add_imm dst r 0 ] ]) s).regs dst
+              ≡ lookup_nat i env)
+      [ none ↦ λ h0 . set_reg_eq dst 0 s.regs ∙ sym h0
+      | some r ↦ λ hr . set_reg_eq dst (s.regs r + 0) s.regs ∙ add-zero (s.regs r) ∙ hr ]
+      (heq i)
+compile_expr_sound (add a b) cenv env dst s hlt heq =
+    let s1 : State = run (compile_expr cenv dst a) s in
+    let s2 : State = run (compile_expr cenv (suc dst) b) s1 in
+    let p_app1 :
+            (run (compile_expr cenv dst a ++ (compile_expr cenv (suc dst) b ++ [ add_reg dst dst (suc dst) ])) s).regs dst
+          ≡ (run (compile_expr cenv (suc dst) b ++ [ add_reg dst dst (suc dst) ]) s1).regs dst =
+        ap (λ (st : State). st.regs dst)
+          (run_append (compile_expr cenv dst a)
+            (compile_expr cenv (suc dst) b ++ [ add_reg dst dst (suc dst) ]) s) in
+    let p_app2 :
+            (run (compile_expr cenv (suc dst) b ++ [ add_reg dst dst (suc dst) ]) s1).regs dst
           ≡ set_reg dst (s2.regs dst + s2.regs (suc dst)) s2.regs dst =
         ap (λ (st : State). st.regs dst)
-          (run_append (compile_expr (suc dst) b) [ add_reg dst dst (suc dst) ] s1) in
-    let p_a : s2.regs dst ≡ eval a =
-        compile_expr_preserves b (suc dst) dst s1 omega ∙ compile_expr_sound a dst s in
-    let p_b : s2.regs (suc dst) ≡ eval b =
-        compile_expr_sound b (suc dst) s1 in
+          (run_append (compile_expr cenv (suc dst) b) [ add_reg dst dst (suc dst) ] s1) in
+    let heq1 : EnvEq cenv env s1 =
+        env_eq_frame cenv env dst s s1 hlt heq (λ k hk. compile_expr_preserves a cenv dst k s hk) in
+    let p_a : s2.regs dst ≡ eval env a =
+        compile_expr_preserves b cenv (suc dst) dst s1 omega ∙ compile_expr_sound a cenv env dst s hlt heq in
+    let p_b : s2.regs (suc dst) ≡ eval env b =
+        compile_expr_sound b cenv env (suc dst) s1 (env_lt_weaken cenv dst hlt) heq1 in
     p_app1 ∙ p_app2 ∙ set_reg_eq dst (s2.regs dst + s2.regs (suc dst)) s2.regs ∙ ap₂ ◌+◌ p_a p_b
-compile_expr_sound (sub a b) dst s =
-    let s1 : State = run (compile_expr dst a) s in
-    let s2 : State = run (compile_expr (suc dst) b) s1 in
+compile_expr_sound (sub a b) cenv env dst s hlt heq =
+    let s1 : State = run (compile_expr cenv dst a) s in
+    let s2 : State = run (compile_expr cenv (suc dst) b) s1 in
     let p_app1 :
-            (run (compile_expr dst a ++ (compile_expr (suc dst) b ++ [ sub_reg dst dst (suc dst) ])) s).regs dst
-          ≡ (run (compile_expr (suc dst) b ++ [ sub_reg dst dst (suc dst) ]) s1).regs dst =
+            (run (compile_expr cenv dst a ++ (compile_expr cenv (suc dst) b ++ [ sub_reg dst dst (suc dst) ])) s).regs dst
+          ≡ (run (compile_expr cenv (suc dst) b ++ [ sub_reg dst dst (suc dst) ]) s1).regs dst =
         ap (λ (st : State). st.regs dst)
-          (run_append (compile_expr dst a)
-            (compile_expr (suc dst) b ++ [ sub_reg dst dst (suc dst) ]) s) in
+          (run_append (compile_expr cenv dst a)
+            (compile_expr cenv (suc dst) b ++ [ sub_reg dst dst (suc dst) ]) s) in
     let p_app2 :
-            (run (compile_expr (suc dst) b ++ [ sub_reg dst dst (suc dst) ]) s1).regs dst
+            (run (compile_expr cenv (suc dst) b ++ [ sub_reg dst dst (suc dst) ]) s1).regs dst
           ≡ set_reg dst (s2.regs dst - s2.regs (suc dst)) s2.regs dst =
         ap (λ (st : State). st.regs dst)
-          (run_append (compile_expr (suc dst) b) [ sub_reg dst dst (suc dst) ] s1) in
-    let p_a : s2.regs dst ≡ eval a =
-        compile_expr_preserves b (suc dst) dst s1 omega ∙ compile_expr_sound a dst s in
-    let p_b : s2.regs (suc dst) ≡ eval b =
-        compile_expr_sound b (suc dst) s1 in
+          (run_append (compile_expr cenv (suc dst) b) [ sub_reg dst dst (suc dst) ] s1) in
+    let heq1 : EnvEq cenv env s1 =
+        env_eq_frame cenv env dst s s1 hlt heq (λ k hk. compile_expr_preserves a cenv dst k s hk) in
+    let p_a : s2.regs dst ≡ eval env a =
+        compile_expr_preserves b cenv (suc dst) dst s1 omega ∙ compile_expr_sound a cenv env dst s hlt heq in
+    let p_b : s2.regs (suc dst) ≡ eval env b =
+        compile_expr_sound b cenv env (suc dst) s1 (env_lt_weaken cenv dst hlt) heq1 in
     p_app1 ∙ p_app2 ∙ set_reg_eq dst (s2.regs dst - s2.regs (suc dst)) s2.regs ∙ ap₂ ◌-◌ p_a p_b
-compile_expr_sound (mul a b) dst s =
-    let s1 : State = run (compile_expr dst a) s in
-    let s2 : State = run (compile_expr (suc dst) b) s1 in
+compile_expr_sound (mul a b) cenv env dst s hlt heq =
+    let s1 : State = run (compile_expr cenv dst a) s in
+    let s2 : State = run (compile_expr cenv (suc dst) b) s1 in
     let p_app1 :
-            (run (compile_expr dst a ++ (compile_expr (suc dst) b ++ [ mul_reg dst dst (suc dst) ])) s).regs dst
-          ≡ (run (compile_expr (suc dst) b ++ [ mul_reg dst dst (suc dst) ]) s1).regs dst =
+            (run (compile_expr cenv dst a ++ (compile_expr cenv (suc dst) b ++ [ mul_reg dst dst (suc dst) ])) s).regs dst
+          ≡ (run (compile_expr cenv (suc dst) b ++ [ mul_reg dst dst (suc dst) ]) s1).regs dst =
         ap (λ (st : State). st.regs dst)
-          (run_append (compile_expr dst a)
-            (compile_expr (suc dst) b ++ [ mul_reg dst dst (suc dst) ]) s) in
+          (run_append (compile_expr cenv dst a)
+            (compile_expr cenv (suc dst) b ++ [ mul_reg dst dst (suc dst) ]) s) in
     let p_app2 :
-            (run (compile_expr (suc dst) b ++ [ mul_reg dst dst (suc dst) ]) s1).regs dst
+            (run (compile_expr cenv (suc dst) b ++ [ mul_reg dst dst (suc dst) ]) s1).regs dst
           ≡ set_reg dst (s2.regs dst * s2.regs (suc dst)) s2.regs dst =
         ap (λ (st : State). st.regs dst)
-          (run_append (compile_expr (suc dst) b) [ mul_reg dst dst (suc dst) ] s1) in
-    let p_a : s2.regs dst ≡ eval a =
-        compile_expr_preserves b (suc dst) dst s1 omega ∙ compile_expr_sound a dst s in
-    let p_b : s2.regs (suc dst) ≡ eval b =
-        compile_expr_sound b (suc dst) s1 in
+          (run_append (compile_expr cenv (suc dst) b) [ mul_reg dst dst (suc dst) ] s1) in
+    let heq1 : EnvEq cenv env s1 =
+        env_eq_frame cenv env dst s s1 hlt heq (λ k hk. compile_expr_preserves a cenv dst k s hk) in
+    let p_a : s2.regs dst ≡ eval env a =
+        compile_expr_preserves b cenv (suc dst) dst s1 omega ∙ compile_expr_sound a cenv env dst s hlt heq in
+    let p_b : s2.regs (suc dst) ≡ eval env b =
+        compile_expr_sound b cenv env (suc dst) s1 (env_lt_weaken cenv dst hlt) heq1 in
     p_app1 ∙ p_app2 ∙ set_reg_eq dst (s2.regs dst * s2.regs (suc dst)) s2.regs ∙ ap₂ ◌*◌ p_a p_b
-compile_expr_sound (if_zero c t f) dst s =
+compile_expr_sound (if_zero c t f) cenv env dst s hlt heq =
     let tail : List Inst = [ subs_reg xzr dst xzr, csel dst (suc dst) (suc (suc dst)) cond_eq ] in
-    let s1 : State = run (compile_expr dst c) s in
-    let s2 : State = run (compile_expr (suc dst) t) s1 in
-    let s3 : State = run (compile_expr (suc (suc dst)) f) s2 in
+    let s1 : State = run (compile_expr cenv dst c) s in
+    let s2 : State = run (compile_expr cenv (suc dst) t) s1 in
+    let s3 : State = run (compile_expr cenv (suc (suc dst)) f) s2 in
+    let hlt1 : EnvLt cenv (suc dst) = env_lt_weaken cenv dst hlt in
+    let hlt2 : EnvLt cenv (suc (suc dst)) = env_lt_weaken cenv (suc dst) hlt1 in
+    let heq1 : EnvEq cenv env s1 =
+        env_eq_frame cenv env dst s s1 hlt heq (λ k hk. compile_expr_preserves c cenv dst k s hk) in
+    let heq2 : EnvEq cenv env s2 =
+        env_eq_frame cenv env (suc dst) s1 s2 hlt1 heq1 (λ k hk. compile_expr_preserves t cenv (suc dst) k s1 hk) in
     let p_app1 :
-            (run (compile_expr dst c ++ (compile_expr (suc dst) t ++ (compile_expr (suc (suc dst)) f ++ tail))) s).regs dst
-          ≡ (run (compile_expr (suc dst) t ++ (compile_expr (suc (suc dst)) f ++ tail)) s1).regs dst =
+            (run (compile_expr cenv dst c ++ (compile_expr cenv (suc dst) t ++ (compile_expr cenv (suc (suc dst)) f ++ tail))) s).regs dst
+          ≡ (run (compile_expr cenv (suc dst) t ++ (compile_expr cenv (suc (suc dst)) f ++ tail)) s1).regs dst =
         ap (λ (st : State). st.regs dst)
-          (run_append (compile_expr dst c)
-            (compile_expr (suc dst) t ++ (compile_expr (suc (suc dst)) f ++ tail)) s) in
+          (run_append (compile_expr cenv dst c)
+            (compile_expr cenv (suc dst) t ++ (compile_expr cenv (suc (suc dst)) f ++ tail)) s) in
     let p_app2 :
-            (run (compile_expr (suc dst) t ++ (compile_expr (suc (suc dst)) f ++ tail)) s1).regs dst
-          ≡ (run (compile_expr (suc (suc dst)) f ++ tail) s2).regs dst =
+            (run (compile_expr cenv (suc dst) t ++ (compile_expr cenv (suc (suc dst)) f ++ tail)) s1).regs dst
+          ≡ (run (compile_expr cenv (suc (suc dst)) f ++ tail) s2).regs dst =
         ap (λ (st : State). st.regs dst)
-          (run_append (compile_expr (suc dst) t) (compile_expr (suc (suc dst)) f ++ tail) s1) in
+          (run_append (compile_expr cenv (suc dst) t) (compile_expr cenv (suc (suc dst)) f ++ tail) s1) in
     let p_app3 :
-            (run (compile_expr (suc (suc dst)) f ++ tail) s2).regs dst
+            (run (compile_expr cenv (suc (suc dst)) f ++ tail) s2).regs dst
           ≡ set_reg dst (select_nat (is_zero (s3.regs dst)) (s3.regs (suc dst)) (s3.regs (suc (suc dst)))) s3.regs dst =
         ap (λ (st : State). st.regs dst)
-          (run_append (compile_expr (suc (suc dst)) f) tail s2) in
-    let p_c : s3.regs dst ≡ eval c =
-        compile_expr_preserves f (suc (suc dst)) dst s2 omega
-          ∙ compile_expr_preserves t (suc dst) dst s1 omega
-          ∙ compile_expr_sound c dst s in
-    let p_t : s3.regs (suc dst) ≡ eval t =
-        compile_expr_preserves f (suc (suc dst)) (suc dst) s2 omega
-          ∙ compile_expr_sound t (suc dst) s1 in
-    let p_f : s3.regs (suc (suc dst)) ≡ eval f =
-        compile_expr_sound f (suc (suc dst)) s2 in
+          (run_append (compile_expr cenv (suc (suc dst)) f) tail s2) in
+    let p_c : s3.regs dst ≡ eval env c =
+        compile_expr_preserves f cenv (suc (suc dst)) dst s2 omega
+          ∙ compile_expr_preserves t cenv (suc dst) dst s1 omega
+          ∙ compile_expr_sound c cenv env dst s hlt heq in
+    let p_t : s3.regs (suc dst) ≡ eval env t =
+        compile_expr_preserves f cenv (suc (suc dst)) (suc dst) s2 omega
+          ∙ compile_expr_sound t cenv env (suc dst) s1 hlt1 heq1 in
+    let p_f : s3.regs (suc (suc dst)) ≡ eval env f =
+        compile_expr_sound f cenv env (suc (suc dst)) s2 hlt2 heq2 in
     let p_sel :
             select_nat (is_zero (s3.regs dst)) (s3.regs (suc dst)) (s3.regs (suc (suc dst)))
-          ≡ select_nat (is_zero (eval c)) (eval t) (eval f) =
+          ≡ select_nat (is_zero (eval env c)) (eval env t) (eval env f) =
         ap (λ (z : Bool). select_nat z (s3.regs (suc dst)) (s3.regs (suc (suc dst)))) (ap is_zero p_c)
-          ∙ ap₂ (select_nat (is_zero (eval c))) p_t p_f in
+          ∙ ap₂ (select_nat (is_zero (eval env c))) p_t p_f in
     p_app1
       ∙ p_app2
       ∙ p_app3
       ∙ set_reg_eq dst (select_nat (is_zero (s3.regs dst)) (s3.regs (suc dst)) (s3.regs (suc (suc dst)))) s3.regs
       ∙ p_sel
+compile_expr_sound (let_in rhs body) cenv env dst s hlt heq =
+    let s1 : State = run (compile_expr cenv dst rhs) s in
+    let s2 : State = run (compile_expr (dst ∷ cenv) (suc dst) body) s1 in
+    let p_app1 :
+            (run (compile_expr cenv dst rhs ++ (compile_expr (dst ∷ cenv) (suc dst) body ++ [ add_imm dst (suc dst) 0 ])) s).regs dst
+          ≡ (run (compile_expr (dst ∷ cenv) (suc dst) body ++ [ add_imm dst (suc dst) 0 ]) s1).regs dst =
+        ap (λ (st : State). st.regs dst)
+          (run_append (compile_expr cenv dst rhs)
+            (compile_expr (dst ∷ cenv) (suc dst) body ++ [ add_imm dst (suc dst) 0 ]) s) in
+    let p_app2 :
+            (run (compile_expr (dst ∷ cenv) (suc dst) body ++ [ add_imm dst (suc dst) 0 ]) s1).regs dst
+          ≡ set_reg dst (s2.regs (suc dst) + 0) s2.regs dst =
+        ap (λ (st : State). st.regs dst)
+          (run_append (compile_expr (dst ∷ cenv) (suc dst) body) [ add_imm dst (suc dst) 0 ] s1) in
+    let heq1 : EnvEq cenv env s1 =
+        env_eq_frame cenv env dst s s1 hlt heq (λ k hk. compile_expr_preserves rhs cenv dst k s hk) in
+    let p_rhs : s1.regs dst ≡ eval env rhs =
+        compile_expr_sound rhs cenv env dst s hlt heq in
+    let p_body : s2.regs (suc dst) ≡ eval (eval env rhs ∷ env) body =
+        compile_expr_sound body (dst ∷ cenv) (eval env rhs ∷ env) (suc dst) s1
+          (env_lt_cons cenv dst hlt)
+          (env_eq_cons cenv env dst (eval env rhs) s1 heq1 p_rhs) in
+    p_app1
+      ∙ p_app2
+      ∙ set_reg_eq dst (s2.regs (suc dst) + 0) s2.regs
+      ∙ add-zero (s2.regs (suc dst))
+      ∙ p_body
+
+-- Top-level closed-expression soundness corollary.
+pub compile_closed_sound :
+    (e : Expr) (s : State) → (run (compile_expr [] x0 e) s).regs x0 ≡ eval [] e
+compile_closed_sound e s =
+    compile_expr_sound e [] [] x0 s (env_lt_nil x0) (env_eq_nil s)
 
 -- Concrete verified example 1: (5 + 4) * 6 - 12 = 42.
 abbrev pub sample_expr : Expr
 sample_expr = sub (mul (add (lit 5) (lit 4)) (lit 6)) (lit 12)
 
-pub sample_eval_42 : eval sample_expr ≡ 42
+pub sample_eval_42 : eval [] sample_expr ≡ 42
 sample_eval_42 = refl
 
 abbrev pub sample_elf : List ℕ
@@ -330,8 +484,18 @@ sample_elf = compile_program sample_expr
 abbrev pub sample_if_expr : Expr
 sample_if_expr = if_zero (lit 5) (lit 1) (if_zero (sub (lit 4) (lit 4)) (mul (lit 6) (lit 7)) (lit 99))
 
-pub sample_if_eval_42 : eval sample_if_expr ≡ 42
+pub sample_if_eval_42 : eval [] sample_if_expr ≡ 42
 sample_if_eval_42 = refl
 
 abbrev pub sample_if_elf : List ℕ
 sample_if_elf = compile_program sample_if_expr
+
+-- Concrete verified example 3: nested let-bindings: let x = 3 + 4 in let y = x - 1 in x * y = 42.
+abbrev pub sample_let_expr : Expr
+sample_let_expr = let_in (add (lit 3) (lit 4)) (let_in (sub (var 0) (lit 1)) (mul (var 1) (var 0)))
+
+pub sample_let_eval_42 : eval [] sample_let_expr ≡ 42
+sample_let_eval_42 = refl
+
+abbrev pub sample_let_elf : List ℕ
+sample_let_elf = compile_program sample_let_expr
