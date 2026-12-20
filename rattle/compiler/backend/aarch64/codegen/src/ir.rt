@@ -688,6 +688,20 @@ pub enum Stmt {
     VecSt2 { size: VecElemSize, mem_addr: Operand, v0_addr: Operand, v1_addr: Operand },
     /// NEON 2-element interleaved structure load (`LD2` from 32-byte `mem_addr` into `v0_addr`, `v1_addr`).
     VecLd2 { size: VecElemSize, mem_addr: Operand, v0_addr: Operand, v1_addr: Operand },
+    /// NEON 3-element interleaved store (`ST3 {v0.T-v2.T}, [mem_addr]`).
+    VecSt3 { size: VecElemSize, mem_addr: Operand, v0_addr: Operand, v1_addr: Operand, v2_addr: Operand },
+    /// NEON 3-element de-interleaving load (`LD3 {v0.T-v2.T}, [mem_addr]`).
+    VecLd3 { size: VecElemSize, mem_addr: Operand, v0_addr: Operand, v1_addr: Operand, v2_addr: Operand },
+    /// NEON 4-element interleaved store (`ST4 {v0.T-v3.T}, [mem_addr]`).
+    VecSt4 { size: VecElemSize, mem_addr: Operand, v0_addr: Operand, v1_addr: Operand, v2_addr: Operand, v3_addr: Operand },
+    /// NEON 4-element de-interleaving load (`LD4 {v0.T-v3.T}, [mem_addr]`).
+    VecLd4 { size: VecElemSize, mem_addr: Operand, v0_addr: Operand, v1_addr: Operand, v2_addr: Operand, v3_addr: Operand },
+    /// NEON single-element replicating load (`LD1R {v0.T}, [mem_addr]`).
+    VecLd1r { size: VecElemSize, mem_addr: Operand, dst_addr: Operand },
+    /// NEON single-register table lookup extension (`TBX Vd.16B, {Vn.16B}, Vm.16B`).
+    VecTbx { dst_addr: Operand, fallback_addr: Operand, tbl_addr: Operand, idx_addr: Operand },
+    /// NEON bitwise insert (`kind`: 0=BIT, 1=BIF; `Vd.16B, Vn.16B, Vm.16B`).
+    VecBitSelect { kind: u8, dst_addr: Operand, init_addr: Operand, src_addr: Operand, mask_addr: Operand },
 }
 
 /// Basic block terminator.

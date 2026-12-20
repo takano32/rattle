@@ -815,6 +815,24 @@ pub fn encode_word(inst: Inst) -> u32 {
             let base: u32 = if load { 0x4C40_8000 } else { 0x4C00_8000 };
             base | (((size as u32) & 0b11) << 10) | (r(rn) << 5) | v(rt)
         }
+        Inst::VecLdSt3 { load, size, rt, rn } => {
+            let base: u32 = if load { 0x4C40_4000 } else { 0x4C00_4000 };
+            base | (((size as u32) & 0b11) << 10) | (r(rn) << 5) | v(rt)
+        }
+        Inst::VecLdSt4 { load, size, rt, rn } => {
+            let base: u32 = if load { 0x4C40_0000 } else { 0x4C00_0000 };
+            base | (((size as u32) & 0b11) << 10) | (r(rn) << 5) | v(rt)
+        }
+        Inst::VecLd1r { size, rt, rn } => {
+            0x4D40_C000 | (((size as u32) & 0b11) << 10) | (r(rn) << 5) | v(rt)
+        }
+        Inst::VecTbx { rd, rn, rm } => {
+            0x4E00_1000 | (v(rm) << 16) | (v(rn) << 5) | v(rd)
+        }
+        Inst::VecBitSelect { kind, rd, rn, rm } => {
+            let base: u32 = if kind == 0 { 0x6EA0_1C00 } else { 0x6EE0_1C00 };
+            base | (v(rm) << 16) | (v(rn) << 5) | v(rd)
+        }
     }
 }
 

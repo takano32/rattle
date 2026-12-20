@@ -313,4 +313,14 @@ pub enum Inst {
     VecRoundShiftImm { kind: u8, size: u8, shift: u8, rd: Vreg, rn: Vreg },
     /// NEON 2-element interleaved structure load/store (`LD2`/`ST2 {Vt.T, Vt2.T}, [Xn]`; `size`: 0=16B..3=2D).
     VecLdSt2 { load: bool, size: u8, rt: Vreg, rn: Reg },
+    /// NEON 3-element interleaved structure load/store (`LD3`/`ST3 {Vt.T-Vt3.T}, [Xn]`; `size`: 0=16B..3=2D).
+    VecLdSt3 { load: bool, size: u8, rt: Vreg, rn: Reg },
+    /// NEON 4-element interleaved structure load/store (`LD4`/`ST4 {Vt.T-Vt4.T}, [Xn]`; `size`: 0=16B..3=2D).
+    VecLdSt4 { load: bool, size: u8, rt: Vreg, rn: Reg },
+    /// NEON single-element replicating load (`LD1R {Vt.T}, [Xn]`; `size`: 0=16B..3=2D).
+    VecLd1r { size: u8, rt: Vreg, rn: Reg },
+    /// NEON single-register table lookup extension (`TBX Vd.16B, {Vn.16B}, Vm.16B`).
+    VecTbx { rd: Vreg, rn: Vreg, rm: Vreg },
+    /// NEON bitwise insert (`kind`: 0=BIT, 1=BIF; `Vd.16B, Vn.16B, Vm.16B`).
+    VecBitSelect { kind: u8, rd: Vreg, rn: Vreg, rm: Vreg },
 }
