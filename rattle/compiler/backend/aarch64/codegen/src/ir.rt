@@ -1020,6 +1020,37 @@ pub enum Stmt {
     Vec64Dot { op: u8, index: u8, dst: Local, acc: Operand, a: Operand, b_lo: Operand, b_hi: Operand },
     /// 64-bit (`Q=0`) Armv8.3-A complex `FCADD`/`FCMLA` (`.2s`/`.4h`), returning 64-bit `D0`.
     Vec64Complex { is_mla: bool, size: u8, rot: u8, dst: Local, acc: Operand, a: Operand, b: Operand },
+    /// Armv8.2-A SM3 cryptographic instruction (`.4s`), writing 128-bit result to `(dst_lo, dst_hi)`.
+    VecSm3 {
+        op: u8,
+        imm2: u8,
+        dst_lo: Local,
+        dst_hi: Local,
+        d_lo: Operand,
+        d_hi: Operand,
+        n_lo: Operand,
+        n_hi: Operand,
+        m_lo: Operand,
+        m_hi: Operand,
+        a_lo: Operand,
+        a_hi: Operand,
+    },
+    /// Armv8.2-A SM4 cryptographic instruction (`SM4E`/`SM4EKEY`, `.4s`), writing 128-bit result to `(dst_lo, dst_hi)`.
+    VecSm4 {
+        is_ekey: bool,
+        dst_lo: Local,
+        dst_hi: Local,
+        d_lo: Operand,
+        d_hi: Operand,
+        n_lo: Operand,
+        n_hi: Operand,
+        m_lo: Operand,
+        m_hi: Operand,
+    },
+    /// Armv8.5-A RNG hardware random read (`MRS dst, RNDR` / `RNDRRS`).
+    ReadRng { reseed: bool, dst: Local },
+    /// Armv8.3-A Pointer Authentication data op (`op`: 0..=3=PAC*, 4..=7=AUT*, 8=XPACI, 9=XPACD, 10=PACGA).
+    PacOp { op: u8, dst: Local, ptr: Operand, modifier: Operand },
 }
 
 /// Basic block terminator.

@@ -5173,6 +5173,65 @@ fn emit_function(
                     asm.emit(Inst::FmovFromD { rd: X9, rn: v0 });
                     store_local(asm, X9, dst, func.local_count)?;
                 }
+                Stmt::VecSm3 { op, imm2, dst_lo, dst_hi, d_lo, d_hi, n_lo, n_hi, m_lo, m_hi, a_lo, a_hi } => {
+                    let (v0, v1, v2, v3) = (Vreg { n: 0 }, Vreg { n: 1 }, Vreg { n: 2 }, Vreg { n: 3 });
+                    load_operand(asm, X9, d_lo, func.local_count)?;
+                    load_operand(asm, X10, d_hi, func.local_count)?;
+                    asm.emit(Inst::FmovToD { rd: v0, rn: X9 });
+                    asm.emit(Inst::VecInsGen { size: 3, lane: 1, rd: v0, rn: X10 });
+                    load_operand(asm, X9, n_lo, func.local_count)?;
+                    load_operand(asm, X10, n_hi, func.local_count)?;
+                    asm.emit(Inst::FmovToD { rd: v1, rn: X9 });
+                    asm.emit(Inst::VecInsGen { size: 3, lane: 1, rd: v1, rn: X10 });
+                    load_operand(asm, X9, m_lo, func.local_count)?;
+                    load_operand(asm, X10, m_hi, func.local_count)?;
+                    asm.emit(Inst::FmovToD { rd: v2, rn: X9 });
+                    asm.emit(Inst::VecInsGen { size: 3, lane: 1, rd: v2, rn: X10 });
+                    load_operand(asm, X9, a_lo, func.local_count)?;
+                    load_operand(asm, X10, a_hi, func.local_count)?;
+                    asm.emit(Inst::FmovToD { rd: v3, rn: X9 });
+                    asm.emit(Inst::VecInsGen { size: 3, lane: 1, rd: v3, rn: X10 });
+                    asm.emit(Inst::VecSm3 { op, imm2, rd: v0, rn: v1, rm: v2, ra: v3 });
+                    asm.emit(Inst::FmovFromD { rd: X9, rn: v0 });
+                    asm.emit(Inst::VecExtractGen { signed: false, size: 3, lane: 1, rd: X10, rn: v0 });
+                    store_local(asm, X9, dst_lo, func.local_count)?;
+                    store_local(asm, X10, dst_hi, func.local_count)?;
+                }
+                Stmt::VecSm4 { is_ekey, dst_lo, dst_hi, d_lo, d_hi, n_lo, n_hi, m_lo, m_hi } => {
+                    let (v0, v1, v2) = (Vreg { n: 0 }, Vreg { n: 1 }, Vreg { n: 2 });
+                    load_operand(asm, X9, d_lo, func.local_count)?;
+                    load_operand(asm, X10, d_hi, func.local_count)?;
+                    asm.emit(Inst::FmovToD { rd: v0, rn: X9 });
+                    asm.emit(Inst::VecInsGen { size: 3, lane: 1, rd: v0, rn: X10 });
+                    load_operand(asm, X9, n_lo, func.local_count)?;
+                    load_operand(asm, X10, n_hi, func.local_count)?;
+                    asm.emit(Inst::FmovToD { rd: v1, rn: X9 });
+                    asm.emit(Inst::VecInsGen { size: 3, lane: 1, rd: v1, rn: X10 });
+                    load_operand(asm, X9, m_lo, func.local_count)?;
+                    load_operand(asm, X10, m_hi, func.local_count)?;
+                    asm.emit(Inst::FmovToD { rd: v2, rn: X9 });
+                    asm.emit(Inst::VecInsGen { size: 3, lane: 1, rd: v2, rn: X10 });
+                    asm.emit(Inst::VecSm4 { is_ekey, rd: v0, rn: v1, rm: v2 });
+                    asm.emit(Inst::FmovFromD { rd: X9, rn: v0 });
+                    asm.emit(Inst::VecExtractGen { signed: false, size: 3, lane: 1, rd: X10, rn: v0 });
+                    store_local(asm, X9, dst_lo, func.local_count)?;
+                    store_local(asm, X10, dst_hi, func.local_count)?;
+                }
+                Stmt::ReadRng { reseed, dst } => {
+                    asm.emit(Inst::SysReg { is_read: true, sysreg: if reseed { 0x5921 } else { 0x5920 }, rt: X9 });
+                    store_local(asm, X9, dst, func.local_count)?;
+                }
+                Stmt::PacOp { op, dst, ptr, modifier } => {
+                    load_operand(asm, X9, ptr, func.local_count)?;
+                    load_operand(asm, X10, modifier, func.local_count)?;
+                    if op == 10 {
+                        asm.emit(Inst::PacData { op: 10, rd: X11, rn: X9, rm: X10 });
+                        store_local(asm, X11, dst, func.local_count)?;
+                    } else {
+                        asm.emit(Inst::PacData { op, rd: X9, rn: X10, rm: X10 });
+                        store_local(asm, X9, dst, func.local_count)?;
+                    }
+                }
             }
             si += 1;
         }

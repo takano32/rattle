@@ -2270,6 +2270,47 @@ pub fn encode_word(inst: Inst) -> u32 {
                 0x2E00_E400 | sz | (v(rm) << 16) | (((rot as u32) & 0x1) << 12) | (v(rn) << 5) | v(rd)
             }
         }
+        Inst::VecSm3 { op, imm2, rd, rn, rm, ra } => {
+            let i2 = ((imm2 as u32) & 0x3) << 12;
+            match op {
+                0 => 0xCE40_0000 | (v(rm) << 16) | (v(ra) << 10) | (v(rn) << 5) | v(rd), // SM3SS1
+                1 => 0xCE40_8000 | (v(rm) << 16) | i2 | (v(rn) << 5) | v(rd),            // SM3TT1A
+                2 => 0xCE40_8400 | (v(rm) << 16) | i2 | (v(rn) << 5) | v(rd),            // SM3TT1B
+                3 => 0xCE40_8800 | (v(rm) << 16) | i2 | (v(rn) << 5) | v(rd),            // SM3TT2A
+                4 => 0xCE40_8C00 | (v(rm) << 16) | i2 | (v(rn) << 5) | v(rd),            // SM3TT2B
+                5 => 0xCE60_C000 | (v(rm) << 16) | (v(rn) << 5) | v(rd),                 // SM3PARTW1
+                _ => 0xCE60_C400 | (v(rm) << 16) | (v(rn) << 5) | v(rd),                 // SM3PARTW2
+            }
+        }
+        Inst::VecSm4 { is_ekey, rd, rn, rm } => {
+            if is_ekey {
+                0xCE60_C800 | (v(rm) << 16) | (v(rn) << 5) | v(rd)
+            } else {
+                0xCEC0_8400 | (v(rn) << 5) | v(rd)
+            }
+        }
+        Inst::PacData { op, rd, rn, rm } => match op {
+            0..=7 => 0xDAC1_0000 | ((op as u32) << 10) | (r(rn) << 5) | r(rd),
+            8 => 0xDAC1_43E0 | r(rd),                                       // XPACI
+            9 => 0xDAC1_47E0 | r(rd),                                       // XPACD
+            10 => 0x9AC0_3000 | (r(rm) << 16) | (r(rn) << 5) | r(rd),       // PACGA
+            11 => 0xD503_231F,                                              // PACIAZ
+            12 => 0xD503_235F,                                              // PACIBZ
+            13 => 0xD503_239F,                                              // AUTIAZ
+            _ => 0xD503_23DF,                                               // AUTIBZ
+        },
+        Inst::PacBranch { op, rn, rm } => match op {
+            0 => 0xD71F_0800 | (r(rn) << 5) | r(rm), // BRAA
+            1 => 0xD71F_0C00 | (r(rn) << 5) | r(rm), // BRAB
+            2 => 0xD73F_0800 | (r(rn) << 5) | r(rm), // BLRAA
+            3 => 0xD73F_0C00 | (r(rn) << 5) | r(rm), // BLRAB
+            4 => 0xD61F_081F | (r(rn) << 5),         // BRAAZ
+            5 => 0xD61F_0C1F | (r(rn) << 5),         // BRABZ
+            6 => 0xD63F_081F | (r(rn) << 5),         // BLRAAZ
+            7 => 0xD63F_0C1F | (r(rn) << 5),         // BLRABZ
+            8 => 0xD65F_0BFF,                        // RETAA
+            _ => 0xD65F_0FFF,                        // RETAB
+        },
     }
 }
 

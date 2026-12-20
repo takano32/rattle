@@ -611,4 +611,12 @@ pub enum Inst {
     Vec64Dot { op: u8, index: u8, rd: Vreg, rn: Vreg, rm: Vreg },
     /// 64-bit (`Q=0`) Armv8.3-A complex (`is_mla`: false=FCADD rot 0/1, true=FCMLA rot 0..=3; `size`: 1=.4h, 2=.2s).
     Vec64Complex { is_mla: bool, size: u8, rot: u8, rd: Vreg, rn: Vreg, rm: Vreg },
+    /// Armv8.2-A SM3 cryptographic extension (`.4s`; `op`: 0=SM3SS1, 1=SM3TT1A, 2=SM3TT1B, 3=SM3TT2A, 4=SM3TT2B, 5=SM3PARTW1, 6=SM3PARTW2).
+    VecSm3 { op: u8, imm2: u8, rd: Vreg, rn: Vreg, rm: Vreg, ra: Vreg },
+    /// Armv8.2-A SM4 cryptographic extension (`.4s`; `is_ekey`: false=SM4E, true=SM4EKEY).
+    VecSm4 { is_ekey: bool, rd: Vreg, rn: Vreg, rm: Vreg },
+    /// Armv8.3-A Pointer Authentication data/hint (`op`: 0..=3=PAC{IA,IB,DA,DB}, 4..=7=AUT{IA,IB,DA,DB}, 8=XPACI, 9=XPACD, 10=PACGA, 11..=14=PAC{IA,IB}Z/AUT{IA,IB}Z).
+    PacData { op: u8, rd: Reg, rn: Reg, rm: Reg },
+    /// Armv8.3-A Pointer Authentication branch/return (`op`: 0=BRAA, 1=BRAB, 2=BLRAA, 3=BLRAB, 4=BRAAZ, 5=BRABZ, 6=BLRAAZ, 7=BLRABZ, 8=RETAA, 9=RETAB).
+    PacBranch { op: u8, rn: Reg, rm: Reg },
 }
