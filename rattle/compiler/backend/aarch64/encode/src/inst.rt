@@ -749,4 +749,12 @@ pub enum Inst {
     Sve2HalvPair { op: u8, double: bool, pg: u8, zd: Vreg, zm: Vreg },
     /// SVE2 integer & FP pairwise min/max/add (`op`: 0=SMAXP, 1=UMAXP, 2=SMINP, 3=UMINP, 4=FADDP, 5=FMAXP, 6=FMINP; `double`: .s vs .d).
     Sve2PairExt { op: u8, double: bool, pg: u8, zd: Vreg, zm: Vreg },
+    /// SVE2 widening mul/mac `.d<-.s` (`op`: 0..=3 = SMULLB/T, UMULLB/T; 4..=7 = SMLALB/T, UMLALB/T; 8..=11 = SMLSLB/T, UMLSLB/T).
+    Sve2WideMulD { op: u8, zd: Vreg, zn: Vreg, zm: Vreg },
+    /// SVE2 predicated saturating add/sub (`op`: 0=SQADD, 1=UQADD, 2=SQSUB, 3=UQSUB, 4=SUQADD, 5=USQADD, 6=SQSUBR, 7=UQSUBR; `double`: .s vs .d).
+    Sve2PredSat { op: u8, double: bool, pg: u8, zd: Vreg, zm: Vreg },
+    /// SVE2 saturating extract narrow (`op`: 0=SQXTNB, 1=SQXTNT, 2=UQXTNB, 3=UQXTNT, 4=SQXTUNB, 5=SQXTUNT; `wide`: .s<-.d vs .b<-.h).
+    Sve2SatExtr { op: u8, wide: bool, zd: Vreg, zn: Vreg },
+    /// SVE/SVE2 FP pairwise NM, FLOGB, FDIV/FDIVR, FMAD/FMSB/FNMAD/FNMSB (`op`: 0=FMAXNMP, 1=FMINNMP, 2=FLOGB, 3=FDIV, 4=FDIVR, 5=FMAD, 6=FMSB, 7=FNMAD, 8=FNMSB; `double`: .s vs .d).
+    SveFpDivMad { op: u8, double: bool, pg: u8, zd: Vreg, zn: Vreg, zm: Vreg },
 }

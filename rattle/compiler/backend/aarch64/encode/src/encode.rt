@@ -3231,6 +3231,47 @@ pub fn encode_word(inst: Inst) -> u32 {
             };
             base | (size << 22) | (((pg as u32) & 7) << 10) | (((zm.n as u32) & 31) << 5) | ((zd.n as u32) & 31)
         }
+        Inst::Sve2WideMulD { op, zd, zn, zm } => {
+            let base: u32 = match op {
+                0 => 0x45c0_7000,  // SMULLB.d
+                1 => 0x45c0_7400,  // SMULLT.d
+                2 => 0x45c0_7800,  // UMULLB.d
+                3 => 0x45c0_7c00,  // UMULLT.d
+                4 => 0x44c0_4000,  // SMLALB.d
+                5 => 0x44c0_4400,  // SMLALT.d
+                6 => 0x44c0_4800,  // UMLALB.d
+                7 => 0x44c0_4c00,  // UMLALT.d
+                8 => 0x44c0_5000,  // SMLSLB.d
+                9 => 0x44c0_5400,  // SMLSLT.d
+                10 => 0x44c0_5800, // UMLSLB.d
+                _ => 0x44c0_5c00,  // UMLSLT.d
+            };
+            base | (((zm.n as u32) & 31) << 16) | (((zn.n as u32) & 31) << 5) | ((zd.n as u32) & 31)
+        }
+        Inst::Sve2PredSat { op, double, pg, zd, zm } => {
+            let size: u32 = if double { 3 } else { 2 };
+            let base: u32 = 0x4418_8000 + ((op as u32 & 7) << 16);
+            base | (size << 22) | (((pg as u32) & 7) << 10) | (((zm.n as u32) & 31) << 5) | ((zd.n as u32) & 31)
+        }
+        Inst::Sve2SatExtr { op, wide, zd, zn } => {
+            let base: u32 = if wide { 0x4560_4000 } else { 0x4528_4000 };
+            let off: u32 = (op as u32 & 7) << 10;
+            (base + off) | (((zn.n as u32) & 31) << 5) | ((zd.n as u32) & 31)
+        }
+        Inst::SveFpDivMad { op, double, pg, zd, zn, zm } => {
+            let size: u32 = if double { 3 } else { 2 };
+            match op {
+                0 => 0x6414_8000 | (size << 22) | (((pg as u32) & 7) << 10) | (((zm.n as u32) & 31) << 5) | ((zd.n as u32) & 31), // FMAXNMP
+                1 => 0x6415_8000 | (size << 22) | (((pg as u32) & 7) << 10) | (((zm.n as u32) & 31) << 5) | ((zd.n as u32) & 31), // FMINNMP
+                2 => (if double { 0x651e_a000 } else { 0x651c_a000 }) | (((pg as u32) & 7) << 10) | (((zn.n as u32) & 31) << 5) | ((zd.n as u32) & 31), // FLOGB
+                3 => 0x650d_8000 | (size << 22) | (((pg as u32) & 7) << 10) | (((zm.n as u32) & 31) << 5) | ((zd.n as u32) & 31), // FDIV
+                4 => 0x650c_8000 | (size << 22) | (((pg as u32) & 7) << 10) | (((zm.n as u32) & 31) << 5) | ((zd.n as u32) & 31), // FDIVR
+                5 => 0x6520_8000 | (size << 22) | (((zm.n as u32) & 31) << 16) | (((pg as u32) & 7) << 10) | (((zn.n as u32) & 31) << 5) | ((zd.n as u32) & 31), // FMAD
+                6 => 0x6520_a000 | (size << 22) | (((zm.n as u32) & 31) << 16) | (((pg as u32) & 7) << 10) | (((zn.n as u32) & 31) << 5) | ((zd.n as u32) & 31), // FMSB
+                7 => 0x6520_c000 | (size << 22) | (((zm.n as u32) & 31) << 16) | (((pg as u32) & 7) << 10) | (((zn.n as u32) & 31) << 5) | ((zd.n as u32) & 31), // FNMAD
+                _ => 0x6520_e000 | (size << 22) | (((zm.n as u32) & 31) << 16) | (((pg as u32) & 7) << 10) | (((zn.n as u32) & 31) << 5) | ((zd.n as u32) & 31), // FNMSB
+            }
+        }
     }
 }
 

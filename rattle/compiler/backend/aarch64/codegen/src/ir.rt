@@ -1171,6 +1171,14 @@ pub enum Stmt {
     Sve2HalvPairTest { op: u8, double: bool, lhs: Operand, rhs: Operand, dst: Local },
     /// SVE2 pairwise min/max & FP pairwise test (`op`: 0..=6; `double`: .s vs .d).
     Sve2PairExtTest { op: u8, double: bool, lhs: Operand, rhs: Operand, dst: Local },
+    /// SVE2 widening mul/mac `.d<-.s` test (`op`: 0..=11).
+    Sve2WideMulDTest { op: u8, dst: Local },
+    /// SVE2 predicated saturating add/sub test (`op`: 0..=7; `double`: .s vs .d).
+    Sve2PredSatTest { op: u8, double: bool, lhs: Operand, rhs: Operand, dst: Local },
+    /// SVE2 saturating extract narrow test (`op`: 0..=5; `wide`: .s<-.d vs .b<-.h).
+    Sve2SatExtrTest { op: u8, wide: bool, val: Operand, dst: Local },
+    /// SVE/SVE2 FP pairwise NM, FLOGB, FDIV/FDIVR, FMAD/FMSB/FNMAD/FNMSB test (`op`: 0..=8; `double`: .s vs .d).
+    SveFpDivMadTest { op: u8, double: bool, a: Operand, b: Operand, c: Operand, dst: Local },
 }
 
 /// Basic block terminator.
