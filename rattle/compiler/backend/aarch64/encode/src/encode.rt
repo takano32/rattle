@@ -3459,6 +3459,74 @@ pub fn encode_word(inst: Inst) -> u32 {
                 base | (((zm.n as u32) & 31) << 16) | (((pg as u32) & 7) << 10) | (((zn.n as u32) & 31) << 5) | ((rd_pd as u32) & 15)
             }
         }
+        Inst::SveWideRevShift { op, double_or_h, pg, zd, zm } => {
+            let base: u32 = match op {
+                0 => if double_or_h { 0x0458_8000 } else { 0x0498_8000 }, // ASR wide .h/.s vs .d
+                1 => if double_or_h { 0x0459_8000 } else { 0x0499_8000 }, // LSR wide .h/.s vs .d
+                2 => if double_or_h { 0x045b_8000 } else { 0x049b_8000 }, // LSL wide .h/.s vs .d
+                3 => if double_or_h { 0x04d4_8000 } else { 0x0494_8000 }, // ASRR .d/.s
+                4 => if double_or_h { 0x04d5_8000 } else { 0x0495_8000 }, // LSRR .d/.s
+                _ => if double_or_h { 0x04d7_8000 } else { 0x0497_8000 }, // LSLR .d/.s
+            };
+            base | (((pg as u32) & 7) << 10) | (((zm.n as u32) & 31) << 5) | ((zd.n as u32) & 31)
+        }
+        Inst::SvePredRevLog { op, double, pg, shift, zd, zm } => {
+            if op == 3 {
+                // ASRD z.s/d, pg/m, z.s/d, #shift
+                if double {
+                    let imm6 = (64u32.wrapping_sub(shift as u32)) & 63;
+                    let t_bit = (imm6 >> 5) & 1;
+                    let imm5 = imm6 & 31;
+                    0x0484_8000 | (t_bit << 22) | (((pg as u32) & 7) << 10) | (imm5 << 5) | ((zd.n as u32) & 31)
+                } else {
+                    let imm5 = (32u32.wrapping_sub(shift as u32)) & 31;
+                    0x0444_8000 | (((pg as u32) & 7) << 10) | (imm5 << 5) | ((zd.n as u32) & 31)
+                }
+            } else {
+                let base: u32 = match op {
+                    0 => if double { 0x04c3_0000 } else { 0x0483_0000 }, // SUBR
+                    1 => if double { 0x04d6_0000 } else { 0x0496_0000 }, // SDIVR
+                    2 => if double { 0x04d7_0000 } else { 0x0497_0000 }, // UDIVR
+                    4 => if double { 0x04da_0000 } else { 0x049a_0000 }, // AND (pred)
+                    5 => if double { 0x04d8_0000 } else { 0x0498_0000 }, // ORR (pred)
+                    6 => if double { 0x04d9_0000 } else { 0x0499_0000 }, // EOR (pred)
+                    _ => if double { 0x04db_0000 } else { 0x049b_0000 }, // BIC (pred)
+                };
+                base | (((pg as u32) & 7) << 10) | (((zm.n as u32) & 31) << 5) | ((zd.n as u32) & 31)
+            }
+        }
+        Inst::SveVecIncDec { op, double, pg, zd } => {
+            if op < 4 {
+                let base: u32 = match op {
+                    0 => if double { 0x04e0_c3e0 } else { 0x04a0_c3e0 }, // SQINC{D,W}
+                    1 => if double { 0x04e0_c7e0 } else { 0x04a0_c7e0 }, // UQINC{D,W}
+                    2 => if double { 0x04e0_cbe0 } else { 0x04a0_cbe0 }, // SQDEC{D,W}
+                    _ => if double { 0x04e0_cfe0 } else { 0x04a0_cfe0 }, // UQDEC{D,W}
+                };
+                base | ((zd.n as u32) & 31)
+            } else {
+                let base: u32 = match op {
+                    4 => if double { 0x25ec_8000 } else { 0x25ac_8000 }, // INCP
+                    _ => if double { 0x25ed_8000 } else { 0x25ad_8000 }, // DECP
+                };
+                base | (((pg as u32) & 15) << 5) | ((zd.n as u32) & 31)
+            }
+        }
+        Inst::SveCmpWideH { op, pg, pd, zn, zm } => {
+            let base: u32 = match op {
+                0 => 0x2440_2000, // CMPEQ.h wide
+                1 => 0x2440_2010, // CMPNE.h wide
+                2 => 0x2440_4010, // CMPGT.h wide
+                3 => 0x2440_4000, // CMPGE.h wide
+                4 => 0x2440_6000, // CMPLT.h wide
+                5 => 0x2440_6010, // CMPLE.h wide
+                6 => 0x2440_c010, // CMPHI.h wide
+                7 => 0x2440_c000, // CMPHS.h wide
+                8 => 0x2440_e000, // CMPLO.h wide
+                _ => 0x2440_e010, // CMPLS.h wide
+            };
+            base | (((zm.n as u32) & 31) << 16) | (((pg as u32) & 7) << 10) | (((zn.n as u32) & 31) << 5) | ((pd as u32) & 15)
+        }
     }
 }
 

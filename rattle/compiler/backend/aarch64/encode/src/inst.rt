@@ -781,4 +781,12 @@ pub enum Inst {
     Sve2SatShrnS { op: u8, shift: u8, zd: Vreg, zn: Vreg },
     /// SVE2 reverse sat/round shifts & UQRSHL.d (`op`: 0..=6) + SVE wide element compares `.s` vs `.d` (`op`: 7..=16 = CMPEQ..CMPLS).
     Sve2ShlrCmpW { op: u8, pg: u8, rd_pd: u8, zn: Vreg, zm: Vreg },
+    /// SVE wide shifts `.s/.h` vs `.d` (`op`: 0=ASR, 1=LSR, 2=LSL; `double_or_h`: .h vs .s) & reverse shifts `.s/.d` (`op`: 3=ASRR, 4=LSRR, 5=LSLR; `double_or_h`: .d vs .s).
+    SveWideRevShift { op: u8, double_or_h: bool, pg: u8, zd: Vreg, zm: Vreg },
+    /// SVE predicated SUBR/SDIVR/UDIVR/ASRD & predicated AND/ORR/EOR/BIC (`.s`/`.d`; `op`: 0..=7).
+    SvePredRevLog { op: u8, double: bool, pg: u8, shift: u8, zd: Vreg, zm: Vreg },
+    /// SVE vector sat inc/dec (`op`: 0=SQINC, 1=UQINC, 2=SQDEC, 3=UQDEC) & INCP/DECP (`op`: 4=INCP, 5=DECP; `double`: .d vs .s).
+    SveVecIncDec { op: u8, double: bool, pg: u8, zd: Vreg },
+    /// SVE wide element compares `.h` vs `.d` (`op`: 0..=9 = CMPEQ..CMPLS).
+    SveCmpWideH { op: u8, pg: u8, pd: u8, zn: Vreg, zm: Vreg },
 }

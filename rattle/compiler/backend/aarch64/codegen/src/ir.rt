@@ -1203,6 +1203,14 @@ pub enum Stmt {
     Sve2SatShrnSTest { op: u8, val: Operand, dst: Local },
     /// SVE2 reverse shifts, UQRSHL.d & wide element compares test (`op`: 0..=16).
     Sve2ShlrCmpWTest { op: u8, dst: Local },
+    /// SVE wide shifts `.s/.h` vs `.d` & reverse shifts `.s/.d` test (`op`: 0..=5).
+    SveWideRevShiftTest { op: u8, double_or_h: bool, dst: Local },
+    /// SVE predicated SUBR/SDIVR/UDIVR/ASRD & predicated AND/ORR/EOR/BIC test (`op`: 0..=7).
+    SvePredRevLogTest { op: u8, double: bool, dst: Local },
+    /// SVE vector sat inc/dec & INCP/DECP test (`op`: 0..=5).
+    SveVecIncDecTest { op: u8, double: bool, dst: Local },
+    /// SVE wide element compares `.h` vs `.d` test (`op`: 0..=9).
+    SveCmpWideHTest { op: u8, dst: Local },
 }
 
 /// Basic block terminator.
