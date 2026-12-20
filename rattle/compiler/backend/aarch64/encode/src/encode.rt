@@ -2658,6 +2658,51 @@ pub fn encode_word(inst: Inst) -> u32 {
             };
             base | (((pg as u32) & 7) << 10) | ((zn.n as u32 & 31) << 5) | (zd.n as u32 & 31)
         }
+        Inst::SveFpRound { mode, double, pg, zd, zn } => {
+            let sz: u32 = if double { 3 } else { 2 };
+            let opc: u32 = match mode {
+                0 => 0, // FRINTN
+                1 => 1, // FRINTP
+                2 => 2, // FRINTM
+                3 => 3, // FRINTZ
+                4 => 4, // FRINTA
+                5 => 6, // FRINTX
+                _ => 7, // FRINTI
+            };
+            0x6500_a000 | (sz << 22) | (opc << 16) | (((pg as u32) & 7) << 10) | ((zn.n as u32 & 31) << 5) | (zd.n as u32 & 31)
+        }
+        Inst::SveFpCmp { op, double, pd, pg, zn, zm } => {
+            let sz: u32 = if double { 3 } else { 2 };
+            let base: u32 = match op {
+                0 => 0x6500_6000, // FCMEQ
+                1 => 0x6500_6010, // FCMNE
+                2 => 0x6500_4010, // FCMGT
+                3 => 0x6500_4000, // FCMGE
+                _ => 0x6500_c000, // FCMUO
+            };
+            base | (sz << 22) | ((zm.n as u32 & 31) << 16) | (((pg as u32) & 7) << 10) | ((zn.n as u32 & 31) << 5) | ((pd as u32) & 0xf)
+        }
+        Inst::SveFpRecip { op, double, zd, zn, zm } => {
+            let sz: u32 = if double { 3 } else { 2 };
+            match op {
+                0 => 0x650e_3000 | (sz << 22) | ((zn.n as u32 & 31) << 5) | (zd.n as u32 & 31),
+                1 => 0x650f_3000 | (sz << 22) | ((zn.n as u32 & 31) << 5) | (zd.n as u32 & 31),
+                2 => 0x6500_1800 | (sz << 22) | ((zm.n as u32 & 31) << 16) | ((zn.n as u32 & 31) << 5) | (zd.n as u32 & 31),
+                _ => 0x6500_1c00 | (sz << 22) | ((zm.n as u32 & 31) << 16) | ((zn.n as u32 & 31) << 5) | (zd.n as u32 & 31),
+            }
+        }
+        Inst::SvePermExt { op, double, pg, zd, zn, zm, imm8 } => {
+            let sz: u32 = if double { 3 } else { 2 };
+            match op {
+                0 => 0x0520_7000 | (sz << 22) | ((zm.n as u32 & 31) << 16) | ((zn.n as u32 & 31) << 5) | (zd.n as u32 & 31),
+                1 => 0x0520_7400 | (sz << 22) | ((zm.n as u32 & 31) << 16) | ((zn.n as u32 & 31) << 5) | (zd.n as u32 & 31),
+                2 => 0x0520_6400 | (sz << 22) | ((zm.n as u32 & 31) << 16) | ((zn.n as u32 & 31) << 5) | (zd.n as u32 & 31),
+                3 => 0x0520_6c00 | (sz << 22) | ((zm.n as u32 & 31) << 16) | ((zn.n as u32 & 31) << 5) | (zd.n as u32 & 31),
+                4 => 0x0521_8000 | (sz << 22) | (((pg as u32) & 7) << 10) | ((zn.n as u32 & 31) << 5) | (zd.n as u32 & 31),
+                5 => 0x052c_8000 | (sz << 22) | (((pg as u32) & 7) << 10) | ((zm.n as u32 & 31) << 5) | (zd.n as u32 & 31),
+                _ => 0x0520_0000 | (((imm8 as u32) >> 3) << 16) | (((imm8 as u32) & 7) << 10) | ((zm.n as u32 & 31) << 5) | (zd.n as u32 & 31),
+            }
+        }
     }
 }
 

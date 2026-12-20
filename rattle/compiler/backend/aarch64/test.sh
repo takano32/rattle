@@ -2681,6 +2681,51 @@ fn gen_encode_corpus(out_path: &str, expect_path: &str) {
         (Inst::SveFpUnaryCvt { op: 4, double: true, pg: 0, zd: Vreg { n: 0 }, zn: Vreg { n: 1 } }, "ucvtf\tz0.d, p0/m, z1.d"),
         (Inst::SveFpUnaryCvt { op: 5, double: true, pg: 0, zd: Vreg { n: 0 }, zn: Vreg { n: 1 } }, "fcvtzs\tz0.d, p0/m, z1.d"),
         (Inst::SveFpUnaryCvt { op: 6, double: true, pg: 0, zd: Vreg { n: 0 }, zn: Vreg { n: 1 } }, "fcvtzu\tz0.d, p0/m, z1.d"),
+        (Inst::SveFpRound { mode: 0, double: false, pg: 0, zd: Vreg { n: 0 }, zn: Vreg { n: 1 } }, "frintn\tz0.s, p0/m, z1.s"),
+        (Inst::SveFpRound { mode: 1, double: false, pg: 0, zd: Vreg { n: 0 }, zn: Vreg { n: 1 } }, "frintp\tz0.s, p0/m, z1.s"),
+        (Inst::SveFpRound { mode: 2, double: false, pg: 0, zd: Vreg { n: 0 }, zn: Vreg { n: 1 } }, "frintm\tz0.s, p0/m, z1.s"),
+        (Inst::SveFpRound { mode: 3, double: false, pg: 0, zd: Vreg { n: 0 }, zn: Vreg { n: 1 } }, "frintz\tz0.s, p0/m, z1.s"),
+        (Inst::SveFpRound { mode: 4, double: false, pg: 0, zd: Vreg { n: 0 }, zn: Vreg { n: 1 } }, "frinta\tz0.s, p0/m, z1.s"),
+        (Inst::SveFpRound { mode: 5, double: false, pg: 0, zd: Vreg { n: 0 }, zn: Vreg { n: 1 } }, "frintx\tz0.s, p0/m, z1.s"),
+        (Inst::SveFpRound { mode: 6, double: false, pg: 0, zd: Vreg { n: 0 }, zn: Vreg { n: 1 } }, "frinti\tz0.s, p0/m, z1.s"),
+        (Inst::SveFpRound { mode: 0, double: true, pg: 0, zd: Vreg { n: 0 }, zn: Vreg { n: 1 } }, "frintn\tz0.d, p0/m, z1.d"),
+        (Inst::SveFpRound { mode: 1, double: true, pg: 0, zd: Vreg { n: 0 }, zn: Vreg { n: 1 } }, "frintp\tz0.d, p0/m, z1.d"),
+        (Inst::SveFpRound { mode: 2, double: true, pg: 0, zd: Vreg { n: 0 }, zn: Vreg { n: 1 } }, "frintm\tz0.d, p0/m, z1.d"),
+        (Inst::SveFpRound { mode: 3, double: true, pg: 0, zd: Vreg { n: 0 }, zn: Vreg { n: 1 } }, "frintz\tz0.d, p0/m, z1.d"),
+        (Inst::SveFpRound { mode: 4, double: true, pg: 0, zd: Vreg { n: 0 }, zn: Vreg { n: 1 } }, "frinta\tz0.d, p0/m, z1.d"),
+        (Inst::SveFpRound { mode: 5, double: true, pg: 0, zd: Vreg { n: 0 }, zn: Vreg { n: 1 } }, "frintx\tz0.d, p0/m, z1.d"),
+        (Inst::SveFpRound { mode: 6, double: true, pg: 0, zd: Vreg { n: 0 }, zn: Vreg { n: 1 } }, "frinti\tz0.d, p0/m, z1.d"),
+        (Inst::SveFpCmp { op: 0, double: false, pd: 0, pg: 1, zn: Vreg { n: 1 }, zm: Vreg { n: 2 } }, "fcmeq\tp0.s, p1/z, z1.s, z2.s"),
+        (Inst::SveFpCmp { op: 1, double: false, pd: 0, pg: 1, zn: Vreg { n: 1 }, zm: Vreg { n: 2 } }, "fcmne\tp0.s, p1/z, z1.s, z2.s"),
+        (Inst::SveFpCmp { op: 2, double: false, pd: 0, pg: 1, zn: Vreg { n: 1 }, zm: Vreg { n: 2 } }, "fcmgt\tp0.s, p1/z, z1.s, z2.s"),
+        (Inst::SveFpCmp { op: 3, double: false, pd: 0, pg: 1, zn: Vreg { n: 1 }, zm: Vreg { n: 2 } }, "fcmge\tp0.s, p1/z, z1.s, z2.s"),
+        (Inst::SveFpCmp { op: 4, double: false, pd: 0, pg: 1, zn: Vreg { n: 1 }, zm: Vreg { n: 2 } }, "fcmuo\tp0.s, p1/z, z1.s, z2.s"),
+        (Inst::SveFpCmp { op: 0, double: true, pd: 0, pg: 1, zn: Vreg { n: 1 }, zm: Vreg { n: 2 } }, "fcmeq\tp0.d, p1/z, z1.d, z2.d"),
+        (Inst::SveFpCmp { op: 1, double: true, pd: 0, pg: 1, zn: Vreg { n: 1 }, zm: Vreg { n: 2 } }, "fcmne\tp0.d, p1/z, z1.d, z2.d"),
+        (Inst::SveFpCmp { op: 2, double: true, pd: 0, pg: 1, zn: Vreg { n: 1 }, zm: Vreg { n: 2 } }, "fcmgt\tp0.d, p1/z, z1.d, z2.d"),
+        (Inst::SveFpCmp { op: 3, double: true, pd: 0, pg: 1, zn: Vreg { n: 1 }, zm: Vreg { n: 2 } }, "fcmge\tp0.d, p1/z, z1.d, z2.d"),
+        (Inst::SveFpCmp { op: 4, double: true, pd: 0, pg: 1, zn: Vreg { n: 1 }, zm: Vreg { n: 2 } }, "fcmuo\tp0.d, p1/z, z1.d, z2.d"),
+        (Inst::SveFpRecip { op: 0, double: false, zd: Vreg { n: 0 }, zn: Vreg { n: 1 }, zm: Vreg { n: 0 } }, "frecpe\tz0.s, z1.s"),
+        (Inst::SveFpRecip { op: 1, double: false, zd: Vreg { n: 0 }, zn: Vreg { n: 1 }, zm: Vreg { n: 0 } }, "frsqrte\tz0.s, z1.s"),
+        (Inst::SveFpRecip { op: 2, double: false, zd: Vreg { n: 0 }, zn: Vreg { n: 1 }, zm: Vreg { n: 2 } }, "frecps\tz0.s, z1.s, z2.s"),
+        (Inst::SveFpRecip { op: 3, double: false, zd: Vreg { n: 0 }, zn: Vreg { n: 1 }, zm: Vreg { n: 2 } }, "frsqrts\tz0.s, z1.s, z2.s"),
+        (Inst::SveFpRecip { op: 0, double: true, zd: Vreg { n: 0 }, zn: Vreg { n: 1 }, zm: Vreg { n: 0 } }, "frecpe\tz0.d, z1.d"),
+        (Inst::SveFpRecip { op: 1, double: true, zd: Vreg { n: 0 }, zn: Vreg { n: 1 }, zm: Vreg { n: 0 } }, "frsqrte\tz0.d, z1.d"),
+        (Inst::SveFpRecip { op: 2, double: true, zd: Vreg { n: 0 }, zn: Vreg { n: 1 }, zm: Vreg { n: 2 } }, "frecps\tz0.d, z1.d, z2.d"),
+        (Inst::SveFpRecip { op: 3, double: true, zd: Vreg { n: 0 }, zn: Vreg { n: 1 }, zm: Vreg { n: 2 } }, "frsqrts\tz0.d, z1.d, z2.d"),
+        (Inst::SvePermExt { op: 0, double: false, pg: 0, zd: Vreg { n: 0 }, zn: Vreg { n: 1 }, zm: Vreg { n: 2 }, imm8: 0 }, "trn1\tz0.s, z1.s, z2.s"),
+        (Inst::SvePermExt { op: 1, double: false, pg: 0, zd: Vreg { n: 0 }, zn: Vreg { n: 1 }, zm: Vreg { n: 2 }, imm8: 0 }, "trn2\tz0.s, z1.s, z2.s"),
+        (Inst::SvePermExt { op: 2, double: false, pg: 0, zd: Vreg { n: 0 }, zn: Vreg { n: 1 }, zm: Vreg { n: 2 }, imm8: 0 }, "zip2\tz0.s, z1.s, z2.s"),
+        (Inst::SvePermExt { op: 3, double: false, pg: 0, zd: Vreg { n: 0 }, zn: Vreg { n: 1 }, zm: Vreg { n: 2 }, imm8: 0 }, "uzp2\tz0.s, z1.s, z2.s"),
+        (Inst::SvePermExt { op: 4, double: false, pg: 0, zd: Vreg { n: 0 }, zn: Vreg { n: 1 }, zm: Vreg { n: 0 }, imm8: 0 }, "compact\tz0.s, p0, z1.s"),
+        (Inst::SvePermExt { op: 5, double: false, pg: 0, zd: Vreg { n: 0 }, zn: Vreg { n: 0 }, zm: Vreg { n: 1 }, imm8: 0 }, "splice\tz0.s, p0, z0.s, z1.s"),
+        (Inst::SvePermExt { op: 0, double: true, pg: 0, zd: Vreg { n: 0 }, zn: Vreg { n: 1 }, zm: Vreg { n: 2 }, imm8: 0 }, "trn1\tz0.d, z1.d, z2.d"),
+        (Inst::SvePermExt { op: 1, double: true, pg: 0, zd: Vreg { n: 0 }, zn: Vreg { n: 1 }, zm: Vreg { n: 2 }, imm8: 0 }, "trn2\tz0.d, z1.d, z2.d"),
+        (Inst::SvePermExt { op: 2, double: true, pg: 0, zd: Vreg { n: 0 }, zn: Vreg { n: 1 }, zm: Vreg { n: 2 }, imm8: 0 }, "zip2\tz0.d, z1.d, z2.d"),
+        (Inst::SvePermExt { op: 3, double: true, pg: 0, zd: Vreg { n: 0 }, zn: Vreg { n: 1 }, zm: Vreg { n: 2 }, imm8: 0 }, "uzp2\tz0.d, z1.d, z2.d"),
+        (Inst::SvePermExt { op: 4, double: true, pg: 0, zd: Vreg { n: 0 }, zn: Vreg { n: 1 }, zm: Vreg { n: 0 }, imm8: 0 }, "compact\tz0.d, p0, z1.d"),
+        (Inst::SvePermExt { op: 5, double: true, pg: 0, zd: Vreg { n: 0 }, zn: Vreg { n: 0 }, zm: Vreg { n: 1 }, imm8: 0 }, "splice\tz0.d, p0, z0.d, z1.d"),
+        (Inst::SvePermExt { op: 6, double: false, pg: 0, zd: Vreg { n: 0 }, zn: Vreg { n: 0 }, zm: Vreg { n: 1 }, imm8: 4 }, "ext\tz0.b, z0.b, z1.b, #4"),
         (Inst::FloatMadd { double: true, sub: false, rd: Vreg { n: 0 }, rn: Vreg { n: 1 }, rm: Vreg { n: 2 }, ra: Vreg { n: 3 } }, "fmadd\td0, d1, d2, d3"),
         (Inst::FloatMadd { double: true, sub: true, rd: Vreg { n: 0 }, rn: Vreg { n: 1 }, rm: Vreg { n: 2 }, ra: Vreg { n: 3 } }, "fmsub\td0, d1, d2, d3"),
         (Inst::FloatMadd { double: false, sub: false, rd: Vreg { n: 0 }, rn: Vreg { n: 1 }, rm: Vreg { n: 2 }, ra: Vreg { n: 3 } }, "fmadd\ts0, s1, s2, s3"),
@@ -10260,6 +10305,122 @@ fn gen_sve_shift_cvt(out_path: &str) {
     std::fs::write(out_path, elf).unwrap();
 }
 
+fn gen_sve_fp_perm(out_path: &str) {
+    let mut stmts: Vec<Stmt> = Vec::new();
+    let mut total: u64 = 0;
+    stmts.push(Stmt::Assign { dst: Local(0), src: Operand::Const(0) });
+
+    let check_eq = |stmts: &mut Vec<Stmt>, total: &mut u64, got: Local, expect: u64| {
+        stmts.push(Stmt::Compare { dst: Local(9), op: CmpOp::Eq, lhs: Operand::Copy(got), rhs: Operand::Const(expect) });
+        stmts.push(Stmt::Binary { dst: Local(0), op: BinOp::Add, lhs: Operand::Copy(Local(0)), rhs: Operand::Copy(Local(9)) });
+        *total += 1;
+    };
+    let check_eq_l = |stmts: &mut Vec<Stmt>, total: &mut u64, a: Local, b: Local| {
+        stmts.push(Stmt::Compare { dst: Local(9), op: CmpOp::Eq, lhs: Operand::Copy(a), rhs: Operand::Copy(b) });
+        stmts.push(Stmt::Binary { dst: Local(0), op: BinOp::Add, lhs: Operand::Copy(Local(0)), rhs: Operand::Copy(Local(9)) });
+        *total += 1;
+    };
+
+    // Local(1) = CNTW, Local(2) = CNTD
+    stmts.push(Stmt::SveCntIncDec { kind: 0, size: 2, dst: Local(1), src: Operand::Const(0) });
+    stmts.push(Stmt::SveCntIncDec { kind: 0, size: 3, dst: Local(2), src: Operand::Const(0) });
+
+    // 1. SVE FP rounding (.s & .d = 14 checks)
+    let rnd_s: &[(u8, f32, f32)] = &[
+        (0, 2.5, 2.0), (1, -2.5, -2.0), (2, -2.5, -3.0), (3, -2.5, -2.0),
+        (4, 2.5, 3.0), (5, 3.5, 4.0), (6, 3.5, 4.0),
+    ];
+    for &(mode, inp, exp) in rnd_s {
+        stmts.push(Stmt::SveFpRoundLane0 { mode, double: false, src: Operand::Const(inp.to_bits() as u64), dst: Local(3) });
+        check_eq(&mut stmts, &mut total, Local(3), exp.to_bits() as u64);
+    }
+    let rnd_d: &[(u8, f64, f64)] = &[
+        (0, 2.5, 2.0), (1, -2.5, -2.0), (2, -2.5, -3.0), (3, -2.5, -2.0),
+        (4, 2.5, 3.0), (5, 3.5, 4.0), (6, 3.5, 4.0),
+    ];
+    for &(mode, inp, exp) in rnd_d {
+        stmts.push(Stmt::SveFpRoundLane0 { mode, double: true, src: Operand::Const(inp.to_bits()), dst: Local(3) });
+        check_eq(&mut stmts, &mut total, Local(3), exp.to_bits());
+    }
+
+    // 2. SVE FP compare (.s & .d = 10 checks)
+    let cmp_s: &[(u8, f32, f32)] = &[
+        (0, 2.0, 2.0), (1, 2.0, 3.0), (2, 3.0, 2.0), (3, 2.0, 2.0), (4, f32::NAN, 1.0),
+    ];
+    for &(op, a, b) in cmp_s {
+        stmts.push(Stmt::SveFpCmpCount { op, double: false, lhs: Operand::Const(a.to_bits() as u64), rhs: Operand::Const(b.to_bits() as u64), dst: Local(3) });
+        check_eq_l(&mut stmts, &mut total, Local(3), Local(1));
+    }
+    let cmp_d: &[(u8, f64, f64)] = &[
+        (0, 2.0, 2.0), (1, 2.0, 3.0), (2, 3.0, 2.0), (3, 2.0, 2.0), (4, f64::NAN, 1.0),
+    ];
+    for &(op, a, b) in cmp_d {
+        stmts.push(Stmt::SveFpCmpCount { op, double: true, lhs: Operand::Const(a.to_bits()), rhs: Operand::Const(b.to_bits()), dst: Local(3) });
+        check_eq_l(&mut stmts, &mut total, Local(3), Local(2));
+    }
+
+    // 3. SVE FP reciprocal estimate & step (.s & .d = 8 checks)
+    // FRECPE(0.25) ~= 4.0 -> FRINTN == 4.0; FRSQRTE(0.25) ~= 2.0 -> FRINTN == 2.0
+    stmts.push(Stmt::SveFpRecipLane0 { op: 0, double: false, lhs: Operand::Const(0.25f32.to_bits() as u64), rhs: Operand::Const(0), dst: Local(3) });
+    stmts.push(Stmt::SveFpRoundLane0 { mode: 0, double: false, src: Operand::Copy(Local(3)), dst: Local(4) });
+    check_eq(&mut stmts, &mut total, Local(4), 4.0f32.to_bits() as u64);
+    stmts.push(Stmt::SveFpRecipLane0 { op: 1, double: false, lhs: Operand::Const(0.25f32.to_bits() as u64), rhs: Operand::Const(0), dst: Local(3) });
+    stmts.push(Stmt::SveFpRoundLane0 { mode: 0, double: false, src: Operand::Copy(Local(3)), dst: Local(4) });
+    check_eq(&mut stmts, &mut total, Local(4), 2.0f32.to_bits() as u64);
+    stmts.push(Stmt::SveFpRecipLane0 { op: 2, double: false, lhs: Operand::Const(2.0f32.to_bits() as u64), rhs: Operand::Const(0.5f32.to_bits() as u64), dst: Local(3) });
+    check_eq(&mut stmts, &mut total, Local(3), 1.0f32.to_bits() as u64);
+    stmts.push(Stmt::SveFpRecipLane0 { op: 3, double: false, lhs: Operand::Const(4.0f32.to_bits() as u64), rhs: Operand::Const(0.25f32.to_bits() as u64), dst: Local(3) });
+    check_eq(&mut stmts, &mut total, Local(3), 1.0f32.to_bits() as u64);
+
+    stmts.push(Stmt::SveFpRecipLane0 { op: 0, double: true, lhs: Operand::Const(0.25f64.to_bits()), rhs: Operand::Const(0), dst: Local(3) });
+    stmts.push(Stmt::SveFpRoundLane0 { mode: 0, double: true, src: Operand::Copy(Local(3)), dst: Local(4) });
+    check_eq(&mut stmts, &mut total, Local(4), 4.0f64.to_bits());
+    stmts.push(Stmt::SveFpRecipLane0 { op: 1, double: true, lhs: Operand::Const(0.25f64.to_bits()), rhs: Operand::Const(0), dst: Local(3) });
+    stmts.push(Stmt::SveFpRoundLane0 { mode: 0, double: true, src: Operand::Copy(Local(3)), dst: Local(4) });
+    check_eq(&mut stmts, &mut total, Local(4), 2.0f64.to_bits());
+    stmts.push(Stmt::SveFpRecipLane0 { op: 2, double: true, lhs: Operand::Const(2.0f64.to_bits()), rhs: Operand::Const(0.5f64.to_bits()), dst: Local(3) });
+    check_eq(&mut stmts, &mut total, Local(3), 1.0f64.to_bits());
+    stmts.push(Stmt::SveFpRecipLane0 { op: 3, double: true, lhs: Operand::Const(4.0f64.to_bits()), rhs: Operand::Const(0.25f64.to_bits()), dst: Local(3) });
+    check_eq(&mut stmts, &mut total, Local(3), 1.0f64.to_bits());
+
+    // 4. SVE permute & extract (.s & .d = 13 checks)
+    for (double, cnt_loc) in [(false, Local(1)), (true, Local(2))] {
+        stmts.push(Stmt::SvePermExtTest { op: 0, double, dst: Local(3) });
+        check_eq(&mut stmts, &mut total, Local(3), 30); // TRN1
+        stmts.push(Stmt::SvePermExtTest { op: 1, double, dst: Local(3) });
+        check_eq(&mut stmts, &mut total, Local(3), 32); // TRN2
+        stmts.push(Stmt::SvePermExtTest { op: 2, double, dst: Local(3) });
+        check_eq(&mut stmts, &mut total, Local(3), 30); // ZIP2
+        stmts.push(Stmt::SvePermExtTest { op: 3, double, dst: Local(3) });
+        stmts.push(Stmt::Binary { dst: Local(4), op: BinOp::Mul, lhs: Operand::Copy(cnt_loc), rhs: Operand::Const(15) });
+        check_eq_l(&mut stmts, &mut total, Local(3), Local(4)); // UZP2
+        stmts.push(Stmt::SvePermExtTest { op: 4, double, dst: Local(3) });
+        check_eq(&mut stmts, &mut total, Local(3), 11); // COMPACT
+        stmts.push(Stmt::SvePermExtTest { op: 5, double, dst: Local(3) });
+        check_eq(&mut stmts, &mut total, Local(3), 31); // SPLICE
+    }
+    stmts.push(Stmt::SvePermExtTest { op: 6, double: false, dst: Local(3) });
+    check_eq(&mut stmts, &mut total, Local(3), 11); // EXT #4
+
+    assert_eq!(total, 45);
+    stmts.push(Stmt::Compare { dst: Local(8), op: CmpOp::Eq, lhs: Operand::Copy(Local(0)), rhs: Operand::Const(total) });
+    let prog = Program {
+        functions: vec![Function {
+            param_count: 0,
+            local_count: 10,
+            blocks: vec![
+                Block { stmts, term: Term::Branch { cond: Operand::Copy(Local(8)), if_nonzero: 1, if_zero: 2 } },
+                Block { stmts: vec![], term: Term::Return(Operand::Const(42)) },
+                Block { stmts: vec![], term: Term::Return(Operand::Copy(Local(0))) },
+            ],
+        }],
+        main: 0,
+        data: vec![],
+    };
+    let elf = compile_program_pie(&prog).unwrap();
+    std::fs::write(out_path, elf).unwrap();
+}
+
 fn main() {
     let dir = std::env::args().nth(1).unwrap();
     gen_fib10(&format!("{dir}/fib10"));
@@ -10362,6 +10523,7 @@ fn main() {
     gen_sve2_dot_crypto(&format!("{dir}/sve2_dot_crypto"));
     gen_sve_mm_bitperm(&format!("{dir}/sve_mm_bitperm"));
     gen_sve_shift_cvt(&format!("{dir}/sve_shift_cvt"));
+    gen_sve_fp_perm(&format!("{dir}/sve_fp_perm"));
     gen_runtime_pie(&format!("{dir}/runtime_pie"));
     gen_encode_corpus(&format!("{dir}/encode_corpus.bin"), &format!("{dir}/encode_corpus.expect"));
 }
@@ -10376,7 +10538,7 @@ rustc --edition 2024 -Awarnings -L dependency="$TMP" \
   "$TMP/driver.rs" -o "$TMP/driver"
 
 "$TMP/driver" "$TMP"
-chmod +x "$TMP/fib10" "$TMP/alu_ops" "$TMP/array_loop" "$TMP/globals_fnptr" "$TMP/atomics_llsc" "$TMP/atomics32_f64" "$TMP/float_conv_cmp" "$TMP/signed_f32" "$TMP/switch_fmath" "$TMP/rem_fsqrt" "$TMP/bitops_mulh" "$TMP/args_abi" "$TMP/mem_alloca" "$TMP/memmove_cmp" "$TMP/checked_arith" "$TMP/rot_ok" "$TMP/trap_pie" "$TMP/atomics_8_16" "$TMP/atomic_rmw_fence" "$TMP/int128_arith" "$TMP/int128_shift" "$TMP/int128_cmp" "$TMP/select_popcnt" "$TMP/float_mm_fma" "$TMP/float_round" "$TMP/sat_atomic32" "$TMP/int32_ops" "$TMP/int32_uext" "$TMP/int32_chksat" "$TMP/atomic_rmw_8_16" "$TMP/atomic_minmax" "$TMP/atomic_minmax_8_16" "$TMP/int128_bitops" "$TMP/int128_div" "$TMP/float_copysign" "$TMP/float_conv32" "$TMP/int128_chksat" "$TMP/int128_rotpop" "$TMP/neon_simd" "$TMP/neon_ops" "$TMP/neon_cmp_fma" "$TMP/neon_shuffle_cvt" "$TMP/neon_sat_round" "$TMP/neon_lane_widen" "$TMP/neon_ext_arith" "$TMP/neon_imm_abd" "$TMP/neon_mlal_hadd" "$TMP/lse_atomics" "$TMP/bitfield_crc32" "$TMP/crypto_ext" "$TMP/dot_fcmla_qdmul" "$TMP/sha1_sha3" "$TMP/sha512_i8mm" "$TMP/bf16_fjcvtzs" "$TMP/fp16_simd" "$TMP/fp16_ext_frint" "$TMP/rdma_fhm_ld2" "$TMP/ld34_ld1r_tbx" "$TMP/tbl_sli_sra" "$TMP/fminmaxp_recip" "$TMP/elem_mul_fabd" "$TMP/neon_sat_cmp" "$TMP/cmpz_qrshl_shrn" "$TMP/modimm_hn_w" "$TMP/maxp_addlv_abdl" "$TMP/fixcvt_fcvtr_qshl" "$TMP/shll_shrn_high" "$TMP/neon_high_ops" "$TMP/neon_high_narrow" "$TMP/scalar_cond_bit" "$TMP/scalar_fp_ext" "$TMP/scalar_mul_tbz_qpair" "$TMP/mem_addr_modes" "$TMP/prepost_nt_prfm" "$TMP/barrier_flagm_ext" "$TMP/casp_rcpc_flagm2" "$TMP/sysreg_fp16_bti" "$TMP/fp16_scalar_ext" "$TMP/neon_scalar_sat" "$TMP/neon_scalar_ext" "$TMP/neon_scalar_cmp_cvt" "$TMP/fp16_neon_ext" "$TMP/fp16_elem_complex" "$TMP/neon_elem_indexed" "$TMP/neon_struct_single" "$TMP/lse_bh_poststruct" "$TMP/lse_st_fp_elem" "$TMP/fp_elem_fhm_v64" "$TMP/neon_v64_ext" "$TMP/neon_v64_shift_red" "$TMP/neon_v64_cvt_struct" "$TMP/neon_v64_sat_pair" "$TMP/neon_v64_dot_fp_ext" "$TMP/sm3_sm4_rng_pac" "$TMP/mte_pacld_sb" "$TMP/sve_core" "$TMP/sve_ext" "$TMP/sve2_core" "$TMP/sve2_dot_crypto" "$TMP/sve_mm_bitperm" "$TMP/sve_shift_cvt" "$TMP/runtime_pie"
+chmod +x "$TMP/fib10" "$TMP/alu_ops" "$TMP/array_loop" "$TMP/globals_fnptr" "$TMP/atomics_llsc" "$TMP/atomics32_f64" "$TMP/float_conv_cmp" "$TMP/signed_f32" "$TMP/switch_fmath" "$TMP/rem_fsqrt" "$TMP/bitops_mulh" "$TMP/args_abi" "$TMP/mem_alloca" "$TMP/memmove_cmp" "$TMP/checked_arith" "$TMP/rot_ok" "$TMP/trap_pie" "$TMP/atomics_8_16" "$TMP/atomic_rmw_fence" "$TMP/int128_arith" "$TMP/int128_shift" "$TMP/int128_cmp" "$TMP/select_popcnt" "$TMP/float_mm_fma" "$TMP/float_round" "$TMP/sat_atomic32" "$TMP/int32_ops" "$TMP/int32_uext" "$TMP/int32_chksat" "$TMP/atomic_rmw_8_16" "$TMP/atomic_minmax" "$TMP/atomic_minmax_8_16" "$TMP/int128_bitops" "$TMP/int128_div" "$TMP/float_copysign" "$TMP/float_conv32" "$TMP/int128_chksat" "$TMP/int128_rotpop" "$TMP/neon_simd" "$TMP/neon_ops" "$TMP/neon_cmp_fma" "$TMP/neon_shuffle_cvt" "$TMP/neon_sat_round" "$TMP/neon_lane_widen" "$TMP/neon_ext_arith" "$TMP/neon_imm_abd" "$TMP/neon_mlal_hadd" "$TMP/lse_atomics" "$TMP/bitfield_crc32" "$TMP/crypto_ext" "$TMP/dot_fcmla_qdmul" "$TMP/sha1_sha3" "$TMP/sha512_i8mm" "$TMP/bf16_fjcvtzs" "$TMP/fp16_simd" "$TMP/fp16_ext_frint" "$TMP/rdma_fhm_ld2" "$TMP/ld34_ld1r_tbx" "$TMP/tbl_sli_sra" "$TMP/fminmaxp_recip" "$TMP/elem_mul_fabd" "$TMP/neon_sat_cmp" "$TMP/cmpz_qrshl_shrn" "$TMP/modimm_hn_w" "$TMP/maxp_addlv_abdl" "$TMP/fixcvt_fcvtr_qshl" "$TMP/shll_shrn_high" "$TMP/neon_high_ops" "$TMP/neon_high_narrow" "$TMP/scalar_cond_bit" "$TMP/scalar_fp_ext" "$TMP/scalar_mul_tbz_qpair" "$TMP/mem_addr_modes" "$TMP/prepost_nt_prfm" "$TMP/barrier_flagm_ext" "$TMP/casp_rcpc_flagm2" "$TMP/sysreg_fp16_bti" "$TMP/fp16_scalar_ext" "$TMP/neon_scalar_sat" "$TMP/neon_scalar_ext" "$TMP/neon_scalar_cmp_cvt" "$TMP/fp16_neon_ext" "$TMP/fp16_elem_complex" "$TMP/neon_elem_indexed" "$TMP/neon_struct_single" "$TMP/lse_bh_poststruct" "$TMP/lse_st_fp_elem" "$TMP/fp_elem_fhm_v64" "$TMP/neon_v64_ext" "$TMP/neon_v64_shift_red" "$TMP/neon_v64_cvt_struct" "$TMP/neon_v64_sat_pair" "$TMP/neon_v64_dot_fp_ext" "$TMP/sm3_sm4_rng_pac" "$TMP/mte_pacld_sb" "$TMP/sve_core" "$TMP/sve_ext" "$TMP/sve2_core" "$TMP/sve2_dot_crypto" "$TMP/sve_mm_bitperm" "$TMP/sve_shift_cvt" "$TMP/sve_fp_perm" "$TMP/runtime_pie"
 
 set +e
 run_a64 "$TMP/fib10"; rc_fib=$?
@@ -10480,6 +10642,7 @@ run_a64 "$TMP/sve2_core"; rc_sve2=$?
 run_a64 "$TMP/sve2_dot_crypto"; rc_s2dc=$?
 run_a64 "$TMP/sve_mm_bitperm"; rc_smbp=$?
 run_a64 "$TMP/sve_shift_cvt"; rc_ssvc=$?
+run_a64 "$TMP/sve_fp_perm"; rc_sfpp=$?
 stderr_rt=$(run_a64 "$TMP/runtime_pie" 2>&1 >/dev/null); rc_rt=$?
 set -e
 
@@ -10584,6 +10747,7 @@ echo "  sve2_core      => exit $rc_sve2 (expected 42)"
 echo "  sve2_dotcrypto => exit $rc_s2dc (expected 42)"
 echo "  sve_mm_bitperm => exit $rc_smbp (expected 42)"
 echo "  sve_shift_cvt  => exit $rc_ssvc (expected 42)"
+echo "  sve_fp_perm    => exit $rc_sfpp (expected 42)"
 echo "  runtime_pie    => exit $rc_rt, stderr=\"$stderr_rt\""
 
 test "$rc_fib" -eq 55
@@ -10687,6 +10851,7 @@ test "$rc_sve2" -eq 42
 test "$rc_s2dc" -eq 42
 test "$rc_smbp" -eq 42
 test "$rc_ssvc" -eq 42
+test "$rc_sfpp" -eq 42
 test "$rc_rt" -eq 0
 test "$stderr_rt" = "AArch64 PIE OK!"
 echo "ALL AARCH64 BACKEND TESTS PASSED."

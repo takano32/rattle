@@ -1099,6 +1099,14 @@ pub enum Stmt {
     SveUnaryIntLane0 { op: u8, double: bool, src: Operand, dst: Local },
     /// SVE predicated FP unary & int<->fp convert on lane 0 (`op`: 0..=6; `double`: .s vs .d).
     SveFpUnaryCvtLane0 { op: u8, double: bool, src: Operand, dst: Local },
+    /// SVE FP rounding on lane 0 (`mode`: 0..=6; `double`: .s vs .d).
+    SveFpRoundLane0 { mode: u8, double: bool, src: Operand, dst: Local },
+    /// SVE FP compare active count (`op`: 0=FCMEQ..4=FCMUO; `double`: .s vs .d).
+    SveFpCmpCount { op: u8, double: bool, lhs: Operand, rhs: Operand, dst: Local },
+    /// SVE FP reciprocal estimate/step on lane 0 (`op`: 0=FRECPE, 1=FRSQRTE, 2=FRECPS, 3=FRSQRTS; `double`: .s vs .d).
+    SveFpRecipLane0 { op: u8, double: bool, lhs: Operand, rhs: Operand, dst: Local },
+    /// SVE permute & extract VL-agnostic test (`op`: 0=TRN1, 1=TRN2, 2=ZIP2, 3=UZP2, 4=COMPACT, 5=SPLICE, 6=EXT; `double`: .s vs .d).
+    SvePermExtTest { op: u8, double: bool, dst: Local },
 }
 
 /// Basic block terminator.

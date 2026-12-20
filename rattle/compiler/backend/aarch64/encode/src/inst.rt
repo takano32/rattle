@@ -677,4 +677,12 @@ pub enum Inst {
     SveUnaryInt { op: u8, double: bool, pg: u8, zd: Vreg, zn: Vreg },
     /// SVE predicated FP unary & int<->fp convert (`op`: 0=FABS, 1=FNEG, 2=FSQRT, 3=SCVTF, 4=UCVTF, 5=FCVTZS, 6=FCVTZU; `double`: .s vs .d).
     SveFpUnaryCvt { op: u8, double: bool, pg: u8, zd: Vreg, zn: Vreg },
+    /// SVE predicated FP rounding (`mode`: 0=FRINTN, 1=FRINTP, 2=FRINTM, 3=FRINTZ, 4=FRINTA, 5=FRINTX, 6=FRINTI; `double`: .s vs .d).
+    SveFpRound { mode: u8, double: bool, pg: u8, zd: Vreg, zn: Vreg },
+    /// SVE FP compare to predicate (`op`: 0=FCMEQ, 1=FCMNE, 2=FCMGT, 3=FCMGE, 4=FCMUO; `double`: .s vs .d).
+    SveFpCmp { op: u8, double: bool, pd: u8, pg: u8, zn: Vreg, zm: Vreg },
+    /// SVE FP reciprocal estimate & step (`op`: 0=FRECPE, 1=FRSQRTE, 2=FRECPS, 3=FRSQRTS; `double`: .s vs .d).
+    SveFpRecip { op: u8, double: bool, zd: Vreg, zn: Vreg, zm: Vreg },
+    /// SVE permute & extract (`op`: 0=TRN1, 1=TRN2, 2=ZIP2, 3=UZP2, 4=COMPACT, 5=SPLICE, 6=EXT; `double`: .s vs .d).
+    SvePermExt { op: u8, double: bool, pg: u8, zd: Vreg, zn: Vreg, zm: Vreg, imm8: u8 },
 }
