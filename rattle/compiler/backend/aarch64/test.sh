@@ -991,6 +991,14 @@ fn gen_encode_corpus(out_path: &str, expect_path: &str) {
         (Inst::AddSubCarry { width: Width::W32, sub: false, set_flags: true, rd: X0, rn: X1, rm: X2 }, "adcs\tw0, w1, w2"),
         (Inst::AddSubCarry { width: Width::W64, sub: true, set_flags: true, rd: X0, rn: X1, rm: X2 }, "sbcs\tx0, x1, x2"),
         (Inst::AddSubCarry { width: Width::W32, sub: true, set_flags: true, rd: X0, rn: X1, rm: X2 }, "sbcs\tw0, w1, w2"),
+        (Inst::FloatBin { double: true, op: 6, rd: Vreg { n: 0 }, rn: Vreg { n: 1 }, rm: Vreg { n: 2 } }, "fmaxnm\td0, d1, d2"),
+        (Inst::FloatBin { double: true, op: 7, rd: Vreg { n: 0 }, rn: Vreg { n: 1 }, rm: Vreg { n: 2 } }, "fminnm\td0, d1, d2"),
+        (Inst::FloatBin { double: false, op: 6, rd: Vreg { n: 0 }, rn: Vreg { n: 1 }, rm: Vreg { n: 2 } }, "fmaxnm\ts0, s1, s2"),
+        (Inst::FloatBin { double: false, op: 7, rd: Vreg { n: 0 }, rn: Vreg { n: 1 }, rm: Vreg { n: 2 } }, "fminnm\ts0, s1, s2"),
+        (Inst::FloatMadd { double: true, sub: false, rd: Vreg { n: 0 }, rn: Vreg { n: 1 }, rm: Vreg { n: 2 }, ra: Vreg { n: 3 } }, "fmadd\td0, d1, d2, d3"),
+        (Inst::FloatMadd { double: true, sub: true, rd: Vreg { n: 0 }, rn: Vreg { n: 1 }, rm: Vreg { n: 2 }, ra: Vreg { n: 3 } }, "fmsub\td0, d1, d2, d3"),
+        (Inst::FloatMadd { double: false, sub: false, rd: Vreg { n: 0 }, rn: Vreg { n: 1 }, rm: Vreg { n: 2 }, ra: Vreg { n: 3 } }, "fmadd\ts0, s1, s2, s3"),
+        (Inst::FloatMadd { double: false, sub: true, rd: Vreg { n: 0 }, rn: Vreg { n: 1 }, rm: Vreg { n: 2 }, ra: Vreg { n: 3 } }, "fmsub\ts0, s1, s2, s3"),
     ];
     let mut bytes = Vec::with_capacity(cases.len() * 4);
     let mut expects = String::new();
@@ -1258,6 +1266,61 @@ fn gen_select_popcnt(out_path: &str) {
     std::fs::write(out_path, elf).unwrap();
 }
 
+fn gen_float_minmax_fma(out_path: &str) {
+    // 25 + 10 + 7 + 14 + 6 + 4 + 5 + 7 + 4 = 82; 82 - 40 = 42.
+    let f64b = |v: f64| Operand::Const(v.to_bits());
+    let f32b = |v: f32| Operand::Const(v.to_bits() as u64);
+    let main_fn = Function {
+        param_count: 0,
+        local_count: 3,
+        blocks: vec![Block {
+            stmts: vec![
+                Stmt::Assign { dst: Local(2), src: Operand::Const(0) },
+                // f64::max(10.0, 25.0) = 25.0
+                Stmt::FloatBin64 { dst: Local(0), op: FloatOp::Max, lhs: f64b(10.0), rhs: f64b(25.0) },
+                Stmt::FloatToInt64 { dst: Local(1), src: Operand::Copy(Local(0)) },
+                Stmt::Binary { dst: Local(2), op: BinOp::Add, lhs: Operand::Copy(Local(2)), rhs: Operand::Copy(Local(1)) },
+                // f64::min(10.0, NaN) = 10.0 (FMINNM ignores NaN)
+                Stmt::FloatBin64 { dst: Local(0), op: FloatOp::Min, lhs: f64b(10.0), rhs: f64b(f64::NAN) },
+                Stmt::FloatToInt64 { dst: Local(1), src: Operand::Copy(Local(0)) },
+                Stmt::Binary { dst: Local(2), op: BinOp::Add, lhs: Operand::Copy(Local(2)), rhs: Operand::Copy(Local(1)) },
+                // f64::max(NaN, 7.0) = 7.0 (FMAXNM ignores NaN)
+                Stmt::FloatBin64 { dst: Local(0), op: FloatOp::Max, lhs: f64b(f64::NAN), rhs: f64b(7.0) },
+                Stmt::FloatToInt64 { dst: Local(1), src: Operand::Copy(Local(0)) },
+                Stmt::Binary { dst: Local(2), op: BinOp::Add, lhs: Operand::Copy(Local(2)), rhs: Operand::Copy(Local(1)) },
+                // fmadd_f64: 2.0 + 3.0 * 4.0 = 14.0
+                Stmt::FloatFma64 { dst: Local(0), sub: false, a: f64b(3.0), b: f64b(4.0), c: f64b(2.0) },
+                Stmt::FloatToInt64 { dst: Local(1), src: Operand::Copy(Local(0)) },
+                Stmt::Binary { dst: Local(2), op: BinOp::Add, lhs: Operand::Copy(Local(2)), rhs: Operand::Copy(Local(1)) },
+                // fmsub_f64: 16.0 - 2.0 * 5.0 = 6.0
+                Stmt::FloatFma64 { dst: Local(0), sub: true, a: f64b(2.0), b: f64b(5.0), c: f64b(16.0) },
+                Stmt::FloatToInt64 { dst: Local(1), src: Operand::Copy(Local(0)) },
+                Stmt::Binary { dst: Local(2), op: BinOp::Add, lhs: Operand::Copy(Local(2)), rhs: Operand::Copy(Local(1)) },
+                // f32::min(9.0, 4.0) = 4.0
+                Stmt::FloatBin32 { dst: Local(0), op: FloatOp::Min, lhs: f32b(9.0), rhs: f32b(4.0) },
+                Stmt::FloatToInt32 { dst: Local(1), src: Operand::Copy(Local(0)) },
+                Stmt::Binary { dst: Local(2), op: BinOp::Add, lhs: Operand::Copy(Local(2)), rhs: Operand::Copy(Local(1)) },
+                // f32::max(NaN, 5.0) = 5.0
+                Stmt::FloatBin32 { dst: Local(0), op: FloatOp::Max, lhs: f32b(f32::NAN), rhs: f32b(5.0) },
+                Stmt::FloatToInt32 { dst: Local(1), src: Operand::Copy(Local(0)) },
+                Stmt::Binary { dst: Local(2), op: BinOp::Add, lhs: Operand::Copy(Local(2)), rhs: Operand::Copy(Local(1)) },
+                // fmadd_f32: 1.0 + 2.0 * 3.0 = 7.0
+                Stmt::FloatFma32 { dst: Local(0), sub: false, a: f32b(2.0), b: f32b(3.0), c: f32b(1.0) },
+                Stmt::FloatToInt32 { dst: Local(1), src: Operand::Copy(Local(0)) },
+                Stmt::Binary { dst: Local(2), op: BinOp::Add, lhs: Operand::Copy(Local(2)), rhs: Operand::Copy(Local(1)) },
+                // fmsub_f32: 10.0 - 2.0 * 3.0 = 4.0
+                Stmt::FloatFma32 { dst: Local(0), sub: true, a: f32b(2.0), b: f32b(3.0), c: f32b(10.0) },
+                Stmt::FloatToInt32 { dst: Local(1), src: Operand::Copy(Local(0)) },
+                Stmt::Binary { dst: Local(2), op: BinOp::Add, lhs: Operand::Copy(Local(2)), rhs: Operand::Copy(Local(1)) },
+                Stmt::Binary { dst: Local(2), op: BinOp::Sub, lhs: Operand::Copy(Local(2)), rhs: Operand::Const(40) },
+            ],
+            term: Term::Return(Operand::Copy(Local(2))),
+        }],
+    };
+    let elf = compile_program_pie(&Program { functions: vec![main_fn], main: 0, data: Vec::new() }).unwrap();
+    std::fs::write(out_path, elf).unwrap();
+}
+
 fn main() {
     let dir = std::env::args().nth(1).unwrap();
     gen_fib10(&format!("{dir}/fib10"));
@@ -1282,6 +1345,7 @@ fn main() {
     gen_int128_shift(&format!("{dir}/int128_shift"));
     gen_int128_cmp(&format!("{dir}/int128_cmp"));
     gen_select_popcnt(&format!("{dir}/select_popcnt"));
+    gen_float_minmax_fma(&format!("{dir}/float_mm_fma"));
     gen_runtime_pie(&format!("{dir}/runtime_pie"));
     gen_encode_corpus(&format!("{dir}/encode_corpus.bin"), &format!("{dir}/encode_corpus.expect"));
 }
@@ -1296,7 +1360,7 @@ rustc --edition 2024 -Awarnings -L dependency="$TMP" \
   "$TMP/driver.rs" -o "$TMP/driver"
 
 "$TMP/driver" "$TMP"
-chmod +x "$TMP/fib10" "$TMP/alu_ops" "$TMP/array_loop" "$TMP/globals_fnptr" "$TMP/atomics_llsc" "$TMP/atomics32_f64" "$TMP/float_conv_cmp" "$TMP/signed_f32" "$TMP/switch_fmath" "$TMP/rem_fsqrt" "$TMP/bitops_mulh" "$TMP/args_abi" "$TMP/mem_alloca" "$TMP/memmove_cmp" "$TMP/checked_arith" "$TMP/rot_ok" "$TMP/trap_pie" "$TMP/atomics_8_16" "$TMP/atomic_rmw_fence" "$TMP/int128_arith" "$TMP/int128_shift" "$TMP/int128_cmp" "$TMP/select_popcnt" "$TMP/runtime_pie"
+chmod +x "$TMP/fib10" "$TMP/alu_ops" "$TMP/array_loop" "$TMP/globals_fnptr" "$TMP/atomics_llsc" "$TMP/atomics32_f64" "$TMP/float_conv_cmp" "$TMP/signed_f32" "$TMP/switch_fmath" "$TMP/rem_fsqrt" "$TMP/bitops_mulh" "$TMP/args_abi" "$TMP/mem_alloca" "$TMP/memmove_cmp" "$TMP/checked_arith" "$TMP/rot_ok" "$TMP/trap_pie" "$TMP/atomics_8_16" "$TMP/atomic_rmw_fence" "$TMP/int128_arith" "$TMP/int128_shift" "$TMP/int128_cmp" "$TMP/select_popcnt" "$TMP/float_mm_fma" "$TMP/runtime_pie"
 
 set +e
 run_a64 "$TMP/fib10"; rc_fib=$?
@@ -1322,6 +1386,7 @@ run_a64 "$TMP/int128_arith"; rc_i128=$?
 run_a64 "$TMP/int128_shift"; rc_i128s=$?
 run_a64 "$TMP/int128_cmp"; rc_i128c=$?
 run_a64 "$TMP/select_popcnt"; rc_selp=$?
+run_a64 "$TMP/float_mm_fma"; rc_fma=$?
 stderr_rt=$(run_a64 "$TMP/runtime_pie" 2>&1 >/dev/null); rc_rt=$?
 set -e
 
@@ -1348,6 +1413,7 @@ echo "  int128_arith   => exit $rc_i128 (expected 42)"
 echo "  int128_shift   => exit $rc_i128s (expected 42)"
 echo "  int128_cmp     => exit $rc_i128c (expected 42)"
 echo "  select_popcnt  => exit $rc_selp (expected 42)"
+echo "  float_mm_fma   => exit $rc_fma (expected 42)"
 echo "  runtime_pie    => exit $rc_rt, stderr=\"$stderr_rt\""
 
 test "$rc_fib" -eq 55
@@ -1373,6 +1439,7 @@ test "$rc_i128" -eq 42
 test "$rc_i128s" -eq 42
 test "$rc_i128c" -eq 42
 test "$rc_selp" -eq 42
+test "$rc_fma" -eq 42
 test "$rc_rt" -eq 0
 test "$stderr_rt" = "AArch64 PIE OK!"
 echo "ALL AARCH64 BACKEND TESTS PASSED."

@@ -215,7 +215,11 @@ pub fn encode_word(inst: Inst) -> u32 {
                 0 => 0b0000, // FMUL
                 1 => 0b0001, // FDIV
                 2 => 0b0010, // FADD
-                _ => 0b0011, // FSUB
+                3 => 0b0011, // FSUB
+                4 => 0b0100, // FMAX
+                5 => 0b0101, // FMIN
+                6 => 0b0110, // FMAXNM
+                _ => 0b0111, // FMINNM
             };
             (0b000_11110 << 24)
                 | (ftype << 22)
@@ -299,6 +303,17 @@ pub fn encode_word(inst: Inst) -> u32 {
                 | (r(rm) << 16)
                 | (r(rn) << 5)
                 | r(rd)
+        }
+        Inst::FloatMadd { double, sub, rd, rn, rm, ra } => {
+            let ftype: u32 = if double { 0b01 } else { 0b00 };
+            let o0: u32 = if sub { 1 } else { 0 };
+            (0b000_11111 << 24)
+                | (ftype << 22)
+                | (v(rm) << 16)
+                | (o0 << 15)
+                | (v(ra) << 10)
+                | (v(rn) << 5)
+                | v(rd)
         }
     }
 }

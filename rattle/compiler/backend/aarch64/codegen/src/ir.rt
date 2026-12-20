@@ -37,6 +37,8 @@ pub enum FloatOp {
     Sub,
     Mul,
     Div,
+    Max,
+    Min,
 }
 
 /// IEEE-754 double-precision (`f64`) comparison predicates (yields 0 or 1; ordered false on NaN except `Ne`).
@@ -258,6 +260,10 @@ pub enum Stmt {
     Cmp128 { dst: Local, op: CmpOp, a_lo: Operand, a_hi: Operand, b_lo: Operand, b_hi: Operand },
     /// Branchless conditional select: `dst = if cond != 0 { if_nonzero } else { if_zero }` (`CSEL`).
     Select { dst: Local, cond: Operand, if_nonzero: Operand, if_zero: Operand },
+    /// IEEE-754 `f64` fused multiply-add/sub (`FMADD`: `c + a * b`, `FMSUB`: `c - a * b`).
+    FloatFma64 { dst: Local, sub: bool, a: Operand, b: Operand, c: Operand },
+    /// IEEE-754 `f32` fused multiply-add/sub (`FMADD`: `c + a * b`, `FMSUB`: `c - a * b`).
+    FloatFma32 { dst: Local, sub: bool, a: Operand, b: Operand, c: Operand },
 }
 
 /// Basic block terminator.

@@ -648,6 +648,8 @@ fn emit_function(
                         FloatOp::Div => 1,
                         FloatOp::Add => 2,
                         FloatOp::Sub => 3,
+                        FloatOp::Max => 6,
+                        FloatOp::Min => 7,
                     };
                     asm.emit(Inst::FloatBin { double: true, op: fop, rd: Vreg { n: 0 }, rn: Vreg { n: 0 }, rm: Vreg { n: 1 } });
                     asm.emit(Inst::FmovFromD { rd: X9, rn: Vreg { n: 0 } });
@@ -718,6 +720,8 @@ fn emit_function(
                         FloatOp::Div => 1,
                         FloatOp::Add => 2,
                         FloatOp::Sub => 3,
+                        FloatOp::Max => 6,
+                        FloatOp::Min => 7,
                     };
                     asm.emit(Inst::FloatBin { double: false, op: fop, rd: Vreg { n: 0 }, rn: Vreg { n: 0 }, rm: Vreg { n: 1 } });
                     asm.emit(Inst::FmovFromS { rd: X9, rn: Vreg { n: 0 } });
@@ -1425,6 +1429,28 @@ fn emit_function(
                     load_operand(asm, X11, if_zero, func.local_count)?;
                     asm.emit(Inst::AluReg { width: Width::W64, op: AluOp::Subs, rd: XZR, rn: X9, rm: XZR, shift: ShiftKind::Lsl, amount: 0 });
                     asm.emit(Inst::Csel { width: Width::W64, rd: X9, rn: X10, rm: X11, cond: BranchCond::Ne });
+                    store_local(asm, X9, dst, func.local_count)?;
+                }
+                Stmt::FloatFma64 { dst, sub, a, b, c } => {
+                    load_operand(asm, X9, a, func.local_count)?;
+                    load_operand(asm, X10, b, func.local_count)?;
+                    load_operand(asm, X11, c, func.local_count)?;
+                    asm.emit(Inst::FmovToD { rd: Vreg { n: 0 }, rn: X9 });
+                    asm.emit(Inst::FmovToD { rd: Vreg { n: 1 }, rn: X10 });
+                    asm.emit(Inst::FmovToD { rd: Vreg { n: 2 }, rn: X11 });
+                    asm.emit(Inst::FloatMadd { double: true, sub, rd: Vreg { n: 0 }, rn: Vreg { n: 0 }, rm: Vreg { n: 1 }, ra: Vreg { n: 2 } });
+                    asm.emit(Inst::FmovFromD { rd: X9, rn: Vreg { n: 0 } });
+                    store_local(asm, X9, dst, func.local_count)?;
+                }
+                Stmt::FloatFma32 { dst, sub, a, b, c } => {
+                    load_operand(asm, X9, a, func.local_count)?;
+                    load_operand(asm, X10, b, func.local_count)?;
+                    load_operand(asm, X11, c, func.local_count)?;
+                    asm.emit(Inst::FmovToS { rd: Vreg { n: 0 }, rn: X9 });
+                    asm.emit(Inst::FmovToS { rd: Vreg { n: 1 }, rn: X10 });
+                    asm.emit(Inst::FmovToS { rd: Vreg { n: 2 }, rn: X11 });
+                    asm.emit(Inst::FloatMadd { double: false, sub, rd: Vreg { n: 0 }, rn: Vreg { n: 0 }, rm: Vreg { n: 1 }, ra: Vreg { n: 2 } });
+                    asm.emit(Inst::FmovFromS { rd: X9, rn: Vreg { n: 0 } });
                     store_local(asm, X9, dst, func.local_count)?;
                 }
             }
