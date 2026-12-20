@@ -722,6 +722,18 @@ pub fn encode_word(inst: Inst) -> u32 {
             2 => 0xCE60_8C00 | (v(rm) << 16) | (v(rn) << 5) | v(rd),                 // RAX1
             _ => 0xCE80_0000 | (v(rm) << 16) | (((imm6 as u32) & 0x3f) << 10) | (v(rn) << 5) | v(rd), // XAR
         },
+        Inst::VecSha512 { op, rd, rn, rm } => match op {
+            0 => 0xCE60_8000 | (v(rm) << 16) | (v(rn) << 5) | v(rd), // SHA512H
+            1 => 0xCE60_8400 | (v(rm) << 16) | (v(rn) << 5) | v(rd), // SHA512H2
+            2 => 0xCEC0_8000 | (v(rn) << 5) | v(rd),                  // SHA512SU0
+            _ => 0xCE60_8800 | (v(rm) << 16) | (v(rn) << 5) | v(rd), // SHA512SU1
+        },
+        Inst::VecI8mm { op, rd, rn, rm } => match op {
+            0 => 0x4E80_A400 | (v(rm) << 16) | (v(rn) << 5) | v(rd), // SMMLA
+            1 => 0x6E80_A400 | (v(rm) << 16) | (v(rn) << 5) | v(rd), // UMMLA
+            2 => 0x4E80_AC00 | (v(rm) << 16) | (v(rn) << 5) | v(rd), // USMMLA
+            _ => 0x4E80_9C00 | (v(rm) << 16) | (v(rn) << 5) | v(rd), // USDOT
+        },
     }
 }
 

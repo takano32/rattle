@@ -658,6 +658,12 @@ pub enum Stmt {
     VecSha3Rax1 { dst_addr: Operand, n_addr: Operand, m_addr: Operand },
     /// Armv8.2-A SHA-3 XOR-and-rotate (`XAR Vd.2D, Vn.2D, Vm.2D, #imm6`).
     VecSha3Xar { imm6: u8, dst_addr: Operand, n_addr: Operand, m_addr: Operand },
+    /// Armv8.2-A SHA-512 (`op`: 0=SHA512H, 1=SHA512H2, 3=SHA512SU1).
+    VecSha512Ternary { op: u8, dst_addr: Operand, d_addr: Operand, n_addr: Operand, m_addr: Operand },
+    /// Armv8.2-A SHA-512 schedule update 0 (`SHA512SU0 Vd.2D, Vn.2D`).
+    VecSha512Su0 { dst_addr: Operand, d_addr: Operand, n_addr: Operand },
+    /// Armv8.6-A Int8 Matrix Multiply / Mixed-Sign Dot (`op`: 0=SMMLA, 1=UMMLA, 2=USMMLA, 3=USDOT).
+    VecI8mm { op: u8, dst_addr: Operand, acc_addr: Operand, lhs_addr: Operand, rhs_addr: Operand },
 }
 
 /// Basic block terminator.

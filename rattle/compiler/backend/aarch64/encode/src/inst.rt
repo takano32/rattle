@@ -291,4 +291,8 @@ pub enum Inst {
     VecSha1 { op: u8, rd: Vreg, rn: Vreg, rm: Vreg },
     /// Armv8.2-A SHA-3 bitops (`op`: 0=EOR3, 1=BCAX, 2=RAX1, 3=XAR).
     VecSha3 { op: u8, imm6: u8, rd: Vreg, rn: Vreg, rm: Vreg, ra: Vreg },
+    /// Armv8.2-A SHA-512 (`op`: 0=SHA512H, 1=SHA512H2, 2=SHA512SU0, 3=SHA512SU1).
+    VecSha512 { op: u8, rd: Vreg, rn: Vreg, rm: Vreg },
+    /// Armv8.6-A Int8 Matrix Multiply / Mixed-Sign Dot (`op`: 0=SMMLA, 1=UMMLA, 2=USMMLA, 3=USDOT).
+    VecI8mm { op: u8, rd: Vreg, rn: Vreg, rm: Vreg },
 }
