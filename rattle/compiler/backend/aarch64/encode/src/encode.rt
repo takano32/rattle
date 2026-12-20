@@ -1556,6 +1556,58 @@ pub fn encode_word(inst: Inst) -> u32 {
             };
             base | (((size as u32) & 0x3) << 22) | (v(rn) << 5) | v(rd)
         }
+        Inst::SimdScalarPairwise { op, double, rd, rn } => {
+            let sz: u32 = if double { 1 } else { 0 };
+            let base: u32 = match op {
+                0 => 0x5EF1_B800,                  // ADDP Dd, Vn.2D
+                1 => 0x7E30_D800 | (sz << 22),     // FADDP
+                2 => 0x7E30_C800 | (sz << 22),     // FMAXNMP
+                3 => 0x7EB0_C800 | (sz << 22),     // FMINNMP
+                4 => 0x7E30_F800 | (sz << 22),     // FMAXP
+                _ => 0x7EB0_F800 | (sz << 22),     // FMINP
+            };
+            base | (v(rn) << 5) | v(rd)
+        }
+        Inst::SimdScalarShiftImm { op, rd, rn, shift } => {
+            let is_left = op <= 1;
+            let imm7: u32 = if is_left {
+                64 + ((shift as u32) & 0x3f)
+            } else {
+                128 - (shift as u32)
+            };
+            let base: u32 = match op {
+                0 => 0x5F00_5400, // SHL D
+                1 => 0x7F00_5400, // SLI D
+                2 => 0x5F00_0400, // SSHR D
+                3 => 0x7F00_0400, // USHR D
+                4 => 0x5F00_2400, // SRSHR D
+                5 => 0x7F00_2400, // URSHR D
+                6 => 0x5F00_1400, // SSRA D
+                7 => 0x7F00_1400, // USRA D
+                8 => 0x5F00_3400, // SRSRA D
+                9 => 0x7F00_3400, // URSRA D
+                _ => 0x7F00_4400, // SRI D
+            };
+            base | ((imm7 & 0x7f) << 16) | (v(rn) << 5) | v(rd)
+        }
+        Inst::SimdScalarWideMul { op, size, rd, rn, rm } => {
+            let base: u32 = match op {
+                0 => 0x5E20_D000, // SQDMULL
+                1 => 0x5E20_9000, // SQDMLAL
+                _ => 0x5E20_B000, // SQDMLSL
+            };
+            base | (((size as u32) & 0x3) << 22) | (v(rm) << 16) | (v(rn) << 5) | v(rd)
+        }
+        Inst::SimdScalarRecip { op, double, rd, rn, rm } => {
+            let sz: u32 = if double { 1 } else { 0 };
+            match op {
+                0 => 0x5EA1_D800 | (sz << 22) | (v(rn) << 5) | v(rd),              // FRECPE
+                1 => 0x5EA1_F800 | (sz << 22) | (v(rn) << 5) | v(rd),              // FRECPX
+                2 => 0x7EA1_D800 | (sz << 22) | (v(rn) << 5) | v(rd),              // FRSQRTE
+                3 => 0x5E20_FC00 | (sz << 22) | (v(rm) << 16) | (v(rn) << 5) | v(rd), // FRECPS
+                _ => 0x5EA0_FC00 | (sz << 22) | (v(rm) << 16) | (v(rn) << 5) | v(rd), // FRSQRTS
+            }
+        }
     }
 }
 

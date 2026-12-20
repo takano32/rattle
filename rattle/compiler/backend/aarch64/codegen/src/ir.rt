@@ -908,6 +908,14 @@ pub enum Stmt {
     SimdScalarRdma { sub: bool, size: u8, dst: Local, acc: Operand, lhs: Operand, rhs: Operand },
     /// Advanced SIMD scalar 2-reg misc (`op`: 0=SQABS, 1=SQNEG, 2=SUQADD, 3=USQADD, 4=SQXTN, 5=UQXTN, 6=SQXTUN).
     SimdScalarUnary { op: u8, size: u8, dst: Local, acc: Operand, src: Operand },
+    /// Advanced SIMD scalar pairwise (`op`: 0=ADDP D, 1=FADDP, 2=FMAXNMP, 3=FMINNMP, 4=FMAXP, 5=FMINP).
+    SimdScalarPairwise { op: u8, double: bool, dst: Local, lo: Operand, hi: Operand },
+    /// Advanced SIMD scalar 64-bit `D` shift by immediate (`op`: 0=SHL..10=SRI; `acc` used by SLI/SRI/SSRA/USRA/SRSRA/URSRA).
+    SimdScalarShiftImm { op: u8, shift: u8, dst: Local, acc: Operand, src: Operand },
+    /// Advanced SIMD scalar widening saturating doubling mul/mac (`op`: 0=SQDMULL, 1=SQDMLAL, 2=SQDMLSL; `size`: 1=S<-H, 2=D<-S).
+    SimdScalarWideMul { op: u8, size: u8, dst: Local, acc: Operand, lhs: Operand, rhs: Operand },
+    /// Advanced SIMD scalar reciprocal estimate/step (`op`: 0=FRECPE, 1=FRECPX, 2=FRSQRTE, 3=FRECPS, 4=FRSQRTS).
+    SimdScalarRecip { op: u8, double: bool, dst: Local, lhs: Operand, rhs: Operand },
 }
 
 /// Basic block terminator.

@@ -4509,6 +4509,63 @@ fn emit_function(
                     asm.emit(Inst::FmovFromD { rd: X9, rn: v0 });
                     store_local(asm, X9, dst, func.local_count)?;
                 }
+                Stmt::SimdScalarPairwise { op, double, dst, lo, hi } => {
+                    let (v0, v1) = (Vreg { n: 0 }, Vreg { n: 1 });
+                    load_operand(asm, X9, lo, func.local_count)?;
+                    asm.emit(Inst::FmovToD { rd: v1, rn: X9 });
+                    if double || op == 0 {
+                        load_operand(asm, X10, hi, func.local_count)?;
+                        asm.emit(Inst::VecInsGen { size: 3, lane: 1, rd: v1, rn: X10 });
+                    }
+                    asm.emit(Inst::SimdScalarPairwise { op, double, rd: v0, rn: v1 });
+                    if double || op == 0 {
+                        asm.emit(Inst::FmovFromD { rd: X9, rn: v0 });
+                    } else {
+                        asm.emit(Inst::FmovFromS { rd: X9, rn: v0 });
+                    }
+                    store_local(asm, X9, dst, func.local_count)?;
+                }
+                Stmt::SimdScalarShiftImm { op, shift, dst, acc, src } => {
+                    let (v0, v1) = (Vreg { n: 0 }, Vreg { n: 1 });
+                    load_operand(asm, X9, acc, func.local_count)?;
+                    load_operand(asm, X10, src, func.local_count)?;
+                    asm.emit(Inst::FmovToD { rd: v0, rn: X9 });
+                    asm.emit(Inst::FmovToD { rd: v1, rn: X10 });
+                    asm.emit(Inst::SimdScalarShiftImm { op, rd: v0, rn: v1, shift });
+                    asm.emit(Inst::FmovFromD { rd: X9, rn: v0 });
+                    store_local(asm, X9, dst, func.local_count)?;
+                }
+                Stmt::SimdScalarWideMul { op, size, dst, acc, lhs, rhs } => {
+                    let (v0, v1, v2) = (Vreg { n: 0 }, Vreg { n: 1 }, Vreg { n: 2 });
+                    load_operand(asm, X9, acc, func.local_count)?;
+                    load_operand(asm, X10, lhs, func.local_count)?;
+                    load_operand(asm, X11, rhs, func.local_count)?;
+                    asm.emit(Inst::FmovToD { rd: v0, rn: X9 });
+                    asm.emit(Inst::FmovToD { rd: v1, rn: X10 });
+                    asm.emit(Inst::FmovToD { rd: v2, rn: X11 });
+                    asm.emit(Inst::SimdScalarWideMul { op, size, rd: v0, rn: v1, rm: v2 });
+                    asm.emit(Inst::FmovFromD { rd: X9, rn: v0 });
+                    store_local(asm, X9, dst, func.local_count)?;
+                }
+                Stmt::SimdScalarRecip { op, double, dst, lhs, rhs } => {
+                    let (v0, v1, v2) = (Vreg { n: 0 }, Vreg { n: 1 }, Vreg { n: 2 });
+                    load_operand(asm, X9, lhs, func.local_count)?;
+                    load_operand(asm, X10, rhs, func.local_count)?;
+                    if double {
+                        asm.emit(Inst::FmovToD { rd: v1, rn: X9 });
+                        asm.emit(Inst::FmovToD { rd: v2, rn: X10 });
+                    } else {
+                        asm.emit(Inst::FmovToS { rd: v1, rn: X9 });
+                        asm.emit(Inst::FmovToS { rd: v2, rn: X10 });
+                    }
+                    asm.emit(Inst::SimdScalarRecip { op, double, rd: v0, rn: v1, rm: v2 });
+                    if double {
+                        asm.emit(Inst::FmovFromD { rd: X9, rn: v0 });
+                    } else {
+                        asm.emit(Inst::FmovFromS { rd: X9, rn: v0 });
+                    }
+                    store_local(asm, X9, dst, func.local_count)?;
+                }
             }
             si += 1;
         }
