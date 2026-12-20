@@ -734,6 +734,18 @@ pub fn encode_word(inst: Inst) -> u32 {
             2 => 0x4E80_AC00 | (v(rm) << 16) | (v(rn) << 5) | v(rd), // USMMLA
             _ => 0x4E80_9C00 | (v(rm) << 16) | (v(rn) << 5) | v(rd), // USDOT
         },
+        Inst::VecBf16 { op, rd, rn, rm } => match op {
+            0 => 0x6E40_FC00 | (v(rm) << 16) | (v(rn) << 5) | v(rd), // BFDOT .4s
+            1 => 0x6E40_EC00 | (v(rm) << 16) | (v(rn) << 5) | v(rd), // BFMMLA .4s
+            2 => 0x2EC0_FC00 | (v(rm) << 16) | (v(rn) << 5) | v(rd), // BFMLALB .4s
+            3 => 0x6EC0_FC00 | (v(rm) << 16) | (v(rn) << 5) | v(rd), // BFMLALT .4s
+            4 => 0x0EA1_6800 | (v(rn) << 5) | v(rd),                  // BFCVTN .4h
+            5 => 0x4EA1_6800 | (v(rn) << 5) | v(rd),                  // BFCVTN2 .8h
+            _ => 0x1E63_4000 | (v(rn) << 5) | v(rd),                  // BFCVT Hd, Sn
+        },
+        Inst::Fjcvtzs { rd, rn } => {
+            0x1E7E_0000 | (v(rn) << 5) | r(rd)
+        }
     }
 }
 

@@ -295,4 +295,8 @@ pub enum Inst {
     VecSha512 { op: u8, rd: Vreg, rn: Vreg, rm: Vreg },
     /// Armv8.6-A Int8 Matrix Multiply / Mixed-Sign Dot (`op`: 0=SMMLA, 1=UMMLA, 2=USMMLA, 3=USDOT).
     VecI8mm { op: u8, rd: Vreg, rn: Vreg, rm: Vreg },
+    /// Armv8.6-A BFloat16 (`op`: 0=BFDOT, 1=BFMMLA, 2=BFMLALB, 3=BFMLALT, 4=BFCVTN, 5=BFCVTN2, 6=BFCVT).
+    VecBf16 { op: u8, rd: Vreg, rn: Vreg, rm: Vreg },
+    /// Armv8.3-A JavaScript f64->i32 modulo-2^32 conversion (`FJCVTZS Wd, Dn`).
+    Fjcvtzs { rd: Reg, rn: Vreg },
 }
