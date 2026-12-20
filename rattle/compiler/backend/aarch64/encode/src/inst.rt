@@ -577,4 +577,14 @@ pub enum Inst {
     Vec64Sat { op: u8, size: u8, rd: Vreg, rn: Vreg, rm: Vreg },
     /// 64-bit (`Q=0`) NEON permute/pairwise/rev/ext (`op`: 0=ZIP1, 1=ZIP2, 2=UZP1, 3=UZP2, 4=TRN1, 5=TRN2, 6=ADDP, 7=EXT, 8=REV16, 9=REV32, 10=REV64).
     Vec64Perm { op: u8, size: u8, imm: u8, rd: Vreg, rn: Vreg, rm: Vreg },
+    /// 64-bit (`Q=0`) NEON shift (`op`: 0=SHL#imm, 1=SSHR#imm, 2=USHR#imm, 3=SSHL reg, 4=USHL reg; `size`: 0=.8b, 1=.4h, 2=.2s).
+    Vec64Shift { op: u8, size: u8, shift: u8, rd: Vreg, rn: Vreg, rm: Vreg },
+    /// 64-bit (`Q=0`) NEON unary & across-lanes reduction (`op`: 0=ABS, 1=NEG, 2=MVN, 3=CNT, 4=CLS, 5=CLZ, 6=RBIT, 7=ADDV, 8=SMAXV, 9=UMAXV, 10=SMINV, 11=UMINV, 12=SADDLV, 13=UADDLV).
+    Vec64Unary { op: u8, size: u8, rd: Vreg, rn: Vreg },
+    /// 64-bit (`Q=0`) NEON `TBL`/`TBX` `.8b` (`len`: 0..=3 for 1..=4 table vectors).
+    Vec64Tbl { tbx: bool, len: u8, rd: Vreg, rn: Vreg, rm: Vreg },
+    /// 64-bit (`Q=0`) NEON modified immediate (`op`: 0=MOVI.8b, 1=MOVI.4h, 2=MOVI.2s, 3=MVNI.2s, 4=ORR.4h, 5=BIC.2s).
+    Vec64Imm { op: u8, imm8: u8, rd: Vreg },
+    /// 64-bit (`Q=0`) NEON `DUP` (`.8b`/`.4h`/`.2s` from `Wn` or `Vn[lane]`).
+    Vec64Dup { from_elem: bool, size: u8, lane: u8, rd: Vreg, rn_gen: Reg, rn_vec: Vreg },
 }

@@ -2032,6 +2032,66 @@ pub fn encode_word(inst: Inst) -> u32 {
                 _ => 0x0E20_0800 | sz | (v(rn) << 5) | v(rd),                 // REV64
             }
         }
+        Inst::Vec64Shift { op, size, shift, rd, rn, rm } => {
+            let esize: u32 = 8u32 << ((size as u32) & 0x3);
+            let sz = ((size as u32) & 0x3) << 22;
+            match op {
+                0 => 0x0F00_5400 | ((esize + (shift as u32)) << 16) | (v(rn) << 5) | v(rd),     // SHL #imm
+                1 => 0x0F00_0400 | ((2 * esize - (shift as u32)) << 16) | (v(rn) << 5) | v(rd), // SSHR #imm
+                2 => 0x2F00_0400 | ((2 * esize - (shift as u32)) << 16) | (v(rn) << 5) | v(rd), // USHR #imm
+                3 => 0x0E20_4400 | sz | (v(rm) << 16) | (v(rn) << 5) | v(rd),                   // SSHL reg
+                _ => 0x2E20_4400 | sz | (v(rm) << 16) | (v(rn) << 5) | v(rd),                   // USHL reg
+            }
+        }
+        Inst::Vec64Unary { op, size, rd, rn } => {
+            let sz = ((size as u32) & 0x3) << 22;
+            let base: u32 = match op {
+                0 => 0x0E20_B800 | sz, // ABS
+                1 => 0x2E20_B800 | sz, // NEG
+                2 => 0x2E20_5800,      // MVN .8b
+                3 => 0x0E20_5800,      // CNT .8b
+                4 => 0x0E20_4800 | sz, // CLS
+                5 => 0x2E20_4800 | sz, // CLZ
+                6 => 0x2E60_5800,      // RBIT .8b
+                7 => 0x0E31_B800 | sz, // ADDV
+                8 => 0x0E30_A800 | sz, // SMAXV
+                9 => 0x2E30_A800 | sz, // UMAXV
+                10 => 0x0E31_A800 | sz, // SMINV
+                11 => 0x2E31_A800 | sz, // UMINV
+                12 => 0x0E30_3800 | sz, // SADDLV
+                _ => 0x2E30_3800 | sz,  // UADDLV
+            };
+            base | (v(rn) << 5) | v(rd)
+        }
+        Inst::Vec64Tbl { tbx, len, rd, rn, rm } => {
+            let op_bit = if tbx { 1u32 << 12 } else { 0u32 };
+            0x0E00_0000 | (v(rm) << 16) | (((len as u32) & 0x3) << 13) | op_bit | (v(rn) << 5) | v(rd)
+        }
+        Inst::Vec64Imm { op, imm8, rd } => {
+            let abc = ((imm8 as u32) >> 5) & 0x7;
+            let defgh = (imm8 as u32) & 0x1f;
+            let base: u32 = match op {
+                0 => 0x0F00_E400, // MOVI .8b
+                1 => 0x0F00_8400, // MOVI .4h
+                2 => 0x0F00_0400, // MOVI .2s
+                3 => 0x2F00_0400, // MVNI .2s
+                4 => 0x0F00_9400, // ORR .4h
+                _ => 0x2F00_1400, // BIC .2s
+            };
+            base | (abc << 16) | (defgh << 5) | v(rd)
+        }
+        Inst::Vec64Dup { from_elem, size, lane, rd, rn_gen, rn_vec } => {
+            let imm5: u32 = if from_elem {
+                ((lane as u32) << ((size as u32) + 1)) | (1u32 << (size as u32))
+            } else {
+                1u32 << (size as u32)
+            };
+            if from_elem {
+                0x0E00_0400 | ((imm5 & 0x1f) << 16) | (v(rn_vec) << 5) | v(rd)
+            } else {
+                0x0E00_0C00 | ((imm5 & 0x1f) << 16) | (r(rn_gen) << 5) | v(rd)
+            }
+        }
     }
 }
 
