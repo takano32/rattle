@@ -702,6 +702,16 @@ pub enum Stmt {
     VecTbx { dst_addr: Operand, fallback_addr: Operand, tbl_addr: Operand, idx_addr: Operand },
     /// NEON bitwise insert (`kind`: 0=BIT, 1=BIF; `Vd.16B, Vn.16B, Vm.16B`).
     VecBitSelect { kind: u8, dst_addr: Operand, init_addr: Operand, src_addr: Operand, mask_addr: Operand },
+    /// NEON 2-register table lookup / extension (`ext`: false=TBL, true=TBX).
+    VecTbl2 { ext: bool, dst_addr: Operand, init_addr: Operand, t0_addr: Operand, t1_addr: Operand, idx_addr: Operand },
+    /// NEON 3-register table lookup / extension (`ext`: false=TBL, true=TBX).
+    VecTbl3 { ext: bool, dst_addr: Operand, init_addr: Operand, t0_addr: Operand, t1_addr: Operand, t2_addr: Operand, idx_addr: Operand },
+    /// NEON 4-register table lookup / extension (`ext`: false=TBL, true=TBX).
+    VecTbl4 { ext: bool, dst_addr: Operand, init_addr: Operand, t0_addr: Operand, t1_addr: Operand, t2_addr: Operand, t3_addr: Operand, idx_addr: Operand },
+    /// NEON shift-and-insert (`right`: false=SLI, true=SRI).
+    VecShiftInsert { right: bool, size: VecElemSize, shift: u8, dst_addr: Operand, init_addr: Operand, src_addr: Operand },
+    /// NEON shift-right-and-accumulate (`SSRA`/`USRA`/`SRSRA`/`URSRA`).
+    VecShiftAcc { unsigned: bool, rounding: bool, size: VecElemSize, shift: u8, dst_addr: Operand, acc_addr: Operand, src_addr: Operand },
 }
 
 /// Basic block terminator.

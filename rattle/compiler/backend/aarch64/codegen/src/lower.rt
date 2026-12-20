@@ -3385,6 +3385,81 @@ fn emit_function(
                     asm.emit(Inst::VecBitSelect { kind, rd: Vreg { n: 0 }, rn: Vreg { n: 1 }, rm: Vreg { n: 2 } });
                     asm.emit(Inst::VecMemImm { load: false, rt: Vreg { n: 0 }, rn: X12, imm12: 0 });
                 }
+                Stmt::VecTbl2 { ext, dst_addr, init_addr, t0_addr, t1_addr, idx_addr } => {
+                    load_operand(asm, X9, init_addr, func.local_count)?;
+                    asm.emit(Inst::VecMemImm { load: true, rt: Vreg { n: 0 }, rn: X9, imm12: 0 });
+                    load_operand(asm, X9, t0_addr, func.local_count)?;
+                    asm.emit(Inst::VecMemImm { load: true, rt: Vreg { n: 1 }, rn: X9, imm12: 0 });
+                    load_operand(asm, X9, t1_addr, func.local_count)?;
+                    asm.emit(Inst::VecMemImm { load: true, rt: Vreg { n: 2 }, rn: X9, imm12: 0 });
+                    load_operand(asm, X9, idx_addr, func.local_count)?;
+                    asm.emit(Inst::VecMemImm { load: true, rt: Vreg { n: 4 }, rn: X9, imm12: 0 });
+                    asm.emit(Inst::VecTblMulti { ext, regs: 2, rd: Vreg { n: 0 }, rn: Vreg { n: 1 }, rm: Vreg { n: 4 } });
+                    load_operand(asm, X9, dst_addr, func.local_count)?;
+                    asm.emit(Inst::VecMemImm { load: false, rt: Vreg { n: 0 }, rn: X9, imm12: 0 });
+                }
+                Stmt::VecTbl3 { ext, dst_addr, init_addr, t0_addr, t1_addr, t2_addr, idx_addr } => {
+                    load_operand(asm, X9, init_addr, func.local_count)?;
+                    asm.emit(Inst::VecMemImm { load: true, rt: Vreg { n: 0 }, rn: X9, imm12: 0 });
+                    load_operand(asm, X9, t0_addr, func.local_count)?;
+                    asm.emit(Inst::VecMemImm { load: true, rt: Vreg { n: 1 }, rn: X9, imm12: 0 });
+                    load_operand(asm, X9, t1_addr, func.local_count)?;
+                    asm.emit(Inst::VecMemImm { load: true, rt: Vreg { n: 2 }, rn: X9, imm12: 0 });
+                    load_operand(asm, X9, t2_addr, func.local_count)?;
+                    asm.emit(Inst::VecMemImm { load: true, rt: Vreg { n: 3 }, rn: X9, imm12: 0 });
+                    load_operand(asm, X9, idx_addr, func.local_count)?;
+                    asm.emit(Inst::VecMemImm { load: true, rt: Vreg { n: 5 }, rn: X9, imm12: 0 });
+                    asm.emit(Inst::VecTblMulti { ext, regs: 3, rd: Vreg { n: 0 }, rn: Vreg { n: 1 }, rm: Vreg { n: 5 } });
+                    load_operand(asm, X9, dst_addr, func.local_count)?;
+                    asm.emit(Inst::VecMemImm { load: false, rt: Vreg { n: 0 }, rn: X9, imm12: 0 });
+                }
+                Stmt::VecTbl4 { ext, dst_addr, init_addr, t0_addr, t1_addr, t2_addr, t3_addr, idx_addr } => {
+                    load_operand(asm, X9, init_addr, func.local_count)?;
+                    asm.emit(Inst::VecMemImm { load: true, rt: Vreg { n: 0 }, rn: X9, imm12: 0 });
+                    load_operand(asm, X9, t0_addr, func.local_count)?;
+                    asm.emit(Inst::VecMemImm { load: true, rt: Vreg { n: 1 }, rn: X9, imm12: 0 });
+                    load_operand(asm, X9, t1_addr, func.local_count)?;
+                    asm.emit(Inst::VecMemImm { load: true, rt: Vreg { n: 2 }, rn: X9, imm12: 0 });
+                    load_operand(asm, X9, t2_addr, func.local_count)?;
+                    asm.emit(Inst::VecMemImm { load: true, rt: Vreg { n: 3 }, rn: X9, imm12: 0 });
+                    load_operand(asm, X9, t3_addr, func.local_count)?;
+                    asm.emit(Inst::VecMemImm { load: true, rt: Vreg { n: 4 }, rn: X9, imm12: 0 });
+                    load_operand(asm, X9, idx_addr, func.local_count)?;
+                    asm.emit(Inst::VecMemImm { load: true, rt: Vreg { n: 6 }, rn: X9, imm12: 0 });
+                    asm.emit(Inst::VecTblMulti { ext, regs: 4, rd: Vreg { n: 0 }, rn: Vreg { n: 1 }, rm: Vreg { n: 6 } });
+                    load_operand(asm, X9, dst_addr, func.local_count)?;
+                    asm.emit(Inst::VecMemImm { load: false, rt: Vreg { n: 0 }, rn: X9, imm12: 0 });
+                }
+                Stmt::VecShiftInsert { right, size, shift, dst_addr, init_addr, src_addr } => {
+                    let sz: u8 = match size {
+                        VecElemSize::B16 => 0,
+                        VecElemSize::H8 => 1,
+                        VecElemSize::S4 => 2,
+                        VecElemSize::D2 => 3,
+                    };
+                    load_operand(asm, X9, init_addr, func.local_count)?;
+                    load_operand(asm, X10, src_addr, func.local_count)?;
+                    load_operand(asm, X11, dst_addr, func.local_count)?;
+                    asm.emit(Inst::VecMemImm { load: true, rt: Vreg { n: 0 }, rn: X9, imm12: 0 });
+                    asm.emit(Inst::VecMemImm { load: true, rt: Vreg { n: 1 }, rn: X10, imm12: 0 });
+                    asm.emit(Inst::VecShiftInsert { right, size: sz, shift, rd: Vreg { n: 0 }, rn: Vreg { n: 1 } });
+                    asm.emit(Inst::VecMemImm { load: false, rt: Vreg { n: 0 }, rn: X11, imm12: 0 });
+                }
+                Stmt::VecShiftAcc { unsigned, rounding, size, shift, dst_addr, acc_addr, src_addr } => {
+                    let sz: u8 = match size {
+                        VecElemSize::B16 => 0,
+                        VecElemSize::H8 => 1,
+                        VecElemSize::S4 => 2,
+                        VecElemSize::D2 => 3,
+                    };
+                    load_operand(asm, X9, acc_addr, func.local_count)?;
+                    load_operand(asm, X10, src_addr, func.local_count)?;
+                    load_operand(asm, X11, dst_addr, func.local_count)?;
+                    asm.emit(Inst::VecMemImm { load: true, rt: Vreg { n: 0 }, rn: X9, imm12: 0 });
+                    asm.emit(Inst::VecMemImm { load: true, rt: Vreg { n: 1 }, rn: X10, imm12: 0 });
+                    asm.emit(Inst::VecShiftAcc { unsigned, rounding, size: sz, shift, rd: Vreg { n: 0 }, rn: Vreg { n: 1 } });
+                    asm.emit(Inst::VecMemImm { load: false, rt: Vreg { n: 0 }, rn: X11, imm12: 0 });
+                }
             }
             si += 1;
         }

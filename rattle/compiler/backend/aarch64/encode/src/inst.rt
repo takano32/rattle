@@ -323,4 +323,10 @@ pub enum Inst {
     VecTbx { rd: Vreg, rn: Vreg, rm: Vreg },
     /// NEON bitwise insert (`kind`: 0=BIT, 1=BIF; `Vd.16B, Vn.16B, Vm.16B`).
     VecBitSelect { kind: u8, rd: Vreg, rn: Vreg, rm: Vreg },
+    /// NEON 2/3/4-register table lookup / extension (`ext`: false=TBL, true=TBX; `regs`: 2, 3, or 4).
+    VecTblMulti { ext: bool, regs: u8, rd: Vreg, rn: Vreg, rm: Vreg },
+    /// NEON shift-and-insert (`right`: false=SLI, true=SRI; `size`: 0=16B..3=2D).
+    VecShiftInsert { right: bool, size: u8, shift: u8, rd: Vreg, rn: Vreg },
+    /// NEON shift-right-and-accumulate (`SSRA`/`USRA`/`SRSRA`/`URSRA`; `size`: 0=16B..3=2D).
+    VecShiftAcc { unsigned: bool, rounding: bool, size: u8, shift: u8, rd: Vreg, rn: Vreg },
 }
