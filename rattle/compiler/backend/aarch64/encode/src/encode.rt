@@ -1108,6 +1108,43 @@ pub fn encode_word(inst: Inst) -> u32 {
             };
             base | (((size as u32) & 0b11) << 22) | (v(rm) << 16) | (v(rn) << 5) | v(rd)
         }
+        Inst::VecLongHigh { kind, unsigned, size, rd, rn, rm } => {
+            let u: u32 = if unsigned { 1u32 << 29 } else { 0 };
+            let base: u32 = match kind {
+                0 => 0x4E20_C000, // SMULL2 / UMULL2
+                1 => 0x4E20_0000, // SADDL2 / UADDL2
+                2 => 0x4E20_2000, // SSUBL2 / USUBL2
+                3 => 0x4E20_1000, // SADDW2 / UADDW2
+                _ => 0x4E20_3000, // SSUBW2 / USUBW2
+            };
+            base | u | (((size as u32) & 0b11) << 22) | (v(rm) << 16) | (v(rn) << 5) | v(rd)
+        }
+        Inst::VecAbdlAbaHigh { acc, unsigned, size, rd, rn, rm } => {
+            let base: u32 = match (acc, unsigned) {
+                (false, false) => 0x4E20_7000, // SABDL2
+                (false, true) => 0x6E20_7000,  // UABDL2
+                (true, false) => 0x4E20_5000,  // SABAL2
+                (true, true) => 0x6E20_5000,   // UABAL2
+            };
+            base | (((size as u32) & 0b11) << 22) | (v(rm) << 16) | (v(rn) << 5) | v(rd)
+        }
+        Inst::VecAddSubHnHigh { sub, rounding, size, rd, rn, rm } => {
+            let base: u32 = match (sub, rounding) {
+                (false, false) => 0x4E20_4000, // ADDHN2
+                (true, false) => 0x4E20_6000,  // SUBHN2
+                (false, true) => 0x6E20_4000,  // RADDHN2
+                (true, true) => 0x6E20_6000,   // RSUBHN2
+            };
+            base | (((size as u32) & 0b11) << 22) | (v(rm) << 16) | (v(rn) << 5) | v(rd)
+        }
+        Inst::VecQdmullHigh { op, size, rd, rn, rm } => {
+            let base: u32 = match op {
+                0 => 0x4E20_D000, // SQDMULL2
+                1 => 0x4E20_9000, // SQDMLAL2
+                _ => 0x4E20_B000, // SQDMLSL2
+            };
+            base | (((size as u32) & 0b11) << 22) | (v(rm) << 16) | (v(rn) << 5) | v(rd)
+        }
     }
 }
 

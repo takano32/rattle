@@ -391,4 +391,12 @@ pub enum Inst {
     VecNarrowHigh { kind: u8, size: u8, rd: Vreg, rn: Vreg },
     /// NEON upper-half multiply-accumulate/subtract long (`SMLAL2`/`UMLAL2`/`SMLSL2`/`UMLSL2`; `size`: 0=.16b->.8h..2=.4s->.2d).
     VecMlalHigh { unsigned: bool, sub: bool, size: u8, rd: Vreg, rn: Vreg, rm: Vreg },
+    /// NEON upper-half widening long/wide (`kind`: 0=MULL2, 1=ADDL2, 2=SUBL2, 3=ADDW2, 4=SUBW2).
+    VecLongHigh { kind: u8, unsigned: bool, size: u8, rd: Vreg, rn: Vreg, rm: Vreg },
+    /// NEON upper-half long absolute difference & accumulate (`SABDL2`/`UABDL2`/`SABAL2`/`UABAL2`).
+    VecAbdlAbaHigh { acc: bool, unsigned: bool, size: u8, rd: Vreg, rn: Vreg, rm: Vreg },
+    /// NEON upper-half add/sub high narrow (`ADDHN2`/`SUBHN2`/`RADDHN2`/`RSUBHN2`).
+    VecAddSubHnHigh { sub: bool, rounding: bool, size: u8, rd: Vreg, rn: Vreg, rm: Vreg },
+    /// NEON upper-half saturating doubling multiply-long (`op`: 0=SQDMULL2, 1=SQDMLAL2, 2=SQDMLSL2; `size`: 1=.4s<-.8h, 2=.2d<-.4s).
+    VecQdmullHigh { op: u8, size: u8, rd: Vreg, rn: Vreg, rm: Vreg },
 }

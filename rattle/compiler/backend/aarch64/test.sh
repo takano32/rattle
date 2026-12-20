@@ -1630,6 +1630,30 @@ fn gen_encode_corpus(out_path: &str, expect_path: &str) {
         (Inst::VecMlalHigh { unsigned: true, sub: false, size: 1, rd: Vreg { n: 0 }, rn: Vreg { n: 1 }, rm: Vreg { n: 2 } }, "umlal2\tv0.4s, v1.8h, v2.8h"),
         (Inst::VecMlalHigh { unsigned: false, sub: true, size: 2, rd: Vreg { n: 0 }, rn: Vreg { n: 1 }, rm: Vreg { n: 2 } }, "smlsl2\tv0.2d, v1.4s, v2.4s"),
         (Inst::VecMlalHigh { unsigned: true, sub: true, size: 0, rd: Vreg { n: 0 }, rn: Vreg { n: 1 }, rm: Vreg { n: 2 } }, "umlsl2\tv0.8h, v1.16b, v2.16b"),
+        (Inst::VecLongHigh { kind: 0, unsigned: false, size: 0, rd: Vreg { n: 0 }, rn: Vreg { n: 1 }, rm: Vreg { n: 2 } }, "smull2\tv0.8h, v1.16b, v2.16b"),
+        (Inst::VecLongHigh { kind: 0, unsigned: true, size: 1, rd: Vreg { n: 0 }, rn: Vreg { n: 1 }, rm: Vreg { n: 2 } }, "umull2\tv0.4s, v1.8h, v2.8h"),
+        (Inst::VecLongHigh { kind: 0, unsigned: false, size: 2, rd: Vreg { n: 0 }, rn: Vreg { n: 1 }, rm: Vreg { n: 2 } }, "smull2\tv0.2d, v1.4s, v2.4s"),
+        (Inst::VecLongHigh { kind: 1, unsigned: false, size: 0, rd: Vreg { n: 0 }, rn: Vreg { n: 1 }, rm: Vreg { n: 2 } }, "saddl2\tv0.8h, v1.16b, v2.16b"),
+        (Inst::VecLongHigh { kind: 1, unsigned: true, size: 1, rd: Vreg { n: 0 }, rn: Vreg { n: 1 }, rm: Vreg { n: 2 } }, "uaddl2\tv0.4s, v1.8h, v2.8h"),
+        (Inst::VecLongHigh { kind: 2, unsigned: false, size: 2, rd: Vreg { n: 0 }, rn: Vreg { n: 1 }, rm: Vreg { n: 2 } }, "ssubl2\tv0.2d, v1.4s, v2.4s"),
+        (Inst::VecLongHigh { kind: 2, unsigned: true, size: 0, rd: Vreg { n: 0 }, rn: Vreg { n: 1 }, rm: Vreg { n: 2 } }, "usubl2\tv0.8h, v1.16b, v2.16b"),
+        (Inst::VecLongHigh { kind: 3, unsigned: false, size: 0, rd: Vreg { n: 0 }, rn: Vreg { n: 1 }, rm: Vreg { n: 2 } }, "saddw2\tv0.8h, v1.8h, v2.16b"),
+        (Inst::VecLongHigh { kind: 3, unsigned: true, size: 1, rd: Vreg { n: 0 }, rn: Vreg { n: 1 }, rm: Vreg { n: 2 } }, "uaddw2\tv0.4s, v1.4s, v2.8h"),
+        (Inst::VecLongHigh { kind: 4, unsigned: false, size: 2, rd: Vreg { n: 0 }, rn: Vreg { n: 1 }, rm: Vreg { n: 2 } }, "ssubw2\tv0.2d, v1.2d, v2.4s"),
+        (Inst::VecLongHigh { kind: 4, unsigned: true, size: 0, rd: Vreg { n: 0 }, rn: Vreg { n: 1 }, rm: Vreg { n: 2 } }, "usubw2\tv0.8h, v1.8h, v2.16b"),
+        (Inst::VecAbdlAbaHigh { acc: false, unsigned: false, size: 0, rd: Vreg { n: 0 }, rn: Vreg { n: 1 }, rm: Vreg { n: 2 } }, "sabdl2\tv0.8h, v1.16b, v2.16b"),
+        (Inst::VecAbdlAbaHigh { acc: false, unsigned: true, size: 1, rd: Vreg { n: 0 }, rn: Vreg { n: 1 }, rm: Vreg { n: 2 } }, "uabdl2\tv0.4s, v1.8h, v2.8h"),
+        (Inst::VecAbdlAbaHigh { acc: true, unsigned: false, size: 1, rd: Vreg { n: 0 }, rn: Vreg { n: 1 }, rm: Vreg { n: 2 } }, "sabal2\tv0.4s, v1.8h, v2.8h"),
+        (Inst::VecAbdlAbaHigh { acc: true, unsigned: true, size: 2, rd: Vreg { n: 0 }, rn: Vreg { n: 1 }, rm: Vreg { n: 2 } }, "uabal2\tv0.2d, v1.4s, v2.4s"),
+        (Inst::VecAddSubHnHigh { sub: false, rounding: false, size: 0, rd: Vreg { n: 0 }, rn: Vreg { n: 1 }, rm: Vreg { n: 2 } }, "addhn2\tv0.16b, v1.8h, v2.8h"),
+        (Inst::VecAddSubHnHigh { sub: true, rounding: false, size: 1, rd: Vreg { n: 0 }, rn: Vreg { n: 1 }, rm: Vreg { n: 2 } }, "subhn2\tv0.8h, v1.4s, v2.4s"),
+        (Inst::VecAddSubHnHigh { sub: false, rounding: true, size: 1, rd: Vreg { n: 0 }, rn: Vreg { n: 1 }, rm: Vreg { n: 2 } }, "raddhn2\tv0.8h, v1.4s, v2.4s"),
+        (Inst::VecAddSubHnHigh { sub: true, rounding: true, size: 2, rd: Vreg { n: 0 }, rn: Vreg { n: 1 }, rm: Vreg { n: 2 } }, "rsubhn2\tv0.4s, v1.2d, v2.2d"),
+        (Inst::VecQdmullHigh { op: 0, size: 1, rd: Vreg { n: 0 }, rn: Vreg { n: 1 }, rm: Vreg { n: 2 } }, "sqdmull2\tv0.4s, v1.8h, v2.8h"),
+        (Inst::VecQdmullHigh { op: 0, size: 2, rd: Vreg { n: 0 }, rn: Vreg { n: 1 }, rm: Vreg { n: 2 } }, "sqdmull2\tv0.2d, v1.4s, v2.4s"),
+        (Inst::VecQdmullHigh { op: 1, size: 1, rd: Vreg { n: 0 }, rn: Vreg { n: 1 }, rm: Vreg { n: 2 } }, "sqdmlal2\tv0.4s, v1.8h, v2.8h"),
+        (Inst::VecQdmullHigh { op: 2, size: 1, rd: Vreg { n: 0 }, rn: Vreg { n: 1 }, rm: Vreg { n: 2 } }, "sqdmlsl2\tv0.4s, v1.8h, v2.8h"),
+        (Inst::VecQdmullHigh { op: 2, size: 2, rd: Vreg { n: 0 }, rn: Vreg { n: 1 }, rm: Vreg { n: 2 } }, "sqdmlsl2\tv0.2d, v1.4s, v2.4s"),
         (Inst::FloatMadd { double: true, sub: false, rd: Vreg { n: 0 }, rn: Vreg { n: 1 }, rm: Vreg { n: 2 }, ra: Vreg { n: 3 } }, "fmadd\td0, d1, d2, d3"),
         (Inst::FloatMadd { double: true, sub: true, rd: Vreg { n: 0 }, rn: Vreg { n: 1 }, rm: Vreg { n: 2 }, ra: Vreg { n: 3 } }, "fmsub\td0, d1, d2, d3"),
         (Inst::FloatMadd { double: false, sub: false, rd: Vreg { n: 0 }, rn: Vreg { n: 1 }, rm: Vreg { n: 2 }, ra: Vreg { n: 3 } }, "fmadd\ts0, s1, s2, s3"),
@@ -5689,6 +5713,136 @@ fn gen_shll_shrn_high(out_path: &str) {
     std::fs::write(out_path, elf).unwrap();
 }
 
+fn gen_neon_high_ops(out_path: &str) {
+    // Local(0)=lhs, Local(1)=rhs, Local(2)=acc, Local(3)=out
+    // Local(4)=pass, Local(5)=v_lo, Local(6)=v_hi, Local(7)=cmp, Local(8)=ret, Local(9)=ptr_hi
+    let mut stmts = vec![
+        Stmt::Assign { dst: Local(4), src: Operand::Const(0) },
+    ];
+    for l in 0..4usize {
+        stmts.push(Stmt::Alloca { dst: Local(l), bytes: Operand::Const(16) });
+    }
+    let set_vec = |stmts: &mut Vec<Stmt>, ptr: Local, lo: u64, hi: u64| {
+        stmts.push(Stmt::Store64 { addr: Operand::Copy(ptr), val: Operand::Const(lo) });
+        stmts.push(Stmt::Binary { dst: Local(9), op: BinOp::Add, lhs: Operand::Copy(ptr), rhs: Operand::Const(8) });
+        stmts.push(Stmt::Store64 { addr: Operand::Copy(Local(9)), val: Operand::Const(hi) });
+    };
+    let check_vec = |stmts: &mut Vec<Stmt>, ptr: Local, exp_lo: u64, exp_hi: u64| {
+        stmts.push(Stmt::Load64 { dst: Local(5), addr: Operand::Copy(ptr) });
+        stmts.push(Stmt::Compare { dst: Local(7), op: CmpOp::Eq, lhs: Operand::Copy(Local(5)), rhs: Operand::Const(exp_lo) });
+        stmts.push(Stmt::Binary { dst: Local(4), op: BinOp::Add, lhs: Operand::Copy(Local(4)), rhs: Operand::Copy(Local(7)) });
+        stmts.push(Stmt::Binary { dst: Local(9), op: BinOp::Add, lhs: Operand::Copy(ptr), rhs: Operand::Const(8) });
+        stmts.push(Stmt::Load64 { dst: Local(6), addr: Operand::Copy(Local(9)) });
+        stmts.push(Stmt::Compare { dst: Local(7), op: CmpOp::Eq, lhs: Operand::Copy(Local(6)), rhs: Operand::Const(exp_hi) });
+        stmts.push(Stmt::Binary { dst: Local(4), op: BinOp::Add, lhs: Operand::Copy(Local(4)), rhs: Operand::Copy(Local(7)) });
+    };
+    let pack_i16 = |a: [i16; 4]| -> u64 {
+        let mut r = 0u64;
+        for i in 0..4 { r |= ((a[i] as u16) as u64) << (i * 16); }
+        r
+    };
+    let pack_u16 = |a: [u16; 4]| -> u64 {
+        let mut r = 0u64;
+        for i in 0..4 { r |= (a[i] as u64) << (i * 16); }
+        r
+    };
+    let pack_i32 = |a: i32, b: i32| -> u64 { ((a as u32) as u64) | (((b as u32) as u64) << 32) };
+    let pack_u32 = |a: u32, b: u32| -> u64 { (a as u64) | ((b as u64) << 32) };
+
+    // 1. SMULL2 / UMULL2 (.4s <- .8h, 4 checks)
+    set_vec(&mut stmts, Local(0), 0, pack_i16([10, -20, 300, -400]));
+    set_vec(&mut stmts, Local(1), 0, pack_i16([5, 6, -7, -8]));
+    stmts.push(Stmt::VecLongHigh { kind: 0, unsigned: false, size: VecElemSize::H8, dst_addr: Operand::Copy(Local(3)), lhs_addr: Operand::Copy(Local(0)), rhs_addr: Operand::Copy(Local(1)) });
+    check_vec(&mut stmts, Local(3), pack_i32(50, -120), pack_i32(-2100, 3200));
+
+    set_vec(&mut stmts, Local(0), 0, pack_u16([1000, 2000, 3000, 4000]));
+    set_vec(&mut stmts, Local(1), 0, pack_u16([50, 60, 70, 80]));
+    stmts.push(Stmt::VecLongHigh { kind: 0, unsigned: true, size: VecElemSize::H8, dst_addr: Operand::Copy(Local(3)), lhs_addr: Operand::Copy(Local(0)), rhs_addr: Operand::Copy(Local(1)) });
+    check_vec(&mut stmts, Local(3), pack_u32(50000, 120000), pack_u32(210000, 320000));
+
+    // 2. SADDL2 / SSUBL2 / UADDL2 / USUBL2 (.4s <- .8h, 8 checks)
+    set_vec(&mut stmts, Local(0), 0, pack_i16([30000, -30000, 100, -200]));
+    set_vec(&mut stmts, Local(1), 0, pack_i16([10000, -10000, -50, 300]));
+    stmts.push(Stmt::VecLongHigh { kind: 1, unsigned: false, size: VecElemSize::H8, dst_addr: Operand::Copy(Local(3)), lhs_addr: Operand::Copy(Local(0)), rhs_addr: Operand::Copy(Local(1)) });
+    check_vec(&mut stmts, Local(3), pack_i32(40000, -40000), pack_i32(50, 100));
+    stmts.push(Stmt::VecLongHigh { kind: 2, unsigned: false, size: VecElemSize::H8, dst_addr: Operand::Copy(Local(3)), lhs_addr: Operand::Copy(Local(0)), rhs_addr: Operand::Copy(Local(1)) });
+    check_vec(&mut stmts, Local(3), pack_i32(20000, -20000), pack_i32(150, -500));
+
+    set_vec(&mut stmts, Local(0), 0, pack_u16([60000, 50000, 100, 200]));
+    set_vec(&mut stmts, Local(1), 0, pack_u16([10000, 20000, 50, 300]));
+    stmts.push(Stmt::VecLongHigh { kind: 1, unsigned: true, size: VecElemSize::H8, dst_addr: Operand::Copy(Local(3)), lhs_addr: Operand::Copy(Local(0)), rhs_addr: Operand::Copy(Local(1)) });
+    check_vec(&mut stmts, Local(3), pack_u32(70000, 70000), pack_u32(150, 500));
+    stmts.push(Stmt::VecLongHigh { kind: 2, unsigned: true, size: VecElemSize::H8, dst_addr: Operand::Copy(Local(3)), lhs_addr: Operand::Copy(Local(0)), rhs_addr: Operand::Copy(Local(1)) });
+    check_vec(&mut stmts, Local(3), pack_u32(50000, 30000), pack_u32(50, (-100i32) as u32));
+
+    // 3. SADDW2 / SSUBW2 / UADDW2 / USUBW2 (.4s <- .4s, .8h, 8 checks)
+    set_vec(&mut stmts, Local(0), pack_i32(100000, -100000), pack_i32(500, 100));
+    set_vec(&mut stmts, Local(1), 0, pack_i16([1000, -2000, 300, -400]));
+    stmts.push(Stmt::VecLongHigh { kind: 3, unsigned: false, size: VecElemSize::H8, dst_addr: Operand::Copy(Local(3)), lhs_addr: Operand::Copy(Local(0)), rhs_addr: Operand::Copy(Local(1)) });
+    check_vec(&mut stmts, Local(3), pack_i32(101000, -102000), pack_i32(800, -300));
+    stmts.push(Stmt::VecLongHigh { kind: 4, unsigned: false, size: VecElemSize::H8, dst_addr: Operand::Copy(Local(3)), lhs_addr: Operand::Copy(Local(0)), rhs_addr: Operand::Copy(Local(1)) });
+    check_vec(&mut stmts, Local(3), pack_i32(99000, -98000), pack_i32(200, 500));
+
+    set_vec(&mut stmts, Local(0), pack_u32(100000, 200000), pack_u32(500, 100));
+    set_vec(&mut stmts, Local(1), 0, pack_u16([60000, 50000, 300, 50]));
+    stmts.push(Stmt::VecLongHigh { kind: 3, unsigned: true, size: VecElemSize::H8, dst_addr: Operand::Copy(Local(3)), lhs_addr: Operand::Copy(Local(0)), rhs_addr: Operand::Copy(Local(1)) });
+    check_vec(&mut stmts, Local(3), pack_u32(160000, 250000), pack_u32(800, 150));
+    stmts.push(Stmt::VecLongHigh { kind: 4, unsigned: true, size: VecElemSize::H8, dst_addr: Operand::Copy(Local(3)), lhs_addr: Operand::Copy(Local(0)), rhs_addr: Operand::Copy(Local(1)) });
+    check_vec(&mut stmts, Local(3), pack_u32(40000, 150000), pack_u32(200, 50));
+
+    // 4. SABDL2 / SABAL2 / UABDL2 / UABAL2 (.4s <- .8h, 8 checks)
+    set_vec(&mut stmts, Local(2), pack_i32(10, 20), pack_i32(30, 40));
+    set_vec(&mut stmts, Local(0), 0, pack_i16([32767, 100, 30, -32768]));
+    set_vec(&mut stmts, Local(1), 0, pack_i16([-32768, -100, -10, 32767]));
+    stmts.push(Stmt::VecAbdlAbaHigh { acc: false, unsigned: false, size: VecElemSize::H8, dst_addr: Operand::Copy(Local(3)), acc_addr: Operand::Copy(Local(2)), lhs_addr: Operand::Copy(Local(0)), rhs_addr: Operand::Copy(Local(1)) });
+    check_vec(&mut stmts, Local(3), pack_i32(65535, 200), pack_i32(40, 65535));
+    stmts.push(Stmt::VecAbdlAbaHigh { acc: true, unsigned: false, size: VecElemSize::H8, dst_addr: Operand::Copy(Local(3)), acc_addr: Operand::Copy(Local(2)), lhs_addr: Operand::Copy(Local(0)), rhs_addr: Operand::Copy(Local(1)) });
+    check_vec(&mut stmts, Local(3), pack_i32(65545, 220), pack_i32(70, 65575));
+
+    set_vec(&mut stmts, Local(0), 0, pack_u16([65535, 100, 30, 0]));
+    set_vec(&mut stmts, Local(1), 0, pack_u16([10, 60000, 30, 65535]));
+    stmts.push(Stmt::VecAbdlAbaHigh { acc: false, unsigned: true, size: VecElemSize::H8, dst_addr: Operand::Copy(Local(3)), acc_addr: Operand::Copy(Local(2)), lhs_addr: Operand::Copy(Local(0)), rhs_addr: Operand::Copy(Local(1)) });
+    check_vec(&mut stmts, Local(3), pack_u32(65525, 59900), pack_u32(0, 65535));
+    stmts.push(Stmt::VecAbdlAbaHigh { acc: true, unsigned: true, size: VecElemSize::H8, dst_addr: Operand::Copy(Local(3)), acc_addr: Operand::Copy(Local(2)), lhs_addr: Operand::Copy(Local(0)), rhs_addr: Operand::Copy(Local(1)) });
+    check_vec(&mut stmts, Local(3), pack_u32(65535, 59920), pack_u32(30, 65575));
+
+    // 5. ADDHN2 / RADDHN2 / SUBHN2 / RSUBHN2 (.8h <- .4s, preserving lower 64 bits, 8 checks)
+    set_vec(&mut stmts, Local(2), 0x1122_3344_5566_7788, 0);
+    set_vec(&mut stmts, Local(0), pack_u32(0x0003_8000, 0x0004_7fff), pack_u32(0x0001_ffff, 0x0002_0001));
+    set_vec(&mut stmts, Local(1), pack_u32(0x0001_0000, 0x0001_0000), pack_u32(0x0001_0001, 0x0001_8000));
+    stmts.push(Stmt::VecAddSubHnHigh { sub: false, rounding: false, size: VecElemSize::H8, dst_addr: Operand::Copy(Local(3)), acc_addr: Operand::Copy(Local(2)), lhs_addr: Operand::Copy(Local(0)), rhs_addr: Operand::Copy(Local(1)) });
+    check_vec(&mut stmts, Local(3), 0x1122_3344_5566_7788, pack_u16([4, 5, 3, 3]));
+    stmts.push(Stmt::VecAddSubHnHigh { sub: false, rounding: true, size: VecElemSize::H8, dst_addr: Operand::Copy(Local(3)), acc_addr: Operand::Copy(Local(2)), lhs_addr: Operand::Copy(Local(0)), rhs_addr: Operand::Copy(Local(1)) });
+    check_vec(&mut stmts, Local(3), 0x1122_3344_5566_7788, pack_u16([5, 5, 3, 4]));
+    stmts.push(Stmt::VecAddSubHnHigh { sub: true, rounding: false, size: VecElemSize::H8, dst_addr: Operand::Copy(Local(3)), acc_addr: Operand::Copy(Local(2)), lhs_addr: Operand::Copy(Local(0)), rhs_addr: Operand::Copy(Local(1)) });
+    check_vec(&mut stmts, Local(3), 0x1122_3344_5566_7788, pack_u16([2, 3, 0, 0]));
+    stmts.push(Stmt::VecAddSubHnHigh { sub: true, rounding: true, size: VecElemSize::H8, dst_addr: Operand::Copy(Local(3)), acc_addr: Operand::Copy(Local(2)), lhs_addr: Operand::Copy(Local(0)), rhs_addr: Operand::Copy(Local(1)) });
+    check_vec(&mut stmts, Local(3), 0x1122_3344_5566_7788, pack_u16([3, 3, 1, 1]));
+
+    // 6. SQDMULL2 / SQDMLAL2 / SQDMLSL2 (.4s <- .8h, 6 checks)
+    set_vec(&mut stmts, Local(2), pack_i32(1000, 2000), pack_i32(10, -10));
+    set_vec(&mut stmts, Local(0), 0, pack_i16([10, -20, -32768, 100]));
+    set_vec(&mut stmts, Local(1), 0, pack_i16([5, 6, -32768, 50]));
+    stmts.push(Stmt::VecQdmullHigh { op: 0, size: VecElemSize::H8, dst_addr: Operand::Copy(Local(3)), acc_addr: Operand::Copy(Local(2)), lhs_addr: Operand::Copy(Local(0)), rhs_addr: Operand::Copy(Local(1)) });
+    check_vec(&mut stmts, Local(3), pack_i32(100, -240), pack_i32(i32::MAX, 10000));
+    stmts.push(Stmt::VecQdmullHigh { op: 1, size: VecElemSize::H8, dst_addr: Operand::Copy(Local(3)), acc_addr: Operand::Copy(Local(2)), lhs_addr: Operand::Copy(Local(0)), rhs_addr: Operand::Copy(Local(1)) });
+    check_vec(&mut stmts, Local(3), pack_i32(1100, 1760), pack_i32(i32::MAX, 9990));
+    stmts.push(Stmt::VecQdmullHigh { op: 2, size: VecElemSize::H8, dst_addr: Operand::Copy(Local(3)), acc_addr: Operand::Copy(Local(2)), lhs_addr: Operand::Copy(Local(0)), rhs_addr: Operand::Copy(Local(1)) });
+    check_vec(&mut stmts, Local(3), pack_i32(900, 2240), pack_i32(-2147483637, -10010));
+
+    // Return 42 if all 42 checks passed, else pass count
+    stmts.push(Stmt::Compare { dst: Local(7), op: CmpOp::Eq, lhs: Operand::Copy(Local(4)), rhs: Operand::Const(42) });
+    stmts.push(Stmt::Select { dst: Local(8), cond: Operand::Copy(Local(7)), if_nonzero: Operand::Const(42), if_zero: Operand::Copy(Local(4)) });
+
+    let main_fn = Function {
+        param_count: 0,
+        local_count: 10,
+        blocks: vec![Block { stmts, term: Term::Return(Operand::Copy(Local(8))) }],
+    };
+    let elf = compile_program_pie(&Program { functions: vec![main_fn], main: 0, data: Vec::new() }).unwrap();
+    std::fs::write(out_path, elf).unwrap();
+}
+
 fn main() {
     let dir = std::env::args().nth(1).unwrap();
     gen_fib10(&format!("{dir}/fib10"));
@@ -5757,6 +5911,7 @@ fn main() {
     gen_maxp_addlv_abdl(&format!("{dir}/maxp_addlv_abdl"));
     gen_fixcvt_fcvtr_qshl(&format!("{dir}/fixcvt_fcvtr_qshl"));
     gen_shll_shrn_high(&format!("{dir}/shll_shrn_high"));
+    gen_neon_high_ops(&format!("{dir}/neon_high_ops"));
     gen_runtime_pie(&format!("{dir}/runtime_pie"));
     gen_encode_corpus(&format!("{dir}/encode_corpus.bin"), &format!("{dir}/encode_corpus.expect"));
 }
@@ -5771,7 +5926,7 @@ rustc --edition 2024 -Awarnings -L dependency="$TMP" \
   "$TMP/driver.rs" -o "$TMP/driver"
 
 "$TMP/driver" "$TMP"
-chmod +x "$TMP/fib10" "$TMP/alu_ops" "$TMP/array_loop" "$TMP/globals_fnptr" "$TMP/atomics_llsc" "$TMP/atomics32_f64" "$TMP/float_conv_cmp" "$TMP/signed_f32" "$TMP/switch_fmath" "$TMP/rem_fsqrt" "$TMP/bitops_mulh" "$TMP/args_abi" "$TMP/mem_alloca" "$TMP/memmove_cmp" "$TMP/checked_arith" "$TMP/rot_ok" "$TMP/trap_pie" "$TMP/atomics_8_16" "$TMP/atomic_rmw_fence" "$TMP/int128_arith" "$TMP/int128_shift" "$TMP/int128_cmp" "$TMP/select_popcnt" "$TMP/float_mm_fma" "$TMP/float_round" "$TMP/sat_atomic32" "$TMP/int32_ops" "$TMP/int32_uext" "$TMP/int32_chksat" "$TMP/atomic_rmw_8_16" "$TMP/atomic_minmax" "$TMP/atomic_minmax_8_16" "$TMP/int128_bitops" "$TMP/int128_div" "$TMP/float_copysign" "$TMP/float_conv32" "$TMP/int128_chksat" "$TMP/int128_rotpop" "$TMP/neon_simd" "$TMP/neon_ops" "$TMP/neon_cmp_fma" "$TMP/neon_shuffle_cvt" "$TMP/neon_sat_round" "$TMP/neon_lane_widen" "$TMP/neon_ext_arith" "$TMP/neon_imm_abd" "$TMP/neon_mlal_hadd" "$TMP/lse_atomics" "$TMP/bitfield_crc32" "$TMP/crypto_ext" "$TMP/dot_fcmla_qdmul" "$TMP/sha1_sha3" "$TMP/sha512_i8mm" "$TMP/bf16_fjcvtzs" "$TMP/fp16_simd" "$TMP/fp16_ext_frint" "$TMP/rdma_fhm_ld2" "$TMP/ld34_ld1r_tbx" "$TMP/tbl_sli_sra" "$TMP/fminmaxp_recip" "$TMP/elem_mul_fabd" "$TMP/neon_sat_cmp" "$TMP/cmpz_qrshl_shrn" "$TMP/modimm_hn_w" "$TMP/maxp_addlv_abdl" "$TMP/fixcvt_fcvtr_qshl" "$TMP/shll_shrn_high" "$TMP/runtime_pie"
+chmod +x "$TMP/fib10" "$TMP/alu_ops" "$TMP/array_loop" "$TMP/globals_fnptr" "$TMP/atomics_llsc" "$TMP/atomics32_f64" "$TMP/float_conv_cmp" "$TMP/signed_f32" "$TMP/switch_fmath" "$TMP/rem_fsqrt" "$TMP/bitops_mulh" "$TMP/args_abi" "$TMP/mem_alloca" "$TMP/memmove_cmp" "$TMP/checked_arith" "$TMP/rot_ok" "$TMP/trap_pie" "$TMP/atomics_8_16" "$TMP/atomic_rmw_fence" "$TMP/int128_arith" "$TMP/int128_shift" "$TMP/int128_cmp" "$TMP/select_popcnt" "$TMP/float_mm_fma" "$TMP/float_round" "$TMP/sat_atomic32" "$TMP/int32_ops" "$TMP/int32_uext" "$TMP/int32_chksat" "$TMP/atomic_rmw_8_16" "$TMP/atomic_minmax" "$TMP/atomic_minmax_8_16" "$TMP/int128_bitops" "$TMP/int128_div" "$TMP/float_copysign" "$TMP/float_conv32" "$TMP/int128_chksat" "$TMP/int128_rotpop" "$TMP/neon_simd" "$TMP/neon_ops" "$TMP/neon_cmp_fma" "$TMP/neon_shuffle_cvt" "$TMP/neon_sat_round" "$TMP/neon_lane_widen" "$TMP/neon_ext_arith" "$TMP/neon_imm_abd" "$TMP/neon_mlal_hadd" "$TMP/lse_atomics" "$TMP/bitfield_crc32" "$TMP/crypto_ext" "$TMP/dot_fcmla_qdmul" "$TMP/sha1_sha3" "$TMP/sha512_i8mm" "$TMP/bf16_fjcvtzs" "$TMP/fp16_simd" "$TMP/fp16_ext_frint" "$TMP/rdma_fhm_ld2" "$TMP/ld34_ld1r_tbx" "$TMP/tbl_sli_sra" "$TMP/fminmaxp_recip" "$TMP/elem_mul_fabd" "$TMP/neon_sat_cmp" "$TMP/cmpz_qrshl_shrn" "$TMP/modimm_hn_w" "$TMP/maxp_addlv_abdl" "$TMP/fixcvt_fcvtr_qshl" "$TMP/shll_shrn_high" "$TMP/neon_high_ops" "$TMP/runtime_pie"
 
 set +e
 run_a64 "$TMP/fib10"; rc_fib=$?
@@ -5841,6 +5996,7 @@ run_a64 "$TMP/modimm_hn_w"; rc_mimm=$?
 run_a64 "$TMP/maxp_addlv_abdl"; rc_mxp=$?
 run_a64 "$TMP/fixcvt_fcvtr_qshl"; rc_fcv=$?
 run_a64 "$TMP/shll_shrn_high"; rc_shh=$?
+run_a64 "$TMP/neon_high_ops"; rc_nhi=$?
 stderr_rt=$(run_a64 "$TMP/runtime_pie" 2>&1 >/dev/null); rc_rt=$?
 set -e
 
@@ -5911,6 +6067,7 @@ echo "  modimm_hn_w    => exit $rc_mimm (expected 42)"
 echo "  maxp_addlv_abdl=> exit $rc_mxp (expected 42)"
 echo "  fixcvt_fcvtr   => exit $rc_fcv (expected 42)"
 echo "  shll_shrn_high => exit $rc_shh (expected 42)"
+echo "  neon_high_ops  => exit $rc_nhi (expected 42)"
 echo "  runtime_pie    => exit $rc_rt, stderr=\"$stderr_rt\""
 
 test "$rc_fib" -eq 55
@@ -5980,6 +6137,7 @@ test "$rc_mimm" -eq 42
 test "$rc_mxp" -eq 42
 test "$rc_fcv" -eq 42
 test "$rc_shh" -eq 42
+test "$rc_nhi" -eq 42
 test "$rc_rt" -eq 0
 test "$stderr_rt" = "AArch64 PIE OK!"
 echo "ALL AARCH64 BACKEND TESTS PASSED."
