@@ -193,6 +193,18 @@ pub enum Inst {
     VecAddSub { sub: bool, size: u8, rd: Vreg, rn: Vreg, rm: Vreg },
     /// 128-bit NEON bitwise `AND`/`ORR`/`EOR Vd.16B, Vn.16B, Vm.16B` (`op`: 0=AND, 1=ORR, 2=EOR).
     VecBit { op: u8, rd: Vreg, rn: Vreg, rm: Vreg },
-    /// 128-bit NEON FP `FADD`/`FMUL Vd.4S/2D, Vn.4S/2D, Vm.4S/2D`.
-    VecFloatBin { double: bool, mul: bool, rd: Vreg, rn: Vreg, rm: Vreg },
+    /// 128-bit NEON FP `FADD`/`FSUB`/`FMUL`/`FDIV Vd.4S/2D, Vn.4S/2D, Vm.4S/2D` (`op`: 0=FADD, 1=FSUB, 2=FMUL, 3=FDIV).
+    VecFloatBin { double: bool, op: u8, rd: Vreg, rn: Vreg, rm: Vreg },
+    /// 128-bit NEON integer `MUL Vd.T, Vn.T, Vm.T` (`size`: 0=16B, 1=8H, 2=4S).
+    VecMul { size: u8, rd: Vreg, rn: Vreg, rm: Vreg },
+    /// 128-bit NEON integer unary `NEG` (`neg == true`) or `ABS` (`neg == false`) (`size`: 0=16B, 1=8H, 2=4S, 3=2D).
+    VecIntUnary { neg: bool, size: u8, rd: Vreg, rn: Vreg },
+    /// 128-bit NEON FP unary `FNEG`/`FABS`/`FSQRT Vd.4S/2D, Vn.4S/2D` (`op`: 0=FNEG, 1=FABS, 2=FSQRT).
+    VecFloatUnary { double: bool, op: u8, rd: Vreg, rn: Vreg },
+    /// 128-bit NEON `DUP Vd.T, Wn/Xn` (`size`: 0=16B, 1=8H, 2=4S, 3=2D).
+    VecDupGen { size: u8, rd: Vreg, rn: Reg },
+    /// 128-bit NEON horizontal reduction (`op`: 0=ADDV/ADDP.2D, 1=UMAXV, 2=UMINV; `size`: 0=16B, 1=8H, 2=4S, 3=2D for op=0).
+    VecReduce { op: u8, size: u8, rd: Vreg, rn: Vreg },
+    /// Extract lane 0 from vector register to GP register (`UMOV Wd/Xd, Vn.T[0]`, `size`: 0=B, 1=H, 2=S, 3=D).
+    VecUmov0 { size: u8, rd: Reg, rn: Vreg },
 }

@@ -459,6 +459,30 @@ pub enum Stmt {
     VecFloatAdd { double: bool, dst_addr: Operand, lhs_addr: Operand, rhs_addr: Operand },
     /// 128-bit NEON FP lane-wise `FMUL` (`.4s` when `!double`, `.2d` when `double`).
     VecFloatMul { double: bool, dst_addr: Operand, lhs_addr: Operand, rhs_addr: Operand },
+    /// 128-bit NEON FP lane-wise `FSUB` (`.4s` when `!double`, `.2d` when `double`).
+    VecFloatSub { double: bool, dst_addr: Operand, lhs_addr: Operand, rhs_addr: Operand },
+    /// 128-bit NEON FP lane-wise `FDIV` (`.4s` when `!double`, `.2d` when `double`).
+    VecFloatDiv { double: bool, dst_addr: Operand, lhs_addr: Operand, rhs_addr: Operand },
+    /// 128-bit NEON integer lane-wise `MUL` (`.16b`/`.8h`/`.4s` via `MUL`, `.2d` via two 64-bit `MUL`).
+    VecMul { size: VecElemSize, dst_addr: Operand, lhs_addr: Operand, rhs_addr: Operand },
+    /// 128-bit NEON integer lane-wise `NEG` (`*dst = -*src`).
+    VecNeg { size: VecElemSize, dst_addr: Operand, src_addr: Operand },
+    /// 128-bit NEON integer lane-wise `ABS` (`*dst = |*src|`).
+    VecAbs { size: VecElemSize, dst_addr: Operand, src_addr: Operand },
+    /// 128-bit NEON FP lane-wise `FNEG` (`.4s` when `!double`, `.2d` when `double`).
+    VecFloatNeg { double: bool, dst_addr: Operand, src_addr: Operand },
+    /// 128-bit NEON FP lane-wise `FABS` (`.4s` when `!double`, `.2d` when `double`).
+    VecFloatAbs { double: bool, dst_addr: Operand, src_addr: Operand },
+    /// 128-bit NEON FP lane-wise `FSQRT` (`.4s` when `!double`, `.2d` when `double`).
+    VecFloatSqrt { double: bool, dst_addr: Operand, src_addr: Operand },
+    /// 128-bit NEON splat `DUP V0.T, Wn/Xn` stored to `*dst_addr`.
+    VecSplat { size: VecElemSize, dst_addr: Operand, val: Operand },
+    /// 128-bit NEON horizontal sum (`ADDV` for `.16b`/`.8h`/`.4s`, `ADDP` for `.2d`) zero-extended into `dst`.
+    VecReduceAdd { size: VecElemSize, dst: Local, src_addr: Operand },
+    /// 128-bit NEON horizontal unsigned max (`UMAXV` for `.16b`/`.8h`/`.4s`, `CMP`+`CSEL` for `.2d`) into `dst`.
+    VecReduceUMax { size: VecElemSize, dst: Local, src_addr: Operand },
+    /// 128-bit NEON horizontal unsigned min (`UMINV` for `.16b`/`.8h`/`.4s`, `CMP`+`CSEL` for `.2d`) into `dst`.
+    VecReduceUMin { size: VecElemSize, dst: Local, src_addr: Operand },
 }
 
 /// Basic block terminator.

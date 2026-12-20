@@ -357,14 +357,55 @@ pub fn encode_word(inst: Inst) -> u32 {
             };
             base | (v(rm) << 16) | (v(rn) << 5) | v(rd)
         }
-        Inst::VecFloatBin { double, mul, rd, rn, rm } => {
-            let base: u32 = match (double, mul) {
-                (false, false) => 0x4E20_D400, // FADD .4s
-                (true, false) => 0x4E60_D400,  // FADD .2d
-                (false, true) => 0x6E20_DC00,  // FMUL .4s
-                (true, true) => 0x6E60_DC00,   // FMUL .2d
+        Inst::VecFloatBin { double, op, rd, rn, rm } => {
+            let base: u32 = match (double, op) {
+                (false, 0) => 0x4E20_D400, // FADD .4s
+                (true, 0) => 0x4E60_D400,  // FADD .2d
+                (false, 1) => 0x4EA0_D400, // FSUB .4s
+                (true, 1) => 0x4EE0_D400,  // FSUB .2d
+                (false, 2) => 0x6E20_DC00, // FMUL .4s
+                (true, 2) => 0x6E60_DC00,  // FMUL .2d
+                (false, _) => 0x6E20_FC00, // FDIV .4s
+                (true, _) => 0x6E60_FC00,  // FDIV .2d
             };
             base | (v(rm) << 16) | (v(rn) << 5) | v(rd)
+        }
+        Inst::VecMul { size, rd, rn, rm } => {
+            0x4E20_9C00 | (((size as u32) & 0b11) << 22) | (v(rm) << 16) | (v(rn) << 5) | v(rd)
+        }
+        Inst::VecIntUnary { neg, size, rd, rn } => {
+            let base: u32 = if neg { 0x6E20_B800 } else { 0x4E20_B800 };
+            base | (((size as u32) & 0b11) << 22) | (v(rn) << 5) | v(rd)
+        }
+        Inst::VecFloatUnary { double, op, rd, rn } => {
+            let base: u32 = match (double, op) {
+                (false, 0) => 0x6EA0_F800, // FNEG .4s
+                (true, 0) => 0x6EE0_F800,  // FNEG .2d
+                (false, 1) => 0x4EA0_F800, // FABS .4s
+                (true, 1) => 0x4EE0_F800,  // FABS .2d
+                (false, _) => 0x6EA1_F800, // FSQRT .4s
+                (true, _) => 0x6EE1_F800,  // FSQRT .2d
+            };
+            base | (v(rn) << 5) | v(rd)
+        }
+        Inst::VecDupGen { size, rd, rn } => {
+            let imm5: u32 = 1u32 << ((size as u32) & 0b11);
+            0x4E00_0C00 | (imm5 << 16) | (r(rn) << 5) | v(rd)
+        }
+        Inst::VecReduce { op, size, rd, rn } => {
+            let base: u32 = match (op, size & 0b11) {
+                (0, 3) => 0x5EF1_B800, // ADDP Dd, Vn.2D
+                (0, s) => 0x4E31_B800 | ((s as u32) << 22), // ADDV
+                (1, s) => 0x6E30_A800 | ((s as u32) << 22), // UMAXV
+                (_, s) => 0x6E31_A800 | ((s as u32) << 22), // UMINV
+            };
+            base | (v(rn) << 5) | v(rd)
+        }
+        Inst::VecUmov0 { size, rd, rn } => {
+            let s = (size as u32) & 0b11;
+            let q: u32 = if s == 3 { 1 } else { 0 };
+            let imm5: u32 = 1u32 << s;
+            (q << 30) | 0x0E00_3C00 | (imm5 << 16) | (v(rn) << 5) | r(rd)
         }
     }
 }

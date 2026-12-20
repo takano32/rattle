@@ -2226,15 +2226,133 @@ fn emit_function(
                     asm.emit(Inst::VecMemImm { load: false, rt: Vreg { n: 0 }, rn: X11, imm12: 0 });
                 }
                 Stmt::VecFloatAdd { double, dst_addr, lhs_addr, rhs_addr }
-                | Stmt::VecFloatMul { double, dst_addr, lhs_addr, rhs_addr } => {
-                    let mul = matches!(block.stmts[si], Stmt::VecFloatMul { .. });
+                | Stmt::VecFloatSub { double, dst_addr, lhs_addr, rhs_addr }
+                | Stmt::VecFloatMul { double, dst_addr, lhs_addr, rhs_addr }
+                | Stmt::VecFloatDiv { double, dst_addr, lhs_addr, rhs_addr } => {
+                    let op: u8 = match block.stmts[si] {
+                        Stmt::VecFloatAdd { .. } => 0,
+                        Stmt::VecFloatSub { .. } => 1,
+                        Stmt::VecFloatMul { .. } => 2,
+                        _ => 3,
+                    };
                     load_operand(asm, X9, lhs_addr, func.local_count)?;
                     load_operand(asm, X10, rhs_addr, func.local_count)?;
                     load_operand(asm, X11, dst_addr, func.local_count)?;
                     asm.emit(Inst::VecMemImm { load: true, rt: Vreg { n: 0 }, rn: X9, imm12: 0 });
                     asm.emit(Inst::VecMemImm { load: true, rt: Vreg { n: 1 }, rn: X10, imm12: 0 });
-                    asm.emit(Inst::VecFloatBin { double, mul, rd: Vreg { n: 0 }, rn: Vreg { n: 0 }, rm: Vreg { n: 1 } });
+                    asm.emit(Inst::VecFloatBin { double, op, rd: Vreg { n: 0 }, rn: Vreg { n: 0 }, rm: Vreg { n: 1 } });
                     asm.emit(Inst::VecMemImm { load: false, rt: Vreg { n: 0 }, rn: X11, imm12: 0 });
+                }
+                Stmt::VecMul { size, dst_addr, lhs_addr, rhs_addr } => {
+                    load_operand(asm, X9, lhs_addr, func.local_count)?;
+                    load_operand(asm, X10, rhs_addr, func.local_count)?;
+                    load_operand(asm, X11, dst_addr, func.local_count)?;
+                    match size {
+                        VecElemSize::D2 => {
+                            asm.emit(Inst::MemImm { size_log2: 3, load: true, rt: X12, rn: X9, imm12: 0 });
+                            asm.emit(Inst::MemImm { size_log2: 3, load: true, rt: X13, rn: X10, imm12: 0 });
+                            asm.emit(Inst::Madd { width: Width::W64, rd: X14, rn: X12, rm: X13, ra: XZR });
+                            asm.emit(Inst::MemImm { size_log2: 3, load: true, rt: X12, rn: X9, imm12: 1 });
+                            asm.emit(Inst::MemImm { size_log2: 3, load: true, rt: X13, rn: X10, imm12: 1 });
+                            asm.emit(Inst::Madd { width: Width::W64, rd: X15, rn: X12, rm: X13, ra: XZR });
+                            asm.emit(Inst::MemImm { size_log2: 3, load: false, rt: X14, rn: X11, imm12: 0 });
+                            asm.emit(Inst::MemImm { size_log2: 3, load: false, rt: X15, rn: X11, imm12: 1 });
+                        }
+                        _ => {
+                            let sz: u8 = match size {
+                                VecElemSize::B16 => 0,
+                                VecElemSize::H8 => 1,
+                                _ => 2,
+                            };
+                            asm.emit(Inst::VecMemImm { load: true, rt: Vreg { n: 0 }, rn: X9, imm12: 0 });
+                            asm.emit(Inst::VecMemImm { load: true, rt: Vreg { n: 1 }, rn: X10, imm12: 0 });
+                            asm.emit(Inst::VecMul { size: sz, rd: Vreg { n: 0 }, rn: Vreg { n: 0 }, rm: Vreg { n: 1 } });
+                            asm.emit(Inst::VecMemImm { load: false, rt: Vreg { n: 0 }, rn: X11, imm12: 0 });
+                        }
+                    }
+                }
+                Stmt::VecNeg { size, dst_addr, src_addr }
+                | Stmt::VecAbs { size, dst_addr, src_addr } => {
+                    let neg = matches!(block.stmts[si], Stmt::VecNeg { .. });
+                    let sz: u8 = match size {
+                        VecElemSize::B16 => 0,
+                        VecElemSize::H8 => 1,
+                        VecElemSize::S4 => 2,
+                        VecElemSize::D2 => 3,
+                    };
+                    load_operand(asm, X9, src_addr, func.local_count)?;
+                    load_operand(asm, X11, dst_addr, func.local_count)?;
+                    asm.emit(Inst::VecMemImm { load: true, rt: Vreg { n: 0 }, rn: X9, imm12: 0 });
+                    asm.emit(Inst::VecIntUnary { neg, size: sz, rd: Vreg { n: 0 }, rn: Vreg { n: 0 } });
+                    asm.emit(Inst::VecMemImm { load: false, rt: Vreg { n: 0 }, rn: X11, imm12: 0 });
+                }
+                Stmt::VecFloatNeg { double, dst_addr, src_addr }
+                | Stmt::VecFloatAbs { double, dst_addr, src_addr }
+                | Stmt::VecFloatSqrt { double, dst_addr, src_addr } => {
+                    let op: u8 = match block.stmts[si] {
+                        Stmt::VecFloatNeg { .. } => 0,
+                        Stmt::VecFloatAbs { .. } => 1,
+                        _ => 2,
+                    };
+                    load_operand(asm, X9, src_addr, func.local_count)?;
+                    load_operand(asm, X11, dst_addr, func.local_count)?;
+                    asm.emit(Inst::VecMemImm { load: true, rt: Vreg { n: 0 }, rn: X9, imm12: 0 });
+                    asm.emit(Inst::VecFloatUnary { double, op, rd: Vreg { n: 0 }, rn: Vreg { n: 0 } });
+                    asm.emit(Inst::VecMemImm { load: false, rt: Vreg { n: 0 }, rn: X11, imm12: 0 });
+                }
+                Stmt::VecSplat { size, dst_addr, val } => {
+                    let sz: u8 = match size {
+                        VecElemSize::B16 => 0,
+                        VecElemSize::H8 => 1,
+                        VecElemSize::S4 => 2,
+                        VecElemSize::D2 => 3,
+                    };
+                    load_operand(asm, X9, val, func.local_count)?;
+                    load_operand(asm, X11, dst_addr, func.local_count)?;
+                    asm.emit(Inst::VecDupGen { size: sz, rd: Vreg { n: 0 }, rn: X9 });
+                    asm.emit(Inst::VecMemImm { load: false, rt: Vreg { n: 0 }, rn: X11, imm12: 0 });
+                }
+                Stmt::VecReduceAdd { size, dst, src_addr } => {
+                    let sz: u8 = match size {
+                        VecElemSize::B16 => 0,
+                        VecElemSize::H8 => 1,
+                        VecElemSize::S4 => 2,
+                        VecElemSize::D2 => 3,
+                    };
+                    load_operand(asm, X9, src_addr, func.local_count)?;
+                    asm.emit(Inst::VecMemImm { load: true, rt: Vreg { n: 0 }, rn: X9, imm12: 0 });
+                    asm.emit(Inst::VecReduce { op: 0, size: sz, rd: Vreg { n: 0 }, rn: Vreg { n: 0 } });
+                    asm.emit(Inst::VecUmov0 { size: sz, rd: X0, rn: Vreg { n: 0 } });
+                    store_local(asm, X0, dst, func.local_count)?;
+                }
+                Stmt::VecReduceUMax { size, dst, src_addr }
+                | Stmt::VecReduceUMin { size, dst, src_addr } => {
+                    let is_max = matches!(block.stmts[si], Stmt::VecReduceUMax { .. });
+                    load_operand(asm, X9, src_addr, func.local_count)?;
+                    match size {
+                        VecElemSize::D2 => {
+                            asm.emit(Inst::MemImm { size_log2: 3, load: true, rt: X10, rn: X9, imm12: 0 });
+                            asm.emit(Inst::MemImm { size_log2: 3, load: true, rt: X11, rn: X9, imm12: 1 });
+                            asm.emit(Inst::AluReg {
+                                width: Width::W64, op: AluOp::Subs, rd: XZR, rn: X10, rm: X11,
+                                shift: ShiftKind::Lsl, amount: 0,
+                            });
+                            let cond = if is_max { BranchCond::Hi } else { BranchCond::Cc };
+                            asm.emit(Inst::Csel { width: Width::W64, rd: X0, rn: X10, rm: X11, cond });
+                        }
+                        _ => {
+                            let sz: u8 = match size {
+                                VecElemSize::B16 => 0,
+                                VecElemSize::H8 => 1,
+                                _ => 2,
+                            };
+                            let op: u8 = if is_max { 1 } else { 2 };
+                            asm.emit(Inst::VecMemImm { load: true, rt: Vreg { n: 0 }, rn: X9, imm12: 0 });
+                            asm.emit(Inst::VecReduce { op, size: sz, rd: Vreg { n: 0 }, rn: Vreg { n: 0 } });
+                            asm.emit(Inst::VecUmov0 { size: sz, rd: X0, rn: Vreg { n: 0 } });
+                        }
+                    }
+                    store_local(asm, X0, dst, func.local_count)?;
                 }
             }
             si += 1;
