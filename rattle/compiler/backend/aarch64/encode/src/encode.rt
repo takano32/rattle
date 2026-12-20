@@ -365,8 +365,16 @@ pub fn encode_word(inst: Inst) -> u32 {
                 (true, 1) => 0x4EE0_D400,  // FSUB .2d
                 (false, 2) => 0x6E20_DC00, // FMUL .4s
                 (true, 2) => 0x6E60_DC00,  // FMUL .2d
-                (false, _) => 0x6E20_FC00, // FDIV .4s
-                (true, _) => 0x6E60_FC00,  // FDIV .2d
+                (false, 3) => 0x6E20_FC00, // FDIV .4s
+                (true, 3) => 0x6E60_FC00,  // FDIV .2d
+                (false, 4) => 0x4E20_C400, // FMAXNM .4s
+                (true, 4) => 0x4E60_C400,  // FMAXNM .2d
+                (false, 5) => 0x4EA0_C400, // FMINNM .4s
+                (true, 5) => 0x4EE0_C400,  // FMINNM .2d
+                (false, 6) => 0x4E20_F400, // FMAX .4s
+                (true, 6) => 0x4E60_F400,  // FMAX .2d
+                (false, _) => 0x4EA0_F400, // FMIN .4s
+                (true, _) => 0x4EE0_F400,  // FMIN .2d
             };
             base | (v(rm) << 16) | (v(rn) << 5) | v(rd)
         }
@@ -487,6 +495,32 @@ pub fn encode_word(inst: Inst) -> u32 {
                 (true, false, true) => 0x4EE1_B800,   // FCVTZS .2d
                 (true, true, false) => 0x6EA1_B800,   // FCVTZU .4s
                 (true, true, true) => 0x6EE1_B800,    // FCVTZU .2d
+            };
+            base | (v(rn) << 5) | v(rd)
+        }
+        Inst::VecSatAddSub { unsigned, sub, size, rd, rn, rm } => {
+            let base: u32 = match (unsigned, sub) {
+                (false, false) => 0x4E20_0C00, // SQADD
+                (true, false) => 0x6E20_0C00,  // UQADD
+                (false, true) => 0x4E20_2C00,  // SQSUB
+                (true, true) => 0x6E20_2C00,   // UQSUB
+            };
+            base | (((size as u32) & 0b11) << 22) | (v(rm) << 16) | (v(rn) << 5) | v(rd)
+        }
+        Inst::VecIntMla { sub, size, rd, rn, rm } => {
+            let base: u32 = if sub { 0x6E20_9400 } else { 0x4E20_9400 };
+            base | (((size as u32) & 0b11) << 22) | (v(rm) << 16) | (v(rn) << 5) | v(rd)
+        }
+        Inst::VecFloatRound { double, mode, rd, rn } => {
+            let base: u32 = match (double, mode) {
+                (false, 0) => 0x4E21_9800, // FRINTM .4s
+                (true, 0) => 0x4E61_9800,  // FRINTM .2d
+                (false, 1) => 0x4EA1_8800, // FRINTP .4s
+                (true, 1) => 0x4EE1_8800,  // FRINTP .2d
+                (false, 2) => 0x4EA1_9800, // FRINTZ .4s
+                (true, 2) => 0x4EE1_9800,  // FRINTZ .2d
+                (false, _) => 0x6E21_8800, // FRINTA .4s
+                (true, _) => 0x6E61_8800,  // FRINTA .2d
             };
             base | (v(rn) << 5) | v(rd)
         }

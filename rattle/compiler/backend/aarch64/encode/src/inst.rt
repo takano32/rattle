@@ -193,7 +193,7 @@ pub enum Inst {
     VecAddSub { sub: bool, size: u8, rd: Vreg, rn: Vreg, rm: Vreg },
     /// 128-bit NEON bitwise `AND`/`ORR`/`EOR Vd.16B, Vn.16B, Vm.16B` (`op`: 0=AND, 1=ORR, 2=EOR).
     VecBit { op: u8, rd: Vreg, rn: Vreg, rm: Vreg },
-    /// 128-bit NEON FP `FADD`/`FSUB`/`FMUL`/`FDIV Vd.4S/2D, Vn.4S/2D, Vm.4S/2D` (`op`: 0=FADD, 1=FSUB, 2=FMUL, 3=FDIV).
+    /// 128-bit NEON FP binary (`op`: 0=FADD, 1=FSUB, 2=FMUL, 3=FDIV, 4=FMAXNM, 5=FMINNM, 6=FMAX, 7=FMIN).
     VecFloatBin { double: bool, op: u8, rd: Vreg, rn: Vreg, rm: Vreg },
     /// 128-bit NEON integer `MUL Vd.T, Vn.T, Vm.T` (`size`: 0=16B, 1=8H, 2=4S).
     VecMul { size: u8, rd: Vreg, rn: Vreg, rm: Vreg },
@@ -229,4 +229,10 @@ pub enum Inst {
     VecTbl1 { rd: Vreg, rn: Vreg, rm: Vreg },
     /// 128-bit NEON int<->FP conversion (`SCVTF`/`UCVTF`/`FCVTZS`/`FCVTZU` on `.4s`/`.2d`).
     VecFloatCvt { double: bool, to_int: bool, unsigned: bool, rd: Vreg, rn: Vreg },
+    /// 128-bit NEON saturating add/sub (`SQADD`/`UQADD`/`SQSUB`/`UQSUB`; `size`: 0=16B..3=2D).
+    VecSatAddSub { unsigned: bool, sub: bool, size: u8, rd: Vreg, rn: Vreg, rm: Vreg },
+    /// 128-bit NEON integer multiply-add/sub (`MLA`/`MLS`; `size`: 0=16B, 1=8H, 2=4S).
+    VecIntMla { sub: bool, size: u8, rd: Vreg, rn: Vreg, rm: Vreg },
+    /// 128-bit NEON FP rounding (`FRINTM`/`FRINTP`/`FRINTZ`/`FRINTA`; `mode`: 0=Floor, 1=Ceil, 2=Trunc, 3=Round).
+    VecFloatRound { double: bool, mode: u8, rd: Vreg, rn: Vreg },
 }

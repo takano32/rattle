@@ -538,6 +538,14 @@ pub enum Stmt {
     VecTbl1 { dst_addr: Operand, table_addr: Operand, idx_addr: Operand },
     /// 128-bit NEON int<->FP vector conversion (`SCVTF`/`UCVTF`/`FCVTZS`/`FCVTZU` on `.4s`/`.2d`).
     VecFloatCvt { double: bool, to_int: bool, unsigned: bool, dst_addr: Operand, src_addr: Operand },
+    /// 128-bit NEON saturating integer add/sub (`SQADD`/`UQADD`/`SQSUB`/`UQSUB`).
+    VecSatAddSub { size: VecElemSize, op: SatOp, dst_addr: Operand, lhs_addr: Operand, rhs_addr: Operand },
+    /// 128-bit NEON integer multiply-add/sub (`MLA`: `c + a * b`, `MLS`: `c - a * b`; `.2d` via scalar `MADD`/`MSUB`).
+    VecIntMla { size: VecElemSize, sub: bool, dst_addr: Operand, a_addr: Operand, b_addr: Operand, c_addr: Operand },
+    /// 128-bit NEON FP lane-wise min/max (`FMAXNM`/`FMINNM` when `!nan_prop`, `FMAX`/`FMIN` when `nan_prop`).
+    VecFloatMinMax { double: bool, min: bool, nan_prop: bool, dst_addr: Operand, lhs_addr: Operand, rhs_addr: Operand },
+    /// 128-bit NEON FP rounding (`FRINTM`/`FRINTP`/`FRINTZ`/`FRINTA` on `.4s`/`.2d`).
+    VecFloatRound { double: bool, mode: FloatRoundMode, dst_addr: Operand, src_addr: Operand },
 }
 
 /// Basic block terminator.
