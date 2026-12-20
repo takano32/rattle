@@ -424,6 +424,14 @@ pub enum Stmt {
         dst_lo: Local, dst_hi: Local, op: SatOp,
         a_lo: Operand, a_hi: Operand, b_lo: Operand, b_hi: Operand,
     },
+    /// Branchless 128-bit rotate left (`shift` taken modulo 128).
+    RotL128 { dst_lo: Local, dst_hi: Local, a_lo: Operand, a_hi: Operand, shift: Operand },
+    /// Branchless 128-bit rotate right (`shift` taken modulo 128).
+    RotR128 { dst_lo: Local, dst_hi: Local, a_lo: Operand, a_hi: Operand, shift: Operand },
+    /// 128-bit bit reversal (`(RBIT a_hi, RBIT a_lo)`).
+    BitRev128 { dst_lo: Local, dst_hi: Local, a_lo: Operand, a_hi: Operand },
+    /// Branchless 128-bit population count (`0..=128`, SWAR on both halves).
+    Popcnt128 { dst: Local, a_lo: Operand, a_hi: Operand },
 }
 
 /// Basic block terminator.
