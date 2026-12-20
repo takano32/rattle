@@ -187,4 +187,12 @@ pub enum Inst {
     IntToFloatW { double: bool, unsigned: bool, rd: Vreg, rn: Reg },
     /// `FCVTZS`/`FCVTZU Wd, Dn/Sn` (IEEE-754 float to 32-bit signed/unsigned integer, round toward zero).
     FloatToIntW { double: bool, unsigned: bool, rd: Reg, rn: Vreg },
+    /// 128-bit NEON `LDR Qt, [Xn, #imm12*16]` (`load == true`) or `STR Qt, [Xn, #imm12*16]`.
+    VecMemImm { load: bool, rt: Vreg, rn: Reg, imm12: u16 },
+    /// 128-bit NEON integer `ADD`/`SUB Vd.T, Vn.T, Vm.T` (`size`: 0=16B, 1=8H, 2=4S, 3=2D).
+    VecAddSub { sub: bool, size: u8, rd: Vreg, rn: Vreg, rm: Vreg },
+    /// 128-bit NEON bitwise `AND`/`ORR`/`EOR Vd.16B, Vn.16B, Vm.16B` (`op`: 0=AND, 1=ORR, 2=EOR).
+    VecBit { op: u8, rd: Vreg, rn: Vreg, rm: Vreg },
+    /// 128-bit NEON FP `FADD`/`FMUL Vd.4S/2D, Vn.4S/2D, Vm.4S/2D`.
+    VecFloatBin { double: bool, mul: bool, rd: Vreg, rn: Vreg, rm: Vreg },
 }

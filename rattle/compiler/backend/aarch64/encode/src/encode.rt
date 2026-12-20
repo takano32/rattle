@@ -341,6 +341,31 @@ pub fn encode_word(inst: Inst) -> u32 {
                 | (if unsigned { 0x0001_0000 } else { 0 });
             base | (v(rn) << 5) | r(rd)
         }
+        Inst::VecMemImm { load, rt, rn, imm12 } => {
+            let base: u32 = if load { 0x3DC0_0000 } else { 0x3D80_0000 };
+            base | (((imm12 as u32) & 0xfff) << 10) | (r(rn) << 5) | v(rt)
+        }
+        Inst::VecAddSub { sub, size, rd, rn, rm } => {
+            let base: u32 = if sub { 0x6E20_8400 } else { 0x4E20_8400 };
+            base | (((size as u32) & 0b11) << 22) | (v(rm) << 16) | (v(rn) << 5) | v(rd)
+        }
+        Inst::VecBit { op, rd, rn, rm } => {
+            let base: u32 = match op {
+                0 => 0x4E20_1C00, // AND .16b
+                1 => 0x4EA0_1C00, // ORR .16b
+                _ => 0x6E20_1C00, // EOR .16b
+            };
+            base | (v(rm) << 16) | (v(rn) << 5) | v(rd)
+        }
+        Inst::VecFloatBin { double, mul, rd, rn, rm } => {
+            let base: u32 = match (double, mul) {
+                (false, false) => 0x4E20_D400, // FADD .4s
+                (true, false) => 0x4E60_D400,  // FADD .2d
+                (false, true) => 0x6E20_DC00,  // FMUL .4s
+                (true, true) => 0x6E60_DC00,   // FMUL .2d
+            };
+            base | (v(rm) << 16) | (v(rn) << 5) | v(rd)
+        }
     }
 }
 

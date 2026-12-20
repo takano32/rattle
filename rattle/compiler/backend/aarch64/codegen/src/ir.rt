@@ -99,6 +99,23 @@ pub enum CheckedOp {
 }
 
 /// 64-bit saturating arithmetic operations (branchless `ADDS`/`SUBS` + `CSEL`).
+/// 128-bit NEON vector lane arrangement.
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+pub enum VecElemSize {
+    B16,
+    H8,
+    S4,
+    D2,
+}
+
+/// 128-bit NEON bitwise vector operation.
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+pub enum VecBitOp {
+    And,
+    Or,
+    Xor,
+}
+
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub enum SatOp {
     UAdd,
@@ -432,6 +449,16 @@ pub enum Stmt {
     BitRev128 { dst_lo: Local, dst_hi: Local, a_lo: Operand, a_hi: Operand },
     /// Branchless 128-bit population count (`0..=128`, SWAR on both halves).
     Popcnt128 { dst: Local, a_lo: Operand, a_hi: Operand },
+    /// 128-bit NEON integer lane-wise `ADD` (`*dst = *lhs + *rhs`).
+    VecAdd { size: VecElemSize, dst_addr: Operand, lhs_addr: Operand, rhs_addr: Operand },
+    /// 128-bit NEON integer lane-wise `SUB` (`*dst = *lhs - *rhs`).
+    VecSub { size: VecElemSize, dst_addr: Operand, lhs_addr: Operand, rhs_addr: Operand },
+    /// 128-bit NEON bitwise `AND`/`ORR`/`EOR` (`*dst = *lhs op *rhs`).
+    VecBit { op: VecBitOp, dst_addr: Operand, lhs_addr: Operand, rhs_addr: Operand },
+    /// 128-bit NEON FP lane-wise `FADD` (`.4s` when `!double`, `.2d` when `double`).
+    VecFloatAdd { double: bool, dst_addr: Operand, lhs_addr: Operand, rhs_addr: Operand },
+    /// 128-bit NEON FP lane-wise `FMUL` (`.4s` when `!double`, `.2d` when `double`).
+    VecFloatMul { double: bool, dst_addr: Operand, lhs_addr: Operand, rhs_addr: Operand },
 }
 
 /// Basic block terminator.

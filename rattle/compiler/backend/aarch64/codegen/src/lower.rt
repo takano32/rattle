@@ -3,7 +3,7 @@
 
 //! Single-pass AArch64 baseline lowering from [`Program`] to a static PIE ELF64 image.
 
-use crate::ir::{BinOp, CheckedOp, SatOp, IntWidth, CmpOp, FloatCmpOp, FloatOp, FloatRoundMode, Function, Local, Operand, Program, Stmt, Term, UnOp};
+use crate::ir::{BinOp, CheckedOp, SatOp, IntWidth, CmpOp, FloatCmpOp, FloatOp, FloatRoundMode, Function, Local, Operand, Program, Stmt, Term, UnOp, VecBitOp, VecElemSize};
 use aarch64_assembler::{Assembler, FixupError, Label};
 use aarch64_elf::{AArch64Reloc, PAGE_BYTES, RelocError, apply_reloc, build_pie};
 use aarch64_encode::{
@@ -2193,6 +2193,48 @@ fn emit_function(
                     emit_popcnt64(asm, X1);
                     asm.emit(Inst::AluReg { width: Width::W64, op: AluOp::Add, rd: X0, rn: X0, rm: X1, shift: ShiftKind::Lsl, amount: 0 });
                     store_local(asm, X0, dst, func.local_count)?;
+                }
+                Stmt::VecAdd { size, dst_addr, lhs_addr, rhs_addr }
+                | Stmt::VecSub { size, dst_addr, lhs_addr, rhs_addr } => {
+                    let sub = matches!(block.stmts[si], Stmt::VecSub { .. });
+                    let sz: u8 = match size {
+                        VecElemSize::B16 => 0,
+                        VecElemSize::H8 => 1,
+                        VecElemSize::S4 => 2,
+                        VecElemSize::D2 => 3,
+                    };
+                    load_operand(asm, X9, lhs_addr, func.local_count)?;
+                    load_operand(asm, X10, rhs_addr, func.local_count)?;
+                    load_operand(asm, X11, dst_addr, func.local_count)?;
+                    asm.emit(Inst::VecMemImm { load: true, rt: Vreg { n: 0 }, rn: X9, imm12: 0 });
+                    asm.emit(Inst::VecMemImm { load: true, rt: Vreg { n: 1 }, rn: X10, imm12: 0 });
+                    asm.emit(Inst::VecAddSub { sub, size: sz, rd: Vreg { n: 0 }, rn: Vreg { n: 0 }, rm: Vreg { n: 1 } });
+                    asm.emit(Inst::VecMemImm { load: false, rt: Vreg { n: 0 }, rn: X11, imm12: 0 });
+                }
+                Stmt::VecBit { op, dst_addr, lhs_addr, rhs_addr } => {
+                    let bop: u8 = match op {
+                        VecBitOp::And => 0,
+                        VecBitOp::Or => 1,
+                        VecBitOp::Xor => 2,
+                    };
+                    load_operand(asm, X9, lhs_addr, func.local_count)?;
+                    load_operand(asm, X10, rhs_addr, func.local_count)?;
+                    load_operand(asm, X11, dst_addr, func.local_count)?;
+                    asm.emit(Inst::VecMemImm { load: true, rt: Vreg { n: 0 }, rn: X9, imm12: 0 });
+                    asm.emit(Inst::VecMemImm { load: true, rt: Vreg { n: 1 }, rn: X10, imm12: 0 });
+                    asm.emit(Inst::VecBit { op: bop, rd: Vreg { n: 0 }, rn: Vreg { n: 0 }, rm: Vreg { n: 1 } });
+                    asm.emit(Inst::VecMemImm { load: false, rt: Vreg { n: 0 }, rn: X11, imm12: 0 });
+                }
+                Stmt::VecFloatAdd { double, dst_addr, lhs_addr, rhs_addr }
+                | Stmt::VecFloatMul { double, dst_addr, lhs_addr, rhs_addr } => {
+                    let mul = matches!(block.stmts[si], Stmt::VecFloatMul { .. });
+                    load_operand(asm, X9, lhs_addr, func.local_count)?;
+                    load_operand(asm, X10, rhs_addr, func.local_count)?;
+                    load_operand(asm, X11, dst_addr, func.local_count)?;
+                    asm.emit(Inst::VecMemImm { load: true, rt: Vreg { n: 0 }, rn: X9, imm12: 0 });
+                    asm.emit(Inst::VecMemImm { load: true, rt: Vreg { n: 1 }, rn: X10, imm12: 0 });
+                    asm.emit(Inst::VecFloatBin { double, mul, rd: Vreg { n: 0 }, rn: Vreg { n: 0 }, rm: Vreg { n: 1 } });
+                    asm.emit(Inst::VecMemImm { load: false, rt: Vreg { n: 0 }, rn: X11, imm12: 0 });
                 }
             }
             si += 1;
