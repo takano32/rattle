@@ -920,6 +920,35 @@ pub fn encode_word(inst: Inst) -> u32 {
             let base: u32 = if abd { 0x6EA0_D400 } else { 0x4E20_DC00 };
             base | sz | (v(rm) << 16) | (v(rn) << 5) | v(rd)
         }
+        Inst::VecSatUnary { neg, size, rd, rn } => {
+            let base: u32 = if neg { 0x6E20_7800 } else { 0x4E20_7800 };
+            base | (((size as u32) & 0b11) << 22) | (v(rn) << 5) | v(rd)
+        }
+        Inst::VecQdmull { op, size, rd, rn, rm } => {
+            let base: u32 = match op {
+                0 => 0x0E20_D000, // SQDMULL
+                1 => 0x0E20_9000, // SQDMLAL
+                _ => 0x0E20_B000, // SQDMLSL
+            };
+            base | (((size as u32) & 0b11) << 22) | (v(rm) << 16) | (v(rn) << 5) | v(rd)
+        }
+        Inst::VecVarShiftExt { unsigned, sat, size, rd, rn, rm } => {
+            let base: u32 = match (unsigned, sat) {
+                (false, false) => 0x4E20_5400, // SRSHL
+                (true, false) => 0x6E20_5400,  // URSHL
+                (false, true) => 0x4E20_4C00,  // SQSHL
+                (true, true) => 0x6E20_4C00,   // UQSHL
+            };
+            base | (((size as u32) & 0b11) << 22) | (v(rm) << 16) | (v(rn) << 5) | v(rd)
+        }
+        Inst::VecCmtst { size, rd, rn, rm } => {
+            0x4E20_8C00 | (((size as u32) & 0b11) << 22) | (v(rm) << 16) | (v(rn) << 5) | v(rd)
+        }
+        Inst::VecFloatAbsCmp { gt, double, rd, rn, rm } => {
+            let sz: u32 = if double { 1u32 << 22 } else { 0 };
+            let base: u32 = if gt { 0x6EA0_EC00 } else { 0x6E20_EC00 };
+            base | sz | (v(rm) << 16) | (v(rn) << 5) | v(rd)
+        }
     }
 }
 

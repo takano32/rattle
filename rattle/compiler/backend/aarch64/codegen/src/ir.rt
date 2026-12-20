@@ -726,6 +726,16 @@ pub enum Stmt {
     VecFloatMulElem { op: u8, double: bool, lane: u8, dst_addr: Operand, acc_addr: Operand, lhs_addr: Operand, rhs_addr: Operand },
     /// NEON FP extended multiply / absolute difference (`abd`: false=FMULX, true=FABD; `.4s` or `.2d`).
     VecFloatMulxAbd { abd: bool, double: bool, dst_addr: Operand, lhs_addr: Operand, rhs_addr: Operand },
+    /// NEON saturating unary (`neg`: false=SQABS, true=SQNEG).
+    VecSatUnary { neg: bool, size: VecElemSize, dst_addr: Operand, src_addr: Operand },
+    /// NEON saturating doubling multiply-long (`op`: 0=SQDMULL, 1=SQDMLAL, 2=SQDMLSL; `size`: H8->.4s, S4->.2d).
+    VecQdmull { op: u8, size: VecElemSize, dst_addr: Operand, acc_addr: Operand, lhs_addr: Operand, rhs_addr: Operand },
+    /// NEON rounding / saturating variable shift (`SRSHL`/`URSHL`/`SQSHL`/`UQSHL`).
+    VecVarShiftExt { unsigned: bool, sat: bool, size: VecElemSize, dst_addr: Operand, lhs_addr: Operand, rhs_addr: Operand },
+    /// NEON bitwise test non-zero (`CMTST`).
+    VecCmtst { size: VecElemSize, dst_addr: Operand, lhs_addr: Operand, rhs_addr: Operand },
+    /// NEON FP absolute compare (`gt`: false=FACGE, true=FACGT).
+    VecFloatAbsCmp { gt: bool, double: bool, dst_addr: Operand, lhs_addr: Operand, rhs_addr: Operand },
 }
 
 /// Basic block terminator.

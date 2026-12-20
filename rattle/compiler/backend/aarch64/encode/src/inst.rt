@@ -343,4 +343,14 @@ pub enum Inst {
     VecFloatMulElem { op: u8, double: bool, lane: u8, rd: Vreg, rn: Vreg, rm: Vreg },
     /// NEON FP extended multiply / absolute difference (`abd`: false=FMULX, true=FABD; `.4s` or `.2d`).
     VecFloatMulxAbd { abd: bool, double: bool, rd: Vreg, rn: Vreg, rm: Vreg },
+    /// NEON saturating unary (`neg`: false=SQABS, true=SQNEG; `size`: 0=16B..3=2D).
+    VecSatUnary { neg: bool, size: u8, rd: Vreg, rn: Vreg },
+    /// NEON saturating doubling multiply-long (`op`: 0=SQDMULL, 1=SQDMLAL, 2=SQDMLSL; `size`: 1=.4s<-.4h, 2=.2d<-.2s).
+    VecQdmull { op: u8, size: u8, rd: Vreg, rn: Vreg, rm: Vreg },
+    /// NEON rounding / saturating variable shift (`sat=false`: SRSHL/URSHL; `sat=true`: SQSHL/UQSHL; `size`: 0=16B..3=2D).
+    VecVarShiftExt { unsigned: bool, sat: bool, size: u8, rd: Vreg, rn: Vreg, rm: Vreg },
+    /// NEON bitwise test non-zero (`CMTST`; `size`: 0=16B..3=2D).
+    VecCmtst { size: u8, rd: Vreg, rn: Vreg, rm: Vreg },
+    /// NEON FP absolute compare (`gt`: false=FACGE, true=FACGT; `.4s` or `.2d`).
+    VecFloatAbsCmp { gt: bool, double: bool, rd: Vreg, rn: Vreg, rm: Vreg },
 }
