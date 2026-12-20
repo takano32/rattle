@@ -337,4 +337,10 @@ pub enum Inst {
     VecFloatRecipEst { rsqrt: bool, double: bool, rd: Vreg, rn: Vreg },
     /// NEON FP reciprocal / reciprocal square-root step (`FRECPS`/`FRSQRTS`; `.4s` or `.2d`).
     VecFloatRecipStep { rsqrt: bool, double: bool, rd: Vreg, rn: Vreg, rm: Vreg },
+    /// NEON integer multiply / MLA / MLS by element (`op`: 0=MUL, 1=MLA, 2=MLS; `s4`: false=.8h, true=.4s).
+    VecMulElem { op: u8, s4: bool, lane: u8, rd: Vreg, rn: Vreg, rm: Vreg },
+    /// NEON FP multiply / FMLA / FMLS by element (`op`: 0=FMUL, 1=FMLA, 2=FMLS; `double`: false=.4s, true=.2d).
+    VecFloatMulElem { op: u8, double: bool, lane: u8, rd: Vreg, rn: Vreg, rm: Vreg },
+    /// NEON FP extended multiply / absolute difference (`abd`: false=FMULX, true=FABD; `.4s` or `.2d`).
+    VecFloatMulxAbd { abd: bool, double: bool, rd: Vreg, rn: Vreg, rm: Vreg },
 }

@@ -720,6 +720,12 @@ pub enum Stmt {
     VecFloatRecipEst { rsqrt: bool, double: bool, dst_addr: Operand, src_addr: Operand },
     /// NEON FP reciprocal / reciprocal square-root step (`FRECPS`/`FRSQRTS`).
     VecFloatRecipStep { rsqrt: bool, double: bool, dst_addr: Operand, lhs_addr: Operand, rhs_addr: Operand },
+    /// NEON integer multiply / MLA / MLS by element (`op`: 0=MUL, 1=MLA, 2=MLS; `s4`: false=.8h, true=.4s).
+    VecMulElem { op: u8, s4: bool, lane: u8, dst_addr: Operand, acc_addr: Operand, lhs_addr: Operand, rhs_addr: Operand },
+    /// NEON FP multiply / FMLA / FMLS by element (`op`: 0=FMUL, 1=FMLA, 2=FMLS; `double`: false=.4s, true=.2d).
+    VecFloatMulElem { op: u8, double: bool, lane: u8, dst_addr: Operand, acc_addr: Operand, lhs_addr: Operand, rhs_addr: Operand },
+    /// NEON FP extended multiply / absolute difference (`abd`: false=FMULX, true=FABD; `.4s` or `.2d`).
+    VecFloatMulxAbd { abd: bool, double: bool, dst_addr: Operand, lhs_addr: Operand, rhs_addr: Operand },
 }
 
 /// Basic block terminator.

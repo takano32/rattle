@@ -884,6 +884,42 @@ pub fn encode_word(inst: Inst) -> u32 {
             let base: u32 = if rsqrt { 0x4EA0_FC00 } else { 0x4E20_FC00 };
             base | sz | (v(rm) << 16) | (v(rn) << 5) | v(rd)
         }
+        Inst::VecMulElem { op, s4, lane, rd, rn, rm } => {
+            let base: u32 = match op {
+                0 => 0x4F00_8000, // MUL
+                1 => 0x6F00_0000, // MLA
+                _ => 0x6F00_4000, // MLS
+            };
+            let rm_u = v(rm);
+            let (sz, h, l, m, rm4) = if !s4 {
+                (1u32 << 22, ((lane >> 2) & 1) as u32, ((lane >> 1) & 1) as u32, (lane & 1) as u32, rm_u & 0xf)
+            } else {
+                (2u32 << 22, ((lane >> 1) & 1) as u32, (lane & 1) as u32, (rm_u >> 4) & 1, rm_u & 0xf)
+            };
+            base | sz | (l << 21) | (m << 20) | (rm4 << 16) | (h << 11) | (v(rn) << 5) | v(rd)
+        }
+        Inst::VecFloatMulElem { op, double, lane, rd, rn, rm } => {
+            let base: u32 = match op {
+                0 => 0x4F80_9000, // FMUL
+                1 => 0x4F80_1000, // FMLA
+                _ => 0x4F80_5000, // FMLS
+            };
+            let sz: u32 = if double { 1u32 << 22 } else { 0 };
+            let (h, l) = if !double {
+                (((lane >> 1) & 1) as u32, (lane & 1) as u32)
+            } else {
+                ((lane & 1) as u32, 0u32)
+            };
+            let rm_u = v(rm);
+            let m = (rm_u >> 4) & 1;
+            let rm4 = rm_u & 0xf;
+            base | sz | (l << 21) | (m << 20) | (rm4 << 16) | (h << 11) | (v(rn) << 5) | v(rd)
+        }
+        Inst::VecFloatMulxAbd { abd, double, rd, rn, rm } => {
+            let sz: u32 = if double { 1u32 << 22 } else { 0 };
+            let base: u32 = if abd { 0x6EA0_D400 } else { 0x4E20_DC00 };
+            base | sz | (v(rm) << 16) | (v(rn) << 5) | v(rd)
+        }
     }
 }
 
