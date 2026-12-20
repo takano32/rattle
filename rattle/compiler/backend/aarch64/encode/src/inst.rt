@@ -669,4 +669,12 @@ pub enum Inst {
     SveStructGather { op: u8, pg: u8, zt: Vreg, rn: Reg, zm: Vreg },
     /// SVE predicate logical (`op`: 0=AND, 1=ORR, 2=EOR, 3=BIC, 4=ORN, 5=NAND, 6=NOR; `set_flags`: S suffix).
     SvePredLogic { op: u8, set_flags: bool, pd: u8, pg: u8, pn: u8, pm: u8 },
+    /// SVE predicated shift by immediate (`op`: 0=LSL, 1=LSR, 2=ASR; `double`: .s vs .d).
+    SveShiftImm { op: u8, double: bool, pg: u8, zdn: Vreg, shift: u8 },
+    /// SVE predicated shift by vector (`op`: 0=LSL, 1=LSR, 2=ASR; `double`: .s vs .d).
+    SveShiftVec { op: u8, double: bool, pg: u8, zdn: Vreg, zm: Vreg },
+    /// SVE predicated unary integer/bit/extend (`op`: 0=ABS, 1=NEG, 2=NOT, 3=CLS, 4=CLZ, 5=CNT, 6=RBIT, 7=REVB, 8=REVH, 9=REVW, 10=SXTB, 11=SXTH, 12=UXTB, 13=UXTH).
+    SveUnaryInt { op: u8, double: bool, pg: u8, zd: Vreg, zn: Vreg },
+    /// SVE predicated FP unary & int<->fp convert (`op`: 0=FABS, 1=FNEG, 2=FSQRT, 3=SCVTF, 4=UCVTF, 5=FCVTZS, 6=FCVTZU; `double`: .s vs .d).
+    SveFpUnaryCvt { op: u8, double: bool, pg: u8, zd: Vreg, zn: Vreg },
 }

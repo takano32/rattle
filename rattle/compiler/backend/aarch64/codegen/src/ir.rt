@@ -1091,6 +1091,14 @@ pub enum Stmt {
     SveStructGatherTest { mode: u8, buf: Operand, dst: Local },
     /// SVE predicate logical test (`op`: 0..=6 on `WHILELT(0,2)` and `WHILELT(0,3)`), returning `CNTP .s`.
     SvePredLogicTest { op: u8, dst: Local },
+    /// SVE predicated shift by immediate on lane 0 (`op`: 0=LSL, 1=LSR, 2=ASR; `double`: .s vs .d).
+    SveShiftImmLane0 { op: u8, double: bool, shift: u8, src: Operand, dst: Local },
+    /// SVE predicated shift by vector on lane 0 (`op`: 0=LSL, 1=LSR, 2=ASR; `double`: .s vs .d).
+    SveShiftVecLane0 { op: u8, double: bool, lhs: Operand, rhs: Operand, dst: Local },
+    /// SVE predicated unary int/bit/extend on lane 0 (`op`: 0..=13; `double`: .s vs .d).
+    SveUnaryIntLane0 { op: u8, double: bool, src: Operand, dst: Local },
+    /// SVE predicated FP unary & int<->fp convert on lane 0 (`op`: 0..=6; `double`: .s vs .d).
+    SveFpUnaryCvtLane0 { op: u8, double: bool, src: Operand, dst: Local },
 }
 
 /// Basic block terminator.

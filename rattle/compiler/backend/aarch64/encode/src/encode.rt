@@ -2599,6 +2599,65 @@ pub fn encode_word(inst: Inst) -> u32 {
             let s = if set_flags { 1u32 << 22 } else { 0 };
             base | s | (((pm as u32) & 0xf) << 16) | (((pg as u32) & 0xf) << 10) | (((pn as u32) & 0xf) << 5) | ((pd as u32) & 0xf)
         },
+        Inst::SveShiftImm { op, double, pg, zdn, shift } => {
+            let esize: u32 = if double { 64 } else { 32 };
+            let sh = (shift as u32) & (esize - 1);
+            let imm = if op == 0 { esize + sh } else { (esize * 2) - sh };
+            let base: u32 = match op {
+                0 => 0x0403_8000, // LSL
+                1 => 0x0401_8000, // LSR
+                _ => 0x0400_8000, // ASR
+            };
+            base | (((imm >> 5) & 3) << 22) | (((pg as u32) & 7) << 10) | ((imm & 31) << 5) | (zdn.n as u32 & 31)
+        }
+        Inst::SveShiftVec { op, double, pg, zdn, zm } => {
+            let sz: u32 = if double { 3 } else { 2 };
+            let base: u32 = match op {
+                0 => 0x0413_8000, // LSL
+                1 => 0x0411_8000, // LSR
+                _ => 0x0410_8000, // ASR
+            };
+            base | (sz << 22) | (((pg as u32) & 7) << 10) | ((zm.n as u32 & 31) << 5) | (zdn.n as u32 & 31)
+        }
+        Inst::SveUnaryInt { op, double, pg, zd, zn } => {
+            let sz: u32 = if double { 3 } else { 2 };
+            let base: u32 = match op {
+                0 => 0x0416_a000,  // ABS
+                1 => 0x0417_a000,  // NEG
+                2 => 0x041e_a000,  // NOT
+                3 => 0x0418_a000,  // CLS
+                4 => 0x0419_a000,  // CLZ
+                5 => 0x041a_a000,  // CNT
+                6 => 0x0527_8000,  // RBIT
+                7 => 0x0524_8000,  // REVB
+                8 => 0x0525_8000,  // REVH
+                9 => 0x0526_8000,  // REVW (.d)
+                10 => 0x0410_a000, // SXTB
+                11 => 0x0412_a000, // SXTH
+                12 => 0x0411_a000, // UXTB
+                _ => 0x0413_a000,  // UXTH
+            };
+            base | (sz << 22) | (((pg as u32) & 7) << 10) | ((zn.n as u32 & 31) << 5) | (zd.n as u32 & 31)
+        }
+        Inst::SveFpUnaryCvt { op, double, pg, zd, zn } => {
+            let base: u32 = match (op, double) {
+                (0, false) => 0x049c_a000, // FABS.s
+                (0, true)  => 0x04dc_a000, // FABS.d
+                (1, false) => 0x049d_a000, // FNEG.s
+                (1, true)  => 0x04dd_a000, // FNEG.d
+                (2, false) => 0x658d_a000, // FSQRT.s
+                (2, true)  => 0x65cd_a000, // FSQRT.d
+                (3, false) => 0x6594_a000, // SCVTF.s
+                (3, true)  => 0x65d6_a000, // SCVTF.d
+                (4, false) => 0x6595_a000, // UCVTF.s
+                (4, true)  => 0x65d7_a000, // UCVTF.d
+                (5, false) => 0x659c_a000, // FCVTZS.s
+                (5, true)  => 0x65de_a000, // FCVTZS.d
+                (_, false) => 0x659d_a000, // FCVTZU.s
+                (_, true)  => 0x65df_a000, // FCVTZU.d
+            };
+            base | (((pg as u32) & 7) << 10) | ((zn.n as u32 & 31) << 5) | (zd.n as u32 & 31)
+        }
     }
 }
 
