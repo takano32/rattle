@@ -593,4 +593,12 @@ pub enum Inst {
     Vec64FpCvtCmp { op: u8, rd: Vreg, rn: Vreg, rm: Vreg },
     /// 64-bit (`Q=0`) NEON structure load/store `LD{1..4}`/`ST{1..4}` (`.8b`/`.4h`/`.2s`).
     Vec64LdStStruct { load: bool, count: u8, size: u8, rt: Vreg, rn: Reg },
+    /// 64-bit (`Q=0`) NEON sat/round reg shift & cmp/pairwise (`op`: 0=SQSHL, 1=UQSHL, 2=SRSHL, 3=URSHL, 4=SQRSHL, 5=UQRSHL, 6=CMHI, 7=CMHS, 8=CMTST, 9=SMAXP, 10=UMAXP, 11=SMINP, 12=UMINP, 13=FMAXP, 14=FMINP, 15=FMAXNMP, 16=FMINNMP).
+    Vec64SatPair { op: u8, size: u8, rd: Vreg, rn: Vreg, rm: Vreg },
+    /// 64-bit (`Q=0`) NEON imm shift ext & zero-cmp (`op`: 0=SRSHR, 1=URSHR, 2=SSRA, 3=USRA, 4=SLI, 5=SRI, 6=CMEQ#0, 7=CMGE#0, 8=CMGT#0, 9=CMLE#0, 10=CMLT#0).
+    Vec64ShiftCmpZ { op: u8, size: u8, shift: u8, rd: Vreg, rn: Vreg },
+    /// 64-bit (`Q=0`) NEON replicating load `LD{1..4}R` (`.8b`/`.4h`/`.2s`).
+    Vec64LdRep { count: u8, size: u8, rt: Vreg, rn: Reg },
+    /// 64-bit (`Q=0`) NEON indexed integer `MUL`/`MLA`/`MLS` (`op`: 0=MUL, 1=MLA, 2=MLS; `size`: 1=.4h, 2=.2s).
+    Vec64IntElem { op: u8, size: u8, index: u8, rd: Vreg, rn: Vreg, rm: Vreg },
 }

@@ -1002,6 +1002,14 @@ pub enum Stmt {
     Vec64LdStruct { count: u8, size: u8, dst_v0: Local, dst_vlast: Local, ptr: Operand },
     /// 64-bit (`Q=0`) NEON structure `ST{1..4}` (`count`: 1..=4, `size`: 0..=2).
     Vec64StStruct { count: u8, size: u8, ptr: Operand, v0: Operand, v1: Operand, v2: Operand, v3: Operand },
+    /// 64-bit (`Q=0`) NEON sat/round shift & cmp/pairwise (`op`: 0..=16, `size`: 0..=2), returning 64-bit `D0`.
+    Vec64SatPair { op: u8, size: u8, dst: Local, a: Operand, b: Operand },
+    /// 64-bit (`Q=0`) NEON imm shift ext & zero-cmp (`op`: 0..=10, `size`: 0..=2, `shift`), returning 64-bit `D0`.
+    Vec64ShiftCmpZ { op: u8, size: u8, shift: u8, dst: Local, acc: Operand, a: Operand },
+    /// 64-bit (`Q=0`) NEON replicating load `LD{1..4}R` (`count`: 1..=4, `size`: 0..=2), returning `D0` and `D(count-1)`.
+    Vec64LdRep { count: u8, size: u8, dst_v0: Local, dst_vlast: Local, ptr: Operand },
+    /// 64-bit (`Q=0`) NEON indexed `MUL`/`MLA`/`MLS` (`op`: 0..=2, `size`: 1=.4h/2=.2s), returning 64-bit `D0`.
+    Vec64IntElem { op: u8, size: u8, index: u8, dst: Local, acc: Operand, a: Operand, b_lo: Operand, b_hi: Operand },
 }
 
 /// Basic block terminator.

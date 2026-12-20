@@ -2139,6 +2139,69 @@ pub fn encode_word(inst: Inst) -> u32 {
             };
             base | (opcode << 12) | (((size as u32) & 0x3) << 10) | (r(rn) << 5) | v(rt)
         }
+        Inst::Vec64SatPair { op, size, rd, rn, rm } => {
+            let sz = ((size as u32) & 0x3) << 22;
+            let base: u32 = match op {
+                0 => 0x0E20_4C00 | sz,  // SQSHL
+                1 => 0x2E20_4C00 | sz,  // UQSHL
+                2 => 0x0E20_5400 | sz,  // SRSHL
+                3 => 0x2E20_5400 | sz,  // URSHL
+                4 => 0x0E20_5C00 | sz,  // SQRSHL
+                5 => 0x2E20_5C00 | sz,  // UQRSHL
+                6 => 0x2E20_3400 | sz,  // CMHI
+                7 => 0x2E20_3C00 | sz,  // CMHS
+                8 => 0x0E20_8C00 | sz,  // CMTST
+                9 => 0x0E20_A400 | sz,  // SMAXP
+                10 => 0x2E20_A400 | sz, // UMAXP
+                11 => 0x0E20_AC00 | sz, // SMINP
+                12 => 0x2E20_AC00 | sz, // UMINP
+                13 => 0x2E20_F400,      // FMAXP .2s
+                14 => 0x2EA0_F400,      // FMINP .2s
+                15 => 0x2E20_C400,      // FMAXNMP .2s
+                _ => 0x2EA0_C400,       // FMINNMP .2s
+            };
+            base | (v(rm) << 16) | (v(rn) << 5) | v(rd)
+        }
+        Inst::Vec64ShiftCmpZ { op, size, shift, rd, rn } => {
+            let esize: u32 = 8u32 << ((size as u32) & 0x3);
+            let sz = ((size as u32) & 0x3) << 22;
+            match op {
+                0 => 0x0F00_2400 | ((2 * esize - (shift as u32)) << 16) | (v(rn) << 5) | v(rd), // SRSHR
+                1 => 0x2F00_2400 | ((2 * esize - (shift as u32)) << 16) | (v(rn) << 5) | v(rd), // URSHR
+                2 => 0x0F00_1400 | ((2 * esize - (shift as u32)) << 16) | (v(rn) << 5) | v(rd), // SSRA
+                3 => 0x2F00_1400 | ((2 * esize - (shift as u32)) << 16) | (v(rn) << 5) | v(rd), // USRA
+                4 => 0x2F00_5400 | ((esize + (shift as u32)) << 16) | (v(rn) << 5) | v(rd),     // SLI
+                5 => 0x2F00_4400 | ((2 * esize - (shift as u32)) << 16) | (v(rn) << 5) | v(rd), // SRI
+                6 => 0x0E20_9800 | sz | (v(rn) << 5) | v(rd),                                   // CMEQ #0
+                7 => 0x2E20_8800 | sz | (v(rn) << 5) | v(rd),                                   // CMGE #0
+                8 => 0x0E20_8800 | sz | (v(rn) << 5) | v(rd),                                   // CMGT #0
+                9 => 0x2E20_9800 | sz | (v(rn) << 5) | v(rd),                                   // CMLE #0
+                _ => 0x0E20_A800 | sz | (v(rn) << 5) | v(rd),                                   // CMLT #0
+            }
+        }
+        Inst::Vec64LdRep { count, size, rt, rn } => {
+            let r_bit: u32 = if count == 2 || count == 4 { 1 } else { 0 };
+            let s_bit: u32 = if count == 3 || count == 4 { 1 } else { 0 };
+            0x0D40_C000 | (r_bit << 21) | (s_bit << 13) | (((size as u32) & 0x3) << 10) | (r(rn) << 5) | v(rt)
+        }
+        Inst::Vec64IntElem { op, size, index, rd, rn, rm } => {
+            let (idx_bits, rm_field) = if size == 1 {
+                let h = ((index as u32) >> 2) & 1;
+                let l = ((index as u32) >> 1) & 1;
+                let m = (index as u32) & 1;
+                ((l << 21) | (m << 20) | (h << 11), v(rm) & 0xf)
+            } else {
+                let h = ((index as u32) >> 1) & 1;
+                let l = (index as u32) & 1;
+                ((l << 21) | (h << 11), v(rm) & 0x1f)
+            };
+            let base: u32 = match op {
+                0 => 0x0F00_8000, // MUL
+                1 => 0x2F00_0000, // MLA
+                _ => 0x2F00_4000, // MLS
+            };
+            base | (((size as u32) & 0x3) << 22) | idx_bits | (rm_field << 16) | (v(rn) << 5) | v(rd)
+        }
     }
 }
 
