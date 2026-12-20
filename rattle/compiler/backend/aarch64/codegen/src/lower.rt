@@ -1797,6 +1797,36 @@ fn emit_function(
                     asm.compare_branch(Width::W32, true, X13, retry_t);
                     store_local(asm, X11, dst, func.local_count)?;
                 }
+                Stmt::AtomicFetchSMin64 { dst, addr, val }
+                | Stmt::AtomicFetchSMax64 { dst, addr, val }
+                | Stmt::AtomicFetchUMin64 { dst, addr, val }
+                | Stmt::AtomicFetchUMax64 { dst, addr, val }
+                | Stmt::AtomicFetchSMin32 { dst, addr, val }
+                | Stmt::AtomicFetchSMax32 { dst, addr, val }
+                | Stmt::AtomicFetchUMin32 { dst, addr, val }
+                | Stmt::AtomicFetchUMax32 { dst, addr, val } => {
+                    let (size_log2, width, cond) = match block.stmts[si] {
+                        Stmt::AtomicFetchSMin64 { .. } => (3, Width::W64, BranchCond::Lt),
+                        Stmt::AtomicFetchSMax64 { .. } => (3, Width::W64, BranchCond::Gt),
+                        Stmt::AtomicFetchUMin64 { .. } => (3, Width::W64, BranchCond::Cc),
+                        Stmt::AtomicFetchUMax64 { .. } => (3, Width::W64, BranchCond::Hi),
+                        Stmt::AtomicFetchSMin32 { .. } => (2, Width::W32, BranchCond::Lt),
+                        Stmt::AtomicFetchSMax32 { .. } => (2, Width::W32, BranchCond::Gt),
+                        Stmt::AtomicFetchUMin32 { .. } => (2, Width::W32, BranchCond::Cc),
+                        _ => (2, Width::W32, BranchCond::Hi),
+                    };
+                    load_operand(asm, X9, addr, func.local_count)?;
+                    load_operand(asm, X10, val, func.local_count)?;
+                    let retry = asm.label();
+                    let retry_t = retry.label();
+                    asm.bind(retry);
+                    asm.emit(Inst::Ldaxr { size_log2, rt: X11, rn: X9 });
+                    asm.emit(Inst::AluReg { width, op: AluOp::Subs, rd: XZR, rn: X11, rm: X10, shift: ShiftKind::Lsl, amount: 0 });
+                    asm.emit(Inst::Csel { width, rd: X12, rn: X11, rm: X10, cond });
+                    asm.emit(Inst::Stlxr { size_log2, rs: X13, rt: X12, rn: X9 });
+                    asm.compare_branch(Width::W32, true, X13, retry_t);
+                    store_local(asm, X11, dst, func.local_count)?;
+                }
             }
             si += 1;
         }

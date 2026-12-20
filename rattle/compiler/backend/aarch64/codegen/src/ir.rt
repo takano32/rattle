@@ -334,6 +334,22 @@ pub enum Stmt {
     AtomicFetchOr16 { dst: Local, addr: Operand, mask: Operand },
     /// Sequentially-consistent 16-bit atomic fetch-xor via `LDAXRH`/`STLXRH`.
     AtomicFetchXor16 { dst: Local, addr: Operand, mask: Operand },
+    /// Sequentially-consistent 64-bit signed atomic fetch-min via `LDAXR`/`CMP`/`CSEL`/`STLXR`.
+    AtomicFetchSMin64 { dst: Local, addr: Operand, val: Operand },
+    /// Sequentially-consistent 64-bit signed atomic fetch-max via `LDAXR`/`CMP`/`CSEL`/`STLXR`.
+    AtomicFetchSMax64 { dst: Local, addr: Operand, val: Operand },
+    /// Sequentially-consistent 64-bit unsigned atomic fetch-min via `LDAXR`/`CMP`/`CSEL`/`STLXR`.
+    AtomicFetchUMin64 { dst: Local, addr: Operand, val: Operand },
+    /// Sequentially-consistent 64-bit unsigned atomic fetch-max via `LDAXR`/`CMP`/`CSEL`/`STLXR`.
+    AtomicFetchUMax64 { dst: Local, addr: Operand, val: Operand },
+    /// Sequentially-consistent 32-bit signed atomic fetch-min via `LDAXR`/`CMP`/`CSEL`/`STLXR`.
+    AtomicFetchSMin32 { dst: Local, addr: Operand, val: Operand },
+    /// Sequentially-consistent 32-bit signed atomic fetch-max via `LDAXR`/`CMP`/`CSEL`/`STLXR`.
+    AtomicFetchSMax32 { dst: Local, addr: Operand, val: Operand },
+    /// Sequentially-consistent 32-bit unsigned atomic fetch-min via `LDAXR`/`CMP`/`CSEL`/`STLXR`.
+    AtomicFetchUMin32 { dst: Local, addr: Operand, val: Operand },
+    /// Sequentially-consistent 32-bit unsigned atomic fetch-max via `LDAXR`/`CMP`/`CSEL`/`STLXR`.
+    AtomicFetchUMax32 { dst: Local, addr: Operand, val: Operand },
 }
 
 /// Basic block terminator.
