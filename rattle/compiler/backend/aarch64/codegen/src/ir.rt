@@ -94,6 +94,15 @@ pub enum CheckedOp {
     SMul,
 }
 
+/// 64-bit saturating arithmetic operations (branchless `ADDS`/`SUBS` + `CSEL`).
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+pub enum SatOp {
+    UAdd,
+    USub,
+    SAdd,
+    SSub,
+}
+
 /// 64-bit comparison predicates (yields 0 or 1).
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub enum CmpOp {
@@ -277,6 +286,16 @@ pub enum Stmt {
     FloatRound64 { dst: Local, mode: FloatRoundMode, src: Operand },
     /// IEEE-754 `f32` rounding (`FRINTM`/`FRINTP`/`FRINTZ`/`FRINTA`).
     FloatRound32 { dst: Local, mode: FloatRoundMode, src: Operand },
+    /// Sequentially-consistent 32-bit atomic fetch-sub via `LDAXR`/`STLXR`.
+    AtomicFetchSub32 { dst: Local, addr: Operand, delta: Operand },
+    /// Sequentially-consistent 32-bit atomic fetch-and via `LDAXR`/`STLXR`.
+    AtomicFetchAnd32 { dst: Local, addr: Operand, mask: Operand },
+    /// Sequentially-consistent 32-bit atomic fetch-or via `LDAXR`/`STLXR`.
+    AtomicFetchOr32 { dst: Local, addr: Operand, mask: Operand },
+    /// Sequentially-consistent 32-bit atomic fetch-xor via `LDAXR`/`STLXR`.
+    AtomicFetchXor32 { dst: Local, addr: Operand, mask: Operand },
+    /// Branchless 64-bit saturating arithmetic (`dst = lhs.saturating_<op>(rhs)`).
+    Saturating { dst: Local, op: SatOp, lhs: Operand, rhs: Operand },
 }
 
 /// Basic block terminator.

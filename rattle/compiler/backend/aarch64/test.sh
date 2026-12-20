@@ -1367,6 +1367,61 @@ fn gen_float_round(out_path: &str) {
     std::fs::write(out_path, elf).unwrap();
 }
 
+fn gen_sat_atomic32(out_path: &str) {
+    // 12 saturating checks + 5 atomic32 RMW checks = 17 checks; final_atomic32 (42) + checks - 17 == 42.
+    // Local(0)=slot, Local(1)=addr, Local(2)=res, Local(3)=cmp, Local(4)=acc
+    let mut stmts: Vec<Stmt> = vec![
+        Stmt::Assign { dst: Local(4), src: Operand::Const(0) },
+        Stmt::Assign { dst: Local(0), src: Operand::Const(0xF0) },
+        Stmt::AddrOf { dst: Local(1), slot: Local(0) },
+        Stmt::AtomicFetchSub32 { dst: Local(2), addr: Operand::Copy(Local(1)), delta: Operand::Const(0x10) },
+        Stmt::Compare { dst: Local(3), op: CmpOp::Eq, lhs: Operand::Copy(Local(2)), rhs: Operand::Const(0xF0) },
+        Stmt::Binary { dst: Local(4), op: BinOp::Add, lhs: Operand::Copy(Local(4)), rhs: Operand::Copy(Local(3)) },
+        Stmt::AtomicFetchAnd32 { dst: Local(2), addr: Operand::Copy(Local(1)), mask: Operand::Const(0x3C) },
+        Stmt::Compare { dst: Local(3), op: CmpOp::Eq, lhs: Operand::Copy(Local(2)), rhs: Operand::Const(0xE0) },
+        Stmt::Binary { dst: Local(4), op: BinOp::Add, lhs: Operand::Copy(Local(4)), rhs: Operand::Copy(Local(3)) },
+        Stmt::AtomicFetchOr32 { dst: Local(2), addr: Operand::Copy(Local(1)), mask: Operand::Const(0x05) },
+        Stmt::Compare { dst: Local(3), op: CmpOp::Eq, lhs: Operand::Copy(Local(2)), rhs: Operand::Const(0x20) },
+        Stmt::Binary { dst: Local(4), op: BinOp::Add, lhs: Operand::Copy(Local(4)), rhs: Operand::Copy(Local(3)) },
+        Stmt::AtomicFetchXor32 { dst: Local(2), addr: Operand::Copy(Local(1)), mask: Operand::Const(0x0F) },
+        Stmt::Compare { dst: Local(3), op: CmpOp::Eq, lhs: Operand::Copy(Local(2)), rhs: Operand::Const(0x25) },
+        Stmt::Binary { dst: Local(4), op: BinOp::Add, lhs: Operand::Copy(Local(4)), rhs: Operand::Copy(Local(3)) },
+        Stmt::AtomicLoad32 { dst: Local(2), addr: Operand::Copy(Local(1)) },
+        Stmt::Compare { dst: Local(3), op: CmpOp::Eq, lhs: Operand::Copy(Local(2)), rhs: Operand::Const(42) },
+        Stmt::Binary { dst: Local(4), op: BinOp::Add, lhs: Operand::Copy(Local(4)), rhs: Operand::Copy(Local(3)) },
+    ];
+    for &(op, lhs, rhs, exp) in &[
+        (SatOp::UAdd, u64::MAX - 5, 10u64, u64::MAX),
+        (SatOp::UAdd, 10u64, 20u64, 30u64),
+        (SatOp::USub, 5u64, 10u64, 0u64),
+        (SatOp::USub, 20u64, 7u64, 13u64),
+        (SatOp::SAdd, i64::MAX as u64, 1u64, i64::MAX as u64),
+        (SatOp::SAdd, i64::MIN as u64, (-1i64) as u64, i64::MIN as u64),
+        (SatOp::SAdd, 10u64, (-3i64) as u64, 7u64),
+        (SatOp::SAdd, (-10i64) as u64, (-5i64) as u64, (-15i64) as u64),
+        (SatOp::SSub, i64::MAX as u64, (-1i64) as u64, i64::MAX as u64),
+        (SatOp::SSub, i64::MIN as u64, 1u64, i64::MIN as u64),
+        (SatOp::SSub, 10u64, 15u64, (-5i64) as u64),
+        (SatOp::SSub, (-10i64) as u64, (-3i64) as u64, (-7i64) as u64),
+    ] {
+        stmts.push(Stmt::Saturating { dst: Local(2), op, lhs: Operand::Const(lhs), rhs: Operand::Const(rhs) });
+        stmts.push(Stmt::Compare { dst: Local(3), op: CmpOp::Eq, lhs: Operand::Copy(Local(2)), rhs: Operand::Const(exp) });
+        stmts.push(Stmt::Binary { dst: Local(4), op: BinOp::Add, lhs: Operand::Copy(Local(4)), rhs: Operand::Copy(Local(3)) });
+    }
+    // Load final atomic32 value (42) + acc (17) - 17 == 42
+    stmts.push(Stmt::AtomicLoad32 { dst: Local(2), addr: Operand::Copy(Local(1)) });
+    stmts.push(Stmt::Binary { dst: Local(4), op: BinOp::Add, lhs: Operand::Copy(Local(4)), rhs: Operand::Copy(Local(2)) });
+    stmts.push(Stmt::Binary { dst: Local(4), op: BinOp::Sub, lhs: Operand::Copy(Local(4)), rhs: Operand::Const(17) });
+
+    let main_fn = Function {
+        param_count: 0,
+        local_count: 5,
+        blocks: vec![Block { stmts, term: Term::Return(Operand::Copy(Local(4))) }],
+    };
+    let elf = compile_program_pie(&Program { functions: vec![main_fn], main: 0, data: Vec::new() }).unwrap();
+    std::fs::write(out_path, elf).unwrap();
+}
+
 fn main() {
     let dir = std::env::args().nth(1).unwrap();
     gen_fib10(&format!("{dir}/fib10"));
@@ -1393,6 +1448,7 @@ fn main() {
     gen_select_popcnt(&format!("{dir}/select_popcnt"));
     gen_float_minmax_fma(&format!("{dir}/float_mm_fma"));
     gen_float_round(&format!("{dir}/float_round"));
+    gen_sat_atomic32(&format!("{dir}/sat_atomic32"));
     gen_runtime_pie(&format!("{dir}/runtime_pie"));
     gen_encode_corpus(&format!("{dir}/encode_corpus.bin"), &format!("{dir}/encode_corpus.expect"));
 }
@@ -1407,7 +1463,7 @@ rustc --edition 2024 -Awarnings -L dependency="$TMP" \
   "$TMP/driver.rs" -o "$TMP/driver"
 
 "$TMP/driver" "$TMP"
-chmod +x "$TMP/fib10" "$TMP/alu_ops" "$TMP/array_loop" "$TMP/globals_fnptr" "$TMP/atomics_llsc" "$TMP/atomics32_f64" "$TMP/float_conv_cmp" "$TMP/signed_f32" "$TMP/switch_fmath" "$TMP/rem_fsqrt" "$TMP/bitops_mulh" "$TMP/args_abi" "$TMP/mem_alloca" "$TMP/memmove_cmp" "$TMP/checked_arith" "$TMP/rot_ok" "$TMP/trap_pie" "$TMP/atomics_8_16" "$TMP/atomic_rmw_fence" "$TMP/int128_arith" "$TMP/int128_shift" "$TMP/int128_cmp" "$TMP/select_popcnt" "$TMP/float_mm_fma" "$TMP/float_round" "$TMP/runtime_pie"
+chmod +x "$TMP/fib10" "$TMP/alu_ops" "$TMP/array_loop" "$TMP/globals_fnptr" "$TMP/atomics_llsc" "$TMP/atomics32_f64" "$TMP/float_conv_cmp" "$TMP/signed_f32" "$TMP/switch_fmath" "$TMP/rem_fsqrt" "$TMP/bitops_mulh" "$TMP/args_abi" "$TMP/mem_alloca" "$TMP/memmove_cmp" "$TMP/checked_arith" "$TMP/rot_ok" "$TMP/trap_pie" "$TMP/atomics_8_16" "$TMP/atomic_rmw_fence" "$TMP/int128_arith" "$TMP/int128_shift" "$TMP/int128_cmp" "$TMP/select_popcnt" "$TMP/float_mm_fma" "$TMP/float_round" "$TMP/sat_atomic32" "$TMP/runtime_pie"
 
 set +e
 run_a64 "$TMP/fib10"; rc_fib=$?
@@ -1435,6 +1491,7 @@ run_a64 "$TMP/int128_cmp"; rc_i128c=$?
 run_a64 "$TMP/select_popcnt"; rc_selp=$?
 run_a64 "$TMP/float_mm_fma"; rc_fma=$?
 run_a64 "$TMP/float_round"; rc_frnd=$?
+run_a64 "$TMP/sat_atomic32"; rc_sat32=$?
 stderr_rt=$(run_a64 "$TMP/runtime_pie" 2>&1 >/dev/null); rc_rt=$?
 set -e
 
@@ -1463,6 +1520,7 @@ echo "  int128_cmp     => exit $rc_i128c (expected 42)"
 echo "  select_popcnt  => exit $rc_selp (expected 42)"
 echo "  float_mm_fma   => exit $rc_fma (expected 42)"
 echo "  float_round    => exit $rc_frnd (expected 42)"
+echo "  sat_atomic32   => exit $rc_sat32 (expected 42)"
 echo "  runtime_pie    => exit $rc_rt, stderr=\"$stderr_rt\""
 
 test "$rc_fib" -eq 55
@@ -1490,6 +1548,7 @@ test "$rc_i128c" -eq 42
 test "$rc_selp" -eq 42
 test "$rc_fma" -eq 42
 test "$rc_frnd" -eq 42
+test "$rc_sat32" -eq 42
 test "$rc_rt" -eq 0
 test "$stderr_rt" = "AArch64 PIE OK!"
 echo "ALL AARCH64 BACKEND TESTS PASSED."
