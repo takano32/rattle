@@ -116,6 +116,24 @@ pub enum VecBitOp {
     Xor,
 }
 
+/// 128-bit NEON integer lane-wise comparison predicate.
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+pub enum VecIntCmpOp {
+    Eq,
+    SGt,
+    SGe,
+    UGt,
+    UGe,
+}
+
+/// 128-bit NEON floating-point lane-wise comparison predicate.
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+pub enum VecFloatCmpOp {
+    Eq,
+    Gt,
+    Ge,
+}
+
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub enum SatOp {
     UAdd,
@@ -483,6 +501,16 @@ pub enum Stmt {
     VecReduceUMax { size: VecElemSize, dst: Local, src_addr: Operand },
     /// 128-bit NEON horizontal unsigned min (`UMINV` for `.16b`/`.8h`/`.4s`, `CMP`+`CSEL` for `.2d`) into `dst`.
     VecReduceUMin { size: VecElemSize, dst: Local, src_addr: Operand },
+    /// 128-bit NEON integer lane-wise compare (`CMEQ`/`CMGT`/`CMGE`/`CMHI`/`CMHS`, all-1s or all-0s mask).
+    VecIntCmp { size: VecElemSize, op: VecIntCmpOp, dst_addr: Operand, lhs_addr: Operand, rhs_addr: Operand },
+    /// 128-bit NEON FP lane-wise compare (`FCMEQ`/`FCMGT`/`FCMGE`, all-1s or all-0s mask).
+    VecFloatCmp { double: bool, op: VecFloatCmpOp, dst_addr: Operand, lhs_addr: Operand, rhs_addr: Operand },
+    /// 128-bit NEON bitwise select (`BSL`: `*dst = (*if_one & *mask) | (*if_zero & ~*mask)`).
+    VecSelect { dst_addr: Operand, mask_addr: Operand, if_one_addr: Operand, if_zero_addr: Operand },
+    /// 128-bit NEON FP fused multiply-add/sub (`FMLA`: `c + a * b`, `FMLS`: `c - a * b`).
+    VecFloatFma { double: bool, sub: bool, dst_addr: Operand, a_addr: Operand, b_addr: Operand, c_addr: Operand },
+    /// 128-bit NEON integer lane-wise min/max (`SMAX`/`SMIN`/`UMAX`/`UMIN`, `.2d` via `CMGT`/`CMHI`+`BSL`).
+    VecIntMinMax { size: VecElemSize, unsigned: bool, min: bool, dst_addr: Operand, lhs_addr: Operand, rhs_addr: Operand },
 }
 
 /// Basic block terminator.

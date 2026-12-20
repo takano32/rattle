@@ -207,4 +207,14 @@ pub enum Inst {
     VecReduce { op: u8, size: u8, rd: Vreg, rn: Vreg },
     /// Extract lane 0 from vector register to GP register (`UMOV Wd/Xd, Vn.T[0]`, `size`: 0=B, 1=H, 2=S, 3=D).
     VecUmov0 { size: u8, rd: Reg, rn: Vreg },
+    /// 128-bit NEON integer compare (`op`: 0=CMEQ, 1=CMGT, 2=CMGE, 3=CMHI, 4=CMHS; `size`: 0=16B..3=2D).
+    VecIntCmp { op: u8, size: u8, rd: Vreg, rn: Vreg, rm: Vreg },
+    /// 128-bit NEON FP compare (`op`: 0=FCMEQ, 1=FCMGT, 2=FCMGE; `.4s` / `.2d`).
+    VecFloatCmp { double: bool, op: u8, rd: Vreg, rn: Vreg, rm: Vreg },
+    /// 128-bit NEON bitwise select (`BSL Vd.16B, Vn.16B, Vm.16B`: `Vd = (Vn & Vd) | (Vm & ~Vd)`).
+    VecBsl { rd: Vreg, rn: Vreg, rm: Vreg },
+    /// 128-bit NEON FP fused multiply-add/sub (`FMLA`/`FMLS Vd.4S/2D, Vn, Vm`: `Vd = Vd +/- Vn * Vm`).
+    VecFloatFma { double: bool, sub: bool, rd: Vreg, rn: Vreg, rm: Vreg },
+    /// 128-bit NEON integer lane-wise min/max (`SMAX`/`SMIN`/`UMAX`/`UMIN`; `size`: 0=16B, 1=8H, 2=4S).
+    VecIntMinMax { unsigned: bool, min: bool, size: u8, rd: Vreg, rn: Vreg, rm: Vreg },
 }

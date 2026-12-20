@@ -407,6 +407,48 @@ pub fn encode_word(inst: Inst) -> u32 {
             let imm5: u32 = 1u32 << s;
             (q << 30) | 0x0E00_3C00 | (imm5 << 16) | (v(rn) << 5) | r(rd)
         }
+        Inst::VecIntCmp { op, size, rd, rn, rm } => {
+            let base: u32 = match op {
+                0 => 0x6E20_8C00, // CMEQ
+                1 => 0x4E20_3400, // CMGT
+                2 => 0x4E20_3C00, // CMGE
+                3 => 0x6E20_3400, // CMHI
+                _ => 0x6E20_3C00, // CMHS
+            };
+            base | (((size as u32) & 0b11) << 22) | (v(rm) << 16) | (v(rn) << 5) | v(rd)
+        }
+        Inst::VecFloatCmp { double, op, rd, rn, rm } => {
+            let base: u32 = match (double, op) {
+                (false, 0) => 0x4E20_E400, // FCMEQ .4s
+                (true, 0) => 0x4E60_E400,  // FCMEQ .2d
+                (false, 1) => 0x6EA0_E400, // FCMGT .4s
+                (true, 1) => 0x6EE0_E400,  // FCMGT .2d
+                (false, _) => 0x6E20_E400, // FCMGE .4s
+                (true, _) => 0x6E60_E400,  // FCMGE .2d
+            };
+            base | (v(rm) << 16) | (v(rn) << 5) | v(rd)
+        }
+        Inst::VecBsl { rd, rn, rm } => {
+            0x6E60_1C00 | (v(rm) << 16) | (v(rn) << 5) | v(rd)
+        }
+        Inst::VecFloatFma { double, sub, rd, rn, rm } => {
+            let base: u32 = match (double, sub) {
+                (false, false) => 0x4E20_CC00, // FMLA .4s
+                (true, false) => 0x4E60_CC00,  // FMLA .2d
+                (false, true) => 0x4EA0_CC00,  // FMLS .4s
+                (true, true) => 0x4EE0_CC00,   // FMLS .2d
+            };
+            base | (v(rm) << 16) | (v(rn) << 5) | v(rd)
+        }
+        Inst::VecIntMinMax { unsigned, min, size, rd, rn, rm } => {
+            let base: u32 = match (unsigned, min) {
+                (false, false) => 0x4E20_6400, // SMAX
+                (false, true) => 0x4E20_6C00,  // SMIN
+                (true, false) => 0x6E20_6400,  // UMAX
+                (true, true) => 0x6E20_6C00,   // UMIN
+            };
+            base | (((size as u32) & 0b11) << 22) | (v(rm) << 16) | (v(rn) << 5) | v(rd)
+        }
     }
 }
 
