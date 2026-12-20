@@ -2412,6 +2412,60 @@ pub fn encode_word(inst: Inst) -> u32 {
                 (true, true) => 0xE5E0_E000,   // ST1D
             };
             base | p | (r(rn) << 5) | v(zt)
+        }
+        Inst::SveFp { op, double, pg, zd, zn, zm } => {
+            let sz = if double { 1u32 << 22 } else { 0 };
+            let p = ((pg as u32) & 0x7) << 10;
+            match op {
+                0 => 0x6580_0000 | sz | (v(zm) << 16) | (v(zn) << 5) | v(zd),      // FADD
+                1 => 0x6580_0400 | sz | (v(zm) << 16) | (v(zn) << 5) | v(zd),      // FSUB
+                2 => 0x6580_0800 | sz | (v(zm) << 16) | (v(zn) << 5) | v(zd),      // FMUL
+                3 => 0x658D_8000 | sz | p | (v(zn) << 5) | v(zd),                  // FDIV
+                _ => 0x65A0_0000 | sz | (v(zm) << 16) | p | (v(zn) << 5) | v(zd),  // FMLA
+            }
+        }
+        Inst::SveReduce { op, double, pg, zd, zn } => {
+            let sz = if double { 1u32 << 22 } else { 0 };
+            let p = ((pg as u32) & 0x7) << 10;
+            match op {
+                0 => 0x6580_2000 | sz | p | (v(zn) << 5) | v(zd), // FADDV
+                1 => 0x6586_2000 | sz | p | (v(zn) << 5) | v(zd), // FMAXV
+                2 => 0x6587_2000 | sz | p | (v(zn) << 5) | v(zd), // FMINV
+                3 => 0x0488_2000 | p | (v(zn) << 5) | v(zd),      // SMAXV.s
+                4 => 0x0489_2000 | p | (v(zn) << 5) | v(zd),      // UMAXV.s
+                5 => 0x048A_2000 | p | (v(zn) << 5) | v(zd),      // SMINV.s
+                _ => 0x048B_2000 | p | (v(zn) << 5) | v(zd),      // UMINV.s
+            }
+        }
+        Inst::SveCmp { op, double, pd, pg, zn, zm } => {
+            let sz = if double { 1u32 << 22 } else { 0 };
+            let p = ((pg as u32) & 0x7) << 10;
+            let d = (pd as u32) & 0xf;
+            match op {
+                0 => 0x2480_A000 | sz | (v(zm) << 16) | p | (v(zn) << 5) | d, // CMPEQ
+                1 => 0x2480_8010 | sz | (v(zm) << 16) | p | (v(zn) << 5) | d, // CMPGT
+                _ => 0x2480_8010 | sz | (v(zn) << 16) | p | (v(zm) << 5) | d, // CMPLT (alias of CMPGT)
+            }
+        }
+        Inst::SvePerm { op, double, pg, pn, rd, zd, zn, zm } => match op {
+            0 => 0x05A0_C000 | (v(zm) << 16) | (((pg as u32) & 0xf) << 10) | (v(zn) << 5) | v(zd), // SEL.s
+            1 => 0x05B8_3800 | (v(zn) << 5) | v(zd),                                                // REV.s
+            2 => 0x05A0_6000 | (v(zm) << 16) | (v(zn) << 5) | v(zd),                                // ZIP1.s
+            3 => 0x05A0_6800 | (v(zm) << 16) | (v(zn) << 5) | v(zd),                                // UZP1.s
+            _ => {
+                let sz = if double { 1u32 << 22 } else { 0 };
+                0x25A0_8000 | sz | (((pg as u32) & 0xf) << 10) | (((pn as u32) & 0xf) << 5) | r(rd) // CNTP
+            }
+        },
+        Inst::SveMemBH { store, is_h, pg, zt, rn } => {
+            let p = ((pg as u32) & 0x7) << 10;
+            let base: u32 = match (store, is_h) {
+                (false, false) => 0xA400_A000, // LD1B
+                (true, false) => 0xE400_E000,  // ST1B
+                (false, true) => 0xA4A0_A000,  // LD1H
+                (true, true) => 0xE4A0_E000,   // ST1H
+            };
+            base | p | (r(rn) << 5) | v(zt)
         },
     }
 }

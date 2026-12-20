@@ -637,4 +637,14 @@ pub enum Inst {
     SveVec { op: u8, size: u8, pg: u8, zd: Vreg, zn: Vreg, zm: Vreg, rn: Reg, imm5_1: i8, imm5_2: i8 },
     /// Armv8.2-A SVE contiguous 32/64-bit load/store (`LD1W`/`ST1W`/`LD1D`/`ST1D`).
     SveMem { store: bool, is_d: bool, pg: u8, zt: Vreg, rn: Reg },
+    /// Armv8.2-A SVE floating-point (`op`: 0=FADD, 1=FSUB, 2=FMUL, 3=FDIV, 4=FMLA; `double`: .s vs .d).
+    SveFp { op: u8, double: bool, pg: u8, zd: Vreg, zn: Vreg, zm: Vreg },
+    /// Armv8.2-A SVE horizontal reductions (`op`: 0=FADDV, 1=FMAXV, 2=FMINV, 3=SMAXV.s, 4=UMAXV.s, 5=SMINV.s, 6=UMINV.s).
+    SveReduce { op: u8, double: bool, pg: u8, zd: Vreg, zn: Vreg },
+    /// Armv8.2-A SVE predicate compare (`op`: 0=CMPEQ, 1=CMPGT, 2=CMPLT; `double`: .s vs .d).
+    SveCmp { op: u8, double: bool, pd: u8, pg: u8, zn: Vreg, zm: Vreg },
+    /// Armv8.2-A SVE permute & predicate count (`op`: 0=SEL.s, 1=REV.s, 2=ZIP1.s, 3=UZP1.s, 4=CNTP).
+    SvePerm { op: u8, double: bool, pg: u8, pn: u8, rd: Reg, zd: Vreg, zn: Vreg, zm: Vreg },
+    /// Armv8.2-A SVE contiguous 8/16-bit load/store (`LD1B`/`ST1B`/`LD1H`/`ST1H`).
+    SveMemBH { store: bool, is_h: bool, pg: u8, zt: Vreg, rn: Reg },
 }

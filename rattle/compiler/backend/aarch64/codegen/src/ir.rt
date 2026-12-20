@@ -1065,6 +1065,12 @@ pub enum Stmt {
     SveReduce32 { mode: u8, scalar: Operand, buf: Operand, dst: Local },
     /// Armv8.2-A SVE `.d` bitwise/pfalse/mem test (`mode`: 0=and, 1=orr, 2=eor, 3=pfalse, 4=mem_rt).
     SveReduce64 { mode: u8, a: Operand, b: Operand, buf: Operand, dst: Local },
+    /// Armv8.2-A SVE FP + reduction (`op`: 0=FADD, 1=FSUB, 2=FMUL, 3=FDIV, 4=FMLA, 5=FMAXV, 6=FMINV; `double`: f32 vs f64).
+    SveFpReduce { op: u8, double: bool, a: Operand, b: Operand, c: Operand, dst: Local },
+    /// Armv8.2-A SVE integer reduction & compare+CNTP (`mode`: 0..=3=SMAXV/UMAXV/SMINV/UMINV, 4..=6=CMPEQ/CMPGT/CMPLT.s, 7=CMPEQ.d).
+    SveIntRedCmp { mode: u8, dst: Local },
+    /// Armv8.2-A SVE permute & byte/half mem (`mode`: 0=SEL, 1=REV, 2=ZIP1, 3=UZP1, 4=LD1B/ST1B, 5=LD1H/ST1H).
+    SvePermMem { mode: u8, a: Operand, b: Operand, buf: Operand, dst: Local },
 }
 
 /// Basic block terminator.
