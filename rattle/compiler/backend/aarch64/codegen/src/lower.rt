@@ -3,7 +3,7 @@
 
 //! Single-pass AArch64 baseline lowering from [`Program`] to a static PIE ELF64 image.
 
-use crate::ir::{BinOp, CheckedOp, SatOp, CmpOp, FloatCmpOp, FloatOp, FloatRoundMode, Function, Local, Operand, Program, Stmt, Term, UnOp};
+use crate::ir::{BinOp, CheckedOp, SatOp, IntWidth, CmpOp, FloatCmpOp, FloatOp, FloatRoundMode, Function, Local, Operand, Program, Stmt, Term, UnOp};
 use aarch64_assembler::{Assembler, FixupError, Label};
 use aarch64_elf::{AArch64Reloc, PAGE_BYTES, RelocError, apply_reloc, build_pie};
 use aarch64_encode::{
@@ -1622,6 +1622,81 @@ fn emit_function(
                         CmpOp::UGe => BranchCond::Cs,
                     };
                     asm.emit(Inst::Csel { width: Width::W64, rd: X9, rn: X11, rm: XZR, cond });
+                    store_local(asm, X9, dst, func.local_count)?;
+                }
+                Stmt::Unary32 { dst, op, src } => {
+                    load_operand(asm, X9, src, func.local_count)?;
+                    match op {
+                        UnOp::Neg => {
+                            asm.emit(Inst::AluReg { width: Width::W32, op: AluOp::Sub, rd: X9, rn: XZR, rm: X9, shift: ShiftKind::Lsl, amount: 0 });
+                        }
+                        UnOp::BitNot => {
+                            asm.emit_imm64(X10, 0xFFFF_FFFF);
+                            asm.emit(Inst::AluReg { width: Width::W32, op: AluOp::Eor, rd: X9, rn: X9, rm: X10, shift: ShiftKind::Lsl, amount: 0 });
+                        }
+                        UnOp::LogicNot => {
+                            asm.emit(Inst::AluReg { width: Width::W32, op: AluOp::Subs, rd: XZR, rn: X9, rm: XZR, shift: ShiftKind::Lsl, amount: 0 });
+                            asm.emit_imm64(X11, 1);
+                            asm.emit(Inst::Csel { width: Width::W64, rd: X9, rn: X11, rm: XZR, cond: BranchCond::Eq });
+                        }
+                        UnOp::Clz => {
+                            asm.emit(Inst::BitOp { width: Width::W32, kind: 2, rd: X9, rn: X9 });
+                        }
+                        UnOp::Ctz => {
+                            asm.emit(Inst::BitOp { width: Width::W32, kind: 0, rd: X9, rn: X9 });
+                            asm.emit(Inst::BitOp { width: Width::W32, kind: 2, rd: X9, rn: X9 });
+                        }
+                        UnOp::BitRev => {
+                            asm.emit(Inst::BitOp { width: Width::W32, kind: 0, rd: X9, rn: X9 });
+                        }
+                        UnOp::ByteSwap => {
+                            asm.emit(Inst::BitOp { width: Width::W32, kind: 1, rd: X9, rn: X9 });
+                        }
+                        UnOp::Popcnt => {
+                            // 32-bit SWAR popcount (ignores upper 32 bits of X9).
+                            asm.emit_imm64(X10, 0x5555_5555);
+                            asm.emit(Inst::AluReg { width: Width::W32, op: AluOp::And, rd: X11, rn: X10, rm: X9, shift: ShiftKind::Lsr, amount: 1 });
+                            asm.emit(Inst::AluReg { width: Width::W32, op: AluOp::Sub, rd: X9, rn: X9, rm: X11, shift: ShiftKind::Lsl, amount: 0 });
+                            asm.emit_imm64(X10, 0x3333_3333);
+                            asm.emit(Inst::AluReg { width: Width::W32, op: AluOp::And, rd: X11, rn: X9, rm: X10, shift: ShiftKind::Lsl, amount: 0 });
+                            asm.emit(Inst::AluReg { width: Width::W32, op: AluOp::And, rd: X12, rn: X10, rm: X9, shift: ShiftKind::Lsr, amount: 2 });
+                            asm.emit(Inst::AluReg { width: Width::W32, op: AluOp::Add, rd: X9, rn: X11, rm: X12, shift: ShiftKind::Lsl, amount: 0 });
+                            asm.emit(Inst::AluReg { width: Width::W32, op: AluOp::Add, rd: X9, rn: X9, rm: X9, shift: ShiftKind::Lsr, amount: 4 });
+                            asm.emit_imm64(X10, 0x0F0F_0F0F);
+                            asm.emit(Inst::AluReg { width: Width::W32, op: AluOp::And, rd: X9, rn: X9, rm: X10, shift: ShiftKind::Lsl, amount: 0 });
+                            asm.emit_imm64(X10, 0x0101_0101);
+                            asm.emit(Inst::Madd { width: Width::W32, rd: X9, rn: X9, rm: X10, ra: XZR });
+                            asm.emit(Inst::AluReg { width: Width::W32, op: AluOp::Orr, rd: X9, rn: XZR, rm: X9, shift: ShiftKind::Lsr, amount: 24 });
+                        }
+                    }
+                    store_local(asm, X9, dst, func.local_count)?;
+                }
+                Stmt::SignExtend { dst, from, src } => {
+                    load_operand(asm, X9, src, func.local_count)?;
+                    let sh: u8 = match from {
+                        IntWidth::I8 => 56,
+                        IntWidth::I16 => 48,
+                        IntWidth::I32 => 32,
+                    };
+                    asm.emit(Inst::AluReg { width: Width::W64, op: AluOp::Orr, rd: X9, rn: XZR, rm: X9, shift: ShiftKind::Lsl, amount: sh });
+                    asm.emit(Inst::AluReg { width: Width::W64, op: AluOp::Orr, rd: X9, rn: XZR, rm: X9, shift: ShiftKind::Asr, amount: sh });
+                    store_local(asm, X9, dst, func.local_count)?;
+                }
+                Stmt::ZeroExtend { dst, from, src } => {
+                    load_operand(asm, X9, src, func.local_count)?;
+                    match from {
+                        IntWidth::I8 => {
+                            asm.emit_imm64(X10, 0xFF);
+                            asm.emit(Inst::AluReg { width: Width::W64, op: AluOp::And, rd: X9, rn: X9, rm: X10, shift: ShiftKind::Lsl, amount: 0 });
+                        }
+                        IntWidth::I16 => {
+                            asm.emit_imm64(X10, 0xFFFF);
+                            asm.emit(Inst::AluReg { width: Width::W64, op: AluOp::And, rd: X9, rn: X9, rm: X10, shift: ShiftKind::Lsl, amount: 0 });
+                        }
+                        IntWidth::I32 => {
+                            asm.emit(Inst::AluReg { width: Width::W32, op: AluOp::Orr, rd: X9, rn: XZR, rm: X9, shift: ShiftKind::Lsl, amount: 0 });
+                        }
+                    }
                     store_local(asm, X9, dst, func.local_count)?;
                 }
             }

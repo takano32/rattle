@@ -103,6 +103,14 @@ pub enum SatOp {
     SSub,
 }
 
+/// Sub-word integer source width for sign/zero extension to 64-bit.
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+pub enum IntWidth {
+    I8,
+    I16,
+    I32,
+}
+
 /// 64-bit comparison predicates (yields 0 or 1).
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub enum CmpOp {
@@ -300,6 +308,12 @@ pub enum Stmt {
     Binary32 { dst: Local, op: BinOp, lhs: Operand, rhs: Operand },
     /// 32-bit native (`Width::W32`) comparison (yields 0 or 1; ignores upper 32 bits).
     Compare32 { dst: Local, op: CmpOp, lhs: Operand, rhs: Operand },
+    /// 32-bit native (`Width::W32`) unary op (result zero-extended to 64-bit).
+    Unary32 { dst: Local, op: UnOp, src: Operand },
+    /// Sign-extend `from`-width integer in low bits of `src` to 64-bit.
+    SignExtend { dst: Local, from: IntWidth, src: Operand },
+    /// Zero-extend `from`-width integer in low bits of `src` to 64-bit.
+    ZeroExtend { dst: Local, from: IntWidth, src: Operand },
 }
 
 /// Basic block terminator.
