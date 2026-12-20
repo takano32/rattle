@@ -983,6 +983,10 @@ fn gen_encode_corpus(out_path: &str, expect_path: &str) {
         (Inst::BitOp { width: Width::W64, kind: 2, rd: X0, rn: X1 }, "clz\tx0, x1"),
         (Inst::MulHigh { signed: true, rd: X0, rn: X1, rm: X2 }, "smulh\tx0, x1, x2"),
         (Inst::MulHigh { signed: false, rd: X0, rn: X1, rm: X2 }, "umulh\tx0, x1, x2"),
+        (Inst::AddSubCarry { width: Width::W64, sub: false, set_flags: false, rd: X0, rn: X1, rm: X2 }, "adc\tx0, x1, x2"),
+        (Inst::AddSubCarry { width: Width::W32, sub: false, set_flags: false, rd: X0, rn: X1, rm: X2 }, "adc\tw0, w1, w2"),
+        (Inst::AddSubCarry { width: Width::W64, sub: true, set_flags: false, rd: X0, rn: X1, rm: X2 }, "sbc\tx0, x1, x2"),
+        (Inst::AddSubCarry { width: Width::W32, sub: true, set_flags: false, rd: X0, rn: X1, rm: X2 }, "sbc\tw0, w1, w2"),
     ];
     let mut bytes = Vec::with_capacity(cases.len() * 4);
     let mut expects = String::new();
@@ -1062,6 +1066,53 @@ fn gen_atomic_rmw_fence(out_path: &str) {
     std::fs::write(out_path, elf).unwrap();
 }
 
+fn gen_int128_arith(out_path: &str) {
+    // Add128((1, u64::MAX-9), (2, 20)) -> (hi=4, lo=10)
+    // Sub128((4, 10), (1, 15))         -> (hi=2, lo=-5 as u64)
+    // Mul128((1, 4), (2, 6))           -> (hi=14, lo=24)
+    // Mul128((0, 1<<40), (0, 3<<24))   -> (hi=3, lo=0)
+    // 4 + 10 + 2 + 24 + 14 + 3 + (sub_lo == -5) - 16 = 42
+    let main_fn = Function {
+        param_count: 0,
+        local_count: 10,
+        blocks: vec![Block {
+            stmts: vec![
+                Stmt::Add128 {
+                    dst_lo: Local(0), dst_hi: Local(1),
+                    a_lo: Operand::Const(u64::MAX - 9), a_hi: Operand::Const(1),
+                    b_lo: Operand::Const(20), b_hi: Operand::Const(2),
+                },
+                Stmt::Sub128 {
+                    dst_lo: Local(2), dst_hi: Local(3),
+                    a_lo: Operand::Copy(Local(0)), a_hi: Operand::Copy(Local(1)),
+                    b_lo: Operand::Const(15), b_hi: Operand::Const(1),
+                },
+                Stmt::Mul128 {
+                    dst_lo: Local(4), dst_hi: Local(5),
+                    a_lo: Operand::Const(4), a_hi: Operand::Const(1),
+                    b_lo: Operand::Const(6), b_hi: Operand::Const(2),
+                },
+                Stmt::Mul128 {
+                    dst_lo: Local(6), dst_hi: Local(7),
+                    a_lo: Operand::Const(1u64 << 40), a_hi: Operand::Const(0),
+                    b_lo: Operand::Const(3u64 << 24), b_hi: Operand::Const(0),
+                },
+                Stmt::Compare { dst: Local(8), op: CmpOp::Eq, lhs: Operand::Copy(Local(2)), rhs: Operand::Const((-5i64) as u64) },
+                Stmt::Binary { dst: Local(9), op: BinOp::Add, lhs: Operand::Copy(Local(0)), rhs: Operand::Copy(Local(1)) },
+                Stmt::Binary { dst: Local(9), op: BinOp::Add, lhs: Operand::Copy(Local(9)), rhs: Operand::Copy(Local(3)) },
+                Stmt::Binary { dst: Local(9), op: BinOp::Add, lhs: Operand::Copy(Local(9)), rhs: Operand::Copy(Local(4)) },
+                Stmt::Binary { dst: Local(9), op: BinOp::Add, lhs: Operand::Copy(Local(9)), rhs: Operand::Copy(Local(5)) },
+                Stmt::Binary { dst: Local(9), op: BinOp::Add, lhs: Operand::Copy(Local(9)), rhs: Operand::Copy(Local(7)) },
+                Stmt::Binary { dst: Local(9), op: BinOp::Add, lhs: Operand::Copy(Local(9)), rhs: Operand::Copy(Local(8)) },
+                Stmt::Binary { dst: Local(9), op: BinOp::Sub, lhs: Operand::Copy(Local(9)), rhs: Operand::Const(16) },
+            ],
+            term: Term::Return(Operand::Copy(Local(9))),
+        }],
+    };
+    let elf = compile_program_pie(&Program { functions: vec![main_fn], main: 0, data: Vec::new() }).unwrap();
+    std::fs::write(out_path, elf).unwrap();
+}
+
 fn main() {
     let dir = std::env::args().nth(1).unwrap();
     gen_fib10(&format!("{dir}/fib10"));
@@ -1082,6 +1133,7 @@ fn main() {
     gen_rot_trap(&format!("{dir}/rot_ok"), &format!("{dir}/trap_pie"));
     gen_atomics_8_16(&format!("{dir}/atomics_8_16"));
     gen_atomic_rmw_fence(&format!("{dir}/atomic_rmw_fence"));
+    gen_int128_arith(&format!("{dir}/int128_arith"));
     gen_runtime_pie(&format!("{dir}/runtime_pie"));
     gen_encode_corpus(&format!("{dir}/encode_corpus.bin"), &format!("{dir}/encode_corpus.expect"));
 }
@@ -1096,7 +1148,7 @@ rustc --edition 2024 -Awarnings -L dependency="$TMP" \
   "$TMP/driver.rs" -o "$TMP/driver"
 
 "$TMP/driver" "$TMP"
-chmod +x "$TMP/fib10" "$TMP/alu_ops" "$TMP/array_loop" "$TMP/globals_fnptr" "$TMP/atomics_llsc" "$TMP/atomics32_f64" "$TMP/float_conv_cmp" "$TMP/signed_f32" "$TMP/switch_fmath" "$TMP/rem_fsqrt" "$TMP/bitops_mulh" "$TMP/args_abi" "$TMP/mem_alloca" "$TMP/memmove_cmp" "$TMP/checked_arith" "$TMP/rot_ok" "$TMP/trap_pie" "$TMP/atomics_8_16" "$TMP/atomic_rmw_fence" "$TMP/runtime_pie"
+chmod +x "$TMP/fib10" "$TMP/alu_ops" "$TMP/array_loop" "$TMP/globals_fnptr" "$TMP/atomics_llsc" "$TMP/atomics32_f64" "$TMP/float_conv_cmp" "$TMP/signed_f32" "$TMP/switch_fmath" "$TMP/rem_fsqrt" "$TMP/bitops_mulh" "$TMP/args_abi" "$TMP/mem_alloca" "$TMP/memmove_cmp" "$TMP/checked_arith" "$TMP/rot_ok" "$TMP/trap_pie" "$TMP/atomics_8_16" "$TMP/atomic_rmw_fence" "$TMP/int128_arith" "$TMP/runtime_pie"
 
 set +e
 run_a64 "$TMP/fib10"; rc_fib=$?
@@ -1118,6 +1170,7 @@ run_a64 "$TMP/rot_ok"; rc_rot=$?
 run_a64 "$TMP/trap_pie" 2>/dev/null; rc_trap=$?
 run_a64 "$TMP/atomics_8_16"; rc_a816=$?
 run_a64 "$TMP/atomic_rmw_fence"; rc_rmw=$?
+run_a64 "$TMP/int128_arith"; rc_i128=$?
 stderr_rt=$(run_a64 "$TMP/runtime_pie" 2>&1 >/dev/null); rc_rt=$?
 set -e
 
@@ -1140,6 +1193,7 @@ echo "  rot_ok         => exit $rc_rot (expected 42)"
 echo "  trap_pie       => exit $rc_trap (expected 133 / SIGTRAP)"
 echo "  atomics_8_16   => exit $rc_a816 (expected 42)"
 echo "  atomic_rmw_fnc => exit $rc_rmw (expected 42)"
+echo "  int128_arith   => exit $rc_i128 (expected 42)"
 echo "  runtime_pie    => exit $rc_rt, stderr=\"$stderr_rt\""
 
 test "$rc_fib" -eq 55
@@ -1161,6 +1215,7 @@ test "$rc_rot" -eq 42
 test "$rc_trap" -eq 133
 test "$rc_a816" -eq 42
 test "$rc_rmw" -eq 42
+test "$rc_i128" -eq 42
 test "$rc_rt" -eq 0
 test "$stderr_rt" = "AArch64 PIE OK!"
 echo "ALL AARCH64 BACKEND TESTS PASSED."

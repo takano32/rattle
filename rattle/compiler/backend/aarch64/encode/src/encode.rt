@@ -289,6 +289,17 @@ pub fn encode_word(inst: Inst) -> u32 {
         Inst::RorVar { width, rd, rn, rm } => {
             (sf(width) << 31) | 0x1AC0_2C00 | (r(rm) << 16) | (r(rn) << 5) | r(rd)
         }
+        Inst::AddSubCarry { width, sub, set_flags, rd, rn, rm } => {
+            let op: u32 = if sub { 1 } else { 0 };
+            let s: u32 = if set_flags { 1 } else { 0 };
+            (sf(width) << 31)
+                | (op << 30)
+                | (s << 29)
+                | 0x1A00_0000
+                | (r(rm) << 16)
+                | (r(rn) << 5)
+                | r(rd)
+        }
     }
 }
 

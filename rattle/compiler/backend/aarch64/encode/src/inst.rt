@@ -177,4 +177,6 @@ pub enum Inst {
     MulHigh { signed: bool, rd: Reg, rn: Reg, rm: Reg },
     /// `RORV Rd, Rn, Rm` (rotate right by register).
     RorVar { width: Width, rd: Reg, rn: Reg, rm: Reg },
+    /// `ADC` (`sub == false`) or `SBC` (`sub == true`) with optional flag update.
+    AddSubCarry { width: Width, sub: bool, set_flags: bool, rd: Reg, rn: Reg, rm: Reg },
 }

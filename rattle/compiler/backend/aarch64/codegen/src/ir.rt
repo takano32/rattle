@@ -239,6 +239,12 @@ pub enum Stmt {
     AtomicFetchOr64 { dst: Local, addr: Operand, mask: Operand },
     /// Sequentially-consistent 64-bit atomic fetch-xor via `LDAXR`/`STLXR`.
     AtomicFetchXor64 { dst: Local, addr: Operand, mask: Operand },
+    /// 128-bit addition `(dst_hi, dst_lo) = (a_hi, a_lo) + (b_hi, b_lo)` via `ADDS` + `ADC`.
+    Add128 { dst_lo: Local, dst_hi: Local, a_lo: Operand, a_hi: Operand, b_lo: Operand, b_hi: Operand },
+    /// 128-bit subtraction `(dst_hi, dst_lo) = (a_hi, a_lo) - (b_hi, b_lo)` via `SUBS` + `SBC`.
+    Sub128 { dst_lo: Local, dst_hi: Local, a_lo: Operand, a_hi: Operand, b_lo: Operand, b_hi: Operand },
+    /// 128-bit multiplication `(dst_hi, dst_lo) = (a_hi, a_lo) * (b_hi, b_lo) mod 2^128`.
+    Mul128 { dst_lo: Local, dst_hi: Local, a_lo: Operand, a_hi: Operand, b_lo: Operand, b_hi: Operand },
 }
 
 /// Basic block terminator.
