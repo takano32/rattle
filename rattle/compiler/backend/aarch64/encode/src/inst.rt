@@ -693,4 +693,12 @@ pub enum Inst {
     SveFpExt { op: u8, double: bool, pg: u8, zd: Vreg, zn: Vreg, zm: Vreg },
     /// SVE predicate break/scan/FFR (`op`: 0=BRKA, 1=BRKB, 2=BRKN, 3=PFIRST, 4=PNEXT.s, 5=PTEST, 6=SETFFR, 7=RDFFR).
     SvePredCtrl { op: u8, pd: u8, pg: u8, pn: u8 },
+    /// SVE2 widening add/sub/abd (`op`: 0..=11 = SADDLB/T, UADDLB/T, SSUBLB/T, USUBLB/T, SABDLB/T, UABDLB/T .s<-.h).
+    Sve2WidenAddSub { op: u8, zd: Vreg, zn: Vreg, zm: Vreg },
+    /// SVE2 narrowing add/sub high & shift right narrow (`op`: 0..=7 = ADDHNB/T, RADDHNB/T, SUBHNB/T, RSUBHNB/T; 8..=11 = SHRNB/T, RSHRNB/T .h<-.s).
+    Sve2NarrowAddSub { op: u8, shift: u8, zd: Vreg, zn: Vreg, zm: Vreg },
+    /// SVE2 saturating/rounding shift & sat narrow shift (`op`: 0..=5 = SQSHL/UQSHL/SRSHL/URSHL/SQRSHL/UQRSHL .s; 6..=11 = SQSHRNB/UQSHRNB/SQSHRUNB/SQRSHRNB/UQRSHRNB/SQRSHRUNB .h<-.s).
+    Sve2SatShift { op: u8, shift: u8, pg: u8, zd: Vreg, zn: Vreg },
+    /// SVE2 wide add, pairwise add-acc long, sat unary & urecip (`op`: 0..=3 = SADDWB/T, UADDWB/T; 4=SADALP, 5=UADALP; 6=SQABS, 7=SQNEG, 8=URECPE, 9=URSQRTE).
+    Sve2PairMisc { op: u8, double: bool, pg: u8, zd: Vreg, zn: Vreg, zm: Vreg },
 }

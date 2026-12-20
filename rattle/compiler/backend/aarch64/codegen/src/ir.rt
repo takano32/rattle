@@ -1115,6 +1115,14 @@ pub enum Stmt {
     SveFpExtLane0 { op: u8, double: bool, acc: Operand, lhs: Operand, rhs: Operand, dst: Local },
     /// SVE predicate break/scan/FFR VL-agnostic test (`mode`: 0=BRKA, 1=BRKB, 2=BRKN, 3=PFIRST, 4=PNEXT, 5=PTEST, 6=SETFFR+RDFFR).
     SvePredCtrlTest { mode: u8, dst: Local },
+    /// SVE2 widening add/sub/abd on lane 0 (`op`: 0..=11).
+    Sve2WidenAddSubLane0 { op: u8, a: Operand, b: Operand, dst: Local },
+    /// SVE2 narrowing add/sub high & shift right narrow on lane 0 (`op`: 0..=11).
+    Sve2NarrowAddSubLane0 { op: u8, shift: u8, acc: Operand, a: Operand, b: Operand, dst: Local },
+    /// SVE2 saturating/rounding shift & sat narrow shift on lane 0 (`op`: 0..=11).
+    Sve2SatShiftLane0 { op: u8, shift: u8, lhs: Operand, rhs: Operand, dst: Local },
+    /// SVE2 wide add, pairwise add-acc long, sat unary & urecip on lane 0 (`op`: 0..=9; `double`: .s vs .d for SADALP/UADALP).
+    Sve2PairMiscLane0 { op: u8, double: bool, acc: Operand, a: Operand, b: Operand, dst: Local },
 }
 
 /// Basic block terminator.

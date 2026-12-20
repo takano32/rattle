@@ -2765,6 +2765,98 @@ pub fn encode_word(inst: Inst) -> u32 {
                 _ => 0x2519_f000 | ((pd as u32) & 0xf),                                                             // RDFFR
             }
         }
+        Inst::Sve2WidenAddSub { op, zd, zn, zm } => {
+            let base: u32 = match op {
+                0 => 0x4580_0000,  // SADDLB
+                1 => 0x4580_0400,  // SADDLT
+                2 => 0x4580_0800,  // UADDLB
+                3 => 0x4580_0c00,  // UADDLT
+                4 => 0x4580_1000,  // SSUBLB
+                5 => 0x4580_1400,  // SSUBLT
+                6 => 0x4580_1800,  // USUBLB
+                7 => 0x4580_1c00,  // USUBLT
+                8 => 0x4580_3000,  // SABDLB
+                9 => 0x4580_3400,  // SABDLT
+                10 => 0x4580_3800, // UABDLB
+                _ => 0x4580_3c00,  // UABDLT
+            };
+            base | ((zm.n as u32 & 31) << 16) | ((zn.n as u32 & 31) << 5) | (zd.n as u32 & 31)
+        }
+        Inst::Sve2NarrowAddSub { op, shift, zd, zn, zm } => {
+            if op < 8 {
+                let base: u32 = match op {
+                    0 => 0x45a0_6000, // ADDHNB
+                    1 => 0x45a0_6400, // ADDHNT
+                    2 => 0x45a0_6800, // RADDHNB
+                    3 => 0x45a0_6c00, // RADDHNT
+                    4 => 0x45a0_7000, // SUBHNB
+                    5 => 0x45a0_7400, // SUBHNT
+                    6 => 0x45a0_7800, // RSUBHNB
+                    _ => 0x45a0_7c00, // RSUBHNT
+                };
+                base | ((zm.n as u32 & 31) << 16) | ((zn.n as u32 & 31) << 5) | (zd.n as u32 & 31)
+            } else {
+                let imm = 32u32.saturating_sub((shift as u32).clamp(1, 16));
+                let base: u32 = match op {
+                    8 => 0x4520_1000,  // SHRNB
+                    9 => 0x4520_1400,  // SHRNT
+                    10 => 0x4520_1800, // RSHRNB
+                    _ => 0x4520_1c00,  // RSHRNT
+                };
+                base | (imm << 16) | ((zn.n as u32 & 31) << 5) | (zd.n as u32 & 31)
+            }
+        }
+        Inst::Sve2SatShift { op, shift, pg, zd, zn } => {
+            if op < 6 {
+                let base: u32 = match op {
+                    0 => 0x4488_8000, // SQSHL
+                    1 => 0x4489_8000, // UQSHL
+                    2 => 0x4482_8000, // SRSHL
+                    3 => 0x4483_8000, // URSHL
+                    4 => 0x448a_8000, // SQRSHL
+                    _ => 0x448b_8000, // UQRSHL
+                };
+                base | (((pg as u32) & 7) << 10) | ((zn.n as u32 & 31) << 5) | (zd.n as u32 & 31)
+            } else {
+                let imm = 32u32.saturating_sub((shift as u32).clamp(1, 16));
+                let base: u32 = match op {
+                    6 => 0x4520_2000,  // SQSHRNB
+                    7 => 0x4520_3000,  // UQSHRNB
+                    8 => 0x4520_0000,  // SQSHRUNB
+                    9 => 0x4520_2800,  // SQRSHRNB
+                    10 => 0x4520_3800, // UQRSHRNB
+                    _ => 0x4520_0800,  // SQRSHRUNB
+                };
+                base | (imm << 16) | ((zn.n as u32 & 31) << 5) | (zd.n as u32 & 31)
+            }
+        }
+        Inst::Sve2PairMisc { op, double, pg, zd, zn, zm } => {
+            match op {
+                0..=3 => {
+                    let base: u32 = match op {
+                        0 => 0x4580_4000, // SADDWB
+                        1 => 0x4580_4400, // SADDWT
+                        2 => 0x4580_4800, // UADDWB
+                        _ => 0x4580_4c00, // UADDWT
+                    };
+                    base | ((zm.n as u32 & 31) << 16) | ((zn.n as u32 & 31) << 5) | (zd.n as u32 & 31)
+                }
+                4 | 5 => {
+                    let sz: u32 = if double { 3 } else { 2 };
+                    let base: u32 = if op == 4 { 0x4404_a000 } else { 0x4405_a000 };
+                    base | (sz << 22) | (((pg as u32) & 7) << 10) | ((zn.n as u32 & 31) << 5) | (zd.n as u32 & 31)
+                }
+                _ => {
+                    let base: u32 = match op {
+                        6 => 0x4488_a000, // SQABS.s
+                        7 => 0x4489_a000, // SQNEG.s
+                        8 => 0x4480_a000, // URECPE.s
+                        _ => 0x4481_a000, // URSQRTE.s
+                    };
+                    base | (((pg as u32) & 7) << 10) | ((zn.n as u32 & 31) << 5) | (zd.n as u32 & 31)
+                }
+            }
+        }
     }
 }
 
