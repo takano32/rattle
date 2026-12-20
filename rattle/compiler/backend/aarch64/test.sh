@@ -1225,6 +1225,39 @@ fn gen_int128_cmp(out_path: &str) {
     std::fs::write(out_path, elf).unwrap();
 }
 
+fn gen_select_popcnt(out_path: &str) {
+    // Select(1, 19, 99) + Select(0, 99, 23) = 42; plus 8 checks - 8 = 42.
+    let mut stmts: Vec<Stmt> = vec![
+        Stmt::Select { dst: Local(0), cond: Operand::Const(1), if_nonzero: Operand::Const(19), if_zero: Operand::Const(99) },
+        Stmt::Select { dst: Local(1), cond: Operand::Const(0), if_nonzero: Operand::Const(99), if_zero: Operand::Const(23) },
+        Stmt::Binary { dst: Local(2), op: BinOp::Add, lhs: Operand::Copy(Local(0)), rhs: Operand::Copy(Local(1)) },
+        // Verify high-bit-only 64-bit cond is treated as nonzero
+        Stmt::Select { dst: Local(0), cond: Operand::Const(1u64 << 63), if_nonzero: Operand::Const(1), if_zero: Operand::Const(0) },
+        Stmt::Binary { dst: Local(2), op: BinOp::Add, lhs: Operand::Copy(Local(2)), rhs: Operand::Copy(Local(0)) },
+    ];
+    for &(input, expected) in &[
+        (0u64, 0u64),
+        (1u64, 1u64),
+        (1u64 << 63, 1u64),
+        (0xAAAA_AAAA_AAAA_AAAAu64, 32u64),
+        (0x0123_4567_89AB_CDEFu64, 32u64),
+        (u64::MAX, 64u64),
+        (0x8000_0000_0000_0007u64, 4u64),
+    ] {
+        stmts.push(Stmt::Unary { dst: Local(0), op: UnOp::Popcnt, src: Operand::Const(input) });
+        stmts.push(Stmt::Compare { dst: Local(1), op: CmpOp::Eq, lhs: Operand::Copy(Local(0)), rhs: Operand::Const(expected) });
+        stmts.push(Stmt::Binary { dst: Local(2), op: BinOp::Add, lhs: Operand::Copy(Local(2)), rhs: Operand::Copy(Local(1)) });
+    }
+    stmts.push(Stmt::Binary { dst: Local(2), op: BinOp::Sub, lhs: Operand::Copy(Local(2)), rhs: Operand::Const(8) });
+    let main_fn = Function {
+        param_count: 0,
+        local_count: 3,
+        blocks: vec![Block { stmts, term: Term::Return(Operand::Copy(Local(2))) }],
+    };
+    let elf = compile_program_pie(&Program { functions: vec![main_fn], main: 0, data: Vec::new() }).unwrap();
+    std::fs::write(out_path, elf).unwrap();
+}
+
 fn main() {
     let dir = std::env::args().nth(1).unwrap();
     gen_fib10(&format!("{dir}/fib10"));
@@ -1248,6 +1281,7 @@ fn main() {
     gen_int128_arith(&format!("{dir}/int128_arith"));
     gen_int128_shift(&format!("{dir}/int128_shift"));
     gen_int128_cmp(&format!("{dir}/int128_cmp"));
+    gen_select_popcnt(&format!("{dir}/select_popcnt"));
     gen_runtime_pie(&format!("{dir}/runtime_pie"));
     gen_encode_corpus(&format!("{dir}/encode_corpus.bin"), &format!("{dir}/encode_corpus.expect"));
 }
@@ -1262,7 +1296,7 @@ rustc --edition 2024 -Awarnings -L dependency="$TMP" \
   "$TMP/driver.rs" -o "$TMP/driver"
 
 "$TMP/driver" "$TMP"
-chmod +x "$TMP/fib10" "$TMP/alu_ops" "$TMP/array_loop" "$TMP/globals_fnptr" "$TMP/atomics_llsc" "$TMP/atomics32_f64" "$TMP/float_conv_cmp" "$TMP/signed_f32" "$TMP/switch_fmath" "$TMP/rem_fsqrt" "$TMP/bitops_mulh" "$TMP/args_abi" "$TMP/mem_alloca" "$TMP/memmove_cmp" "$TMP/checked_arith" "$TMP/rot_ok" "$TMP/trap_pie" "$TMP/atomics_8_16" "$TMP/atomic_rmw_fence" "$TMP/int128_arith" "$TMP/int128_shift" "$TMP/int128_cmp" "$TMP/runtime_pie"
+chmod +x "$TMP/fib10" "$TMP/alu_ops" "$TMP/array_loop" "$TMP/globals_fnptr" "$TMP/atomics_llsc" "$TMP/atomics32_f64" "$TMP/float_conv_cmp" "$TMP/signed_f32" "$TMP/switch_fmath" "$TMP/rem_fsqrt" "$TMP/bitops_mulh" "$TMP/args_abi" "$TMP/mem_alloca" "$TMP/memmove_cmp" "$TMP/checked_arith" "$TMP/rot_ok" "$TMP/trap_pie" "$TMP/atomics_8_16" "$TMP/atomic_rmw_fence" "$TMP/int128_arith" "$TMP/int128_shift" "$TMP/int128_cmp" "$TMP/select_popcnt" "$TMP/runtime_pie"
 
 set +e
 run_a64 "$TMP/fib10"; rc_fib=$?
@@ -1287,6 +1321,7 @@ run_a64 "$TMP/atomic_rmw_fence"; rc_rmw=$?
 run_a64 "$TMP/int128_arith"; rc_i128=$?
 run_a64 "$TMP/int128_shift"; rc_i128s=$?
 run_a64 "$TMP/int128_cmp"; rc_i128c=$?
+run_a64 "$TMP/select_popcnt"; rc_selp=$?
 stderr_rt=$(run_a64 "$TMP/runtime_pie" 2>&1 >/dev/null); rc_rt=$?
 set -e
 
@@ -1312,6 +1347,7 @@ echo "  atomic_rmw_fnc => exit $rc_rmw (expected 42)"
 echo "  int128_arith   => exit $rc_i128 (expected 42)"
 echo "  int128_shift   => exit $rc_i128s (expected 42)"
 echo "  int128_cmp     => exit $rc_i128c (expected 42)"
+echo "  select_popcnt  => exit $rc_selp (expected 42)"
 echo "  runtime_pie    => exit $rc_rt, stderr=\"$stderr_rt\""
 
 test "$rc_fib" -eq 55
@@ -1336,6 +1372,7 @@ test "$rc_rmw" -eq 42
 test "$rc_i128" -eq 42
 test "$rc_i128s" -eq 42
 test "$rc_i128c" -eq 42
+test "$rc_selp" -eq 42
 test "$rc_rt" -eq 0
 test "$stderr_rt" = "AArch64 PIE OK!"
 echo "ALL AARCH64 BACKEND TESTS PASSED."

@@ -432,6 +432,22 @@ fn emit_function(
                         UnOp::ByteSwap => {
                             asm.emit(Inst::BitOp { width: Width::W64, kind: 1, rd: X9, rn: X9 });
                         }
+                        UnOp::Popcnt => {
+                            // 64-bit SWAR popcount (branchless baseline Armv8.0-A integer ALU).
+                            asm.emit_imm64(X10, 0x5555_5555_5555_5555);
+                            asm.emit(Inst::AluReg { width: Width::W64, op: AluOp::And, rd: X11, rn: X10, rm: X9, shift: ShiftKind::Lsr, amount: 1 });
+                            asm.emit(Inst::AluReg { width: Width::W64, op: AluOp::Sub, rd: X9, rn: X9, rm: X11, shift: ShiftKind::Lsl, amount: 0 });
+                            asm.emit_imm64(X10, 0x3333_3333_3333_3333);
+                            asm.emit(Inst::AluReg { width: Width::W64, op: AluOp::And, rd: X11, rn: X9, rm: X10, shift: ShiftKind::Lsl, amount: 0 });
+                            asm.emit(Inst::AluReg { width: Width::W64, op: AluOp::And, rd: X12, rn: X10, rm: X9, shift: ShiftKind::Lsr, amount: 2 });
+                            asm.emit(Inst::AluReg { width: Width::W64, op: AluOp::Add, rd: X9, rn: X11, rm: X12, shift: ShiftKind::Lsl, amount: 0 });
+                            asm.emit(Inst::AluReg { width: Width::W64, op: AluOp::Add, rd: X9, rn: X9, rm: X9, shift: ShiftKind::Lsr, amount: 4 });
+                            asm.emit_imm64(X10, 0x0F0F_0F0F_0F0F_0F0F);
+                            asm.emit(Inst::AluReg { width: Width::W64, op: AluOp::And, rd: X9, rn: X9, rm: X10, shift: ShiftKind::Lsl, amount: 0 });
+                            asm.emit_imm64(X10, 0x0101_0101_0101_0101);
+                            asm.emit(Inst::Madd { width: Width::W64, rd: X9, rn: X9, rm: X10, ra: XZR });
+                            asm.emit(Inst::AluReg { width: Width::W64, op: AluOp::Orr, rd: X9, rn: XZR, rm: X9, shift: ShiftKind::Lsr, amount: 56 });
+                        }
                     }
                     store_local(asm, X9, dst, func.local_count)?;
                 }
@@ -1402,6 +1418,14 @@ fn emit_function(
                         }
                     }
                     store_local(asm, X13, dst, func.local_count)?;
+                }
+                Stmt::Select { dst, cond, if_nonzero, if_zero } => {
+                    load_operand(asm, X9, cond, func.local_count)?;
+                    load_operand(asm, X10, if_nonzero, func.local_count)?;
+                    load_operand(asm, X11, if_zero, func.local_count)?;
+                    asm.emit(Inst::AluReg { width: Width::W64, op: AluOp::Subs, rd: XZR, rn: X9, rm: XZR, shift: ShiftKind::Lsl, amount: 0 });
+                    asm.emit(Inst::Csel { width: Width::W64, rd: X9, rn: X10, rm: X11, cond: BranchCond::Ne });
+                    store_local(asm, X9, dst, func.local_count)?;
                 }
             }
             si += 1;
