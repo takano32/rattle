@@ -709,4 +709,12 @@ pub enum Inst {
     Sve2SqdMac { op: u8, double: bool, zd: Vreg, zn: Vreg, zm: Vreg },
     /// SVE transcendental & reciprocal-exponent helpers (`op`: 0=FEXPA, 1=FTSMUL, 2=FTMAD, 3=FTSSEL, 4=FRECPX; `double`: .s vs .d; `imm3`: for FTMAD).
     SveFpTrigExp { op: u8, double: bool, imm3: u8, pg: u8, zd: Vreg, zn: Vreg, zm: Vreg },
+    /// SVE/SVE2 indexed mul/FMA (`op`: 0=FMLA, 1=FMLS, 2=FMUL, 3=MUL, 4=MLA, 5=MLS; `double`: .s vs .d; `index`: 0..3 for .s, 0..1 for .d).
+    SveIndexedMul { op: u8, double: bool, index: u8, zd: Vreg, zn: Vreg, zm: Vreg },
+    /// SVE BF16 cvt/MLA & FP ordered/num reductions (`op`: 0=BFCVT, 1=BFCVTNT, 2=BFMLALB, 3=BFMLALT, 4=FADDA, 5=FMAXNMV, 6=FMINNMV; `double`: .s vs .d for 4..=6).
+    SveBf16Fadda { op: u8, double: bool, pg: u8, zd: Vreg, zn: Vreg, zm: Vreg },
+    /// SVE while-loop predicates (`op`: 0=WHILELE, 1=WHILELO, 2=WHILELS, 3=WHILEGE, 4=WHILEGT, 5=WHILEHI, 6=WHILEHS; `double`: .s vs .d).
+    SveWhileExt { op: u8, double: bool, pd: u8, rn: Reg, rm: Reg },
+    /// SVE/SVE2 table lookup, HISTSEG, SLI/SRI, SABA.d/UABA.d (`op`: 0=TBL.s, 1=TBL.d, 2=TBL2.b, 3=HISTSEG.b, 4=SLI, 5=SRI, 6=SABA.d, 7=UABA.d; `double` & `shift` for SLI/SRI).
+    Sve2TblShift { op: u8, double: bool, shift: u8, zd: Vreg, zn: Vreg, zm: Vreg },
 }

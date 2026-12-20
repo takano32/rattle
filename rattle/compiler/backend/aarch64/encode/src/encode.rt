@@ -2914,6 +2914,75 @@ pub fn encode_word(inst: Inst) -> u32 {
                 _ => 0x650c_a000 | (sz << 22) | (((pg as u32) & 7) << 10) | ((zn.n as u32 & 31) << 5) | (zd.n as u32 & 31),
             }
         }
+        Inst::SveIndexedMul { op, double, index, zd, zn, zm } => {
+            let base: u32 = match (op, double) {
+                (0, false) => 0x64a0_0000, // FMLA.s
+                (1, false) => 0x64a0_0400, // FMLS.s
+                (2, false) => 0x64a0_2000, // FMUL.s
+                (0, true)  => 0x64e0_0000, // FMLA.d
+                (1, true)  => 0x64e0_0400, // FMLS.d
+                (2, true)  => 0x64e0_2000, // FMUL.d
+                (3, false) => 0x44a0_f800, // MUL.s
+                (4, false) => 0x44a0_0800, // MLA.s
+                (5, false) => 0x44a0_0c00, // MLS.s
+                (3, true)  => 0x44e0_f800, // MUL.d
+                (4, true)  => 0x44e0_0800, // MLA.d
+                _          => 0x44e0_0c00, // MLS.d
+            };
+            let idx_zm: u32 = if double {
+                (((index as u32) & 1) << 20) | ((zm.n as u32 & 15) << 16)
+            } else {
+                (((index as u32) & 3) << 19) | ((zm.n as u32 & 7) << 16)
+            };
+            base | idx_zm | ((zn.n as u32 & 31) << 5) | (zd.n as u32 & 31)
+        }
+        Inst::SveBf16Fadda { op, double, pg, zd, zn, zm } => {
+            let p = ((pg as u32) & 7) << 10;
+            let sz: u32 = if double { 3 } else { 2 };
+            match op {
+                0 => 0x658a_a000 | p | ((zn.n as u32 & 31) << 5) | (zd.n as u32 & 31),                              // BFCVT
+                1 => 0x648a_a000 | p | ((zn.n as u32 & 31) << 5) | (zd.n as u32 & 31),                              // BFCVTNT
+                2 => 0x64e0_8000 | ((zm.n as u32 & 31) << 16) | ((zn.n as u32 & 31) << 5) | (zd.n as u32 & 31),     // BFMLALB
+                3 => 0x64e0_8400 | ((zm.n as u32 & 31) << 16) | ((zn.n as u32 & 31) << 5) | (zd.n as u32 & 31),     // BFMLALT
+                4 => 0x6518_2000 | (sz << 22) | p | ((zn.n as u32 & 31) << 5) | (zd.n as u32 & 31),                 // FADDA
+                5 => 0x6504_2000 | (sz << 22) | p | ((zn.n as u32 & 31) << 5) | (zd.n as u32 & 31),                 // FMAXNMV
+                _ => 0x6505_2000 | (sz << 22) | p | ((zn.n as u32 & 31) << 5) | (zd.n as u32 & 31),                 // FMINNMV
+            }
+        }
+        Inst::SveWhileExt { op, double, pd, rn, rm } => {
+            let sz: u32 = if double { 3 } else { 2 };
+            let base: u32 = match op {
+                0 => 0x2520_1410, // WHILELE
+                1 => 0x2520_1c00, // WHILELO
+                2 => 0x2520_1c10, // WHILELS
+                3 => 0x2520_1000, // WHILEGE
+                4 => 0x2520_1010, // WHILEGT
+                5 => 0x2520_1810, // WHILEHI
+                _ => 0x2520_1800, // WHILEHS
+            };
+            base | (sz << 22) | ((rm.n as u32 & 31) << 16) | ((rn.n as u32 & 31) << 5) | ((pd as u32) & 0xf)
+        }
+        Inst::Sve2TblShift { op, double, shift, zd, zn, zm } => {
+            match op {
+                0 => 0x05a0_3000 | ((zm.n as u32 & 31) << 16) | ((zn.n as u32 & 31) << 5) | (zd.n as u32 & 31), // TBL.s
+                1 => 0x05e0_3000 | ((zm.n as u32 & 31) << 16) | ((zn.n as u32 & 31) << 5) | (zd.n as u32 & 31), // TBL.d
+                2 => 0x0520_2800 | ((zm.n as u32 & 31) << 16) | ((zn.n as u32 & 31) << 5) | (zd.n as u32 & 31), // TBL2.b
+                3 => 0x4520_a000 | ((zm.n as u32 & 31) << 16) | ((zn.n as u32 & 31) << 5) | (zd.n as u32 & 31), // HISTSEG.b
+                4 => {
+                    let esize: u32 = if double { 64 } else { 32 };
+                    let imm = esize + ((shift as u32) & (esize - 1));
+                    0x4500_f400 | (((imm >> 5) & 3) << 22) | ((imm & 31) << 16) | ((zn.n as u32 & 31) << 5) | (zd.n as u32 & 31)
+                }
+                5 => {
+                    let esize: u32 = if double { 64 } else { 32 };
+                    let sh = (shift as u32).clamp(1, esize);
+                    let imm = (esize * 2) - sh;
+                    0x4500_f000 | (((imm >> 5) & 3) << 22) | ((imm & 31) << 16) | ((zn.n as u32 & 31) << 5) | (zd.n as u32 & 31)
+                }
+                6 => 0x45c0_f800 | ((zm.n as u32 & 31) << 16) | ((zn.n as u32 & 31) << 5) | (zd.n as u32 & 31), // SABA.d
+                _ => 0x45c0_fc00 | ((zm.n as u32 & 31) << 16) | ((zn.n as u32 & 31) << 5) | (zd.n as u32 & 31), // UABA.d
+            }
+        }
     }
 }
 
