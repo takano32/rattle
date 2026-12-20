@@ -148,6 +148,68 @@ fn emit_add_sp(asm: &mut Assembler, bytes: u16) {
     }
 }
 
+/// Emit 128-bit two's-complement negation of `(lo, hi)` when `sign_reg < 0` (bit 63 set).
+/// Clobbers `X9`, `X10`, and NZCV flags.
+fn emit_neg128_if_neg(asm: &mut Assembler, lo: Reg, hi: Reg, sign_reg: Reg) {
+    asm.emit(Inst::AluReg { width: Width::W64, op: AluOp::Subs, rd: X9, rn: XZR, rm: lo, shift: ShiftKind::Lsl, amount: 0 });
+    asm.emit(Inst::AddSubCarry { width: Width::W64, sub: true, set_flags: false, rd: X10, rn: XZR, rm: hi });
+    asm.emit(Inst::AluReg { width: Width::W64, op: AluOp::Subs, rd: XZR, rn: sign_reg, rm: XZR, shift: ShiftKind::Lsl, amount: 0 });
+    asm.emit(Inst::Csel { width: Width::W64, rd: lo, rn: X9, rm: lo, cond: BranchCond::Mi });
+    asm.emit(Inst::Csel { width: Width::W64, rd: hi, rn: X10, rm: hi, cond: BranchCond::Mi });
+}
+
+/// Emit 128-bit unsigned restoring binary long division.
+/// Inputs: `(X0, X1)` = dividend, `(X2, X3)` = divisor.
+/// Outputs: `(X0, X1)` = quotient, `(X4, X5)` = remainder (`(0, 0), (0, 0)` if divisor == 0).
+/// Clobbers `X0..X7`, `X9..X12`; preserves `X14`, `X15`.
+fn emit_udivrem128(asm: &mut Assembler) {
+    // Initialize remainder (X4, X5) = (0, 0)
+    asm.emit(Inst::AluReg { width: Width::W64, op: AluOp::Orr, rd: X4, rn: XZR, rm: XZR, shift: ShiftKind::Lsl, amount: 0 });
+    asm.emit(Inst::AluReg { width: Width::W64, op: AluOp::Orr, rd: X5, rn: XZR, rm: XZR, shift: ShiftKind::Lsl, amount: 0 });
+    // Check divisor == 0
+    let div_zero = asm.label();
+    let div_zero_t = div_zero.label();
+    let done = asm.label();
+    let done_t = done.label();
+    asm.emit(Inst::AluReg { width: Width::W64, op: AluOp::Orr, rd: X11, rn: X2, rm: X3, shift: ShiftKind::Lsl, amount: 0 });
+    asm.compare_branch(Width::W64, false, X11, div_zero_t);
+
+    // Loop 128 iterations
+    asm.emit_imm64(X6, 128);
+    let loop_lbl = asm.label();
+    let loop_t = loop_lbl.label();
+    asm.bind(loop_lbl);
+    // X7 = MSB of dividend (X1 >> 63)
+    asm.emit(Inst::AluReg { width: Width::W64, op: AluOp::Orr, rd: X7, rn: XZR, rm: X1, shift: ShiftKind::Lsr, amount: 63 });
+    // Shift (X0, X1) left by 1
+    asm.emit(Inst::AluReg { width: Width::W64, op: AluOp::Orr, rd: X11, rn: XZR, rm: X0, shift: ShiftKind::Lsr, amount: 63 });
+    asm.emit(Inst::AluReg { width: Width::W64, op: AluOp::Orr, rd: X1, rn: X11, rm: X1, shift: ShiftKind::Lsl, amount: 1 });
+    asm.emit(Inst::AluReg { width: Width::W64, op: AluOp::Orr, rd: X0, rn: XZR, rm: X0, shift: ShiftKind::Lsl, amount: 1 });
+    // Shift (X4, X5) left by 1 with bit 128 carry in X12 and incoming bit X7
+    asm.emit(Inst::AluReg { width: Width::W64, op: AluOp::Orr, rd: X12, rn: XZR, rm: X5, shift: ShiftKind::Lsr, amount: 63 });
+    asm.emit(Inst::AluReg { width: Width::W64, op: AluOp::Orr, rd: X11, rn: XZR, rm: X4, shift: ShiftKind::Lsr, amount: 63 });
+    asm.emit(Inst::AluReg { width: Width::W64, op: AluOp::Orr, rd: X5, rn: X11, rm: X5, shift: ShiftKind::Lsl, amount: 1 });
+    asm.emit(Inst::AluReg { width: Width::W64, op: AluOp::Orr, rd: X4, rn: X7, rm: X4, shift: ShiftKind::Lsl, amount: 1 });
+    // Trial subtract (X9, X10) = (X4, X5) - (X2, X3); R >= d iff X12 + C != 0
+    asm.emit(Inst::AluReg { width: Width::W64, op: AluOp::Subs, rd: X9, rn: X4, rm: X2, shift: ShiftKind::Lsl, amount: 0 });
+    asm.emit(Inst::AddSubCarry { width: Width::W64, sub: true, set_flags: true, rd: X10, rn: X5, rm: X3 });
+    asm.emit(Inst::AddSubCarry { width: Width::W64, sub: false, set_flags: true, rd: X12, rn: X12, rm: XZR });
+    // If R >= d (Ne): commit remainder (X9, X10) and set LSB of quotient X0
+    asm.emit(Inst::Csel { width: Width::W64, rd: X4, rn: X9, rm: X4, cond: BranchCond::Ne });
+    asm.emit(Inst::Csel { width: Width::W64, rd: X5, rn: X10, rm: X5, cond: BranchCond::Ne });
+    asm.emit(Inst::AddSubImm { width: Width::W64, sub: false, set_flags: false, rd: X11, rn: X0, imm12: 1, shift12: false });
+    asm.emit(Inst::Csel { width: Width::W64, rd: X0, rn: X11, rm: X0, cond: BranchCond::Ne });
+    // Decrement counter and branch if != 0
+    asm.emit(Inst::AddSubImm { width: Width::W64, sub: true, set_flags: true, rd: X6, rn: X6, imm12: 1, shift12: false });
+    asm.branch_cond(BranchCond::Ne, loop_t);
+    asm.branch(false, done_t);
+
+    asm.bind(div_zero);
+    asm.emit(Inst::AluReg { width: Width::W64, op: AluOp::Orr, rd: X0, rn: XZR, rm: XZR, shift: ShiftKind::Lsl, amount: 0 });
+    asm.emit(Inst::AluReg { width: Width::W64, op: AluOp::Orr, rd: X1, rn: XZR, rm: XZR, shift: ShiftKind::Lsl, amount: 0 });
+    asm.bind(done);
+}
+
 fn emit_function(
     asm: &mut Assembler,
     func: &Function,
@@ -1923,6 +1985,35 @@ fn emit_function(
                     asm.emit(Inst::BitOp { width: Width::W64, kind: 1, rd: X12, rn: X9 });
                     store_local(asm, X11, dst_lo, func.local_count)?;
                     store_local(asm, X12, dst_hi, func.local_count)?;
+                }
+                Stmt::UDivRem128 { dst_q_lo, dst_q_hi, dst_r_lo, dst_r_hi, n_lo, n_hi, d_lo, d_hi } => {
+                    load_operand(asm, X0, n_lo, func.local_count)?;
+                    load_operand(asm, X1, n_hi, func.local_count)?;
+                    load_operand(asm, X2, d_lo, func.local_count)?;
+                    load_operand(asm, X3, d_hi, func.local_count)?;
+                    emit_udivrem128(asm);
+                    store_local(asm, X0, dst_q_lo, func.local_count)?;
+                    store_local(asm, X1, dst_q_hi, func.local_count)?;
+                    store_local(asm, X4, dst_r_lo, func.local_count)?;
+                    store_local(asm, X5, dst_r_hi, func.local_count)?;
+                }
+                Stmt::SDivRem128 { dst_q_lo, dst_q_hi, dst_r_lo, dst_r_hi, n_lo, n_hi, d_lo, d_hi } => {
+                    load_operand(asm, X0, n_lo, func.local_count)?;
+                    load_operand(asm, X1, n_hi, func.local_count)?;
+                    load_operand(asm, X2, d_lo, func.local_count)?;
+                    load_operand(asm, X3, d_hi, func.local_count)?;
+                    // Save remainder sign (n_hi) in X14 and quotient sign (n_hi ^ d_hi) in X15
+                    asm.emit(Inst::AluReg { width: Width::W64, op: AluOp::Orr, rd: X14, rn: XZR, rm: X1, shift: ShiftKind::Lsl, amount: 0 });
+                    asm.emit(Inst::AluReg { width: Width::W64, op: AluOp::Eor, rd: X15, rn: X1, rm: X3, shift: ShiftKind::Lsl, amount: 0 });
+                    emit_neg128_if_neg(asm, X0, X1, X1);
+                    emit_neg128_if_neg(asm, X2, X3, X3);
+                    emit_udivrem128(asm);
+                    emit_neg128_if_neg(asm, X0, X1, X15);
+                    emit_neg128_if_neg(asm, X4, X5, X14);
+                    store_local(asm, X0, dst_q_lo, func.local_count)?;
+                    store_local(asm, X1, dst_q_hi, func.local_count)?;
+                    store_local(asm, X4, dst_r_lo, func.local_count)?;
+                    store_local(asm, X5, dst_r_hi, func.local_count)?;
                 }
             }
             si += 1;

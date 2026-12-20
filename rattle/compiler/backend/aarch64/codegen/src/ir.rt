@@ -380,6 +380,16 @@ pub enum Stmt {
     Ctz128 { dst: Local, a_lo: Operand, a_hi: Operand },
     /// 128-bit byte swap (`(REV a_hi, REV a_lo)`).
     ByteSwap128 { dst_lo: Local, dst_hi: Local, a_lo: Operand, a_hi: Operand },
+    /// 128-bit unsigned division and remainder (`d == 0` yields `q = 0, r = 0`).
+    UDivRem128 {
+        dst_q_lo: Local, dst_q_hi: Local, dst_r_lo: Local, dst_r_hi: Local,
+        n_lo: Operand, n_hi: Operand, d_lo: Operand, d_hi: Operand,
+    },
+    /// 128-bit signed division and remainder (truncated toward zero; `d == 0` yields `q = 0, r = 0`).
+    SDivRem128 {
+        dst_q_lo: Local, dst_q_hi: Local, dst_r_lo: Local, dst_r_hi: Local,
+        n_lo: Operand, n_hi: Operand, d_lo: Operand, d_hi: Operand,
+    },
 }
 
 /// Basic block terminator.
