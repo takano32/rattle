@@ -773,4 +773,12 @@ pub enum Inst {
     Sve2SraRshr { op: u8, double: bool, shift: u8, pg: u8, zd: Vreg, zn: Vreg },
     /// SVE2 TBX (.b/.h/.s/.d), SVE REVB/REVH/REVW .d, SVE2 SABA.s/UABA.s, SQSHL/UQSHL/SRSHL/URSHL/SQRSHL .d (`op`: 0..=10).
     Sve2TbxRevShl { op: u8, size: u8, pg: u8, zd: Vreg, zn: Vreg, zm: Vreg },
+    /// SVE2 widening add/sub/abd `.d<-.s` (`op`: 0..=3 = SADDLB/T, UADDLB/T; 4..=7 = SSUBLB/T, USUBLB/T; 8..=11 = SABDLB/T, UABDLB/T).
+    Sve2WidenD { op: u8, zd: Vreg, zn: Vreg, zm: Vreg },
+    /// SVE2 narrowing add/sub high & shift-right narrow `.s<-.d` (`op`: 0..=7 = ADDHNB/T, RADDHNB/T, SUBHNB/T, RSUBHNB/T; 8..=11 = SHRNB/T, RSHRNB/T).
+    Sve2NarrowS { op: u8, shift: u8, zd: Vreg, zn: Vreg, zm: Vreg },
+    /// SVE2 saturating narrowing shift-right `.s<-.d` (`op`: 0..=11 = SQSHRNB/T, UQSHRNB/T, SQSHRUNB/T, SQRSHRNB/T, UQRSHRNB/T, SQRSHRUNB/T).
+    Sve2SatShrnS { op: u8, shift: u8, zd: Vreg, zn: Vreg },
+    /// SVE2 reverse sat/round shifts & UQRSHL.d (`op`: 0..=6) + SVE wide element compares `.s` vs `.d` (`op`: 7..=16 = CMPEQ..CMPLS).
+    Sve2ShlrCmpW { op: u8, pg: u8, rd_pd: u8, zn: Vreg, zm: Vreg },
 }

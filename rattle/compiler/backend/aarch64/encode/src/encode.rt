@@ -3387,6 +3387,78 @@ pub fn encode_word(inst: Inst) -> u32 {
                 _ => 0x44ca_8000 | (((pg as u32) & 7) << 10) | (((zm.n as u32) & 31) << 5) | ((zd.n as u32) & 31), // SQRSHL.d
             }
         }
+        Inst::Sve2WidenD { op, zd, zn, zm } => {
+            let base: u32 = match op {
+                0 => 0x45c0_0000,  // SADDLB.d
+                1 => 0x45c0_0400,  // SADDLT.d
+                2 => 0x45c0_0800,  // UADDLB.d
+                3 => 0x45c0_0c00,  // UADDLT.d
+                4 => 0x45c0_1000,  // SSUBLB.d
+                5 => 0x45c0_1400,  // SSUBLT.d
+                6 => 0x45c0_1800,  // USUBLB.d
+                7 => 0x45c0_1c00,  // USUBLT.d
+                8 => 0x45c0_3000,  // SABDLB.d
+                9 => 0x45c0_3400,  // SABDLT.d
+                10 => 0x45c0_3800, // UABDLB.d
+                _ => 0x45c0_3c00,  // UABDLT.d
+            };
+            base | (((zm.n as u32) & 31) << 16) | (((zn.n as u32) & 31) << 5) | ((zd.n as u32) & 31)
+        }
+        Inst::Sve2NarrowS { op, shift, zd, zn, zm } => {
+            if op < 8 {
+                (0x45e0_6000 + ((op as u32 & 7) << 10)) | (((zm.n as u32) & 31) << 16) | (((zn.n as u32) & 31) << 5) | ((zd.n as u32) & 31)
+            } else {
+                let imm: u32 = ((64u32.wrapping_sub(shift as u32)) & 63) << 16;
+                let off: u32 = ((op as u32 - 8) & 3) << 10;
+                0x4540_1000 | imm | off | (((zn.n as u32) & 31) << 5) | ((zd.n as u32) & 31)
+            }
+        }
+        Inst::Sve2SatShrnS { op, shift, zd, zn } => {
+            let off: u32 = match op {
+                0 => 0x2000,  // SQSHRNB
+                1 => 0x2400,  // SQSHRNT
+                2 => 0x3000,  // UQSHRNB
+                3 => 0x3400,  // UQSHRNT
+                4 => 0x0000,  // SQSHRUNB
+                5 => 0x0400,  // SQSHRUNT
+                6 => 0x2800,  // SQRSHRNB
+                7 => 0x2c00,  // SQRSHRNT
+                8 => 0x3800,  // UQRSHRNB
+                9 => 0x3c00,  // UQRSHRNT
+                10 => 0x0800, // SQRSHRUNB
+                _ => 0x0c00,  // SQRSHRUNT
+            };
+            let imm: u32 = ((64u32.wrapping_sub(shift as u32)) & 63) << 16;
+            0x4540_0000 | imm | off | (((zn.n as u32) & 31) << 5) | ((zd.n as u32) & 31)
+        }
+        Inst::Sve2ShlrCmpW { op, pg, rd_pd, zn, zm } => {
+            if op < 7 {
+                let base: u32 = match op {
+                    0 => 0x448c_8000, // SQSHLR.s
+                    1 => 0x448d_8000, // UQSHLR.s
+                    2 => 0x4486_8000, // SRSHLR.s
+                    3 => 0x4487_8000, // URSHLR.s
+                    4 => 0x448e_8000, // SQRSHLR.s
+                    5 => 0x448f_8000, // UQRSHLR.s
+                    _ => 0x44cb_8000, // UQRSHL.d
+                };
+                base | (((pg as u32) & 7) << 10) | (((zm.n as u32) & 31) << 5) | ((rd_pd as u32) & 31)
+            } else {
+                let base: u32 = match op {
+                    7 => 0x2480_2000,  // CMPEQ wide
+                    8 => 0x2480_2010,  // CMPNE wide
+                    9 => 0x2480_4010,  // CMPGT wide
+                    10 => 0x2480_4000, // CMPGE wide
+                    11 => 0x2480_6000, // CMPLT wide
+                    12 => 0x2480_6010, // CMPLE wide
+                    13 => 0x2480_c010, // CMPHI wide
+                    14 => 0x2480_c000, // CMPHS wide
+                    15 => 0x2480_e000, // CMPLO wide
+                    _ => 0x2480_e010,  // CMPLS wide
+                };
+                base | (((zm.n as u32) & 31) << 16) | (((pg as u32) & 7) << 10) | (((zn.n as u32) & 31) << 5) | ((rd_pd as u32) & 15)
+            }
+        }
     }
 }
 

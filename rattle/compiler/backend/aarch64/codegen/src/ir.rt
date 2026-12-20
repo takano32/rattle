@@ -1195,6 +1195,14 @@ pub enum Stmt {
     Sve2SraRshrTest { op: u8, double: bool, dst: Local },
     /// SVE2 TBX, REVB/H/W.d, SABA/UABA.s, SQSHL..SQRSHL.d test (`op`: 0..=10; `size`: 0..=3).
     Sve2TbxRevShlTest { op: u8, size: u8, dst: Local },
+    /// SVE2 widening add/sub/abd `.d<-.s` test (`op`: 0..=11).
+    Sve2WidenDTest { op: u8, dst: Local },
+    /// SVE2 narrowing add/sub high & shift-right narrow `.s<-.d` test (`op`: 0..=11).
+    Sve2NarrowSTest { op: u8, dst: Local },
+    /// SVE2 saturating narrowing shift-right `.s<-.d` test (`op`: 0..=11).
+    Sve2SatShrnSTest { op: u8, val: Operand, dst: Local },
+    /// SVE2 reverse shifts, UQRSHL.d & wide element compares test (`op`: 0..=16).
+    Sve2ShlrCmpWTest { op: u8, dst: Local },
 }
 
 /// Basic block terminator.
