@@ -1123,6 +1123,14 @@ pub enum Stmt {
     Sve2SatShiftLane0 { op: u8, shift: u8, lhs: Operand, rhs: Operand, dst: Local },
     /// SVE2 wide add, pairwise add-acc long, sat unary & urecip on lane 0 (`op`: 0..=9; `double`: .s vs .d for SADALP/UADALP).
     Sve2PairMiscLane0 { op: u8, double: bool, acc: Operand, a: Operand, b: Operand, dst: Local },
+    /// SVE FP16 arith & FP width conversions on lane 0 (`op`: 0..=11).
+    SveFp16CvtLane0 { op: u8, acc: Operand, a: Operand, b: Operand, dst: Local },
+    /// SVE complex FP (`is_mla`, `rot90`, `double`) on 1 complex pair (lanes 0,1) -> returns real (lane 0) bits.
+    SveFpComplexTest { is_mla: bool, rot90: bool, double: bool, dst: Local },
+    /// SVE2 saturating doubling mul/mac on lane 0 (`op`: 0..=9; `double`: .s vs .d for 8..=9).
+    Sve2SqdMacLane0 { op: u8, double: bool, acc: Operand, a: Operand, b: Operand, dst: Local },
+    /// SVE transcendental & reciprocal-exponent helpers on lane 0 (`op`: 0..=4; `double`: .s vs .d; `imm3`).
+    SveFpTrigExpLane0 { op: u8, double: bool, imm3: u8, a: Operand, b: Operand, dst: Local },
 }
 
 /// Basic block terminator.

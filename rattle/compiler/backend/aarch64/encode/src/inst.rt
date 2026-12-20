@@ -701,4 +701,12 @@ pub enum Inst {
     Sve2SatShift { op: u8, shift: u8, pg: u8, zd: Vreg, zn: Vreg },
     /// SVE2 wide add, pairwise add-acc long, sat unary & urecip (`op`: 0..=3 = SADDWB/T, UADDWB/T; 4=SADALP, 5=UADALP; 6=SQABS, 7=SQNEG, 8=URECPE, 9=URSQRTE).
     Sve2PairMisc { op: u8, double: bool, pg: u8, zd: Vreg, zn: Vreg, zm: Vreg },
+    /// SVE FP16 arith & FP width conversions (`op`: 0=FADD.h, 1=FSUB.h, 2=FMUL.h, 3=FMLA.h, 4=FCVT s<-h, 5=FCVT h<-s, 6=FCVT d<-s, 7=FCVT s<-d, 8=FCVTLT s<-h, 9=FCVTNT h<-s, 10=FCVTX s<-d, 11=FCVTXNT s<-d).
+    SveFp16Cvt { op: u8, pg: u8, zd: Vreg, zn: Vreg, zm: Vreg },
+    /// SVE complex FP (`is_mla`: false=FCADD, true=FCMLA; `rot90`: for FCADD false=#90/true=#270, for FCMLA false=#0/true=#90; `double`: .s vs .d).
+    SveFpComplex { is_mla: bool, rot90: bool, double: bool, pg: u8, zd: Vreg, zn: Vreg, zm: Vreg },
+    /// SVE2 saturating doubling mul/mac (`op`: 0..=7 = SQDMULLB/T, SQDMLALB/T, SQDMLSLB/T, SQDMLALBT, SQDMLSLBT .s<-.h; 8=SQRDMLAH, 9=SQRDMLSH; `double`: .s vs .d for 8..=9).
+    Sve2SqdMac { op: u8, double: bool, zd: Vreg, zn: Vreg, zm: Vreg },
+    /// SVE transcendental & reciprocal-exponent helpers (`op`: 0=FEXPA, 1=FTSMUL, 2=FTMAD, 3=FTSSEL, 4=FRECPX; `double`: .s vs .d; `imm3`: for FTMAD).
+    SveFpTrigExp { op: u8, double: bool, imm3: u8, pg: u8, zd: Vreg, zn: Vreg, zm: Vreg },
 }

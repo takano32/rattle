@@ -2857,6 +2857,63 @@ pub fn encode_word(inst: Inst) -> u32 {
                 }
             }
         }
+        Inst::SveFp16Cvt { op, pg, zd, zn, zm } => {
+            let p = ((pg as u32) & 7) << 10;
+            if op == 3 {
+                0x6560_0000 | ((zm.n as u32 & 31) << 16) | p | ((zn.n as u32 & 31) << 5) | (zd.n as u32 & 31)
+            } else {
+                let base: u32 = match op {
+                    0 => 0x6540_8000,  // FADD.h
+                    1 => 0x6541_8000,  // FSUB.h
+                    2 => 0x6542_8000,  // FMUL.h
+                    4 => 0x6589_a000,  // FCVT s<-h
+                    5 => 0x6588_a000,  // FCVT h<-s
+                    6 => 0x65cb_a000,  // FCVT d<-s
+                    7 => 0x65ca_a000,  // FCVT s<-d
+                    8 => 0x6489_a000,  // FCVTLT s<-h
+                    9 => 0x6488_a000,  // FCVTNT h<-s
+                    10 => 0x650a_a000, // FCVTX s<-d
+                    _ => 0x640a_a000,  // FCVTXNT s<-d
+                };
+                base | p | ((zn.n as u32 & 31) << 5) | (zd.n as u32 & 31)
+            }
+        }
+        Inst::SveFpComplex { is_mla, rot90, double, pg, zd, zn, zm } => {
+            let sz: u32 = if double { 3 } else { 2 };
+            let p = ((pg as u32) & 7) << 10;
+            if !is_mla {
+                let r = if rot90 { 1u32 << 16 } else { 0 };
+                0x6400_8000 | (sz << 22) | r | p | ((zn.n as u32 & 31) << 5) | (zd.n as u32 & 31)
+            } else {
+                let r = if rot90 { 1u32 << 13 } else { 0 };
+                0x6400_0000 | (sz << 22) | ((zm.n as u32 & 31) << 16) | r | p | ((zn.n as u32 & 31) << 5) | (zd.n as u32 & 31)
+            }
+        }
+        Inst::Sve2SqdMac { op, double, zd, zn, zm } => {
+            let base: u32 = match op {
+                0 => 0x4580_6000, // SQDMULLB
+                1 => 0x4580_6400, // SQDMULLT
+                2 => 0x4480_6000, // SQDMLALB
+                3 => 0x4480_6400, // SQDMLALT
+                4 => 0x4480_6800, // SQDMLSLB
+                5 => 0x4480_6c00, // SQDMLSLT
+                6 => 0x4480_0800, // SQDMLALBT
+                7 => 0x4480_0c00, // SQDMLSLBT
+                8 => if double { 0x44c0_7000 } else { 0x4480_7000 }, // SQRDMLAH
+                _ => if double { 0x44c0_7400 } else { 0x4480_7400 }, // SQRDMLSH
+            };
+            base | ((zm.n as u32 & 31) << 16) | ((zn.n as u32 & 31) << 5) | (zd.n as u32 & 31)
+        }
+        Inst::SveFpTrigExp { op, double, imm3, pg, zd, zn, zm } => {
+            let sz: u32 = if double { 3 } else { 2 };
+            match op {
+                0 => 0x0420_b800 | (sz << 22) | ((zn.n as u32 & 31) << 5) | (zd.n as u32 & 31),
+                1 => 0x6500_0c00 | (sz << 22) | ((zm.n as u32 & 31) << 16) | ((zn.n as u32 & 31) << 5) | (zd.n as u32 & 31),
+                2 => 0x6510_8000 | (sz << 22) | (((imm3 as u32) & 7) << 16) | ((zn.n as u32 & 31) << 5) | (zd.n as u32 & 31),
+                3 => 0x0420_b000 | (sz << 22) | ((zm.n as u32 & 31) << 16) | ((zn.n as u32 & 31) << 5) | (zd.n as u32 & 31),
+                _ => 0x650c_a000 | (sz << 22) | (((pg as u32) & 7) << 10) | ((zn.n as u32 & 31) << 5) | (zd.n as u32 & 31),
+            }
+        }
     }
 }
 
