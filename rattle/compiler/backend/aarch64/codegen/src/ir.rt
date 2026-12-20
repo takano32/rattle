@@ -366,6 +366,20 @@ pub enum Stmt {
     AtomicFetchUMin16 { dst: Local, addr: Operand, val: Operand },
     /// Sequentially-consistent 16-bit unsigned atomic fetch-max via `LDAXRH`/`CMP`/`CSEL`/`STLXRH`.
     AtomicFetchUMax16 { dst: Local, addr: Operand, val: Operand },
+    /// 128-bit bitwise AND `(dst_lo, dst_hi) = (a_lo & b_lo, a_hi & b_hi)`.
+    And128 { dst_lo: Local, dst_hi: Local, a_lo: Operand, a_hi: Operand, b_lo: Operand, b_hi: Operand },
+    /// 128-bit bitwise OR `(dst_lo, dst_hi) = (a_lo | b_lo, a_hi | b_hi)`.
+    Or128 { dst_lo: Local, dst_hi: Local, a_lo: Operand, a_hi: Operand, b_lo: Operand, b_hi: Operand },
+    /// 128-bit bitwise XOR `(dst_lo, dst_hi) = (a_lo ^ b_lo, a_hi ^ b_hi)`.
+    Xor128 { dst_lo: Local, dst_hi: Local, a_lo: Operand, a_hi: Operand, b_lo: Operand, b_hi: Operand },
+    /// 128-bit bitwise NOT `(dst_lo, dst_hi) = (!a_lo, !a_hi)`.
+    Not128 { dst_lo: Local, dst_hi: Local, a_lo: Operand, a_hi: Operand },
+    /// 128-bit count leading zeros (branchless `CLZ` + `CSEL`, yields `0..=128`).
+    Clz128 { dst: Local, a_lo: Operand, a_hi: Operand },
+    /// 128-bit count trailing zeros (branchless `RBIT` + `CLZ` + `CSEL`, yields `0..=128`).
+    Ctz128 { dst: Local, a_lo: Operand, a_hi: Operand },
+    /// 128-bit byte swap (`(REV a_hi, REV a_lo)`).
+    ByteSwap128 { dst_lo: Local, dst_hi: Local, a_lo: Operand, a_hi: Operand },
 }
 
 /// Basic block terminator.

@@ -1868,6 +1868,62 @@ fn emit_function(
                     asm.compare_branch(Width::W32, true, X13, retry_t);
                     store_local(asm, X11, dst, func.local_count)?;
                 }
+                Stmt::And128 { dst_lo, dst_hi, a_lo, a_hi, b_lo, b_hi }
+                | Stmt::Or128 { dst_lo, dst_hi, a_lo, a_hi, b_lo, b_hi }
+                | Stmt::Xor128 { dst_lo, dst_hi, a_lo, a_hi, b_lo, b_hi } => {
+                    let op = match block.stmts[si] {
+                        Stmt::And128 { .. } => AluOp::And,
+                        Stmt::Or128 { .. } => AluOp::Orr,
+                        _ => AluOp::Eor,
+                    };
+                    load_operand(asm, X9, a_lo, func.local_count)?;
+                    load_operand(asm, X10, b_lo, func.local_count)?;
+                    asm.emit(Inst::AluReg { width: Width::W64, op, rd: X11, rn: X9, rm: X10, shift: ShiftKind::Lsl, amount: 0 });
+                    load_operand(asm, X9, a_hi, func.local_count)?;
+                    load_operand(asm, X10, b_hi, func.local_count)?;
+                    asm.emit(Inst::AluReg { width: Width::W64, op, rd: X12, rn: X9, rm: X10, shift: ShiftKind::Lsl, amount: 0 });
+                    store_local(asm, X11, dst_lo, func.local_count)?;
+                    store_local(asm, X12, dst_hi, func.local_count)?;
+                }
+                Stmt::Not128 { dst_lo, dst_hi, a_lo, a_hi } => {
+                    load_operand(asm, X9, a_lo, func.local_count)?;
+                    load_operand(asm, X10, a_hi, func.local_count)?;
+                    asm.emit_imm64(X13, u64::MAX);
+                    asm.emit(Inst::AluReg { width: Width::W64, op: AluOp::Eor, rd: X11, rn: X9, rm: X13, shift: ShiftKind::Lsl, amount: 0 });
+                    asm.emit(Inst::AluReg { width: Width::W64, op: AluOp::Eor, rd: X12, rn: X10, rm: X13, shift: ShiftKind::Lsl, amount: 0 });
+                    store_local(asm, X11, dst_lo, func.local_count)?;
+                    store_local(asm, X12, dst_hi, func.local_count)?;
+                }
+                Stmt::Clz128 { dst, a_lo, a_hi } => {
+                    load_operand(asm, X9, a_lo, func.local_count)?;
+                    load_operand(asm, X10, a_hi, func.local_count)?;
+                    asm.emit(Inst::BitOp { width: Width::W64, kind: 2, rd: X11, rn: X10 });
+                    asm.emit(Inst::BitOp { width: Width::W64, kind: 2, rd: X12, rn: X9 });
+                    asm.emit(Inst::AddSubImm { width: Width::W64, sub: false, set_flags: false, rd: X12, rn: X12, imm12: 64, shift12: false });
+                    asm.emit(Inst::AluReg { width: Width::W64, op: AluOp::Subs, rd: XZR, rn: X10, rm: XZR, shift: ShiftKind::Lsl, amount: 0 });
+                    asm.emit(Inst::Csel { width: Width::W64, rd: X11, rn: X12, rm: X11, cond: BranchCond::Eq });
+                    store_local(asm, X11, dst, func.local_count)?;
+                }
+                Stmt::Ctz128 { dst, a_lo, a_hi } => {
+                    load_operand(asm, X9, a_lo, func.local_count)?;
+                    load_operand(asm, X10, a_hi, func.local_count)?;
+                    asm.emit(Inst::BitOp { width: Width::W64, kind: 0, rd: X11, rn: X9 });
+                    asm.emit(Inst::BitOp { width: Width::W64, kind: 2, rd: X11, rn: X11 });
+                    asm.emit(Inst::BitOp { width: Width::W64, kind: 0, rd: X12, rn: X10 });
+                    asm.emit(Inst::BitOp { width: Width::W64, kind: 2, rd: X12, rn: X12 });
+                    asm.emit(Inst::AddSubImm { width: Width::W64, sub: false, set_flags: false, rd: X12, rn: X12, imm12: 64, shift12: false });
+                    asm.emit(Inst::AluReg { width: Width::W64, op: AluOp::Subs, rd: XZR, rn: X9, rm: XZR, shift: ShiftKind::Lsl, amount: 0 });
+                    asm.emit(Inst::Csel { width: Width::W64, rd: X11, rn: X12, rm: X11, cond: BranchCond::Eq });
+                    store_local(asm, X11, dst, func.local_count)?;
+                }
+                Stmt::ByteSwap128 { dst_lo, dst_hi, a_lo, a_hi } => {
+                    load_operand(asm, X9, a_lo, func.local_count)?;
+                    load_operand(asm, X10, a_hi, func.local_count)?;
+                    asm.emit(Inst::BitOp { width: Width::W64, kind: 1, rd: X11, rn: X10 });
+                    asm.emit(Inst::BitOp { width: Width::W64, kind: 1, rd: X12, rn: X9 });
+                    store_local(asm, X11, dst_lo, func.local_count)?;
+                    store_local(asm, X12, dst_hi, func.local_count)?;
+                }
             }
             si += 1;
         }
