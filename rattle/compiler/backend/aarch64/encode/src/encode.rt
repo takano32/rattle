@@ -708,6 +708,20 @@ pub fn encode_word(inst: Inst) -> u32 {
             let base: u32 = if rounding { 0x6E20_B400 } else { 0x4E20_B400 };
             base | (((size as u32) & 0b11) << 22) | (v(rm) << 16) | (v(rn) << 5) | v(rd)
         }
+        Inst::VecSha1 { op, rd, rn, rm } => match op {
+            0 => 0x5E00_0000 | (v(rm) << 16) | (v(rn) << 5) | v(rd), // SHA1C
+            1 => 0x5E00_1000 | (v(rm) << 16) | (v(rn) << 5) | v(rd), // SHA1P
+            2 => 0x5E00_2000 | (v(rm) << 16) | (v(rn) << 5) | v(rd), // SHA1M
+            3 => 0x5E00_3000 | (v(rm) << 16) | (v(rn) << 5) | v(rd), // SHA1SU0
+            4 => 0x5E28_0800 | (v(rn) << 5) | v(rd),                  // SHA1H
+            _ => 0x5E28_1800 | (v(rn) << 5) | v(rd),                  // SHA1SU1
+        },
+        Inst::VecSha3 { op, imm6, rd, rn, rm, ra } => match op {
+            0 => 0xCE00_0000 | (v(rm) << 16) | (v(ra) << 10) | (v(rn) << 5) | v(rd), // EOR3
+            1 => 0xCE20_0000 | (v(rm) << 16) | (v(ra) << 10) | (v(rn) << 5) | v(rd), // BCAX
+            2 => 0xCE60_8C00 | (v(rm) << 16) | (v(rn) << 5) | v(rd),                 // RAX1
+            _ => 0xCE80_0000 | (v(rm) << 16) | (((imm6 as u32) & 0x3f) << 10) | (v(rn) << 5) | v(rd), // XAR
+        },
     }
 }
 

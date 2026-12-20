@@ -287,4 +287,8 @@ pub enum Inst {
     VecFcmla { double: bool, rot: u8, rd: Vreg, rn: Vreg, rm: Vreg },
     /// 128-bit NEON Saturating (Rounding) Doubling Multiply High (`SQDMULH`/`SQRDMULH`; `size`: 1=8H, 2=4S).
     VecQdmulh { rounding: bool, size: u8, rd: Vreg, rn: Vreg, rm: Vreg },
+    /// Armv8-A SHA-1 (`op`: 0=SHA1C, 1=SHA1P, 2=SHA1M, 3=SHA1SU0, 4=SHA1H, 5=SHA1SU1).
+    VecSha1 { op: u8, rd: Vreg, rn: Vreg, rm: Vreg },
+    /// Armv8.2-A SHA-3 bitops (`op`: 0=EOR3, 1=BCAX, 2=RAX1, 3=XAR).
+    VecSha3 { op: u8, imm6: u8, rd: Vreg, rn: Vreg, rm: Vreg, ra: Vreg },
 }

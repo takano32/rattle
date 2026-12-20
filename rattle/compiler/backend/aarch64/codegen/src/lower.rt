@@ -3051,6 +3051,73 @@ fn emit_function(
                     asm.emit(Inst::VecQdmulh { rounding, size: sz, rd: Vreg { n: 0 }, rn: Vreg { n: 1 }, rm: Vreg { n: 2 } });
                     asm.emit(Inst::VecMemImm { load: false, rt: Vreg { n: 0 }, rn: X11, imm12: 0 });
                 }
+                Stmt::VecSha1Round { op, dst_addr, abcd_addr, e_addr, wk_addr } => {
+                    load_operand(asm, X9, abcd_addr, func.local_count)?;
+                    load_operand(asm, X10, e_addr, func.local_count)?;
+                    load_operand(asm, X11, wk_addr, func.local_count)?;
+                    load_operand(asm, X12, dst_addr, func.local_count)?;
+                    asm.emit(Inst::VecMemImm { load: true, rt: Vreg { n: 0 }, rn: X9, imm12: 0 });
+                    asm.emit(Inst::VecMemImm { load: true, rt: Vreg { n: 1 }, rn: X10, imm12: 0 });
+                    asm.emit(Inst::VecMemImm { load: true, rt: Vreg { n: 2 }, rn: X11, imm12: 0 });
+                    asm.emit(Inst::VecSha1 { op, rd: Vreg { n: 0 }, rn: Vreg { n: 1 }, rm: Vreg { n: 2 } });
+                    asm.emit(Inst::VecMemImm { load: false, rt: Vreg { n: 0 }, rn: X12, imm12: 0 });
+                }
+                Stmt::VecSha1H { dst_addr, src_addr } => {
+                    load_operand(asm, X9, src_addr, func.local_count)?;
+                    load_operand(asm, X11, dst_addr, func.local_count)?;
+                    asm.emit(Inst::VecMemImm { load: true, rt: Vreg { n: 1 }, rn: X9, imm12: 0 });
+                    asm.emit(Inst::VecSha1 { op: 4, rd: Vreg { n: 0 }, rn: Vreg { n: 1 }, rm: Vreg { n: 0 } });
+                    asm.emit(Inst::VecMemImm { load: false, rt: Vreg { n: 0 }, rn: X11, imm12: 0 });
+                }
+                Stmt::VecSha1Su0 { dst_addr, d_addr, n_addr, m_addr } => {
+                    load_operand(asm, X9, d_addr, func.local_count)?;
+                    load_operand(asm, X10, n_addr, func.local_count)?;
+                    load_operand(asm, X11, m_addr, func.local_count)?;
+                    load_operand(asm, X12, dst_addr, func.local_count)?;
+                    asm.emit(Inst::VecMemImm { load: true, rt: Vreg { n: 0 }, rn: X9, imm12: 0 });
+                    asm.emit(Inst::VecMemImm { load: true, rt: Vreg { n: 1 }, rn: X10, imm12: 0 });
+                    asm.emit(Inst::VecMemImm { load: true, rt: Vreg { n: 2 }, rn: X11, imm12: 0 });
+                    asm.emit(Inst::VecSha1 { op: 3, rd: Vreg { n: 0 }, rn: Vreg { n: 1 }, rm: Vreg { n: 2 } });
+                    asm.emit(Inst::VecMemImm { load: false, rt: Vreg { n: 0 }, rn: X12, imm12: 0 });
+                }
+                Stmt::VecSha1Su1 { dst_addr, d_addr, n_addr } => {
+                    load_operand(asm, X9, d_addr, func.local_count)?;
+                    load_operand(asm, X10, n_addr, func.local_count)?;
+                    load_operand(asm, X11, dst_addr, func.local_count)?;
+                    asm.emit(Inst::VecMemImm { load: true, rt: Vreg { n: 0 }, rn: X9, imm12: 0 });
+                    asm.emit(Inst::VecMemImm { load: true, rt: Vreg { n: 1 }, rn: X10, imm12: 0 });
+                    asm.emit(Inst::VecSha1 { op: 5, rd: Vreg { n: 0 }, rn: Vreg { n: 1 }, rm: Vreg { n: 0 } });
+                    asm.emit(Inst::VecMemImm { load: false, rt: Vreg { n: 0 }, rn: X11, imm12: 0 });
+                }
+                Stmt::VecSha3Ternary { bcax, dst_addr, n_addr, m_addr, a_addr } => {
+                    load_operand(asm, X9, n_addr, func.local_count)?;
+                    load_operand(asm, X10, m_addr, func.local_count)?;
+                    load_operand(asm, X11, a_addr, func.local_count)?;
+                    load_operand(asm, X12, dst_addr, func.local_count)?;
+                    asm.emit(Inst::VecMemImm { load: true, rt: Vreg { n: 1 }, rn: X9, imm12: 0 });
+                    asm.emit(Inst::VecMemImm { load: true, rt: Vreg { n: 2 }, rn: X10, imm12: 0 });
+                    asm.emit(Inst::VecMemImm { load: true, rt: Vreg { n: 3 }, rn: X11, imm12: 0 });
+                    asm.emit(Inst::VecSha3 { op: if bcax { 1 } else { 0 }, imm6: 0, rd: Vreg { n: 0 }, rn: Vreg { n: 1 }, rm: Vreg { n: 2 }, ra: Vreg { n: 3 } });
+                    asm.emit(Inst::VecMemImm { load: false, rt: Vreg { n: 0 }, rn: X12, imm12: 0 });
+                }
+                Stmt::VecSha3Rax1 { dst_addr, n_addr, m_addr } => {
+                    load_operand(asm, X9, n_addr, func.local_count)?;
+                    load_operand(asm, X10, m_addr, func.local_count)?;
+                    load_operand(asm, X11, dst_addr, func.local_count)?;
+                    asm.emit(Inst::VecMemImm { load: true, rt: Vreg { n: 1 }, rn: X9, imm12: 0 });
+                    asm.emit(Inst::VecMemImm { load: true, rt: Vreg { n: 2 }, rn: X10, imm12: 0 });
+                    asm.emit(Inst::VecSha3 { op: 2, imm6: 0, rd: Vreg { n: 0 }, rn: Vreg { n: 1 }, rm: Vreg { n: 2 }, ra: Vreg { n: 0 } });
+                    asm.emit(Inst::VecMemImm { load: false, rt: Vreg { n: 0 }, rn: X11, imm12: 0 });
+                }
+                Stmt::VecSha3Xar { imm6, dst_addr, n_addr, m_addr } => {
+                    load_operand(asm, X9, n_addr, func.local_count)?;
+                    load_operand(asm, X10, m_addr, func.local_count)?;
+                    load_operand(asm, X11, dst_addr, func.local_count)?;
+                    asm.emit(Inst::VecMemImm { load: true, rt: Vreg { n: 1 }, rn: X9, imm12: 0 });
+                    asm.emit(Inst::VecMemImm { load: true, rt: Vreg { n: 2 }, rn: X10, imm12: 0 });
+                    asm.emit(Inst::VecSha3 { op: 3, imm6, rd: Vreg { n: 0 }, rn: Vreg { n: 1 }, rm: Vreg { n: 2 }, ra: Vreg { n: 0 } });
+                    asm.emit(Inst::VecMemImm { load: false, rt: Vreg { n: 0 }, rn: X11, imm12: 0 });
+                }
             }
             si += 1;
         }

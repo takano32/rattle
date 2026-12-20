@@ -644,6 +644,20 @@ pub enum Stmt {
     VecFcmla { double: bool, rot: u8, dst_addr: Operand, acc_addr: Operand, lhs_addr: Operand, rhs_addr: Operand },
     /// 128-bit NEON Saturating (Rounding) Doubling Multiply High (`SQDMULH`/`SQRDMULH` on `.8h`/`.4s`).
     VecQdmulh { rounding: bool, size: VecElemSize, dst_addr: Operand, lhs_addr: Operand, rhs_addr: Operand },
+    /// Armv8-A SHA-1 round (`op`: 0=SHA1C, 1=SHA1P, 2=SHA1M; `*dst = sha1(abcd, e, wk)`).
+    VecSha1Round { op: u8, dst_addr: Operand, abcd_addr: Operand, e_addr: Operand, wk_addr: Operand },
+    /// Armv8-A SHA-1 fixed rotate (`SHA1H Sd, Sn`).
+    VecSha1H { dst_addr: Operand, src_addr: Operand },
+    /// Armv8-A SHA-1 schedule update 0 (`SHA1SU0 Vd.4S, Vn.4S, Vm.4S`).
+    VecSha1Su0 { dst_addr: Operand, d_addr: Operand, n_addr: Operand, m_addr: Operand },
+    /// Armv8-A SHA-1 schedule update 1 (`SHA1SU1 Vd.4S, Vn.4S`).
+    VecSha1Su1 { dst_addr: Operand, d_addr: Operand, n_addr: Operand },
+    /// Armv8.2-A SHA-3 3-input bitwise (`EOR3` when `!bcax`, `BCAX` when `bcax`).
+    VecSha3Ternary { bcax: bool, dst_addr: Operand, n_addr: Operand, m_addr: Operand, a_addr: Operand },
+    /// Armv8.2-A SHA-3 rotate-and-XOR (`RAX1 Vd.2D, Vn.2D, Vm.2D`).
+    VecSha3Rax1 { dst_addr: Operand, n_addr: Operand, m_addr: Operand },
+    /// Armv8.2-A SHA-3 XOR-and-rotate (`XAR Vd.2D, Vn.2D, Vm.2D, #imm6`).
+    VecSha3Xar { imm6: u8, dst_addr: Operand, n_addr: Operand, m_addr: Operand },
 }
 
 /// Basic block terminator.

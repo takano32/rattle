@@ -1303,6 +1303,16 @@ fn gen_encode_corpus(out_path: &str, expect_path: &str) {
         (Inst::VecQdmulh { rounding: false, size: 2, rd: Vreg { n: 0 }, rn: Vreg { n: 1 }, rm: Vreg { n: 2 } }, "sqdmulh\tv0.4s, v1.4s, v2.4s"),
         (Inst::VecQdmulh { rounding: true, size: 1, rd: Vreg { n: 0 }, rn: Vreg { n: 1 }, rm: Vreg { n: 2 } }, "sqrdmulh\tv0.8h, v1.8h, v2.8h"),
         (Inst::VecQdmulh { rounding: true, size: 2, rd: Vreg { n: 0 }, rn: Vreg { n: 1 }, rm: Vreg { n: 2 } }, "sqrdmulh\tv0.4s, v1.4s, v2.4s"),
+        (Inst::VecSha1 { op: 0, rd: Vreg { n: 0 }, rn: Vreg { n: 1 }, rm: Vreg { n: 2 } }, "sha1c\tq0, s1, v2.4s"),
+        (Inst::VecSha1 { op: 1, rd: Vreg { n: 0 }, rn: Vreg { n: 1 }, rm: Vreg { n: 2 } }, "sha1p\tq0, s1, v2.4s"),
+        (Inst::VecSha1 { op: 2, rd: Vreg { n: 0 }, rn: Vreg { n: 1 }, rm: Vreg { n: 2 } }, "sha1m\tq0, s1, v2.4s"),
+        (Inst::VecSha1 { op: 3, rd: Vreg { n: 0 }, rn: Vreg { n: 1 }, rm: Vreg { n: 2 } }, "sha1su0\tv0.4s, v1.4s, v2.4s"),
+        (Inst::VecSha1 { op: 4, rd: Vreg { n: 0 }, rn: Vreg { n: 1 }, rm: Vreg { n: 0 } }, "sha1h\ts0, s1"),
+        (Inst::VecSha1 { op: 5, rd: Vreg { n: 0 }, rn: Vreg { n: 1 }, rm: Vreg { n: 0 } }, "sha1su1\tv0.4s, v1.4s"),
+        (Inst::VecSha3 { op: 0, imm6: 0, rd: Vreg { n: 0 }, rn: Vreg { n: 1 }, rm: Vreg { n: 2 }, ra: Vreg { n: 3 } }, "eor3\tv0.16b, v1.16b, v2.16b, v3.16b"),
+        (Inst::VecSha3 { op: 1, imm6: 0, rd: Vreg { n: 0 }, rn: Vreg { n: 1 }, rm: Vreg { n: 2 }, ra: Vreg { n: 3 } }, "bcax\tv0.16b, v1.16b, v2.16b, v3.16b"),
+        (Inst::VecSha3 { op: 2, imm6: 0, rd: Vreg { n: 0 }, rn: Vreg { n: 1 }, rm: Vreg { n: 2 }, ra: Vreg { n: 0 } }, "rax1\tv0.2d, v1.2d, v2.2d"),
+        (Inst::VecSha3 { op: 3, imm6: 7, rd: Vreg { n: 0 }, rn: Vreg { n: 1 }, rm: Vreg { n: 2 }, ra: Vreg { n: 0 } }, "xar\tv0.2d, v1.2d, v2.2d, #7"),
         (Inst::FloatMadd { double: true, sub: false, rd: Vreg { n: 0 }, rn: Vreg { n: 1 }, rm: Vreg { n: 2 }, ra: Vreg { n: 3 } }, "fmadd\td0, d1, d2, d3"),
         (Inst::FloatMadd { double: true, sub: true, rd: Vreg { n: 0 }, rn: Vreg { n: 1 }, rm: Vreg { n: 2 }, ra: Vreg { n: 3 } }, "fmsub\td0, d1, d2, d3"),
         (Inst::FloatMadd { double: false, sub: false, rd: Vreg { n: 0 }, rn: Vreg { n: 1 }, rm: Vreg { n: 2 }, ra: Vreg { n: 3 } }, "fmadd\ts0, s1, s2, s3"),
@@ -3695,6 +3705,104 @@ fn gen_dot_fcmla_qdmul(out_path: &str) {
     std::fs::write(out_path, elf).unwrap();
 }
 
+fn gen_sha1_sha3(out_path: &str) {
+    // Local(0)=p_abcd, Local(1)=p_e, Local(2)=p_enext, Local(3)=p_wk, Local(4)=p_k
+    // Local(5..8)=p_m0..p_m3, Local(9)=p_h0, Local(10)=p_he
+    // Local(11)=p_n, Local(12)=p_m, Local(13)=p_a, Local(14)=p_out
+    // Local(15)=pass, Local(16)=v_lo, Local(17)=v_hi, Local(18)=cmp, Local(19)=ret, Local(20)=ptr_hi
+    let mut stmts = vec![
+        Stmt::Assign { dst: Local(15), src: Operand::Const(0) },
+    ];
+    for l in 0..=14 {
+        stmts.push(Stmt::Alloca { dst: Local(l), bytes: Operand::Const(16) });
+    }
+    let set_vec = |stmts: &mut Vec<Stmt>, ptr: Local, lo: u64, hi: u64| {
+        stmts.push(Stmt::Store64 { addr: Operand::Copy(ptr), val: Operand::Const(lo) });
+        stmts.push(Stmt::Binary { dst: Local(20), op: BinOp::Add, lhs: Operand::Copy(ptr), rhs: Operand::Const(8) });
+        stmts.push(Stmt::Store64 { addr: Operand::Copy(Local(20)), val: Operand::Const(hi) });
+    };
+    let check_vec = |stmts: &mut Vec<Stmt>, ptr: Local, exp_lo: u64, exp_hi: u64| {
+        stmts.push(Stmt::Load64 { dst: Local(16), addr: Operand::Copy(ptr) });
+        stmts.push(Stmt::Binary { dst: Local(20), op: BinOp::Add, lhs: Operand::Copy(ptr), rhs: Operand::Const(8) });
+        stmts.push(Stmt::Load64 { dst: Local(17), addr: Operand::Copy(Local(20)) });
+        stmts.push(Stmt::Compare { dst: Local(18), op: CmpOp::Eq, lhs: Operand::Copy(Local(16)), rhs: Operand::Const(exp_lo) });
+        stmts.push(Stmt::Binary { dst: Local(15), op: BinOp::Add, lhs: Operand::Copy(Local(15)), rhs: Operand::Copy(Local(18)) });
+        stmts.push(Stmt::Compare { dst: Local(18), op: CmpOp::Eq, lhs: Operand::Copy(Local(17)), rhs: Operand::Const(exp_hi) });
+        stmts.push(Stmt::Binary { dst: Local(15), op: BinOp::Add, lhs: Operand::Copy(Local(15)), rhs: Operand::Copy(Local(18)) });
+    };
+
+    // 1. NIST FIPS-180-4 SHA-1("abc") full 80-round hardware compression (3 checks)
+    let h0_lo = 0x67452301u64 | (0xefcdab89u64 << 32);
+    let h0_hi = 0x98badcfeu64 | (0x10325476u64 << 32);
+    let he_init = 0xc3d2e1f0u64;
+    set_vec(&mut stmts, Local(9), h0_lo, h0_hi);
+    set_vec(&mut stmts, Local(10), he_init, 0);
+    set_vec(&mut stmts, Local(0), h0_lo, h0_hi);
+    set_vec(&mut stmts, Local(1), he_init, 0);
+    // Padded "abc" block: W[0]=0x61626380, W[1..14]=0, W[15]=24
+    set_vec(&mut stmts, Local(5), 0x6162_6380u64, 0);
+    set_vec(&mut stmts, Local(6), 0, 0);
+    set_vec(&mut stmts, Local(7), 0, 0);
+    set_vec(&mut stmts, Local(8), 0, 24u64 << 32);
+
+    let sha1_k: [u32; 4] = [0x5a827999, 0x6ed9eba1, 0x8f1bbcdc, 0xca62c1d6];
+    let sha1_op: [u8; 4] = [0, 1, 2, 1]; // C, P, M, P
+    let mut m = [Local(5), Local(6), Local(7), Local(8)];
+    for g in 0..20 {
+        let phase = g / 5;
+        let kv = sha1_k[phase] as u64;
+        let k_pair = kv | (kv << 32);
+        set_vec(&mut stmts, Local(4), k_pair, k_pair);
+        stmts.push(Stmt::VecAdd { size: VecElemSize::S4, dst_addr: Operand::Copy(Local(3)), lhs_addr: Operand::Copy(m[0]), rhs_addr: Operand::Copy(Local(4)) });
+        stmts.push(Stmt::VecSha1H { dst_addr: Operand::Copy(Local(2)), src_addr: Operand::Copy(Local(0)) });
+        stmts.push(Stmt::VecSha1Round { op: sha1_op[phase], dst_addr: Operand::Copy(Local(0)), abcd_addr: Operand::Copy(Local(0)), e_addr: Operand::Copy(Local(1)), wk_addr: Operand::Copy(Local(3)) });
+        stmts.push(Stmt::MemCopy { dst: Operand::Copy(Local(1)), src: Operand::Copy(Local(2)), len: Operand::Const(16) });
+        if g < 16 {
+            stmts.push(Stmt::VecSha1Su0 { dst_addr: Operand::Copy(m[0]), d_addr: Operand::Copy(m[0]), n_addr: Operand::Copy(m[1]), m_addr: Operand::Copy(m[2]) });
+            stmts.push(Stmt::VecSha1Su1 { dst_addr: Operand::Copy(m[0]), d_addr: Operand::Copy(m[0]), n_addr: Operand::Copy(m[3]) });
+        }
+        m.rotate_left(1);
+    }
+    stmts.push(Stmt::VecAdd { size: VecElemSize::S4, dst_addr: Operand::Copy(Local(0)), lhs_addr: Operand::Copy(Local(0)), rhs_addr: Operand::Copy(Local(9)) });
+    stmts.push(Stmt::VecAdd { size: VecElemSize::S4, dst_addr: Operand::Copy(Local(1)), lhs_addr: Operand::Copy(Local(1)), rhs_addr: Operand::Copy(Local(10)) });
+    check_vec(&mut stmts, Local(0), 0x4706_816a_a999_3e36, 0x7850_c26c_ba3e_2571);
+    stmts.push(Stmt::Load32 { dst: Local(16), addr: Operand::Copy(Local(1)) });
+    stmts.push(Stmt::Compare { dst: Local(18), op: CmpOp::Eq, lhs: Operand::Copy(Local(16)), rhs: Operand::Const(0x9cd0_d89d) });
+    stmts.push(Stmt::Binary { dst: Local(15), op: BinOp::Add, lhs: Operand::Copy(Local(15)), rhs: Operand::Copy(Local(18)) });
+
+    // 2. Armv8.2-A SHA-3 bitops: EOR3, BCAX, RAX1, XAR (#7 and #0) (10 checks)
+    set_vec(&mut stmts, Local(11), 0x0123_4567_89ab_cdef, 0xfedc_ba98_7654_3210);
+    set_vec(&mut stmts, Local(12), 0x0f0f_0f0f_0f0f_0f0f, 0xaaaa_aaaa_aaaa_aaaa);
+    set_vec(&mut stmts, Local(13), 0x5555_5555_5555_5555, 0x3333_3333_3333_3333);
+
+    stmts.push(Stmt::VecSha3Ternary { bcax: false, dst_addr: Operand::Copy(Local(14)), n_addr: Operand::Copy(Local(11)), m_addr: Operand::Copy(Local(12)), a_addr: Operand::Copy(Local(13)) });
+    check_vec(&mut stmts, Local(14), 0x5b79_1f3d_d3f1_97b5, 0x6745_2301_efcd_ab89);
+
+    stmts.push(Stmt::VecSha3Ternary { bcax: true, dst_addr: Operand::Copy(Local(14)), n_addr: Operand::Copy(Local(11)), m_addr: Operand::Copy(Local(12)), a_addr: Operand::Copy(Local(13)) });
+    check_vec(&mut stmts, Local(14), 0x0b29_4f6d_83a1_c7e5, 0x7654_3210_fedc_ba98);
+
+    stmts.push(Stmt::VecSha3Rax1 { dst_addr: Operand::Copy(Local(14)), n_addr: Operand::Copy(Local(11)), m_addr: Operand::Copy(Local(12)) });
+    check_vec(&mut stmts, Local(14), 0x1f3d_5b79_97b5_d3f1, 0xab89_efcd_2301_6745);
+
+    stmts.push(Stmt::VecSha3Xar { imm6: 7, dst_addr: Operand::Copy(Local(14)), n_addr: Operand::Copy(Local(11)), m_addr: Operand::Copy(Local(12)) });
+    check_vec(&mut stmts, Local(14), 0xc01c_5894_d10d_4985, 0x74a8_ec20_65b9_fd31);
+
+    stmts.push(Stmt::VecSha3Xar { imm6: 0, dst_addr: Operand::Copy(Local(14)), n_addr: Operand::Copy(Local(11)), m_addr: Operand::Copy(Local(12)) });
+    check_vec(&mut stmts, Local(14), 0x0123_4567_89ab_cdef ^ 0x0f0f_0f0f_0f0f_0f0f, 0xfedc_ba98_7654_3210 ^ 0xaaaa_aaaa_aaaa_aaaa);
+
+    // Return 42 if all 13 checks passed, else pass count
+    stmts.push(Stmt::Compare { dst: Local(18), op: CmpOp::Eq, lhs: Operand::Copy(Local(15)), rhs: Operand::Const(13) });
+    stmts.push(Stmt::Select { dst: Local(19), cond: Operand::Copy(Local(18)), if_nonzero: Operand::Const(42), if_zero: Operand::Copy(Local(15)) });
+
+    let main_fn = Function {
+        param_count: 0,
+        local_count: 21,
+        blocks: vec![Block { stmts, term: Term::Return(Operand::Copy(Local(19))) }],
+    };
+    let elf = compile_program_pie(&Program { functions: vec![main_fn], main: 0, data: Vec::new() }).unwrap();
+    std::fs::write(out_path, elf).unwrap();
+}
+
 fn main() {
     let dir = std::env::args().nth(1).unwrap();
     gen_fib10(&format!("{dir}/fib10"));
@@ -3747,6 +3855,7 @@ fn main() {
     gen_bitfield_crc32(&format!("{dir}/bitfield_crc32"));
     gen_crypto_ext(&format!("{dir}/crypto_ext"));
     gen_dot_fcmla_qdmul(&format!("{dir}/dot_fcmla_qdmul"));
+    gen_sha1_sha3(&format!("{dir}/sha1_sha3"));
     gen_runtime_pie(&format!("{dir}/runtime_pie"));
     gen_encode_corpus(&format!("{dir}/encode_corpus.bin"), &format!("{dir}/encode_corpus.expect"));
 }
@@ -3761,7 +3870,7 @@ rustc --edition 2024 -Awarnings -L dependency="$TMP" \
   "$TMP/driver.rs" -o "$TMP/driver"
 
 "$TMP/driver" "$TMP"
-chmod +x "$TMP/fib10" "$TMP/alu_ops" "$TMP/array_loop" "$TMP/globals_fnptr" "$TMP/atomics_llsc" "$TMP/atomics32_f64" "$TMP/float_conv_cmp" "$TMP/signed_f32" "$TMP/switch_fmath" "$TMP/rem_fsqrt" "$TMP/bitops_mulh" "$TMP/args_abi" "$TMP/mem_alloca" "$TMP/memmove_cmp" "$TMP/checked_arith" "$TMP/rot_ok" "$TMP/trap_pie" "$TMP/atomics_8_16" "$TMP/atomic_rmw_fence" "$TMP/int128_arith" "$TMP/int128_shift" "$TMP/int128_cmp" "$TMP/select_popcnt" "$TMP/float_mm_fma" "$TMP/float_round" "$TMP/sat_atomic32" "$TMP/int32_ops" "$TMP/int32_uext" "$TMP/int32_chksat" "$TMP/atomic_rmw_8_16" "$TMP/atomic_minmax" "$TMP/atomic_minmax_8_16" "$TMP/int128_bitops" "$TMP/int128_div" "$TMP/float_copysign" "$TMP/float_conv32" "$TMP/int128_chksat" "$TMP/int128_rotpop" "$TMP/neon_simd" "$TMP/neon_ops" "$TMP/neon_cmp_fma" "$TMP/neon_shuffle_cvt" "$TMP/neon_sat_round" "$TMP/neon_lane_widen" "$TMP/neon_ext_arith" "$TMP/neon_imm_abd" "$TMP/neon_mlal_hadd" "$TMP/lse_atomics" "$TMP/bitfield_crc32" "$TMP/crypto_ext" "$TMP/dot_fcmla_qdmul" "$TMP/runtime_pie"
+chmod +x "$TMP/fib10" "$TMP/alu_ops" "$TMP/array_loop" "$TMP/globals_fnptr" "$TMP/atomics_llsc" "$TMP/atomics32_f64" "$TMP/float_conv_cmp" "$TMP/signed_f32" "$TMP/switch_fmath" "$TMP/rem_fsqrt" "$TMP/bitops_mulh" "$TMP/args_abi" "$TMP/mem_alloca" "$TMP/memmove_cmp" "$TMP/checked_arith" "$TMP/rot_ok" "$TMP/trap_pie" "$TMP/atomics_8_16" "$TMP/atomic_rmw_fence" "$TMP/int128_arith" "$TMP/int128_shift" "$TMP/int128_cmp" "$TMP/select_popcnt" "$TMP/float_mm_fma" "$TMP/float_round" "$TMP/sat_atomic32" "$TMP/int32_ops" "$TMP/int32_uext" "$TMP/int32_chksat" "$TMP/atomic_rmw_8_16" "$TMP/atomic_minmax" "$TMP/atomic_minmax_8_16" "$TMP/int128_bitops" "$TMP/int128_div" "$TMP/float_copysign" "$TMP/float_conv32" "$TMP/int128_chksat" "$TMP/int128_rotpop" "$TMP/neon_simd" "$TMP/neon_ops" "$TMP/neon_cmp_fma" "$TMP/neon_shuffle_cvt" "$TMP/neon_sat_round" "$TMP/neon_lane_widen" "$TMP/neon_ext_arith" "$TMP/neon_imm_abd" "$TMP/neon_mlal_hadd" "$TMP/lse_atomics" "$TMP/bitfield_crc32" "$TMP/crypto_ext" "$TMP/dot_fcmla_qdmul" "$TMP/sha1_sha3" "$TMP/runtime_pie"
 
 set +e
 run_a64 "$TMP/fib10"; rc_fib=$?
@@ -3815,6 +3924,7 @@ run_a64 "$TMP/lse_atomics"; rc_lse=$?
 run_a64 "$TMP/bitfield_crc32"; rc_bfcrc=$?
 run_a64 "$TMP/crypto_ext"; rc_crypto=$?
 run_a64 "$TMP/dot_fcmla_qdmul"; rc_dot=$?
+run_a64 "$TMP/sha1_sha3"; rc_sha13=$?
 stderr_rt=$(run_a64 "$TMP/runtime_pie" 2>&1 >/dev/null); rc_rt=$?
 set -e
 
@@ -3869,6 +3979,7 @@ echo "  lse_atomics    => exit $rc_lse (expected 42)"
 echo "  bitfield_crc32 => exit $rc_bfcrc (expected 42)"
 echo "  crypto_ext     => exit $rc_crypto (expected 42)"
 echo "  dot_fcmla_qdm  => exit $rc_dot (expected 42)"
+echo "  sha1_sha3      => exit $rc_sha13 (expected 42)"
 echo "  runtime_pie    => exit $rc_rt, stderr=\"$stderr_rt\""
 
 test "$rc_fib" -eq 55
@@ -3922,6 +4033,7 @@ test "$rc_lse" -eq 42
 test "$rc_bfcrc" -eq 42
 test "$rc_crypto" -eq 42
 test "$rc_dot" -eq 42
+test "$rc_sha13" -eq 42
 test "$rc_rt" -eq 0
 test "$stderr_rt" = "AArch64 PIE OK!"
 echo "ALL AARCH64 BACKEND TESTS PASSED."
