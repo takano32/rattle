@@ -2608,6 +2608,39 @@ fn gen_encode_corpus(out_path: &str, expect_path: &str) {
         (Inst::Sve2Crypto { op: 8, zd: Vreg { n: 0 }, zn: Vreg { n: 1 }, zm: Vreg { n: 2 } }, "rax1\tz0.d, z1.d, z2.d"),
         (Inst::Sve2Crypto { op: 9, zd: Vreg { n: 0 }, zn: Vreg { n: 1 }, zm: Vreg { n: 0 } }, "sm4e\tz0.s, z0.s, z1.s"),
         (Inst::Sve2Crypto { op: 10, zd: Vreg { n: 0 }, zn: Vreg { n: 1 }, zm: Vreg { n: 2 } }, "sm4ekey\tz0.s, z1.s, z2.s"),
+        (Inst::SveMatMul { op: 0, zd: Vreg { n: 0 }, zn: Vreg { n: 1 }, zm: Vreg { n: 2 } }, "smmla\tz0.s, z1.b, z2.b"),
+        (Inst::SveMatMul { op: 1, zd: Vreg { n: 0 }, zn: Vreg { n: 1 }, zm: Vreg { n: 2 } }, "ummla\tz0.s, z1.b, z2.b"),
+        (Inst::SveMatMul { op: 2, zd: Vreg { n: 0 }, zn: Vreg { n: 1 }, zm: Vreg { n: 2 } }, "usmmla\tz0.s, z1.b, z2.b"),
+        (Inst::SveMatMul { op: 3, zd: Vreg { n: 0 }, zn: Vreg { n: 1 }, zm: Vreg { n: 2 } }, "bfmmla\tz0.s, z1.h, z2.h"),
+        (Inst::SveMatMul { op: 4, zd: Vreg { n: 0 }, zn: Vreg { n: 1 }, zm: Vreg { n: 2 } }, "fmmla\tz0.s, z1.s, z2.s"),
+        (Inst::SveMatMul { op: 5, zd: Vreg { n: 0 }, zn: Vreg { n: 1 }, zm: Vreg { n: 2 } }, "fmmla\tz0.d, z1.d, z2.d"),
+        (Inst::Sve2BitPerm { op: 0, double: false, zd: Vreg { n: 0 }, zn: Vreg { n: 1 }, zm: Vreg { n: 2 } }, "bdep\tz0.s, z1.s, z2.s"),
+        (Inst::Sve2BitPerm { op: 1, double: false, zd: Vreg { n: 0 }, zn: Vreg { n: 1 }, zm: Vreg { n: 2 } }, "bext\tz0.s, z1.s, z2.s"),
+        (Inst::Sve2BitPerm { op: 2, double: false, zd: Vreg { n: 0 }, zn: Vreg { n: 1 }, zm: Vreg { n: 2 } }, "bgrp\tz0.s, z1.s, z2.s"),
+        (Inst::Sve2BitPerm { op: 0, double: true, zd: Vreg { n: 0 }, zn: Vreg { n: 1 }, zm: Vreg { n: 2 } }, "bdep\tz0.d, z1.d, z2.d"),
+        (Inst::Sve2BitPerm { op: 1, double: true, zd: Vreg { n: 0 }, zn: Vreg { n: 1 }, zm: Vreg { n: 2 } }, "bext\tz0.d, z1.d, z2.d"),
+        (Inst::Sve2BitPerm { op: 2, double: true, zd: Vreg { n: 0 }, zn: Vreg { n: 1 }, zm: Vreg { n: 2 } }, "bgrp\tz0.d, z1.d, z2.d"),
+        (Inst::SveStructGather { op: 0, pg: 0, zt: Vreg { n: 0 }, rn: Reg { n: 1 }, zm: Vreg { n: 0 } }, "ld2w\t{z0.s, z1.s}, p0/z, [x1]"),
+        (Inst::SveStructGather { op: 1, pg: 0, zt: Vreg { n: 0 }, rn: Reg { n: 1 }, zm: Vreg { n: 0 } }, "st2w\t{z0.s, z1.s}, p0, [x1]"),
+        (Inst::SveStructGather { op: 2, pg: 0, zt: Vreg { n: 0 }, rn: Reg { n: 1 }, zm: Vreg { n: 0 } }, "ld3w\t{z0.s-z2.s}, p0/z, [x1]"),
+        (Inst::SveStructGather { op: 3, pg: 0, zt: Vreg { n: 0 }, rn: Reg { n: 1 }, zm: Vreg { n: 0 } }, "st3w\t{z0.s-z2.s}, p0, [x1]"),
+        (Inst::SveStructGather { op: 4, pg: 0, zt: Vreg { n: 0 }, rn: Reg { n: 1 }, zm: Vreg { n: 0 } }, "ld4w\t{z0.s-z3.s}, p0/z, [x1]"),
+        (Inst::SveStructGather { op: 5, pg: 0, zt: Vreg { n: 0 }, rn: Reg { n: 1 }, zm: Vreg { n: 0 } }, "st4w\t{z0.s-z3.s}, p0, [x1]"),
+        (Inst::SveStructGather { op: 6, pg: 0, zt: Vreg { n: 0 }, rn: Reg { n: 1 }, zm: Vreg { n: 2 } }, "ld1w\t{z0.s}, p0/z, [x1, z2.s, uxtw #2]"),
+        (Inst::SveStructGather { op: 7, pg: 0, zt: Vreg { n: 0 }, rn: Reg { n: 1 }, zm: Vreg { n: 2 } }, "st1w\t{z0.s}, p0, [x1, z2.s, uxtw #2]"),
+        (Inst::SveStructGather { op: 8, pg: 0, zt: Vreg { n: 0 }, rn: Reg { n: 1 }, zm: Vreg { n: 2 } }, "ld1d\t{z0.d}, p0/z, [x1, z2.d, lsl #3]"),
+        (Inst::SveStructGather { op: 9, pg: 0, zt: Vreg { n: 0 }, rn: Reg { n: 1 }, zm: Vreg { n: 2 } }, "st1d\t{z0.d}, p0, [x1, z2.d, lsl #3]"),
+        (Inst::SvePredLogic { op: 0, set_flags: false, pd: 0, pg: 1, pn: 2, pm: 3 }, "and\tp0.b, p1/z, p2.b, p3.b"),
+        (Inst::SvePredLogic { op: 1, set_flags: false, pd: 0, pg: 1, pn: 2, pm: 3 }, "orr\tp0.b, p1/z, p2.b, p3.b"),
+        (Inst::SvePredLogic { op: 2, set_flags: false, pd: 0, pg: 1, pn: 2, pm: 3 }, "eor\tp0.b, p1/z, p2.b, p3.b"),
+        (Inst::SvePredLogic { op: 3, set_flags: false, pd: 0, pg: 1, pn: 2, pm: 3 }, "bic\tp0.b, p1/z, p2.b, p3.b"),
+        (Inst::SvePredLogic { op: 4, set_flags: false, pd: 0, pg: 1, pn: 2, pm: 3 }, "orn\tp0.b, p1/z, p2.b, p3.b"),
+        (Inst::SvePredLogic { op: 5, set_flags: false, pd: 0, pg: 1, pn: 2, pm: 3 }, "nand\tp0.b, p1/z, p2.b, p3.b"),
+        (Inst::SvePredLogic { op: 6, set_flags: false, pd: 0, pg: 1, pn: 2, pm: 3 }, "nor\tp0.b, p1/z, p2.b, p3.b"),
+        (Inst::SvePredLogic { op: 0, set_flags: true, pd: 0, pg: 1, pn: 2, pm: 3 }, "ands\tp0.b, p1/z, p2.b, p3.b"),
+        (Inst::SvePredLogic { op: 1, set_flags: true, pd: 0, pg: 1, pn: 2, pm: 3 }, "orrs\tp0.b, p1/z, p2.b, p3.b"),
+        (Inst::SvePredLogic { op: 2, set_flags: true, pd: 0, pg: 1, pn: 2, pm: 3 }, "eors\tp0.b, p1/z, p2.b, p3.b"),
+        (Inst::SvePredLogic { op: 3, set_flags: true, pd: 0, pg: 1, pn: 2, pm: 3 }, "bics\tp0.b, p1/z, p2.b, p3.b"),
         (Inst::FloatMadd { double: true, sub: false, rd: Vreg { n: 0 }, rn: Vreg { n: 1 }, rm: Vreg { n: 2 }, ra: Vreg { n: 3 } }, "fmadd\td0, d1, d2, d3"),
         (Inst::FloatMadd { double: true, sub: true, rd: Vreg { n: 0 }, rn: Vreg { n: 1 }, rm: Vreg { n: 2 }, ra: Vreg { n: 3 } }, "fmsub\td0, d1, d2, d3"),
         (Inst::FloatMadd { double: false, sub: false, rd: Vreg { n: 0 }, rn: Vreg { n: 1 }, rm: Vreg { n: 2 }, ra: Vreg { n: 3 } }, "fmadd\ts0, s1, s2, s3"),
@@ -9983,6 +10016,107 @@ fn gen_sve2_dot_crypto(out_path: &str) {
     std::fs::write(out_path, elf).unwrap();
 }
 
+fn gen_sve_mm_bitperm(out_path: &str) {
+    let mut stmts: Vec<Stmt> = Vec::new();
+    let mut total: u64 = 0;
+    stmts.push(Stmt::Assign { dst: Local(0), src: Operand::Const(0) });
+
+    let check_eq = |stmts: &mut Vec<Stmt>, total: &mut u64, got: Local, expect: u64| {
+        stmts.push(Stmt::Compare { dst: Local(9), op: CmpOp::Eq, lhs: Operand::Copy(got), rhs: Operand::Const(expect) });
+        stmts.push(Stmt::Binary { dst: Local(0), op: BinOp::Add, lhs: Operand::Copy(Local(0)), rhs: Operand::Copy(Local(9)) });
+        *total += 1;
+    };
+    let check_eq_l = |stmts: &mut Vec<Stmt>, total: &mut u64, a: Local, b: Local| {
+        stmts.push(Stmt::Compare { dst: Local(9), op: CmpOp::Eq, lhs: Operand::Copy(a), rhs: Operand::Copy(b) });
+        stmts.push(Stmt::Binary { dst: Local(0), op: BinOp::Add, lhs: Operand::Copy(Local(0)), rhs: Operand::Copy(Local(9)) });
+        *total += 1;
+    };
+
+    // Local(1)=CNTW, Local(2)=CNTD
+    stmts.push(Stmt::SveCntIncDec { kind: 0, size: 2, dst: Local(1), src: Operand::Const(0) });
+    stmts.push(Stmt::SveCntIncDec { kind: 0, size: 3, dst: Local(2), src: Operand::Const(0) });
+
+    // 1. SVE matrix multiply (6 checks)
+    stmts.push(Stmt::SveMatMulLane0 { op: 0, acc: Operand::Const(10), a: Operand::Const(2), b: Operand::Const(3), dst: Local(3) });
+    check_eq(&mut stmts, &mut total, Local(3), 58); // SMMLA: 10 + 8*2*3
+    stmts.push(Stmt::SveMatMulLane0 { op: 1, acc: Operand::Const(5), a: Operand::Const(2), b: Operand::Const(3), dst: Local(3) });
+    check_eq(&mut stmts, &mut total, Local(3), 53); // UMMLA: 5 + 8*2*3
+    stmts.push(Stmt::SveMatMulLane0 { op: 2, acc: Operand::Const(2000), a: Operand::Const(200), b: Operand::Const(0xff), dst: Local(3) });
+    check_eq(&mut stmts, &mut total, Local(3), 400); // USMMLA: 2000 + 8*200*(-1)
+    stmts.push(Stmt::SveMatMulLane0 { op: 3, acc: Operand::Const(0), a: Operand::Const(0x4000), b: Operand::Const(0x4040), dst: Local(3) });
+    check_eq(&mut stmts, &mut total, Local(3), 24.0f32.to_bits() as u64); // BFMMLA: 4*2*3 = 24.0
+    stmts.push(Stmt::SveMatMulLane0 { op: 4, acc: Operand::Const(0), a: Operand::Const(2.0f32.to_bits() as u64), b: Operand::Const(3.0f32.to_bits() as u64), dst: Local(3) });
+    check_eq(&mut stmts, &mut total, Local(3), 12.0f32.to_bits() as u64); // FMMLA.s: 2*2*3 = 12.0
+    stmts.push(Stmt::SveMatMulLane0 { op: 5, acc: Operand::Const(0), a: Operand::Const(2.0f64.to_bits()), b: Operand::Const(3.0f64.to_bits()), dst: Local(3) });
+    check_eq(&mut stmts, &mut total, Local(3), 12.0f64.to_bits()); // FMMLA.d: 2*2*3 = 12.0
+
+    // 2. SVE2 BitPerm (.s & .d = 6 checks)
+    stmts.push(Stmt::Sve2BitPermLane0 { op: 0, double: false, a: Operand::Const(0b101), mask: Operand::Const(0x105), dst: Local(3) });
+    check_eq(&mut stmts, &mut total, Local(3), 0x101); // BDEP.s
+    stmts.push(Stmt::Sve2BitPermLane0 { op: 1, double: false, a: Operand::Const(0x101), mask: Operand::Const(0x105), dst: Local(3) });
+    check_eq(&mut stmts, &mut total, Local(3), 0b101); // BEXT.s
+    stmts.push(Stmt::Sve2BitPermLane0 { op: 2, double: false, a: Operand::Const(0x105), mask: Operand::Const(0x105), dst: Local(3) });
+    check_eq(&mut stmts, &mut total, Local(3), 0x7); // BGRP.s
+    let mask64: u64 = 0x0001_0000_0000_0101;
+    let dep64: u64 = 0x0001_0000_0000_0001;
+    stmts.push(Stmt::Sve2BitPermLane0 { op: 0, double: true, a: Operand::Const(0b101), mask: Operand::Const(mask64), dst: Local(3) });
+    check_eq(&mut stmts, &mut total, Local(3), dep64); // BDEP.d
+    stmts.push(Stmt::Sve2BitPermLane0 { op: 1, double: true, a: Operand::Const(dep64), mask: Operand::Const(mask64), dst: Local(3) });
+    check_eq(&mut stmts, &mut total, Local(3), 0b101); // BEXT.d
+    stmts.push(Stmt::Sve2BitPermLane0 { op: 2, double: true, a: Operand::Const(mask64), mask: Operand::Const(mask64), dst: Local(3) });
+    check_eq(&mut stmts, &mut total, Local(3), 0x7); // BGRP.d
+
+    // 3. SVE struct LD{2..4}W/ST{2..4}W & gather/scatter LD1W/ST1W/LD1D/ST1D (5 checks)
+    stmts.push(Stmt::Alloca { dst: Local(8), bytes: Operand::Const(1024) });
+    for (mode, mult) in [(0u8, 3u64), (1, 6), (2, 10)] {
+        stmts.push(Stmt::SveStructGatherTest { mode, buf: Operand::Copy(Local(8)), dst: Local(3) });
+        stmts.push(Stmt::Binary { dst: Local(4), op: BinOp::Mul, lhs: Operand::Copy(Local(1)), rhs: Operand::Const(mult) });
+        check_eq_l(&mut stmts, &mut total, Local(3), Local(4));
+    }
+    // Gather/scatter W: CNTW*(CNTW+1)/2
+    stmts.push(Stmt::SveStructGatherTest { mode: 3, buf: Operand::Copy(Local(8)), dst: Local(3) });
+    stmts.push(Stmt::Binary { dst: Local(4), op: BinOp::Add, lhs: Operand::Copy(Local(1)), rhs: Operand::Const(1) });
+    stmts.push(Stmt::Binary { dst: Local(4), op: BinOp::Mul, lhs: Operand::Copy(Local(1)), rhs: Operand::Copy(Local(4)) });
+    stmts.push(Stmt::Binary { dst: Local(4), op: BinOp::LShr, lhs: Operand::Copy(Local(4)), rhs: Operand::Const(1) });
+    check_eq_l(&mut stmts, &mut total, Local(3), Local(4));
+    // Gather/scatter D: CNTD*(CNTD+1)/2
+    stmts.push(Stmt::SveStructGatherTest { mode: 4, buf: Operand::Copy(Local(8)), dst: Local(3) });
+    stmts.push(Stmt::Binary { dst: Local(4), op: BinOp::Add, lhs: Operand::Copy(Local(2)), rhs: Operand::Const(1) });
+    stmts.push(Stmt::Binary { dst: Local(4), op: BinOp::Mul, lhs: Operand::Copy(Local(2)), rhs: Operand::Copy(Local(4)) });
+    stmts.push(Stmt::Binary { dst: Local(4), op: BinOp::LShr, lhs: Operand::Copy(Local(4)), rhs: Operand::Const(1) });
+    check_eq_l(&mut stmts, &mut total, Local(3), Local(4));
+
+    // 4. SVE predicate logical ops AND/ORR/EOR/BIC/ORN/NAND/NOR (7 checks)
+    stmts.push(Stmt::SvePredLogicTest { op: 0, dst: Local(3) });
+    check_eq(&mut stmts, &mut total, Local(3), 2); // AND
+    stmts.push(Stmt::SvePredLogicTest { op: 1, dst: Local(3) });
+    check_eq(&mut stmts, &mut total, Local(3), 3); // ORR
+    stmts.push(Stmt::SvePredLogicTest { op: 2, dst: Local(3) });
+    check_eq(&mut stmts, &mut total, Local(3), 1); // EOR
+    stmts.push(Stmt::SvePredLogicTest { op: 3, dst: Local(3) });
+    check_eq(&mut stmts, &mut total, Local(3), 1); // BIC
+    for (op, sub_k) in [(4u8, 1u64), (5, 2), (6, 3)] {
+        stmts.push(Stmt::SvePredLogicTest { op, dst: Local(3) });
+        stmts.push(Stmt::Binary { dst: Local(4), op: BinOp::Sub, lhs: Operand::Copy(Local(1)), rhs: Operand::Const(sub_k) });
+        check_eq_l(&mut stmts, &mut total, Local(3), Local(4));
+    }
+
+    stmts.push(Stmt::Compare { dst: Local(5), op: CmpOp::Eq, lhs: Operand::Copy(Local(0)), rhs: Operand::Const(total) });
+    stmts.push(Stmt::Select { dst: Local(6), cond: Operand::Copy(Local(5)), if_nonzero: Operand::Const(42), if_zero: Operand::Copy(Local(0)) });
+
+    let program = Program {
+        functions: vec![Function {
+            param_count: 0,
+            local_count: 10,
+            blocks: vec![Block { stmts, term: Term::Return(Operand::Copy(Local(6))) }],
+        }],
+        main: 0,
+        data: Vec::new(),
+    };
+    let elf = compile_program_pie(&program).unwrap();
+    std::fs::write(out_path, elf).unwrap();
+}
+
 fn main() {
     let dir = std::env::args().nth(1).unwrap();
     gen_fib10(&format!("{dir}/fib10"));
@@ -10083,6 +10217,7 @@ fn main() {
     gen_sve_ext(&format!("{dir}/sve_ext"));
     gen_sve2_core(&format!("{dir}/sve2_core"));
     gen_sve2_dot_crypto(&format!("{dir}/sve2_dot_crypto"));
+    gen_sve_mm_bitperm(&format!("{dir}/sve_mm_bitperm"));
     gen_runtime_pie(&format!("{dir}/runtime_pie"));
     gen_encode_corpus(&format!("{dir}/encode_corpus.bin"), &format!("{dir}/encode_corpus.expect"));
 }
@@ -10097,7 +10232,7 @@ rustc --edition 2024 -Awarnings -L dependency="$TMP" \
   "$TMP/driver.rs" -o "$TMP/driver"
 
 "$TMP/driver" "$TMP"
-chmod +x "$TMP/fib10" "$TMP/alu_ops" "$TMP/array_loop" "$TMP/globals_fnptr" "$TMP/atomics_llsc" "$TMP/atomics32_f64" "$TMP/float_conv_cmp" "$TMP/signed_f32" "$TMP/switch_fmath" "$TMP/rem_fsqrt" "$TMP/bitops_mulh" "$TMP/args_abi" "$TMP/mem_alloca" "$TMP/memmove_cmp" "$TMP/checked_arith" "$TMP/rot_ok" "$TMP/trap_pie" "$TMP/atomics_8_16" "$TMP/atomic_rmw_fence" "$TMP/int128_arith" "$TMP/int128_shift" "$TMP/int128_cmp" "$TMP/select_popcnt" "$TMP/float_mm_fma" "$TMP/float_round" "$TMP/sat_atomic32" "$TMP/int32_ops" "$TMP/int32_uext" "$TMP/int32_chksat" "$TMP/atomic_rmw_8_16" "$TMP/atomic_minmax" "$TMP/atomic_minmax_8_16" "$TMP/int128_bitops" "$TMP/int128_div" "$TMP/float_copysign" "$TMP/float_conv32" "$TMP/int128_chksat" "$TMP/int128_rotpop" "$TMP/neon_simd" "$TMP/neon_ops" "$TMP/neon_cmp_fma" "$TMP/neon_shuffle_cvt" "$TMP/neon_sat_round" "$TMP/neon_lane_widen" "$TMP/neon_ext_arith" "$TMP/neon_imm_abd" "$TMP/neon_mlal_hadd" "$TMP/lse_atomics" "$TMP/bitfield_crc32" "$TMP/crypto_ext" "$TMP/dot_fcmla_qdmul" "$TMP/sha1_sha3" "$TMP/sha512_i8mm" "$TMP/bf16_fjcvtzs" "$TMP/fp16_simd" "$TMP/fp16_ext_frint" "$TMP/rdma_fhm_ld2" "$TMP/ld34_ld1r_tbx" "$TMP/tbl_sli_sra" "$TMP/fminmaxp_recip" "$TMP/elem_mul_fabd" "$TMP/neon_sat_cmp" "$TMP/cmpz_qrshl_shrn" "$TMP/modimm_hn_w" "$TMP/maxp_addlv_abdl" "$TMP/fixcvt_fcvtr_qshl" "$TMP/shll_shrn_high" "$TMP/neon_high_ops" "$TMP/neon_high_narrow" "$TMP/scalar_cond_bit" "$TMP/scalar_fp_ext" "$TMP/scalar_mul_tbz_qpair" "$TMP/mem_addr_modes" "$TMP/prepost_nt_prfm" "$TMP/barrier_flagm_ext" "$TMP/casp_rcpc_flagm2" "$TMP/sysreg_fp16_bti" "$TMP/fp16_scalar_ext" "$TMP/neon_scalar_sat" "$TMP/neon_scalar_ext" "$TMP/neon_scalar_cmp_cvt" "$TMP/fp16_neon_ext" "$TMP/fp16_elem_complex" "$TMP/neon_elem_indexed" "$TMP/neon_struct_single" "$TMP/lse_bh_poststruct" "$TMP/lse_st_fp_elem" "$TMP/fp_elem_fhm_v64" "$TMP/neon_v64_ext" "$TMP/neon_v64_shift_red" "$TMP/neon_v64_cvt_struct" "$TMP/neon_v64_sat_pair" "$TMP/neon_v64_dot_fp_ext" "$TMP/sm3_sm4_rng_pac" "$TMP/mte_pacld_sb" "$TMP/sve_core" "$TMP/sve_ext" "$TMP/sve2_core" "$TMP/sve2_dot_crypto" "$TMP/runtime_pie"
+chmod +x "$TMP/fib10" "$TMP/alu_ops" "$TMP/array_loop" "$TMP/globals_fnptr" "$TMP/atomics_llsc" "$TMP/atomics32_f64" "$TMP/float_conv_cmp" "$TMP/signed_f32" "$TMP/switch_fmath" "$TMP/rem_fsqrt" "$TMP/bitops_mulh" "$TMP/args_abi" "$TMP/mem_alloca" "$TMP/memmove_cmp" "$TMP/checked_arith" "$TMP/rot_ok" "$TMP/trap_pie" "$TMP/atomics_8_16" "$TMP/atomic_rmw_fence" "$TMP/int128_arith" "$TMP/int128_shift" "$TMP/int128_cmp" "$TMP/select_popcnt" "$TMP/float_mm_fma" "$TMP/float_round" "$TMP/sat_atomic32" "$TMP/int32_ops" "$TMP/int32_uext" "$TMP/int32_chksat" "$TMP/atomic_rmw_8_16" "$TMP/atomic_minmax" "$TMP/atomic_minmax_8_16" "$TMP/int128_bitops" "$TMP/int128_div" "$TMP/float_copysign" "$TMP/float_conv32" "$TMP/int128_chksat" "$TMP/int128_rotpop" "$TMP/neon_simd" "$TMP/neon_ops" "$TMP/neon_cmp_fma" "$TMP/neon_shuffle_cvt" "$TMP/neon_sat_round" "$TMP/neon_lane_widen" "$TMP/neon_ext_arith" "$TMP/neon_imm_abd" "$TMP/neon_mlal_hadd" "$TMP/lse_atomics" "$TMP/bitfield_crc32" "$TMP/crypto_ext" "$TMP/dot_fcmla_qdmul" "$TMP/sha1_sha3" "$TMP/sha512_i8mm" "$TMP/bf16_fjcvtzs" "$TMP/fp16_simd" "$TMP/fp16_ext_frint" "$TMP/rdma_fhm_ld2" "$TMP/ld34_ld1r_tbx" "$TMP/tbl_sli_sra" "$TMP/fminmaxp_recip" "$TMP/elem_mul_fabd" "$TMP/neon_sat_cmp" "$TMP/cmpz_qrshl_shrn" "$TMP/modimm_hn_w" "$TMP/maxp_addlv_abdl" "$TMP/fixcvt_fcvtr_qshl" "$TMP/shll_shrn_high" "$TMP/neon_high_ops" "$TMP/neon_high_narrow" "$TMP/scalar_cond_bit" "$TMP/scalar_fp_ext" "$TMP/scalar_mul_tbz_qpair" "$TMP/mem_addr_modes" "$TMP/prepost_nt_prfm" "$TMP/barrier_flagm_ext" "$TMP/casp_rcpc_flagm2" "$TMP/sysreg_fp16_bti" "$TMP/fp16_scalar_ext" "$TMP/neon_scalar_sat" "$TMP/neon_scalar_ext" "$TMP/neon_scalar_cmp_cvt" "$TMP/fp16_neon_ext" "$TMP/fp16_elem_complex" "$TMP/neon_elem_indexed" "$TMP/neon_struct_single" "$TMP/lse_bh_poststruct" "$TMP/lse_st_fp_elem" "$TMP/fp_elem_fhm_v64" "$TMP/neon_v64_ext" "$TMP/neon_v64_shift_red" "$TMP/neon_v64_cvt_struct" "$TMP/neon_v64_sat_pair" "$TMP/neon_v64_dot_fp_ext" "$TMP/sm3_sm4_rng_pac" "$TMP/mte_pacld_sb" "$TMP/sve_core" "$TMP/sve_ext" "$TMP/sve2_core" "$TMP/sve2_dot_crypto" "$TMP/sve_mm_bitperm" "$TMP/runtime_pie"
 
 set +e
 run_a64 "$TMP/fib10"; rc_fib=$?
@@ -10199,6 +10334,7 @@ run_a64 "$TMP/sve_core"; rc_sve=$?
 run_a64 "$TMP/sve_ext"; rc_svee=$?
 run_a64 "$TMP/sve2_core"; rc_sve2=$?
 run_a64 "$TMP/sve2_dot_crypto"; rc_s2dc=$?
+run_a64 "$TMP/sve_mm_bitperm"; rc_smbp=$?
 stderr_rt=$(run_a64 "$TMP/runtime_pie" 2>&1 >/dev/null); rc_rt=$?
 set -e
 
@@ -10301,6 +10437,7 @@ echo "  sve_core       => exit $rc_sve (expected 42)"
 echo "  sve_ext        => exit $rc_svee (expected 42)"
 echo "  sve2_core      => exit $rc_sve2 (expected 42)"
 echo "  sve2_dotcrypto => exit $rc_s2dc (expected 42)"
+echo "  sve_mm_bitperm => exit $rc_smbp (expected 42)"
 echo "  runtime_pie    => exit $rc_rt, stderr=\"$stderr_rt\""
 
 test "$rc_fib" -eq 55
@@ -10402,6 +10539,7 @@ test "$rc_sve" -eq 42
 test "$rc_svee" -eq 42
 test "$rc_sve2" -eq 42
 test "$rc_s2dc" -eq 42
+test "$rc_smbp" -eq 42
 test "$rc_rt" -eq 0
 test "$stderr_rt" = "AArch64 PIE OK!"
 echo "ALL AARCH64 BACKEND TESTS PASSED."

@@ -2551,6 +2551,54 @@ pub fn encode_word(inst: Inst) -> u32 {
             9 => 0x4523_E000 | (v(zn) << 5) | v(zd),                 // SM4E
             _ => 0x4520_F000 | (v(zm) << 16) | (v(zn) << 5) | v(zd), // SM4EKEY
         },
+        Inst::SveMatMul { op, zd, zn, zm } => {
+            let base: u32 = match op {
+                0 => 0x4500_9800, // SMMLA
+                1 => 0x45C0_9800, // UMMLA
+                2 => 0x4580_9800, // USMMLA
+                3 => 0x6460_E400, // BFMMLA
+                4 => 0x64A0_E400, // FMMLA.s
+                _ => 0x64E0_E400, // FMMLA.d
+            };
+            base | (v(zm) << 16) | (v(zn) << 5) | v(zd)
+        }
+        Inst::Sve2BitPerm { op, double, zd, zn, zm } => {
+            let sz = if double { 1u32 << 22 } else { 0 };
+            let base: u32 = match op {
+                0 => 0x4580_B400, // BDEP
+                1 => 0x4580_B000, // BEXT
+                _ => 0x4580_B800, // BGRP
+            };
+            base | sz | (v(zm) << 16) | (v(zn) << 5) | v(zd)
+        }
+        Inst::SveStructGather { op, pg, zt, rn, zm } => {
+            let p = ((pg as u32) & 0x7) << 10;
+            match op {
+                0 => 0xA520_E000 | p | (r(rn) << 5) | v(zt),                  // LD2W
+                1 => 0xE530_E000 | p | (r(rn) << 5) | v(zt),                  // ST2W
+                2 => 0xA540_E000 | p | (r(rn) << 5) | v(zt),                  // LD3W
+                3 => 0xE550_E000 | p | (r(rn) << 5) | v(zt),                  // ST3W
+                4 => 0xA560_E000 | p | (r(rn) << 5) | v(zt),                  // LD4W
+                5 => 0xE570_E000 | p | (r(rn) << 5) | v(zt),                  // ST4W
+                6 => 0x8520_4000 | (v(zm) << 16) | p | (r(rn) << 5) | v(zt),  // LD1W uxtw #2
+                7 => 0xE560_8000 | (v(zm) << 16) | p | (r(rn) << 5) | v(zt),  // ST1W uxtw #2
+                8 => 0xC5E0_C000 | (v(zm) << 16) | p | (r(rn) << 5) | v(zt),  // LD1D lsl #3
+                _ => 0xE5A0_A000 | (v(zm) << 16) | p | (r(rn) << 5) | v(zt),  // ST1D lsl #3
+            }
+        }
+        Inst::SvePredLogic { op, set_flags, pd, pg, pn, pm } => {
+            let base: u32 = match op {
+                0 => 0x2500_4000, // AND
+                1 => 0x2580_4000, // ORR
+                2 => 0x2500_4200, // EOR
+                3 => 0x2500_4010, // BIC
+                4 => 0x2580_4010, // ORN
+                5 => 0x2580_4210, // NAND
+                _ => 0x2580_4200, // NOR
+            };
+            let s = if set_flags { 1u32 << 22 } else { 0 };
+            base | s | (((pm as u32) & 0xf) << 16) | (((pg as u32) & 0xf) << 10) | (((pn as u32) & 0xf) << 5) | ((pd as u32) & 0xf)
+        },
     }
 }
 
