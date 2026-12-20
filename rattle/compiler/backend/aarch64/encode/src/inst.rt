@@ -531,4 +531,16 @@ pub enum Inst {
     VecFp16BinExt { op: u8, rd: Vreg, rn: Vreg, rm: Vreg },
     /// Armv8.2-A NEON FP16 `.8h` extended unary/reduce (`op`: 0=FRINTN, 1=FRINTI, 2=FRECPE, 3=FRSQRTE, 4..=11=FCVT{N,M,A,P}{S,U}, 12=FMAXV, 13=FMINV, 14=FMAXNMV, 15=FMINNMV).
     VecFp16UnaryExt { op: u8, rd: Vreg, rn: Vreg },
+    /// Armv8.2-A NEON FP16 `.8h` indexed element (`op`: 0=FMUL, 1=FMLA, 2=FMLS, 3=FMULX; `index`: 0..=7).
+    VecFp16Elem { op: u8, rd: Vreg, rn: Vreg, rm: Vreg, index: u8 },
+    /// Armv8.2-A NEON FP16 `.8h` compare against `#0.0` (`op`: 0=FCMEQ, 1=FCMGE, 2=FCMGT, 3=FCMLE, 4=FCMLT).
+    VecFp16CmpZero { op: u8, rd: Vreg, rn: Vreg },
+    /// Armv8.3-A + FP16 `.8h` complex arithmetic (`is_mla`: false=FCADD rot 0/1 -> #90/#270, true=FCMLA rot 0..=3).
+    VecFp16Complex { is_mla: bool, rot: u8, rd: Vreg, rn: Vreg, rm: Vreg },
+    /// Armv8.2-A NEON FP16 `.8h` fixed-point conversion (`op`: 0=SCVTF, 1=UCVTF, 2=FCVTZS, 3=FCVTZU; `fbits`: 1..=16).
+    VecFp16FixCvt { op: u8, rd: Vreg, rn: Vreg, fbits: u8 },
+    /// Armv8.2-A NEON FP16 `.8h` immediate (`FMOV Vd.8H, #imm8`).
+    VecFp16MovImm { rd: Vreg, imm8: u8 },
+    /// Armv8.2-A scalar FP16 recip/abs-diff/cmp/mulx (`op`: 0=FRECPE, 1=FRECPX, 2=FRSQRTE, 3=FRECPS, 4=FRSQRTS, 5=FABD, 6=FACGE, 7=FACGT, 8=FMULX).
+    Fp16ScalarRecipExt { op: u8, rd: Vreg, rn: Vreg, rm: Vreg },
 }

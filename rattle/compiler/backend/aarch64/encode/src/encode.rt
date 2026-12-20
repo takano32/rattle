@@ -1705,6 +1705,61 @@ pub fn encode_word(inst: Inst) -> u32 {
             };
             base | (v(rn) << 5) | v(rd)
         }
+        Inst::VecFp16Elem { op, rd, rn, rm, index } => {
+            let h_bit: u32 = ((index as u32) >> 2) & 1;
+            let l_bit: u32 = ((index as u32) >> 1) & 1;
+            let m_bit: u32 = (index as u32) & 1;
+            let base: u32 = match op {
+                0 => 0x4F00_9000, // FMUL .8h, v.h[i]
+                1 => 0x4F00_1000, // FMLA .8h, v.h[i]
+                2 => 0x4F00_5000, // FMLS .8h, v.h[i]
+                _ => 0x6F00_9000, // FMULX .8h, v.h[i]
+            };
+            base | (l_bit << 21) | (m_bit << 20) | ((v(rm) & 0xf) << 16) | (h_bit << 11) | (v(rn) << 5) | v(rd)
+        }
+        Inst::VecFp16CmpZero { op, rd, rn } => {
+            let base: u32 = match op {
+                0 => 0x4EF8_D800, // FCMEQ .8h, #0.0
+                1 => 0x6EF8_C800, // FCMGE .8h, #0.0
+                2 => 0x4EF8_C800, // FCMGT .8h, #0.0
+                3 => 0x6EF8_D800, // FCMLE .8h, #0.0
+                _ => 0x4EF8_E800, // FCMLT .8h, #0.0
+            };
+            base | (v(rn) << 5) | v(rd)
+        }
+        Inst::VecFp16Complex { is_mla, rot, rd, rn, rm } => {
+            if is_mla {
+                0x6E40_C400 | (((rot as u32) & 0x3) << 11) | (v(rm) << 16) | (v(rn) << 5) | v(rd)
+            } else {
+                0x6E40_E400 | (((rot as u32) & 0x1) << 12) | (v(rm) << 16) | (v(rn) << 5) | v(rd)
+            }
+        }
+        Inst::VecFp16FixCvt { op, rd, rn, fbits } => {
+            let imm7: u32 = 32 - (fbits as u32);
+            let base: u32 = match op {
+                0 => 0x4F00_E400, // SCVTF .8h, #fbits
+                1 => 0x6F00_E400, // UCVTF .8h, #fbits
+                2 => 0x4F00_FC00, // FCVTZS .8h, #fbits
+                _ => 0x6F00_FC00, // FCVTZU .8h, #fbits
+            };
+            base | ((imm7 & 0x7f) << 16) | (v(rn) << 5) | v(rd)
+        }
+        Inst::VecFp16MovImm { rd, imm8 } => {
+            let abc = ((imm8 as u32) >> 5) & 0x7;
+            let defgh = (imm8 as u32) & 0x1f;
+            0x4F00_FC00 | (abc << 16) | (defgh << 5) | v(rd)
+        }
+        Inst::Fp16ScalarRecipExt { op, rd, rn, rm } => match op {
+            0 => 0x5EF9_D800 | (v(rn) << 5) | v(rd),                 // FRECPE H
+            1 => 0x5EF9_F800 | (v(rn) << 5) | v(rd),                 // FRECPX H
+            2 => 0x7EF9_D800 | (v(rn) << 5) | v(rd),                 // FRSQRTE H
+            3 => 0x5E40_3C00 | (v(rm) << 16) | (v(rn) << 5) | v(rd), // FRECPS H
+            4 => 0x5EC0_3C00 | (v(rm) << 16) | (v(rn) << 5) | v(rd), // FRSQRTS H
+            5 => 0x7EC0_1400 | (v(rm) << 16) | (v(rn) << 5) | v(rd), // FABD H
+            6 => 0x7E40_2C00 | (v(rm) << 16) | (v(rn) << 5) | v(rd), // FACGE H
+            7 => 0x7EC0_2C00 | (v(rm) << 16) | (v(rn) << 5) | v(rd), // FACGT H
+            _ => 0x5E40_1C00 | (v(rm) << 16) | (v(rn) << 5) | v(rd), // FMULX H
+        },
     }
 }
 

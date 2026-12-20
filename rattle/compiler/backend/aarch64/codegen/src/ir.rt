@@ -930,6 +930,18 @@ pub enum Stmt {
     VecFp16BinExt { op: u8, dst: Local, a_lo: Operand, a_hi: Operand, b_lo: Operand, b_hi: Operand },
     /// Armv8.2-A NEON FP16 `.8h` extended unary/reduce (`op`: 0..=15), returning low 64 bits (`D0`).
     VecFp16UnaryExt { op: u8, dst: Local, a_lo: Operand, a_hi: Operand },
+    /// Armv8.2-A NEON FP16 `.8h` indexed element (`op`: 0=FMUL, 1=FMLA, 2=FMLS, 3=FMULX; `index`: 0..=7).
+    VecFp16Elem { op: u8, index: u8, dst: Local, acc: Operand, a: Operand, b_lo: Operand, b_hi: Operand },
+    /// Armv8.2-A NEON FP16 `.8h` compare against `#0.0` (`op`: 0..=4).
+    VecFp16CmpZero { op: u8, dst: Local, a: Operand },
+    /// Armv8.3-A + FP16 `.8h` complex `FCADD`/`FCMLA`.
+    VecFp16Complex { is_mla: bool, rot: u8, dst: Local, acc: Operand, a: Operand, b: Operand },
+    /// Armv8.2-A NEON FP16 `.8h` fixed-point conversion (`op`: 0..=3, `fbits`: 1..=16).
+    VecFp16FixCvt { op: u8, fbits: u8, dst: Local, a: Operand },
+    /// Armv8.2-A NEON FP16 `.8h` immediate (`FMOV Vd.8H, #imm8`), returning low 64 bits (`D0`).
+    VecFp16MovImm { imm8: u8, dst: Local },
+    /// Armv8.2-A scalar FP16 recip/abs-diff/cmp/mulx (`op`: 0..=8), returning raw 16-bit result in `dst`.
+    Fp16ScalarRecipExt { op: u8, dst: Local, lhs: Operand, rhs: Operand },
 }
 
 /// Basic block terminator.
