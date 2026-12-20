@@ -846,6 +846,14 @@ pub enum Stmt {
     VecPairCopyNt { dst_addr: Operand, src_addr: Operand },
     /// 32-byte vector pair push (`STP Q [base, #-32]!`) then pop (`LDP Q [base], #32`).
     VecPairPushPop { dst_ptr: Local, dst_addr: Operand, base: Operand, src_addr: Operand },
+    /// Emit synchronization barriers (`DMB`/`DSB`/`ISB`/`CLREX`) and architectural hints (`NOP`/`YIELD`/`SEVL`).
+    BarrierHint,
+    /// Armv8.4-A FlagM `CMP a, b; CFINV; CSET dst, CS` (returns 1 iff unsigned `a < b`).
+    FlagmCfinv { dst: Local, a: Operand, b: Operand },
+    /// Armv8.4-A FlagM `SETF8`/`SETF16 src`, returning `(N << 1) | Z`.
+    FlagmSetf { is_16: bool, dst: Local, src: Operand },
+    /// Extended-register `ADD`/`ADDS`/`SUB`/`SUBS` (`option`: 0=UXTB..7=SXTX, `shift`: 0..=4).
+    AddSubExt { width_32: bool, sub: bool, set_flags: bool, option: u8, shift: u8, dst: Local, lhs: Operand, rhs: Operand },
 }
 
 /// Basic block terminator.

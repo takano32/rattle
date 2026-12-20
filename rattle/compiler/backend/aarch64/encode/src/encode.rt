@@ -1342,6 +1342,36 @@ pub fn encode_word(inst: Inst) -> u32 {
         Inst::Prefetch { prfop, rn, imm12 } => {
             0xF980_0000 | (((imm12 as u32) & 0xfff) << 10) | (r(rn) << 5) | ((prfop as u32) & 31)
         }
+        Inst::Barrier { kind, crm } => {
+            let base: u32 = match kind {
+                0 => 0xD503_30BF, // DMB
+                1 => 0xD503_309F, // DSB
+                2 => 0xD503_30DF, // ISB
+                _ => 0xD503_305F, // CLREX
+            };
+            base | (((crm as u32) & 0xf) << 8)
+        }
+        Inst::Hint { op } => {
+            0xD503_201F | (((op as u32) & 0x7) << 5)
+        }
+        Inst::Cfinv => 0xD500_401F,
+        Inst::Setf { is_16, rn } => {
+            let base: u32 = if is_16 { 0x3A00_480D } else { 0x3A00_080D };
+            base | (r(rn) << 5)
+        }
+        Inst::AddSubExt { width, sub, set_flags, rd, rn, rm, option, shift } => {
+            let op: u32 = if sub { 1 } else { 0 };
+            let s_bit: u32 = if set_flags { 1 } else { 0 };
+            (sf(width) << 31)
+                | (op << 30)
+                | (s_bit << 29)
+                | 0x0B20_0000
+                | (r(rm) << 16)
+                | (((option as u32) & 0x7) << 13)
+                | (((shift as u32) & 0x7) << 10)
+                | (r(rn) << 5)
+                | r(rd)
+        }
     }
 }
 

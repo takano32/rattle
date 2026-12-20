@@ -1799,6 +1799,32 @@ fn gen_encode_corpus(out_path: &str, expect_path: &str) {
         (Inst::Prefetch { prfop: 0, rn: X1, imm12: 0 }, "prfm\tpldl1keep, [x1]"),
         (Inst::Prefetch { prfop: 1, rn: X1, imm12: 8 }, "prfm\tpldl1strm, [x1, #64]"),
         (Inst::Prefetch { prfop: 16, rn: X1, imm12: 0 }, "prfm\tpstl1keep, [x1]"),
+        (Inst::Barrier { kind: 0, crm: 0xf }, "dmb\tsy"),
+        (Inst::Barrier { kind: 0, crm: 0xb }, "dmb\tish"),
+        (Inst::Barrier { kind: 0, crm: 0x9 }, "dmb\tishld"),
+        (Inst::Barrier { kind: 0, crm: 0xa }, "dmb\tishst"),
+        (Inst::Barrier { kind: 1, crm: 0xf }, "dsb\tsy"),
+        (Inst::Barrier { kind: 1, crm: 0xb }, "dsb\tish"),
+        (Inst::Barrier { kind: 1, crm: 0x9 }, "dsb\tishld"),
+        (Inst::Barrier { kind: 1, crm: 0xa }, "dsb\tishst"),
+        (Inst::Barrier { kind: 2, crm: 0xf }, "isb"),
+        (Inst::Barrier { kind: 3, crm: 0xf }, "clrex"),
+        (Inst::Hint { op: 0 }, "nop"),
+        (Inst::Hint { op: 1 }, "yield"),
+        (Inst::Hint { op: 4 }, "sev"),
+        (Inst::Hint { op: 5 }, "sevl"),
+        (Inst::Cfinv, "cfinv"),
+        (Inst::Setf { is_16: false, rn: X1 }, "setf8\tw1"),
+        (Inst::Setf { is_16: true, rn: X1 }, "setf16\tw1"),
+        (Inst::AddSubExt { width: Width::W64, sub: false, set_flags: false, rd: X0, rn: X1, rm: X2, option: 0, shift: 0 }, "add\tx0, x1, w2, uxtb"),
+        (Inst::AddSubExt { width: Width::W64, sub: false, set_flags: false, rd: X0, rn: X1, rm: X2, option: 1, shift: 1 }, "add\tx0, x1, w2, uxth #1"),
+        (Inst::AddSubExt { width: Width::W64, sub: false, set_flags: false, rd: X0, rn: X1, rm: X2, option: 2, shift: 2 }, "add\tx0, x1, w2, uxtw #2"),
+        (Inst::AddSubExt { width: Width::W64, sub: false, set_flags: false, rd: X0, rn: X1, rm: X2, option: 4, shift: 0 }, "add\tx0, x1, w2, sxtb"),
+        (Inst::AddSubExt { width: Width::W64, sub: false, set_flags: false, rd: X0, rn: X1, rm: X2, option: 5, shift: 1 }, "add\tx0, x1, w2, sxth #1"),
+        (Inst::AddSubExt { width: Width::W64, sub: false, set_flags: false, rd: X0, rn: X1, rm: X2, option: 6, shift: 3 }, "add\tx0, x1, w2, sxtw #3"),
+        (Inst::AddSubExt { width: Width::W64, sub: true, set_flags: false, rd: X0, rn: X1, rm: X2, option: 6, shift: 0 }, "sub\tx0, x1, w2, sxtw"),
+        (Inst::AddSubExt { width: Width::W32, sub: false, set_flags: true, rd: X0, rn: X1, rm: X2, option: 0, shift: 2 }, "adds\tw0, w1, w2, uxtb #2"),
+        (Inst::AddSubExt { width: Width::W64, sub: true, set_flags: true, rd: X0, rn: X1, rm: X2, option: 5, shift: 0 }, "subs\tx0, x1, w2, sxth"),
         (Inst::FloatMadd { double: true, sub: false, rd: Vreg { n: 0 }, rn: Vreg { n: 1 }, rm: Vreg { n: 2 }, ra: Vreg { n: 3 } }, "fmadd\td0, d1, d2, d3"),
         (Inst::FloatMadd { double: true, sub: true, rd: Vreg { n: 0 }, rn: Vreg { n: 1 }, rm: Vreg { n: 2 }, ra: Vreg { n: 3 } }, "fmsub\td0, d1, d2, d3"),
         (Inst::FloatMadd { double: false, sub: false, rd: Vreg { n: 0 }, rn: Vreg { n: 1 }, rm: Vreg { n: 2 }, ra: Vreg { n: 3 } }, "fmadd\ts0, s1, s2, s3"),
@@ -6567,6 +6593,72 @@ fn gen_prepost_nt_prfm(out_path: &str) {
     std::fs::write(out_path, elf).unwrap();
 }
 
+fn gen_barrier_flagm_ext(out_path: &str) {
+    // Local(0)=pass, Local(1)=tmp, Local(2)=cmp, Local(3)=ret
+    let mut stmts = vec![
+        Stmt::Assign { dst: Local(0), src: Operand::Const(0) },
+        Stmt::BarrierHint,
+    ];
+    let check_eq = |stmts: &mut Vec<Stmt>, exp: u64| {
+        stmts.push(Stmt::Compare { dst: Local(2), op: CmpOp::Eq, lhs: Operand::Copy(Local(1)), rhs: Operand::Const(exp) });
+        stmts.push(Stmt::Binary { dst: Local(0), op: BinOp::Add, lhs: Operand::Copy(Local(0)), rhs: Operand::Copy(Local(2)) });
+    };
+
+    // 1. Armv8.4-A FlagM CFINV (2 checks)
+    stmts.push(Stmt::FlagmCfinv { dst: Local(1), a: Operand::Const(10), b: Operand::Const(5) });
+    check_eq(&mut stmts, 0);
+    stmts.push(Stmt::FlagmCfinv { dst: Local(1), a: Operand::Const(5), b: Operand::Const(10) });
+    check_eq(&mut stmts, 1);
+
+    // 2. Armv8.4-A FlagM SETF8 / SETF16 (6 checks)
+    stmts.push(Stmt::FlagmSetf { is_16: false, dst: Local(1), src: Operand::Const(0x00) });
+    check_eq(&mut stmts, 1);
+    stmts.push(Stmt::FlagmSetf { is_16: false, dst: Local(1), src: Operand::Const(0x80) });
+    check_eq(&mut stmts, 2);
+    stmts.push(Stmt::FlagmSetf { is_16: false, dst: Local(1), src: Operand::Const(0x0100) });
+    check_eq(&mut stmts, 1);
+    stmts.push(Stmt::FlagmSetf { is_16: false, dst: Local(1), src: Operand::Const(0x7f) });
+    check_eq(&mut stmts, 0);
+    stmts.push(Stmt::FlagmSetf { is_16: true, dst: Local(1), src: Operand::Const(0x8000) });
+    check_eq(&mut stmts, 2);
+    stmts.push(Stmt::FlagmSetf { is_16: true, dst: Local(1), src: Operand::Const(0x0001_0000) });
+    check_eq(&mut stmts, 1);
+
+    // 3. Extended-register ADD/ADDS/SUB/SUBS (10 checks)
+    stmts.push(Stmt::AddSubExt { width_32: false, sub: false, set_flags: false, option: 0, shift: 0, dst: Local(1), lhs: Operand::Const(1000), rhs: Operand::Const(0x1ff) });
+    check_eq(&mut stmts, 1255);
+    stmts.push(Stmt::AddSubExt { width_32: false, sub: false, set_flags: false, option: 1, shift: 1, dst: Local(1), lhs: Operand::Const(1000), rhs: Operand::Const(0x1_0002) });
+    check_eq(&mut stmts, 1004);
+    stmts.push(Stmt::AddSubExt { width_32: false, sub: false, set_flags: false, option: 2, shift: 2, dst: Local(1), lhs: Operand::Const(1000), rhs: Operand::Const(0x1_0000_0003) });
+    check_eq(&mut stmts, 1012);
+    stmts.push(Stmt::AddSubExt { width_32: false, sub: false, set_flags: false, option: 4, shift: 0, dst: Local(1), lhs: Operand::Const(1000), rhs: Operand::Const(0xff) });
+    check_eq(&mut stmts, 999);
+    stmts.push(Stmt::AddSubExt { width_32: false, sub: false, set_flags: false, option: 5, shift: 1, dst: Local(1), lhs: Operand::Const(1000), rhs: Operand::Const(0xfffe) });
+    check_eq(&mut stmts, 996);
+    stmts.push(Stmt::AddSubExt { width_32: false, sub: false, set_flags: false, option: 6, shift: 3, dst: Local(1), lhs: Operand::Const(1000), rhs: Operand::Const(0xffff_fffe) });
+    check_eq(&mut stmts, 984);
+    stmts.push(Stmt::AddSubExt { width_32: false, sub: true, set_flags: false, option: 6, shift: 0, dst: Local(1), lhs: Operand::Const(1000), rhs: Operand::Const(0xffff_fff0) });
+    check_eq(&mut stmts, 1016);
+    stmts.push(Stmt::AddSubExt { width_32: true, sub: false, set_flags: true, option: 0, shift: 2, dst: Local(1), lhs: Operand::Const(100), rhs: Operand::Const(0x105) });
+    check_eq(&mut stmts, 120);
+    stmts.push(Stmt::AddSubExt { width_32: false, sub: true, set_flags: true, option: 5, shift: 0, dst: Local(1), lhs: Operand::Const(100), rhs: Operand::Const(0xfff6) });
+    check_eq(&mut stmts, 110);
+    stmts.push(Stmt::AddSubExt { width_32: false, sub: true, set_flags: false, option: 0, shift: 4, dst: Local(1), lhs: Operand::Const(0), rhs: Operand::Const(1) });
+    check_eq(&mut stmts, (-16i64) as u64);
+
+    // Return 42 if all 18 checks passed, else pass count
+    stmts.push(Stmt::Compare { dst: Local(2), op: CmpOp::Eq, lhs: Operand::Copy(Local(0)), rhs: Operand::Const(18) });
+    stmts.push(Stmt::Select { dst: Local(3), cond: Operand::Copy(Local(2)), if_nonzero: Operand::Const(42), if_zero: Operand::Copy(Local(0)) });
+
+    let main_fn = Function {
+        param_count: 0,
+        local_count: 4,
+        blocks: vec![Block { stmts, term: Term::Return(Operand::Copy(Local(3))) }],
+    };
+    let elf = compile_program_pie(&Program { functions: vec![main_fn], main: 0, data: Vec::new() }).unwrap();
+    std::fs::write(out_path, elf).unwrap();
+}
+
 fn main() {
     let dir = std::env::args().nth(1).unwrap();
     gen_fib10(&format!("{dir}/fib10"));
@@ -6642,6 +6734,7 @@ fn main() {
     gen_scalar_mul_tbz_qpair(&format!("{dir}/scalar_mul_tbz_qpair"));
     gen_mem_addr_modes(&format!("{dir}/mem_addr_modes"));
     gen_prepost_nt_prfm(&format!("{dir}/prepost_nt_prfm"));
+    gen_barrier_flagm_ext(&format!("{dir}/barrier_flagm_ext"));
     gen_runtime_pie(&format!("{dir}/runtime_pie"));
     gen_encode_corpus(&format!("{dir}/encode_corpus.bin"), &format!("{dir}/encode_corpus.expect"));
 }
@@ -6656,7 +6749,7 @@ rustc --edition 2024 -Awarnings -L dependency="$TMP" \
   "$TMP/driver.rs" -o "$TMP/driver"
 
 "$TMP/driver" "$TMP"
-chmod +x "$TMP/fib10" "$TMP/alu_ops" "$TMP/array_loop" "$TMP/globals_fnptr" "$TMP/atomics_llsc" "$TMP/atomics32_f64" "$TMP/float_conv_cmp" "$TMP/signed_f32" "$TMP/switch_fmath" "$TMP/rem_fsqrt" "$TMP/bitops_mulh" "$TMP/args_abi" "$TMP/mem_alloca" "$TMP/memmove_cmp" "$TMP/checked_arith" "$TMP/rot_ok" "$TMP/trap_pie" "$TMP/atomics_8_16" "$TMP/atomic_rmw_fence" "$TMP/int128_arith" "$TMP/int128_shift" "$TMP/int128_cmp" "$TMP/select_popcnt" "$TMP/float_mm_fma" "$TMP/float_round" "$TMP/sat_atomic32" "$TMP/int32_ops" "$TMP/int32_uext" "$TMP/int32_chksat" "$TMP/atomic_rmw_8_16" "$TMP/atomic_minmax" "$TMP/atomic_minmax_8_16" "$TMP/int128_bitops" "$TMP/int128_div" "$TMP/float_copysign" "$TMP/float_conv32" "$TMP/int128_chksat" "$TMP/int128_rotpop" "$TMP/neon_simd" "$TMP/neon_ops" "$TMP/neon_cmp_fma" "$TMP/neon_shuffle_cvt" "$TMP/neon_sat_round" "$TMP/neon_lane_widen" "$TMP/neon_ext_arith" "$TMP/neon_imm_abd" "$TMP/neon_mlal_hadd" "$TMP/lse_atomics" "$TMP/bitfield_crc32" "$TMP/crypto_ext" "$TMP/dot_fcmla_qdmul" "$TMP/sha1_sha3" "$TMP/sha512_i8mm" "$TMP/bf16_fjcvtzs" "$TMP/fp16_simd" "$TMP/fp16_ext_frint" "$TMP/rdma_fhm_ld2" "$TMP/ld34_ld1r_tbx" "$TMP/tbl_sli_sra" "$TMP/fminmaxp_recip" "$TMP/elem_mul_fabd" "$TMP/neon_sat_cmp" "$TMP/cmpz_qrshl_shrn" "$TMP/modimm_hn_w" "$TMP/maxp_addlv_abdl" "$TMP/fixcvt_fcvtr_qshl" "$TMP/shll_shrn_high" "$TMP/neon_high_ops" "$TMP/neon_high_narrow" "$TMP/scalar_cond_bit" "$TMP/scalar_fp_ext" "$TMP/scalar_mul_tbz_qpair" "$TMP/mem_addr_modes" "$TMP/prepost_nt_prfm" "$TMP/runtime_pie"
+chmod +x "$TMP/fib10" "$TMP/alu_ops" "$TMP/array_loop" "$TMP/globals_fnptr" "$TMP/atomics_llsc" "$TMP/atomics32_f64" "$TMP/float_conv_cmp" "$TMP/signed_f32" "$TMP/switch_fmath" "$TMP/rem_fsqrt" "$TMP/bitops_mulh" "$TMP/args_abi" "$TMP/mem_alloca" "$TMP/memmove_cmp" "$TMP/checked_arith" "$TMP/rot_ok" "$TMP/trap_pie" "$TMP/atomics_8_16" "$TMP/atomic_rmw_fence" "$TMP/int128_arith" "$TMP/int128_shift" "$TMP/int128_cmp" "$TMP/select_popcnt" "$TMP/float_mm_fma" "$TMP/float_round" "$TMP/sat_atomic32" "$TMP/int32_ops" "$TMP/int32_uext" "$TMP/int32_chksat" "$TMP/atomic_rmw_8_16" "$TMP/atomic_minmax" "$TMP/atomic_minmax_8_16" "$TMP/int128_bitops" "$TMP/int128_div" "$TMP/float_copysign" "$TMP/float_conv32" "$TMP/int128_chksat" "$TMP/int128_rotpop" "$TMP/neon_simd" "$TMP/neon_ops" "$TMP/neon_cmp_fma" "$TMP/neon_shuffle_cvt" "$TMP/neon_sat_round" "$TMP/neon_lane_widen" "$TMP/neon_ext_arith" "$TMP/neon_imm_abd" "$TMP/neon_mlal_hadd" "$TMP/lse_atomics" "$TMP/bitfield_crc32" "$TMP/crypto_ext" "$TMP/dot_fcmla_qdmul" "$TMP/sha1_sha3" "$TMP/sha512_i8mm" "$TMP/bf16_fjcvtzs" "$TMP/fp16_simd" "$TMP/fp16_ext_frint" "$TMP/rdma_fhm_ld2" "$TMP/ld34_ld1r_tbx" "$TMP/tbl_sli_sra" "$TMP/fminmaxp_recip" "$TMP/elem_mul_fabd" "$TMP/neon_sat_cmp" "$TMP/cmpz_qrshl_shrn" "$TMP/modimm_hn_w" "$TMP/maxp_addlv_abdl" "$TMP/fixcvt_fcvtr_qshl" "$TMP/shll_shrn_high" "$TMP/neon_high_ops" "$TMP/neon_high_narrow" "$TMP/scalar_cond_bit" "$TMP/scalar_fp_ext" "$TMP/scalar_mul_tbz_qpair" "$TMP/mem_addr_modes" "$TMP/prepost_nt_prfm" "$TMP/barrier_flagm_ext" "$TMP/runtime_pie"
 
 set +e
 run_a64 "$TMP/fib10"; rc_fib=$?
@@ -6733,6 +6826,7 @@ run_a64 "$TMP/scalar_fp_ext"; rc_sfp=$?
 run_a64 "$TMP/scalar_mul_tbz_qpair"; rc_smq=$?
 run_a64 "$TMP/mem_addr_modes"; rc_mam=$?
 run_a64 "$TMP/prepost_nt_prfm"; rc_pnp=$?
+run_a64 "$TMP/barrier_flagm_ext"; rc_bfe=$?
 stderr_rt=$(run_a64 "$TMP/runtime_pie" 2>&1 >/dev/null); rc_rt=$?
 set -e
 
@@ -6810,6 +6904,7 @@ echo "  scalar_fp_ext  => exit $rc_sfp (expected 42)"
 echo "  scalar_mul_tbz => exit $rc_smq (expected 42)"
 echo "  mem_addr_modes => exit $rc_mam (expected 42)"
 echo "  prepost_nt_prf => exit $rc_pnp (expected 42)"
+echo "  barrier_flagm  => exit $rc_bfe (expected 42)"
 echo "  runtime_pie    => exit $rc_rt, stderr=\"$stderr_rt\""
 
 test "$rc_fib" -eq 55
@@ -6886,6 +6981,7 @@ test "$rc_sfp" -eq 42
 test "$rc_smq" -eq 42
 test "$rc_mam" -eq 42
 test "$rc_pnp" -eq 42
+test "$rc_bfe" -eq 42
 test "$rc_rt" -eq 0
 test "$stderr_rt" = "AArch64 PIE OK!"
 echo "ALL AARCH64 BACKEND TESTS PASSED."

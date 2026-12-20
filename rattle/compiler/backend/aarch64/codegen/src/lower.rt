@@ -4189,6 +4189,40 @@ fn emit_function(
                     asm.emit(Inst::PairExt { vec: true, mode: 0, load: false, rt: 2, rt2: 3, rn: X11, imm7: 0 });
                     store_local(asm, X9, dst_ptr, func.local_count)?;
                 }
+                Stmt::BarrierHint => {
+                    asm.emit(Inst::Barrier { kind: 0, crm: 0xf }); // DMB SY
+                    asm.emit(Inst::Barrier { kind: 0, crm: 0x9 }); // DMB ISHLD
+                    asm.emit(Inst::Barrier { kind: 0, crm: 0xa }); // DMB ISHST
+                    asm.emit(Inst::Barrier { kind: 1, crm: 0xb }); // DSB ISH
+                    asm.emit(Inst::Barrier { kind: 2, crm: 0xf }); // ISB
+                    asm.emit(Inst::Barrier { kind: 3, crm: 0xf }); // CLREX
+                    asm.emit(Inst::Hint { op: 0 });                // NOP
+                    asm.emit(Inst::Hint { op: 1 });                // YIELD
+                    asm.emit(Inst::Hint { op: 5 });                // SEVL
+                }
+                Stmt::FlagmCfinv { dst, a, b } => {
+                    load_operand(asm, X9, a, func.local_count)?;
+                    load_operand(asm, X10, b, func.local_count)?;
+                    asm.emit(Inst::AluReg { width: Width::W64, op: AluOp::Subs, rd: XZR, rn: X9, rm: X10, shift: ShiftKind::Lsl, amount: 0 });
+                    asm.emit(Inst::Cfinv);
+                    asm.emit(Inst::CselExt { width: Width::W64, kind: 0, rd: X9, rn: XZR, rm: XZR, cond: BranchCond::Cc });
+                    store_local(asm, X9, dst, func.local_count)?;
+                }
+                Stmt::FlagmSetf { is_16, dst, src } => {
+                    load_operand(asm, X9, src, func.local_count)?;
+                    asm.emit(Inst::Setf { is_16, rn: X9 });
+                    asm.emit(Inst::CselExt { width: Width::W64, kind: 0, rd: X10, rn: XZR, rm: XZR, cond: BranchCond::Pl }); // MI -> 1
+                    asm.emit(Inst::CselExt { width: Width::W64, kind: 0, rd: X11, rn: XZR, rm: XZR, cond: BranchCond::Ne }); // EQ -> 1
+                    asm.emit(Inst::AluReg { width: Width::W64, op: AluOp::Orr, rd: X9, rn: X11, rm: X10, shift: ShiftKind::Lsl, amount: 1 });
+                    store_local(asm, X9, dst, func.local_count)?;
+                }
+                Stmt::AddSubExt { width_32, sub, set_flags, option, shift, dst, lhs, rhs } => {
+                    let w = if width_32 { Width::W32 } else { Width::W64 };
+                    load_operand(asm, X9, lhs, func.local_count)?;
+                    load_operand(asm, X10, rhs, func.local_count)?;
+                    asm.emit(Inst::AddSubExt { width: w, sub, set_flags, rd: X9, rn: X9, rm: X10, option, shift });
+                    store_local(asm, X9, dst, func.local_count)?;
+                }
             }
             si += 1;
         }

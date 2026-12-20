@@ -447,4 +447,14 @@ pub enum Inst {
     PairExt { vec: bool, mode: u8, load: bool, rt: u8, rt2: u8, rn: Reg, imm7: i8 },
     /// Memory prefetch (`PRFM prfop, [Xn, #(imm12*8)]`).
     Prefetch { prfop: u8, rn: Reg, imm12: u16 },
+    /// Memory/instruction barrier & exclusive clear (`kind`: 0=DMB, 1=DSB, 2=ISB, 3=CLREX; `crm`: 0xf=SY, 0xb=ISH, 0x9=ISHLD, 0xa=ISHST).
+    Barrier { kind: u8, crm: u8 },
+    /// Architectural hint (`op`: 0=NOP, 1=YIELD, 2=WFE, 3=WFI, 4=SEV, 5=SEVL).
+    Hint { op: u8 },
+    /// Armv8.4-A FlagM invert carry flag (`CFINV`).
+    Cfinv,
+    /// Armv8.4-A FlagM set NZ flags from low 8 or 16 bits (`SETF8` / `SETF16 Wn`).
+    Setf { is_16: bool, rn: Reg },
+    /// Extended-register `ADD`/`ADDS`/`SUB`/`SUBS` (`option`: 0=UXTB, 1=UXTH, 2=UXTW, 3=UXTX, 4=SXTB, 5=SXTH, 6=SXTW, 7=SXTX; `shift`: 0..=4).
+    AddSubExt { width: Width, sub: bool, set_flags: bool, rd: Reg, rn: Reg, rm: Reg, option: u8, shift: u8 },
 }
