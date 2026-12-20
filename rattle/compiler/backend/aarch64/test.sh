@@ -856,6 +856,49 @@ fn gen_checked_arith(out_path: &str) {
     std::fs::write(out_path, elf).unwrap();
 }
 
+fn gen_rot_trap(ok_path: &str, trap_path: &str) {
+    // rot_ok: RotR(42, 4) -> RotL(_, 4) == 42, RotL(1<<62, 3) -> RotR(_, 1) == 1
+    // branches to Return(42) when ok, else Term::Unreachable (BRK #1).
+    let ok_fn = Function {
+        param_count: 0,
+        local_count: 6,
+        blocks: vec![
+            Block {
+                stmts: vec![
+                    Stmt::Binary { dst: Local(0), op: BinOp::RotR, lhs: Operand::Const(42), rhs: Operand::Const(4) },
+                    Stmt::Binary { dst: Local(1), op: BinOp::RotL, lhs: Operand::Copy(Local(0)), rhs: Operand::Const(4) },
+                    Stmt::Binary { dst: Local(2), op: BinOp::RotL, lhs: Operand::Const(1u64 << 62), rhs: Operand::Const(3) },
+                    Stmt::Binary { dst: Local(3), op: BinOp::RotR, lhs: Operand::Copy(Local(2)), rhs: Operand::Const(1) },
+                    Stmt::Compare { dst: Local(4), op: CmpOp::Eq, lhs: Operand::Copy(Local(1)), rhs: Operand::Const(42) },
+                ],
+                term: Term::Branch { cond: Operand::Copy(Local(4)), if_nonzero: 1, if_zero: 2 },
+            },
+            Block {
+                stmts: vec![
+                    Stmt::Binary { dst: Local(5), op: BinOp::Add, lhs: Operand::Copy(Local(1)), rhs: Operand::Copy(Local(3)) },
+                    Stmt::Binary { dst: Local(5), op: BinOp::Sub, lhs: Operand::Copy(Local(5)), rhs: Operand::Const(1) },
+                ],
+                term: Term::Return(Operand::Copy(Local(5))),
+            },
+            Block {
+                stmts: vec![],
+                term: Term::Unreachable,
+            },
+        ],
+    };
+    let elf_ok = compile_program_pie(&Program { functions: vec![ok_fn], main: 0, data: Vec::new() }).unwrap();
+    std::fs::write(ok_path, elf_ok).unwrap();
+
+    // trap_pie: executes Stmt::Trap (BRK #1), expected to terminate with SIGTRAP (133).
+    let trap_fn = Function {
+        param_count: 0,
+        local_count: 0,
+        blocks: vec![Block { stmts: vec![Stmt::Trap], term: Term::Unreachable }],
+    };
+    let elf_trap = compile_program_pie(&Program { functions: vec![trap_fn], main: 0, data: Vec::new() }).unwrap();
+    std::fs::write(trap_path, elf_trap).unwrap();
+}
+
 fn main() {
     let dir = std::env::args().nth(1).unwrap();
     gen_fib10(&format!("{dir}/fib10"));
@@ -873,6 +916,7 @@ fn main() {
     gen_mem_alloca(&format!("{dir}/mem_alloca"));
     gen_memmove_cmp(&format!("{dir}/memmove_cmp"));
     gen_checked_arith(&format!("{dir}/checked_arith"));
+    gen_rot_trap(&format!("{dir}/rot_ok"), &format!("{dir}/trap_pie"));
     gen_runtime_pie(&format!("{dir}/runtime_pie"));
 }
 RS
@@ -886,7 +930,7 @@ rustc --edition 2024 -Awarnings -L dependency="$TMP" \
   "$TMP/driver.rs" -o "$TMP/driver"
 
 "$TMP/driver" "$TMP"
-chmod +x "$TMP/fib10" "$TMP/alu_ops" "$TMP/array_loop" "$TMP/globals_fnptr" "$TMP/atomics_llsc" "$TMP/atomics32_f64" "$TMP/float_conv_cmp" "$TMP/signed_f32" "$TMP/switch_fmath" "$TMP/rem_fsqrt" "$TMP/bitops_mulh" "$TMP/args_abi" "$TMP/mem_alloca" "$TMP/memmove_cmp" "$TMP/checked_arith" "$TMP/runtime_pie"
+chmod +x "$TMP/fib10" "$TMP/alu_ops" "$TMP/array_loop" "$TMP/globals_fnptr" "$TMP/atomics_llsc" "$TMP/atomics32_f64" "$TMP/float_conv_cmp" "$TMP/signed_f32" "$TMP/switch_fmath" "$TMP/rem_fsqrt" "$TMP/bitops_mulh" "$TMP/args_abi" "$TMP/mem_alloca" "$TMP/memmove_cmp" "$TMP/checked_arith" "$TMP/rot_ok" "$TMP/trap_pie" "$TMP/runtime_pie"
 
 set +e
 run_a64 "$TMP/fib10"; rc_fib=$?
@@ -904,6 +948,8 @@ run_a64 "$TMP/args_abi"; rc_abi=$?
 run_a64 "$TMP/mem_alloca"; rc_ma=$?
 run_a64 "$TMP/memmove_cmp"; rc_mc=$?
 run_a64 "$TMP/checked_arith"; rc_chk=$?
+run_a64 "$TMP/rot_ok"; rc_rot=$?
+run_a64 "$TMP/trap_pie" 2>/dev/null; rc_trap=$?
 stderr_rt=$(run_a64 "$TMP/runtime_pie" 2>&1 >/dev/null); rc_rt=$?
 set -e
 
@@ -922,6 +968,8 @@ echo "  args_abi       => exit $rc_abi (expected 42)"
 echo "  mem_alloca     => exit $rc_ma (expected 42)"
 echo "  memmove_cmp    => exit $rc_mc (expected 42)"
 echo "  checked_arith  => exit $rc_chk (expected 42)"
+echo "  rot_ok         => exit $rc_rot (expected 42)"
+echo "  trap_pie       => exit $rc_trap (expected 133 / SIGTRAP)"
 echo "  runtime_pie    => exit $rc_rt, stderr=\"$stderr_rt\""
 
 test "$rc_fib" -eq 55
@@ -939,6 +987,8 @@ test "$rc_abi" -eq 42
 test "$rc_ma" -eq 42
 test "$rc_mc" -eq 42
 test "$rc_chk" -eq 42
+test "$rc_rot" -eq 42
+test "$rc_trap" -eq 133
 test "$rc_rt" -eq 0
 test "$stderr_rt" = "AArch64 PIE OK!"
 echo "ALL AARCH64 BACKEND TESTS PASSED."

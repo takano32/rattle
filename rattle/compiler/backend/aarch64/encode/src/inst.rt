@@ -175,4 +175,6 @@ pub enum Inst {
     BitOp { width: Width, kind: u8, rd: Reg, rn: Reg },
     /// `SMULH` (`signed == true`) or `UMULH` (`signed == false`), 64x64->128 high 64 bits.
     MulHigh { signed: bool, rd: Reg, rn: Reg, rm: Reg },
+    /// `RORV Rd, Rn, Rm` (rotate right by register).
+    RorVar { width: Width, rd: Reg, rn: Reg, rm: Reg },
 }

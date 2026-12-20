@@ -67,6 +67,8 @@ pub enum BinOp {
     AShr,
     UMulH,
     SMulH,
+    RotR,
+    RotL,
 }
 
 /// 64-bit overflow-checking arithmetic operations.
@@ -205,6 +207,8 @@ pub enum Stmt {
     MemCmp { dst: Local, lhs: Operand, rhs: Operand, len: Operand },
     /// Overflow-checking 64-bit arithmetic: writes wrapped result to `dst` and overflow flag (0/1) to `overflow`.
     Checked { dst: Local, overflow: Local, op: CheckedOp, lhs: Operand, rhs: Operand },
+    /// Unconditional hardware trap (`BRK #1`, raises `SIGTRAP`).
+    Trap,
 }
 
 /// Basic block terminator.
@@ -218,6 +222,8 @@ pub enum Term {
     Switch { scrutinee: Operand, targets: Vec<(u64, usize)>, otherwise: usize },
     /// Return `value` in `x0`.
     Return(Operand),
+    /// Unreachable terminator (`BRK #1`, raises `SIGTRAP` if ever reached).
+    Unreachable,
 }
 
 /// A basic block of statements ending in a terminator.
