@@ -1678,6 +1678,31 @@ fn gen_encode_corpus(out_path: &str, expect_path: &str) {
         (Inst::VecFloatWidenNarrowExt { kind: 1, rd: Vreg { n: 0 }, rn: Vreg { n: 1 } }, "fcvtn2\tv0.4s, v1.2d"),
         (Inst::VecFloatWidenNarrowExt { kind: 2, rd: Vreg { n: 0 }, rn: Vreg { n: 1 } }, "fcvtxn\tv0.2s, v1.2d"),
         (Inst::VecFloatWidenNarrowExt { kind: 3, rd: Vreg { n: 0 }, rn: Vreg { n: 1 } }, "fcvtxn2\tv0.4s, v1.2d"),
+        (Inst::CselExt { width: Width::W64, kind: 0, rd: X0, rn: X1, rm: X2, cond: BranchCond::Eq }, "csinc\tx0, x1, x2, eq"),
+        (Inst::CselExt { width: Width::W32, kind: 0, rd: X0, rn: X1, rm: X2, cond: BranchCond::Ne }, "csinc\tw0, w1, w2, ne"),
+        (Inst::CselExt { width: Width::W64, kind: 1, rd: X0, rn: X1, rm: X2, cond: BranchCond::Gt }, "csinv\tx0, x1, x2, gt"),
+        (Inst::CselExt { width: Width::W32, kind: 1, rd: X0, rn: X1, rm: X2, cond: BranchCond::Lt }, "csinv\tw0, w1, w2, lt"),
+        (Inst::CselExt { width: Width::W64, kind: 2, rd: X0, rn: X1, rm: X2, cond: BranchCond::Ge }, "csneg\tx0, x1, x2, ge"),
+        (Inst::CselExt { width: Width::W32, kind: 2, rd: X0, rn: X1, rm: X2, cond: BranchCond::Le }, "csneg\tw0, w1, w2, le"),
+        (Inst::CondCmp { width: Width::W64, negate: false, is_imm: false, rn: X1, rm_or_imm5: 2, cond: BranchCond::Eq, nzcv: 4 }, "ccmp\tx1, x2, #0x4, eq"),
+        (Inst::CondCmp { width: Width::W32, negate: false, is_imm: false, rn: X1, rm_or_imm5: 2, cond: BranchCond::Ne, nzcv: 0 }, "ccmp\tw1, w2, #0x0, ne"),
+        (Inst::CondCmp { width: Width::W64, negate: false, is_imm: true, rn: X1, rm_or_imm5: 5, cond: BranchCond::Gt, nzcv: 4 }, "ccmp\tx1, #0x5, #0x4, gt"),
+        (Inst::CondCmp { width: Width::W32, negate: false, is_imm: true, rn: X1, rm_or_imm5: 7, cond: BranchCond::Lt, nzcv: 2 }, "ccmp\tw1, #0x7, #0x2, lt"),
+        (Inst::CondCmp { width: Width::W64, negate: true, is_imm: false, rn: X1, rm_or_imm5: 2, cond: BranchCond::Eq, nzcv: 4 }, "ccmn\tx1, x2, #0x4, eq"),
+        (Inst::CondCmp { width: Width::W32, negate: true, is_imm: false, rn: X1, rm_or_imm5: 2, cond: BranchCond::Ne, nzcv: 0 }, "ccmn\tw1, w2, #0x0, ne"),
+        (Inst::CondCmp { width: Width::W64, negate: true, is_imm: true, rn: X1, rm_or_imm5: 5, cond: BranchCond::Ge, nzcv: 4 }, "ccmn\tx1, #0x5, #0x4, ge"),
+        (Inst::CondCmp { width: Width::W32, negate: true, is_imm: true, rn: X1, rm_or_imm5: 3, cond: BranchCond::Le, nzcv: 1 }, "ccmn\tw1, #0x3, #0x1, le"),
+        (Inst::FloatCsel { double: true, rd: Vreg { n: 0 }, rn: Vreg { n: 1 }, rm: Vreg { n: 2 }, cond: BranchCond::Eq }, "fcsel\td0, d1, d2, eq"),
+        (Inst::FloatCsel { double: false, rd: Vreg { n: 0 }, rn: Vreg { n: 1 }, rm: Vreg { n: 2 }, cond: BranchCond::Gt }, "fcsel\ts0, s1, s2, gt"),
+        (Inst::FloatCondCmp { double: true, quiet_nan_trap: false, rn: Vreg { n: 1 }, rm: Vreg { n: 2 }, cond: BranchCond::Eq, nzcv: 4 }, "fccmp\td1, d2, #0x4, eq"),
+        (Inst::FloatCondCmp { double: false, quiet_nan_trap: false, rn: Vreg { n: 1 }, rm: Vreg { n: 2 }, cond: BranchCond::Ne, nzcv: 0 }, "fccmp\ts1, s2, #0x0, ne"),
+        (Inst::FloatCondCmp { double: true, quiet_nan_trap: true, rn: Vreg { n: 1 }, rm: Vreg { n: 2 }, cond: BranchCond::Gt, nzcv: 4 }, "fccmpe\td1, d2, #0x4, gt"),
+        (Inst::FloatCondCmp { double: false, quiet_nan_trap: true, rn: Vreg { n: 1 }, rm: Vreg { n: 2 }, cond: BranchCond::Lt, nzcv: 2 }, "fccmpe\ts1, s2, #0x2, lt"),
+        (Inst::ScalarBitUnary { width: Width::W64, kind: 0, rd: X0, rn: X1 }, "cls\tx0, x1"),
+        (Inst::ScalarBitUnary { width: Width::W32, kind: 0, rd: X0, rn: X1 }, "cls\tw0, w1"),
+        (Inst::ScalarBitUnary { width: Width::W64, kind: 1, rd: X0, rn: X1 }, "rev16\tx0, x1"),
+        (Inst::ScalarBitUnary { width: Width::W32, kind: 1, rd: X0, rn: X1 }, "rev16\tw0, w1"),
+        (Inst::ScalarBitUnary { width: Width::W64, kind: 2, rd: X0, rn: X1 }, "rev32\tx0, x1"),
         (Inst::FloatMadd { double: true, sub: false, rd: Vreg { n: 0 }, rn: Vreg { n: 1 }, rm: Vreg { n: 2 }, ra: Vreg { n: 3 } }, "fmadd\td0, d1, d2, d3"),
         (Inst::FloatMadd { double: true, sub: true, rd: Vreg { n: 0 }, rn: Vreg { n: 1 }, rm: Vreg { n: 2 }, ra: Vreg { n: 3 } }, "fmsub\td0, d1, d2, d3"),
         (Inst::FloatMadd { double: false, sub: false, rd: Vreg { n: 0 }, rn: Vreg { n: 1 }, rm: Vreg { n: 2 }, ra: Vreg { n: 3 } }, "fmadd\ts0, s1, s2, s3"),
@@ -5974,6 +5999,97 @@ fn gen_neon_high_narrow(out_path: &str) {
     std::fs::write(out_path, elf).unwrap();
 }
 
+fn gen_scalar_cond_bit(out_path: &str) {
+    // Local(0)=pass, Local(1)=tmp, Local(2)=cmp, Local(3)=ret
+    let mut stmts = vec![
+        Stmt::Assign { dst: Local(0), src: Operand::Const(0) },
+    ];
+    let check_eq = |stmts: &mut Vec<Stmt>, exp: u64| {
+        stmts.push(Stmt::Compare { dst: Local(2), op: CmpOp::Eq, lhs: Operand::Copy(Local(1)), rhs: Operand::Const(exp) });
+        stmts.push(Stmt::Binary { dst: Local(0), op: BinOp::Add, lhs: Operand::Copy(Local(0)), rhs: Operand::Copy(Local(2)) });
+    };
+
+    // 1. CSINC / CSINV / CSNEG (64-bit & 32-bit, 10 checks)
+    stmts.push(Stmt::CselExt { width_32: false, kind: 0, dst: Local(1), cond_val: Operand::Const(1), when_true: Operand::Const(100), when_false: Operand::Const(50) });
+    check_eq(&mut stmts, 100);
+    stmts.push(Stmt::CselExt { width_32: false, kind: 0, dst: Local(1), cond_val: Operand::Const(0), when_true: Operand::Const(100), when_false: Operand::Const(50) });
+    check_eq(&mut stmts, 51);
+    stmts.push(Stmt::CselExt { width_32: false, kind: 1, dst: Local(1), cond_val: Operand::Const(1), when_true: Operand::Const(100), when_false: Operand::Const(0) });
+    check_eq(&mut stmts, 100);
+    stmts.push(Stmt::CselExt { width_32: false, kind: 1, dst: Local(1), cond_val: Operand::Const(0), when_true: Operand::Const(100), when_false: Operand::Const(0) });
+    check_eq(&mut stmts, u64::MAX);
+    stmts.push(Stmt::CselExt { width_32: false, kind: 2, dst: Local(1), cond_val: Operand::Const(1), when_true: Operand::Const(100), when_false: Operand::Const(7) });
+    check_eq(&mut stmts, 100);
+    stmts.push(Stmt::CselExt { width_32: false, kind: 2, dst: Local(1), cond_val: Operand::Const(0), when_true: Operand::Const(100), when_false: Operand::Const(7) });
+    check_eq(&mut stmts, (-7i64) as u64);
+    stmts.push(Stmt::CselExt { width_32: true, kind: 0, dst: Local(1), cond_val: Operand::Const(0), when_true: Operand::Const(100), when_false: Operand::Const(0xffff_ffff) });
+    check_eq(&mut stmts, 0);
+    stmts.push(Stmt::CselExt { width_32: true, kind: 1, dst: Local(1), cond_val: Operand::Const(0), when_true: Operand::Const(100), when_false: Operand::Const(0) });
+    check_eq(&mut stmts, 0xffff_ffff);
+    stmts.push(Stmt::CselExt { width_32: true, kind: 2, dst: Local(1), cond_val: Operand::Const(0), when_true: Operand::Const(100), when_false: Operand::Const(7) });
+    check_eq(&mut stmts, (-7i32 as u32) as u64);
+    stmts.push(Stmt::CselExt { width_32: true, kind: 2, dst: Local(1), cond_val: Operand::Const(1), when_true: Operand::Const(42), when_false: Operand::Const(7) });
+    check_eq(&mut stmts, 42);
+
+    // 2. CCMP / CCMN (reg & imm, 64-bit & 32-bit, 8 checks)
+    stmts.push(Stmt::CondCmpAnd { width_32: false, negate: false, is_imm: false, dst: Local(1), a: Operand::Const(10), b: Operand::Const(10), c: Operand::Const(20), d: Operand::Const(20), imm5: 0 });
+    check_eq(&mut stmts, 1);
+    stmts.push(Stmt::CondCmpAnd { width_32: false, negate: false, is_imm: false, dst: Local(1), a: Operand::Const(10), b: Operand::Const(11), c: Operand::Const(20), d: Operand::Const(20), imm5: 0 });
+    check_eq(&mut stmts, 0);
+    stmts.push(Stmt::CondCmpAnd { width_32: false, negate: false, is_imm: false, dst: Local(1), a: Operand::Const(10), b: Operand::Const(10), c: Operand::Const(20), d: Operand::Const(21), imm5: 0 });
+    check_eq(&mut stmts, 0);
+    stmts.push(Stmt::CondCmpAnd { width_32: false, negate: false, is_imm: true, dst: Local(1), a: Operand::Const(10), b: Operand::Const(10), c: Operand::Const(5), d: Operand::Const(0), imm5: 5 });
+    check_eq(&mut stmts, 1);
+    stmts.push(Stmt::CondCmpAnd { width_32: false, negate: false, is_imm: true, dst: Local(1), a: Operand::Const(10), b: Operand::Const(10), c: Operand::Const(6), d: Operand::Const(0), imm5: 5 });
+    check_eq(&mut stmts, 0);
+    stmts.push(Stmt::CondCmpAnd { width_32: false, negate: true, is_imm: false, dst: Local(1), a: Operand::Const(10), b: Operand::Const(10), c: Operand::Const((-7i64) as u64), d: Operand::Const(7), imm5: 0 });
+    check_eq(&mut stmts, 1);
+    stmts.push(Stmt::CondCmpAnd { width_32: false, negate: true, is_imm: false, dst: Local(1), a: Operand::Const(10), b: Operand::Const(10), c: Operand::Const((-7i64) as u64), d: Operand::Const(8), imm5: 0 });
+    check_eq(&mut stmts, 0);
+    stmts.push(Stmt::CondCmpAnd { width_32: true, negate: true, is_imm: true, dst: Local(1), a: Operand::Const(10), b: Operand::Const(10), c: Operand::Const((-5i32 as u32) as u64), d: Operand::Const(0), imm5: 5 });
+    check_eq(&mut stmts, 1);
+
+    // 3. FCSEL & FCCMP / FCCMPE (f64 & f32, 7 checks)
+    stmts.push(Stmt::FloatCsel { double: true, dst: Local(1), cond_val: Operand::Const(1), when_true: Operand::Const(3.5f64.to_bits()), when_false: Operand::Const((-1.25f64).to_bits()) });
+    check_eq(&mut stmts, 3.5f64.to_bits());
+    stmts.push(Stmt::FloatCsel { double: true, dst: Local(1), cond_val: Operand::Const(0), when_true: Operand::Const(3.5f64.to_bits()), when_false: Operand::Const((-1.25f64).to_bits()) });
+    check_eq(&mut stmts, (-1.25f64).to_bits());
+    stmts.push(Stmt::FloatCsel { double: false, dst: Local(1), cond_val: Operand::Const(0), when_true: Operand::Const(1.0f32.to_bits() as u64), when_false: Operand::Const(2.5f32.to_bits() as u64) });
+    check_eq(&mut stmts, 2.5f32.to_bits() as u64);
+    stmts.push(Stmt::FloatCondCmpLt { double: true, quiet_nan_trap: false, dst: Local(1), cond_val: Operand::Const(1), lhs: Operand::Const(1.5f64.to_bits()), rhs: Operand::Const(2.5f64.to_bits()) });
+    check_eq(&mut stmts, 1);
+    stmts.push(Stmt::FloatCondCmpLt { double: true, quiet_nan_trap: false, dst: Local(1), cond_val: Operand::Const(0), lhs: Operand::Const(1.5f64.to_bits()), rhs: Operand::Const(2.5f64.to_bits()) });
+    check_eq(&mut stmts, 0);
+    stmts.push(Stmt::FloatCondCmpLt { double: false, quiet_nan_trap: true, dst: Local(1), cond_val: Operand::Const(1), lhs: Operand::Const(3.0f32.to_bits() as u64), rhs: Operand::Const(2.0f32.to_bits() as u64) });
+    check_eq(&mut stmts, 0);
+    stmts.push(Stmt::FloatCondCmpLt { double: false, quiet_nan_trap: true, dst: Local(1), cond_val: Operand::Const(1), lhs: Operand::Const(1.0f32.to_bits() as u64), rhs: Operand::Const(2.0f32.to_bits() as u64) });
+    check_eq(&mut stmts, 1);
+
+    // 4. Scalar CLS / REV16 / REV32 (5 checks)
+    stmts.push(Stmt::ScalarBitUnary { width_32: false, kind: 0, dst: Local(1), src: Operand::Const(1) });
+    check_eq(&mut stmts, 62);
+    stmts.push(Stmt::ScalarBitUnary { width_32: false, kind: 0, dst: Local(1), src: Operand::Const(0xffff_ffff_ffff_fff0) });
+    check_eq(&mut stmts, 59);
+    stmts.push(Stmt::ScalarBitUnary { width_32: true, kind: 0, dst: Local(1), src: Operand::Const(1) });
+    check_eq(&mut stmts, 30);
+    stmts.push(Stmt::ScalarBitUnary { width_32: false, kind: 1, dst: Local(1), src: Operand::Const(0x0102_0304_0506_0708) });
+    check_eq(&mut stmts, 0x0201_0403_0605_0807);
+    stmts.push(Stmt::ScalarBitUnary { width_32: false, kind: 2, dst: Local(1), src: Operand::Const(0x0102_0304_0506_0708) });
+    check_eq(&mut stmts, 0x0403_0201_0807_0605);
+
+    // Return 42 if all 30 checks passed, else pass count
+    stmts.push(Stmt::Compare { dst: Local(2), op: CmpOp::Eq, lhs: Operand::Copy(Local(0)), rhs: Operand::Const(30) });
+    stmts.push(Stmt::Select { dst: Local(3), cond: Operand::Copy(Local(2)), if_nonzero: Operand::Const(42), if_zero: Operand::Copy(Local(0)) });
+
+    let main_fn = Function {
+        param_count: 0,
+        local_count: 4,
+        blocks: vec![Block { stmts, term: Term::Return(Operand::Copy(Local(3))) }],
+    };
+    let elf = compile_program_pie(&Program { functions: vec![main_fn], main: 0, data: Vec::new() }).unwrap();
+    std::fs::write(out_path, elf).unwrap();
+}
+
 fn main() {
     let dir = std::env::args().nth(1).unwrap();
     gen_fib10(&format!("{dir}/fib10"));
@@ -6044,6 +6160,7 @@ fn main() {
     gen_shll_shrn_high(&format!("{dir}/shll_shrn_high"));
     gen_neon_high_ops(&format!("{dir}/neon_high_ops"));
     gen_neon_high_narrow(&format!("{dir}/neon_high_narrow"));
+    gen_scalar_cond_bit(&format!("{dir}/scalar_cond_bit"));
     gen_runtime_pie(&format!("{dir}/runtime_pie"));
     gen_encode_corpus(&format!("{dir}/encode_corpus.bin"), &format!("{dir}/encode_corpus.expect"));
 }
@@ -6058,7 +6175,7 @@ rustc --edition 2024 -Awarnings -L dependency="$TMP" \
   "$TMP/driver.rs" -o "$TMP/driver"
 
 "$TMP/driver" "$TMP"
-chmod +x "$TMP/fib10" "$TMP/alu_ops" "$TMP/array_loop" "$TMP/globals_fnptr" "$TMP/atomics_llsc" "$TMP/atomics32_f64" "$TMP/float_conv_cmp" "$TMP/signed_f32" "$TMP/switch_fmath" "$TMP/rem_fsqrt" "$TMP/bitops_mulh" "$TMP/args_abi" "$TMP/mem_alloca" "$TMP/memmove_cmp" "$TMP/checked_arith" "$TMP/rot_ok" "$TMP/trap_pie" "$TMP/atomics_8_16" "$TMP/atomic_rmw_fence" "$TMP/int128_arith" "$TMP/int128_shift" "$TMP/int128_cmp" "$TMP/select_popcnt" "$TMP/float_mm_fma" "$TMP/float_round" "$TMP/sat_atomic32" "$TMP/int32_ops" "$TMP/int32_uext" "$TMP/int32_chksat" "$TMP/atomic_rmw_8_16" "$TMP/atomic_minmax" "$TMP/atomic_minmax_8_16" "$TMP/int128_bitops" "$TMP/int128_div" "$TMP/float_copysign" "$TMP/float_conv32" "$TMP/int128_chksat" "$TMP/int128_rotpop" "$TMP/neon_simd" "$TMP/neon_ops" "$TMP/neon_cmp_fma" "$TMP/neon_shuffle_cvt" "$TMP/neon_sat_round" "$TMP/neon_lane_widen" "$TMP/neon_ext_arith" "$TMP/neon_imm_abd" "$TMP/neon_mlal_hadd" "$TMP/lse_atomics" "$TMP/bitfield_crc32" "$TMP/crypto_ext" "$TMP/dot_fcmla_qdmul" "$TMP/sha1_sha3" "$TMP/sha512_i8mm" "$TMP/bf16_fjcvtzs" "$TMP/fp16_simd" "$TMP/fp16_ext_frint" "$TMP/rdma_fhm_ld2" "$TMP/ld34_ld1r_tbx" "$TMP/tbl_sli_sra" "$TMP/fminmaxp_recip" "$TMP/elem_mul_fabd" "$TMP/neon_sat_cmp" "$TMP/cmpz_qrshl_shrn" "$TMP/modimm_hn_w" "$TMP/maxp_addlv_abdl" "$TMP/fixcvt_fcvtr_qshl" "$TMP/shll_shrn_high" "$TMP/neon_high_ops" "$TMP/neon_high_narrow" "$TMP/runtime_pie"
+chmod +x "$TMP/fib10" "$TMP/alu_ops" "$TMP/array_loop" "$TMP/globals_fnptr" "$TMP/atomics_llsc" "$TMP/atomics32_f64" "$TMP/float_conv_cmp" "$TMP/signed_f32" "$TMP/switch_fmath" "$TMP/rem_fsqrt" "$TMP/bitops_mulh" "$TMP/args_abi" "$TMP/mem_alloca" "$TMP/memmove_cmp" "$TMP/checked_arith" "$TMP/rot_ok" "$TMP/trap_pie" "$TMP/atomics_8_16" "$TMP/atomic_rmw_fence" "$TMP/int128_arith" "$TMP/int128_shift" "$TMP/int128_cmp" "$TMP/select_popcnt" "$TMP/float_mm_fma" "$TMP/float_round" "$TMP/sat_atomic32" "$TMP/int32_ops" "$TMP/int32_uext" "$TMP/int32_chksat" "$TMP/atomic_rmw_8_16" "$TMP/atomic_minmax" "$TMP/atomic_minmax_8_16" "$TMP/int128_bitops" "$TMP/int128_div" "$TMP/float_copysign" "$TMP/float_conv32" "$TMP/int128_chksat" "$TMP/int128_rotpop" "$TMP/neon_simd" "$TMP/neon_ops" "$TMP/neon_cmp_fma" "$TMP/neon_shuffle_cvt" "$TMP/neon_sat_round" "$TMP/neon_lane_widen" "$TMP/neon_ext_arith" "$TMP/neon_imm_abd" "$TMP/neon_mlal_hadd" "$TMP/lse_atomics" "$TMP/bitfield_crc32" "$TMP/crypto_ext" "$TMP/dot_fcmla_qdmul" "$TMP/sha1_sha3" "$TMP/sha512_i8mm" "$TMP/bf16_fjcvtzs" "$TMP/fp16_simd" "$TMP/fp16_ext_frint" "$TMP/rdma_fhm_ld2" "$TMP/ld34_ld1r_tbx" "$TMP/tbl_sli_sra" "$TMP/fminmaxp_recip" "$TMP/elem_mul_fabd" "$TMP/neon_sat_cmp" "$TMP/cmpz_qrshl_shrn" "$TMP/modimm_hn_w" "$TMP/maxp_addlv_abdl" "$TMP/fixcvt_fcvtr_qshl" "$TMP/shll_shrn_high" "$TMP/neon_high_ops" "$TMP/neon_high_narrow" "$TMP/scalar_cond_bit" "$TMP/runtime_pie"
 
 set +e
 run_a64 "$TMP/fib10"; rc_fib=$?
@@ -6130,6 +6247,7 @@ run_a64 "$TMP/fixcvt_fcvtr_qshl"; rc_fcv=$?
 run_a64 "$TMP/shll_shrn_high"; rc_shh=$?
 run_a64 "$TMP/neon_high_ops"; rc_nhi=$?
 run_a64 "$TMP/neon_high_narrow"; rc_nhn=$?
+run_a64 "$TMP/scalar_cond_bit"; rc_scb=$?
 stderr_rt=$(run_a64 "$TMP/runtime_pie" 2>&1 >/dev/null); rc_rt=$?
 set -e
 
@@ -6202,6 +6320,7 @@ echo "  fixcvt_fcvtr   => exit $rc_fcv (expected 42)"
 echo "  shll_shrn_high => exit $rc_shh (expected 42)"
 echo "  neon_high_ops  => exit $rc_nhi (expected 42)"
 echo "  neon_high_nrw  => exit $rc_nhn (expected 42)"
+echo "  scalar_condbit => exit $rc_scb (expected 42)"
 echo "  runtime_pie    => exit $rc_rt, stderr=\"$stderr_rt\""
 
 test "$rc_fib" -eq 55
@@ -6273,6 +6392,7 @@ test "$rc_fcv" -eq 42
 test "$rc_shh" -eq 42
 test "$rc_nhi" -eq 42
 test "$rc_nhn" -eq 42
+test "$rc_scb" -eq 42
 test "$rc_rt" -eq 0
 test "$stderr_rt" = "AArch64 PIE OK!"
 echo "ALL AARCH64 BACKEND TESTS PASSED."

@@ -1173,6 +1173,47 @@ pub fn encode_word(inst: Inst) -> u32 {
             };
             base | (v(rn) << 5) | v(rd)
         }
+        Inst::CselExt { width, kind, rd, rn, rm, cond } => {
+            let op: u32 = if kind == 0 { 0 } else { 1 };
+            let o2: u32 = if kind == 1 { 0 } else { 1 };
+            (sf(width) << 31)
+                | (op << 30)
+                | 0x1A80_0000
+                | (r(rm) << 16)
+                | (cond_bits(cond) << 12)
+                | (o2 << 10)
+                | (r(rn) << 5)
+                | r(rd)
+        }
+        Inst::CondCmp { width, negate, is_imm, rn, rm_or_imm5, cond, nzcv } => {
+            let op: u32 = if negate { 0 } else { 1 };
+            let imm_bit: u32 = if is_imm { 1 } else { 0 };
+            (sf(width) << 31)
+                | (op << 30)
+                | 0x3A40_0000
+                | (((rm_or_imm5 as u32) & 0x1f) << 16)
+                | (cond_bits(cond) << 12)
+                | (imm_bit << 11)
+                | (r(rn) << 5)
+                | ((nzcv as u32) & 0xf)
+        }
+        Inst::FloatCsel { double, rd, rn, rm, cond } => {
+            let ftype: u32 = if double { 1 } else { 0 };
+            0x1E20_0C00 | (ftype << 22) | (v(rm) << 16) | (cond_bits(cond) << 12) | (v(rn) << 5) | v(rd)
+        }
+        Inst::FloatCondCmp { double, quiet_nan_trap, rn, rm, cond, nzcv } => {
+            let ftype: u32 = if double { 1 } else { 0 };
+            let e: u32 = if quiet_nan_trap { 1 } else { 0 };
+            0x1E20_0400 | (ftype << 22) | (v(rm) << 16) | (cond_bits(cond) << 12) | (v(rn) << 5) | (e << 4) | ((nzcv as u32) & 0xf)
+        }
+        Inst::ScalarBitUnary { width, kind, rd, rn } => {
+            let op: u32 = match kind {
+                0 => 0b000101, // CLS
+                1 => 0b000001, // REV16
+                _ => 0b000010, // REV32
+            };
+            (sf(width) << 31) | 0x5AC0_0000 | (op << 10) | (r(rn) << 5) | r(rd)
+        }
     }
 }
 

@@ -405,4 +405,14 @@ pub enum Inst {
     VecWidenHigh { unsigned: bool, size: u8, rd: Vreg, rn: Vreg },
     /// NEON FP upper-half / round-to-odd widen/narrow (`kind`: 0=FCVTL2, 1=FCVTN2, 2=FCVTXN, 3=FCVTXN2).
     VecFloatWidenNarrowExt { kind: u8, rd: Vreg, rn: Vreg },
+    /// Scalar conditional select-increment/invert/negate (`kind`: 0=CSINC, 1=CSINV, 2=CSNEG).
+    CselExt { width: Width, kind: u8, rd: Reg, rn: Reg, rm: Reg, cond: BranchCond },
+    /// Scalar conditional compare (`CCMP` when `negate=false`, `CCMN` when `negate=true`; reg or 5-bit imm).
+    CondCmp { width: Width, negate: bool, is_imm: bool, rn: Reg, rm_or_imm5: u8, cond: BranchCond, nzcv: u8 },
+    /// Scalar FP conditional select (`FCSEL Dd/Sd, Dn/Sn, Dm/Sm, cond`).
+    FloatCsel { double: bool, rd: Vreg, rn: Vreg, rm: Vreg, cond: BranchCond },
+    /// Scalar FP conditional compare (`FCCMP` / `FCCMPE Dn/Sn, Dm/Sm, #nzcv, cond`).
+    FloatCondCmp { double: bool, quiet_nan_trap: bool, rn: Vreg, rm: Vreg, cond: BranchCond, nzcv: u8 },
+    /// Scalar bit unary (`kind`: 0=CLS, 1=REV16, 2=REV32).
+    ScalarBitUnary { width: Width, kind: u8, rd: Reg, rn: Reg },
 }

@@ -788,6 +788,16 @@ pub enum Stmt {
     VecWidenHigh { unsigned: bool, size: VecElemSize, dst_addr: Operand, src_addr: Operand },
     /// NEON FP upper-half / round-to-odd widen/narrow (`kind`: 0=FCVTL2, 1=FCVTN2, 2=FCVTXN, 3=FCVTXN2).
     VecFloatWidenNarrowExt { kind: u8, dst_addr: Operand, acc_addr: Operand, src_addr: Operand },
+    /// Scalar conditional select-inc/inv/neg (`kind`: 0=CSINC, 1=CSINV, 2=CSNEG; selects `when_true` if `cond_val != 0`).
+    CselExt { width_32: bool, kind: u8, dst: Local, cond_val: Operand, when_true: Operand, when_false: Operand },
+    /// Chained conditional compare: `(a == b) && (c == d)` (`CCMP`) or `(a == b) && (c + d == 0)` (`CCMN`).
+    CondCmpAnd { width_32: bool, negate: bool, is_imm: bool, dst: Local, a: Operand, b: Operand, c: Operand, d: Operand, imm5: u8 },
+    /// Scalar FP conditional select (`FCSEL`; bitcast inputs/output in 64-bit locals).
+    FloatCsel { double: bool, dst: Local, cond_val: Operand, when_true: Operand, when_false: Operand },
+    /// Scalar FP conditional compare (`FCCMP`/`FCCMPE`): returns 1 iff `cond_val != 0 && lhs < rhs`.
+    FloatCondCmpLt { double: bool, quiet_nan_trap: bool, dst: Local, cond_val: Operand, lhs: Operand, rhs: Operand },
+    /// Scalar bit unary (`kind`: 0=CLS, 1=REV16, 2=REV32).
+    ScalarBitUnary { width_32: bool, kind: u8, dst: Local, src: Operand },
 }
 
 /// Basic block terminator.

@@ -3917,6 +3917,71 @@ fn emit_function(
                     asm.emit(Inst::VecFloatWidenNarrowExt { kind, rd: Vreg { n: 0 }, rn: Vreg { n: 1 } });
                     asm.emit(Inst::VecMemImm { load: false, rt: Vreg { n: 0 }, rn: X11, imm12: 0 });
                 }
+                Stmt::CselExt { width_32, kind, dst, cond_val, when_true, when_false } => {
+                    let w = if width_32 { Width::W32 } else { Width::W64 };
+                    load_operand(asm, X9, cond_val, func.local_count)?;
+                    load_operand(asm, X10, when_true, func.local_count)?;
+                    load_operand(asm, X11, when_false, func.local_count)?;
+                    asm.emit(Inst::AddSubImm { width: Width::W64, sub: true, set_flags: true, rd: XZR, rn: X9, imm12: 0, shift12: false });
+                    asm.emit(Inst::CselExt { width: w, kind, rd: X9, rn: X10, rm: X11, cond: BranchCond::Ne });
+                    store_local(asm, X9, dst, func.local_count)?;
+                }
+                Stmt::CondCmpAnd { width_32, negate, is_imm, dst, a, b, c, d, imm5 } => {
+                    let w = if width_32 { Width::W32 } else { Width::W64 };
+                    load_operand(asm, X9, a, func.local_count)?;
+                    load_operand(asm, X10, b, func.local_count)?;
+                    load_operand(asm, X11, c, func.local_count)?;
+                    if !is_imm {
+                        load_operand(asm, X12, d, func.local_count)?;
+                    }
+                    asm.emit(Inst::AluReg { width: w, op: AluOp::Subs, rd: XZR, rn: X9, rm: X10, shift: ShiftKind::Lsl, amount: 0 });
+                    let rhs_field: u8 = if is_imm { imm5 } else { X12.n };
+                    asm.emit(Inst::CondCmp { width: w, negate, is_imm, rn: X11, rm_or_imm5: rhs_field, cond: BranchCond::Eq, nzcv: 0 });
+                    asm.emit(Inst::CselExt { width: Width::W64, kind: 0, rd: X9, rn: XZR, rm: XZR, cond: BranchCond::Ne });
+                    store_local(asm, X9, dst, func.local_count)?;
+                }
+                Stmt::FloatCsel { double, dst, cond_val, when_true, when_false } => {
+                    load_operand(asm, X9, cond_val, func.local_count)?;
+                    load_operand(asm, X10, when_true, func.local_count)?;
+                    load_operand(asm, X11, when_false, func.local_count)?;
+                    if double {
+                        asm.emit(Inst::FmovToD { rd: Vreg { n: 0 }, rn: X10 });
+                        asm.emit(Inst::FmovToD { rd: Vreg { n: 1 }, rn: X11 });
+                    } else {
+                        asm.emit(Inst::FmovToS { rd: Vreg { n: 0 }, rn: X10 });
+                        asm.emit(Inst::FmovToS { rd: Vreg { n: 1 }, rn: X11 });
+                    }
+                    asm.emit(Inst::AddSubImm { width: Width::W64, sub: true, set_flags: true, rd: XZR, rn: X9, imm12: 0, shift12: false });
+                    asm.emit(Inst::FloatCsel { double, rd: Vreg { n: 0 }, rn: Vreg { n: 0 }, rm: Vreg { n: 1 }, cond: BranchCond::Ne });
+                    if double {
+                        asm.emit(Inst::FmovFromD { rd: X9, rn: Vreg { n: 0 } });
+                    } else {
+                        asm.emit(Inst::FmovFromS { rd: X9, rn: Vreg { n: 0 } });
+                    }
+                    store_local(asm, X9, dst, func.local_count)?;
+                }
+                Stmt::FloatCondCmpLt { double, quiet_nan_trap, dst, cond_val, lhs, rhs } => {
+                    load_operand(asm, X9, cond_val, func.local_count)?;
+                    load_operand(asm, X10, lhs, func.local_count)?;
+                    load_operand(asm, X11, rhs, func.local_count)?;
+                    if double {
+                        asm.emit(Inst::FmovToD { rd: Vreg { n: 0 }, rn: X10 });
+                        asm.emit(Inst::FmovToD { rd: Vreg { n: 1 }, rn: X11 });
+                    } else {
+                        asm.emit(Inst::FmovToS { rd: Vreg { n: 0 }, rn: X10 });
+                        asm.emit(Inst::FmovToS { rd: Vreg { n: 1 }, rn: X11 });
+                    }
+                    asm.emit(Inst::AddSubImm { width: Width::W64, sub: true, set_flags: true, rd: XZR, rn: X9, imm12: 0, shift12: false });
+                    asm.emit(Inst::FloatCondCmp { double, quiet_nan_trap, rn: Vreg { n: 0 }, rm: Vreg { n: 1 }, cond: BranchCond::Ne, nzcv: 0 });
+                    asm.emit(Inst::CselExt { width: Width::W64, kind: 0, rd: X9, rn: XZR, rm: XZR, cond: BranchCond::Ge });
+                    store_local(asm, X9, dst, func.local_count)?;
+                }
+                Stmt::ScalarBitUnary { width_32, kind, dst, src } => {
+                    let w = if width_32 { Width::W32 } else { Width::W64 };
+                    load_operand(asm, X9, src, func.local_count)?;
+                    asm.emit(Inst::ScalarBitUnary { width: w, kind, rd: X9, rn: X9 });
+                    store_local(asm, X9, dst, func.local_count)?;
+                }
             }
             si += 1;
         }
