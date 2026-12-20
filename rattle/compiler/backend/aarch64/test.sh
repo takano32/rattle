@@ -947,6 +947,14 @@ fn gen_encode_corpus(out_path: &str, expect_path: &str) {
         (Inst::AtomicOrder { size_log2: 2, load: false, rt: X0, rn: X1 }, "stlr\tw0, [x1]"),
         (Inst::Ldaxr { size_log2: 3, rt: X0, rn: X1 }, "ldaxr\tx0, [x1]"),
         (Inst::Stlxr { size_log2: 2, rs: X2, rt: X0, rn: X1 }, "stlxr\tw2, w0, [x1]"),
+        (Inst::AtomicOrder { size_log2: 0, load: true, rt: X0, rn: X1 }, "ldarb\tw0, [x1]"),
+        (Inst::AtomicOrder { size_log2: 0, load: false, rt: X0, rn: X1 }, "stlrb\tw0, [x1]"),
+        (Inst::Ldaxr { size_log2: 0, rt: X0, rn: X1 }, "ldaxrb\tw0, [x1]"),
+        (Inst::Stlxr { size_log2: 0, rs: X2, rt: X0, rn: X1 }, "stlxrb\tw2, w0, [x1]"),
+        (Inst::AtomicOrder { size_log2: 1, load: true, rt: X0, rn: X1 }, "ldarh\tw0, [x1]"),
+        (Inst::AtomicOrder { size_log2: 1, load: false, rt: X0, rn: X1 }, "stlrh\tw0, [x1]"),
+        (Inst::Ldaxr { size_log2: 1, rt: X0, rn: X1 }, "ldaxrh\tw0, [x1]"),
+        (Inst::Stlxr { size_log2: 1, rs: X2, rt: X0, rn: X1 }, "stlxrh\tw2, w0, [x1]"),
         (Inst::FloatBin { double: true, op: 2, rd: Vreg { n: 0 }, rn: Vreg { n: 1 }, rm: Vreg { n: 2 } }, "fadd\td0, d1, d2"),
         (Inst::FloatBin { double: false, op: 0, rd: Vreg { n: 0 }, rn: Vreg { n: 1 }, rm: Vreg { n: 2 } }, "fmul\ts0, s1, s2"),
         (Inst::FmovToD { rd: Vreg { n: 0 }, rn: X1 }, "fmov\td0, x1"),
@@ -987,6 +995,38 @@ fn gen_encode_corpus(out_path: &str, expect_path: &str) {
     std::fs::write(expect_path, expects).unwrap();
 }
 
+fn gen_atomics_8_16(out_path: &str) {
+    let main_fn = Function {
+        param_count: 0,
+        local_count: 8,
+        blocks: vec![Block {
+            stmts: vec![
+                Stmt::AddrOf { dst: Local(2), slot: Local(0) },
+                Stmt::AddrOf { dst: Local(3), slot: Local(1) },
+                // 8-bit atomics: 10 -> +5 (=15) -> CAS(99->77 fail) -> CAS(15->20 ok) -> swap(22) -> load = 22
+                Stmt::AtomicStore8 { addr: Operand::Copy(Local(2)), val: Operand::Const(10) },
+                Stmt::AtomicFetchAdd8 { dst: Local(4), addr: Operand::Copy(Local(2)), delta: Operand::Const(5) },
+                Stmt::AtomicCas8 { dst: Local(4), addr: Operand::Copy(Local(2)), expected: Operand::Const(99), new: Operand::Const(77) },
+                Stmt::AtomicCas8 { dst: Local(4), addr: Operand::Copy(Local(2)), expected: Operand::Const(0x120F), new: Operand::Const(20) },
+                Stmt::AtomicSwap8 { dst: Local(4), addr: Operand::Copy(Local(2)), val: Operand::Const(22) },
+                Stmt::AtomicLoad8 { dst: Local(5), addr: Operand::Copy(Local(2)) },
+                // 16-bit atomics: 100 -> +50 (=150) -> CAS(999->777 fail) -> CAS(150->200 ok) -> swap(20) -> load = 20
+                Stmt::AtomicStore16 { addr: Operand::Copy(Local(3)), val: Operand::Const(100) },
+                Stmt::AtomicFetchAdd16 { dst: Local(4), addr: Operand::Copy(Local(3)), delta: Operand::Const(50) },
+                Stmt::AtomicCas16 { dst: Local(4), addr: Operand::Copy(Local(3)), expected: Operand::Const(999), new: Operand::Const(777) },
+                Stmt::AtomicCas16 { dst: Local(4), addr: Operand::Copy(Local(3)), expected: Operand::Const(150), new: Operand::Const(200) },
+                Stmt::AtomicSwap16 { dst: Local(4), addr: Operand::Copy(Local(3)), val: Operand::Const(20) },
+                Stmt::AtomicLoad16 { dst: Local(6), addr: Operand::Copy(Local(3)) },
+                // 22 + 20 = 42
+                Stmt::Binary { dst: Local(7), op: BinOp::Add, lhs: Operand::Copy(Local(5)), rhs: Operand::Copy(Local(6)) },
+            ],
+            term: Term::Return(Operand::Copy(Local(7))),
+        }],
+    };
+    let elf = compile_program_pie(&Program { functions: vec![main_fn], main: 0, data: Vec::new() }).unwrap();
+    std::fs::write(out_path, elf).unwrap();
+}
+
 fn main() {
     let dir = std::env::args().nth(1).unwrap();
     gen_fib10(&format!("{dir}/fib10"));
@@ -1005,6 +1045,7 @@ fn main() {
     gen_memmove_cmp(&format!("{dir}/memmove_cmp"));
     gen_checked_arith(&format!("{dir}/checked_arith"));
     gen_rot_trap(&format!("{dir}/rot_ok"), &format!("{dir}/trap_pie"));
+    gen_atomics_8_16(&format!("{dir}/atomics_8_16"));
     gen_runtime_pie(&format!("{dir}/runtime_pie"));
     gen_encode_corpus(&format!("{dir}/encode_corpus.bin"), &format!("{dir}/encode_corpus.expect"));
 }
@@ -1019,7 +1060,7 @@ rustc --edition 2024 -Awarnings -L dependency="$TMP" \
   "$TMP/driver.rs" -o "$TMP/driver"
 
 "$TMP/driver" "$TMP"
-chmod +x "$TMP/fib10" "$TMP/alu_ops" "$TMP/array_loop" "$TMP/globals_fnptr" "$TMP/atomics_llsc" "$TMP/atomics32_f64" "$TMP/float_conv_cmp" "$TMP/signed_f32" "$TMP/switch_fmath" "$TMP/rem_fsqrt" "$TMP/bitops_mulh" "$TMP/args_abi" "$TMP/mem_alloca" "$TMP/memmove_cmp" "$TMP/checked_arith" "$TMP/rot_ok" "$TMP/trap_pie" "$TMP/runtime_pie"
+chmod +x "$TMP/fib10" "$TMP/alu_ops" "$TMP/array_loop" "$TMP/globals_fnptr" "$TMP/atomics_llsc" "$TMP/atomics32_f64" "$TMP/float_conv_cmp" "$TMP/signed_f32" "$TMP/switch_fmath" "$TMP/rem_fsqrt" "$TMP/bitops_mulh" "$TMP/args_abi" "$TMP/mem_alloca" "$TMP/memmove_cmp" "$TMP/checked_arith" "$TMP/rot_ok" "$TMP/trap_pie" "$TMP/atomics_8_16" "$TMP/runtime_pie"
 
 set +e
 run_a64 "$TMP/fib10"; rc_fib=$?
@@ -1039,6 +1080,7 @@ run_a64 "$TMP/memmove_cmp"; rc_mc=$?
 run_a64 "$TMP/checked_arith"; rc_chk=$?
 run_a64 "$TMP/rot_ok"; rc_rot=$?
 run_a64 "$TMP/trap_pie" 2>/dev/null; rc_trap=$?
+run_a64 "$TMP/atomics_8_16"; rc_a816=$?
 stderr_rt=$(run_a64 "$TMP/runtime_pie" 2>&1 >/dev/null); rc_rt=$?
 set -e
 
@@ -1059,6 +1101,7 @@ echo "  memmove_cmp    => exit $rc_mc (expected 42)"
 echo "  checked_arith  => exit $rc_chk (expected 42)"
 echo "  rot_ok         => exit $rc_rot (expected 42)"
 echo "  trap_pie       => exit $rc_trap (expected 133 / SIGTRAP)"
+echo "  atomics_8_16   => exit $rc_a816 (expected 42)"
 echo "  runtime_pie    => exit $rc_rt, stderr=\"$stderr_rt\""
 
 test "$rc_fib" -eq 55
@@ -1078,6 +1121,7 @@ test "$rc_mc" -eq 42
 test "$rc_chk" -eq 42
 test "$rc_rot" -eq 42
 test "$rc_trap" -eq 133
+test "$rc_a816" -eq 42
 test "$rc_rt" -eq 0
 test "$stderr_rt" = "AArch64 PIE OK!"
 echo "ALL AARCH64 BACKEND TESTS PASSED."

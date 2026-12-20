@@ -209,6 +209,26 @@ pub enum Stmt {
     Checked { dst: Local, overflow: Local, op: CheckedOp, lhs: Operand, rhs: Operand },
     /// Unconditional hardware trap (`BRK #1`, raises `SIGTRAP`).
     Trap,
+    /// Acquire atomic 8-bit load (`LDARB`).
+    AtomicLoad8 { dst: Local, addr: Operand },
+    /// Release atomic 8-bit store (`STLRB`).
+    AtomicStore8 { addr: Operand, val: Operand },
+    /// Sequentially-consistent 8-bit atomic swap via `LDAXRB`/`STLXRB`.
+    AtomicSwap8 { dst: Local, addr: Operand, val: Operand },
+    /// Sequentially-consistent 8-bit atomic fetch-add via `LDAXRB`/`STLXRB`.
+    AtomicFetchAdd8 { dst: Local, addr: Operand, delta: Operand },
+    /// Sequentially-consistent 8-bit compare-exchange via `LDAXRB`/`STLXRB`.
+    AtomicCas8 { dst: Local, addr: Operand, expected: Operand, new: Operand },
+    /// Acquire atomic 16-bit load (`LDARH`).
+    AtomicLoad16 { dst: Local, addr: Operand },
+    /// Release atomic 16-bit store (`STLRH`).
+    AtomicStore16 { addr: Operand, val: Operand },
+    /// Sequentially-consistent 16-bit atomic swap via `LDAXRH`/`STLXRH`.
+    AtomicSwap16 { dst: Local, addr: Operand, val: Operand },
+    /// Sequentially-consistent 16-bit atomic fetch-add via `LDAXRH`/`STLXRH`.
+    AtomicFetchAdd16 { dst: Local, addr: Operand, delta: Operand },
+    /// Sequentially-consistent 16-bit compare-exchange via `LDAXRH`/`STLXRH`.
+    AtomicCas16 { dst: Local, addr: Operand, expected: Operand, new: Operand },
 }
 
 /// Basic block terminator.
