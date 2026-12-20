@@ -691,6 +691,23 @@ pub fn encode_word(inst: Inst) -> u32 {
             2 => 0x5E28_2800 | (v(rn) << 5) | v(rd),                  // SHA256SU0
             _ => 0x5E00_6000 | (v(rm) << 16) | (v(rn) << 5) | v(rd), // SHA256SU1
         },
+        Inst::VecDot { unsigned, rd, rn, rm } => {
+            let base: u32 = if unsigned { 0x6E80_9400 } else { 0x4E80_9400 };
+            base | (v(rm) << 16) | (v(rn) << 5) | v(rd)
+        }
+        Inst::VecFcadd { double, rot270, rd, rn, rm } => {
+            let sz: u32 = if double { 0x0040_0000 } else { 0 };
+            let rot: u32 = if rot270 { 1u32 << 12 } else { 0 };
+            0x6E80_E400 | sz | (v(rm) << 16) | rot | (v(rn) << 5) | v(rd)
+        }
+        Inst::VecFcmla { double, rot, rd, rn, rm } => {
+            let sz: u32 = if double { 0x0040_0000 } else { 0 };
+            0x6E80_C400 | sz | (v(rm) << 16) | (((rot as u32) & 0b11) << 11) | (v(rn) << 5) | v(rd)
+        }
+        Inst::VecQdmulh { rounding, size, rd, rn, rm } => {
+            let base: u32 = if rounding { 0x6E20_B400 } else { 0x4E20_B400 };
+            base | (((size as u32) & 0b11) << 22) | (v(rm) << 16) | (v(rn) << 5) | v(rd)
+        }
     }
 }
 

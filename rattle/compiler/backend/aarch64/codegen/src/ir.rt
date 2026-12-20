@@ -636,6 +636,14 @@ pub enum Stmt {
     VecSha256Su0 { dst_addr: Operand, w0_addr: Operand, w1_addr: Operand },
     /// Armv8-A SHA-256 schedule update 1 (`SHA256SU1`: `*dst = sha256su1(d, n, m)`).
     VecSha256Su1 { dst_addr: Operand, d_addr: Operand, n_addr: Operand, m_addr: Operand },
+    /// Armv8.2-A 128-bit Dot Product (`SDOT`/`UDOT`: `*dst = *acc + dot4(*lhs, *rhs)`).
+    VecDot { unsigned: bool, dst_addr: Operand, acc_addr: Operand, lhs_addr: Operand, rhs_addr: Operand },
+    /// Armv8.3-A 128-bit Complex FP Add (`FCADD .4s/.2d`, `#90` or `#270`).
+    VecFcadd { double: bool, rot270: bool, dst_addr: Operand, lhs_addr: Operand, rhs_addr: Operand },
+    /// Armv8.3-A 128-bit Complex FP Multiply-Add (`FCMLA .4s/.2d`, `rot`: 0=#0, 1=#90, 2=#180, 3=#270).
+    VecFcmla { double: bool, rot: u8, dst_addr: Operand, acc_addr: Operand, lhs_addr: Operand, rhs_addr: Operand },
+    /// 128-bit NEON Saturating (Rounding) Doubling Multiply High (`SQDMULH`/`SQRDMULH` on `.8h`/`.4s`).
+    VecQdmulh { rounding: bool, size: VecElemSize, dst_addr: Operand, lhs_addr: Operand, rhs_addr: Operand },
 }
 
 /// Basic block terminator.

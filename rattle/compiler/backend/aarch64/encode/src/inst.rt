@@ -279,4 +279,12 @@ pub enum Inst {
     VecPmull { high: bool, size64: bool, rd: Vreg, rn: Vreg, rm: Vreg },
     /// Armv8-A SHA-256 (`op`: 0=SHA256H, 1=SHA256H2, 2=SHA256SU0, 3=SHA256SU1).
     VecSha256 { op: u8, rd: Vreg, rn: Vreg, rm: Vreg },
+    /// Armv8.2-A 128-bit Dot Product (`SDOT`/`UDOT Vd.4S, Vn.16B, Vm.16B`).
+    VecDot { unsigned: bool, rd: Vreg, rn: Vreg, rm: Vreg },
+    /// Armv8.3-A 128-bit Complex FP Add (`FCADD Vd.4S/2D, Vn, Vm, #90/#270`).
+    VecFcadd { double: bool, rot270: bool, rd: Vreg, rn: Vreg, rm: Vreg },
+    /// Armv8.3-A 128-bit Complex FP Multiply-Add (`FCMLA Vd.4S/2D, Vn, Vm, #0/#90/#180/#270`; `rot`: 0..3).
+    VecFcmla { double: bool, rot: u8, rd: Vreg, rn: Vreg, rm: Vreg },
+    /// 128-bit NEON Saturating (Rounding) Doubling Multiply High (`SQDMULH`/`SQRDMULH`; `size`: 1=8H, 2=4S).
+    VecQdmulh { rounding: bool, size: u8, rd: Vreg, rn: Vreg, rm: Vreg },
 }
