@@ -1179,6 +1179,14 @@ pub enum Stmt {
     Sve2SatExtrTest { op: u8, wide: bool, val: Operand, dst: Local },
     /// SVE/SVE2 FP pairwise NM, FLOGB, FDIV/FDIVR, FMAD/FMSB/FNMAD/FNMSB test (`op`: 0..=8; `double`: .s vs .d).
     SveFpDivMadTest { op: u8, double: bool, a: Operand, b: Operand, c: Operand, dst: Local },
+    /// SVE2 indexed widening mul/mac `.d<-.s` test (`op`: 0..=11; `index`: 0..=1).
+    Sve2IdxWideMulDTest { op: u8, index: u8, dst: Local },
+    /// SVE2 complex integer test (`op`: 0..=3; `double`: .s vs .d; `rot`: 0..=3).
+    Sve2ComplexExtTest { op: u8, double: bool, rot: u8, dst: Local },
+    /// SVE2 widening shift & SQDMULH/SQRDMULH test (`op`: 0..=5; `double`: .d vs .s).
+    Sve2WshSqdmTest { op: u8, double: bool, dst: Local },
+    /// SVE MAD/MSB & horizontal reduction test (`op`: 0..=6; `double`: .s vs .d).
+    SveMadRedExtTest { op: u8, double: bool, dst: Local },
 }
 
 /// Basic block terminator.

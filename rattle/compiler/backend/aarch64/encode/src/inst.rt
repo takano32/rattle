@@ -757,4 +757,12 @@ pub enum Inst {
     Sve2SatExtr { op: u8, wide: bool, zd: Vreg, zn: Vreg },
     /// SVE/SVE2 FP pairwise NM, FLOGB, FDIV/FDIVR, FMAD/FMSB/FNMAD/FNMSB (`op`: 0=FMAXNMP, 1=FMINNMP, 2=FLOGB, 3=FDIV, 4=FDIVR, 5=FMAD, 6=FMSB, 7=FNMAD, 8=FNMSB; `double`: .s vs .d).
     SveFpDivMad { op: u8, double: bool, pg: u8, zd: Vreg, zn: Vreg, zm: Vreg },
+    /// SVE2 indexed widening mul/mac `.d<-.s` (`op`: 0..=3 = SMULLB/T, UMULLB/T; 4..=7 = SMLALB/T, UMLALB/T; 8..=11 = SMLSLB/T, UMLSLB/T; `index`: 0..=1).
+    Sve2IdxWideMulD { op: u8, index: u8, zd: Vreg, zn: Vreg, zm: Vreg },
+    /// SVE2 complex integer (`op`: 0=CADD, 1=SQCADD, 2=CMLA, 3=SQRDCMLAH; `double`: .s vs .d; `rot`: 0..=3).
+    Sve2ComplexExt { op: u8, double: bool, rot: u8, zd: Vreg, zn: Vreg, zm: Vreg },
+    /// SVE2 widening shift left & saturating doubling mulh (`op`: 0..=3 = SSHLLB/T, USHLLB/T; 4=SQDMULH, 5=SQRDMULH; `double`: .d<-.s/.d vs .s<-.h/.s).
+    Sve2WshSqdm { op: u8, double: bool, shift: u8, zd: Vreg, zn: Vreg, zm: Vreg },
+    /// SVE MAD/MSB & horizontal integer reductions (`op`: 0=MAD, 1=MSB, 2=SADDV.s, 3=SMAXV, 4=UMAXV, 5=SMINV, 6=UMINV; `double`: .s vs .d).
+    SveMadRedExt { op: u8, double: bool, pg: u8, zd: Vreg, zn: Vreg, zm: Vreg },
 }

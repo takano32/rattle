@@ -3272,6 +3272,55 @@ pub fn encode_word(inst: Inst) -> u32 {
                 _ => 0x6520_e000 | (size << 22) | (((zm.n as u32) & 31) << 16) | (((pg as u32) & 7) << 10) | (((zn.n as u32) & 31) << 5) | ((zd.n as u32) & 31), // FNMSB
             }
         }
+        Inst::Sve2IdxWideMulD { op, index, zd, zn, zm } => {
+            let base: u32 = match op {
+                0 => 0x44e0_c000,  // SMULLB idx
+                1 => 0x44e0_c400,  // SMULLT idx
+                2 => 0x44e0_d000,  // UMULLB idx
+                3 => 0x44e0_d400,  // UMULLT idx
+                4 => 0x44e0_8000,  // SMLALB idx
+                5 => 0x44e0_8400,  // SMLALT idx
+                6 => 0x44e0_9000,  // UMLALB idx
+                7 => 0x44e0_9400,  // UMLALT idx
+                8 => 0x44e0_a000,  // SMLSLB idx
+                9 => 0x44e0_a400,  // SMLSLT idx
+                10 => 0x44e0_b000, // UMLSLB idx
+                _ => 0x44e0_b400,  // UMLSLT idx
+            };
+            base | (((zm.n as u32) & 15) << 16) | (((index as u32) & 1) << 11) | (((zn.n as u32) & 31) << 5) | ((zd.n as u32) & 31)
+        }
+        Inst::Sve2ComplexExt { op, double, rot, zd, zn, zm } => {
+            let size: u32 = if double { 3 } else { 2 };
+            match op {
+                0 => 0x4500_d800 | (size << 22) | (((rot as u32) & 1) << 10) | (((zn.n as u32) & 31) << 5) | ((zd.n as u32) & 31), // CADD
+                1 => 0x4501_d800 | (size << 22) | (((rot as u32) & 1) << 10) | (((zn.n as u32) & 31) << 5) | ((zd.n as u32) & 31), // SQCADD
+                2 => 0x4400_2000 | (size << 22) | (((zm.n as u32) & 31) << 16) | (((rot as u32) & 3) << 10) | (((zn.n as u32) & 31) << 5) | ((zd.n as u32) & 31), // CMLA
+                _ => 0x4400_3000 | (size << 22) | (((zm.n as u32) & 31) << 16) | (((rot as u32) & 3) << 10) | (((zn.n as u32) & 31) << 5) | ((zd.n as u32) & 31), // SQRDCMLAH
+            }
+        }
+        Inst::Sve2WshSqdm { op, double, shift, zd, zn, zm } => {
+            if op < 4 {
+                let tsize_imm: u32 = if double { 0x40 | ((shift as u32) & 31) } else { 0x10 | ((shift as u32) & 15) };
+                let off: u32 = ((op as u32) & 3) << 10;
+                0x4500_a000 | (tsize_imm << 16) | off | (((zn.n as u32) & 31) << 5) | ((zd.n as u32) & 31)
+            } else {
+                let size: u32 = if double { 3 } else { 2 };
+                let base: u32 = if op == 4 { 0x0420_7000 } else { 0x0420_7400 };
+                base | (size << 22) | (((zm.n as u32) & 31) << 16) | (((zn.n as u32) & 31) << 5) | ((zd.n as u32) & 31)
+            }
+        }
+        Inst::SveMadRedExt { op, double, pg, zd, zn, zm } => {
+            let size: u32 = if double { 3 } else { 2 };
+            match op {
+                0 => 0x0400_c000 | (size << 22) | (((zn.n as u32) & 31) << 16) | (((pg as u32) & 7) << 10) | (((zm.n as u32) & 31) << 5) | ((zd.n as u32) & 31), // MAD
+                1 => 0x0400_e000 | (size << 22) | (((zn.n as u32) & 31) << 16) | (((pg as u32) & 7) << 10) | (((zm.n as u32) & 31) << 5) | ((zd.n as u32) & 31), // MSB
+                2 => 0x0480_2000 | (((pg as u32) & 7) << 10) | (((zn.n as u32) & 31) << 5) | ((zd.n as u32) & 31), // SADDV.s
+                3 => 0x0408_2000 | (size << 22) | (((pg as u32) & 7) << 10) | (((zn.n as u32) & 31) << 5) | ((zd.n as u32) & 31), // SMAXV
+                4 => 0x0409_2000 | (size << 22) | (((pg as u32) & 7) << 10) | (((zn.n as u32) & 31) << 5) | ((zd.n as u32) & 31), // UMAXV
+                5 => 0x040a_2000 | (size << 22) | (((pg as u32) & 7) << 10) | (((zn.n as u32) & 31) << 5) | ((zd.n as u32) & 31), // SMINV
+                _ => 0x040b_2000 | (size << 22) | (((pg as u32) & 7) << 10) | (((zn.n as u32) & 31) << 5) | ((zd.n as u32) & 31), // UMINV
+            }
+        }
     }
 }
 

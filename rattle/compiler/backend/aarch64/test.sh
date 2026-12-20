@@ -3162,6 +3162,54 @@ fn gen_encode_corpus(out_path: &str, expect_path: &str) {
         (Inst::SveFpDivMad { op: 6, double: true, pg: 0, zd: Vreg { n: 0 }, zn: Vreg { n: 1 }, zm: Vreg { n: 2 } }, "fmsb\tz0.d, p0/m, z1.d, z2.d"),
         (Inst::SveFpDivMad { op: 7, double: false, pg: 0, zd: Vreg { n: 0 }, zn: Vreg { n: 1 }, zm: Vreg { n: 2 } }, "fnmad\tz0.s, p0/m, z1.s, z2.s"),
         (Inst::SveFpDivMad { op: 8, double: false, pg: 0, zd: Vreg { n: 0 }, zn: Vreg { n: 1 }, zm: Vreg { n: 2 } }, "fnmsb\tz0.s, p0/m, z1.s, z2.s"),
+        (Inst::Sve2IdxWideMulD { op: 0, index: 0, zd: Vreg { n: 0 }, zn: Vreg { n: 1 }, zm: Vreg { n: 2 } }, "smullb\tz0.d, z1.s, z2.s[0]"),
+        (Inst::Sve2IdxWideMulD { op: 1, index: 1, zd: Vreg { n: 0 }, zn: Vreg { n: 1 }, zm: Vreg { n: 2 } }, "smullt\tz0.d, z1.s, z2.s[1]"),
+        (Inst::Sve2IdxWideMulD { op: 2, index: 0, zd: Vreg { n: 0 }, zn: Vreg { n: 1 }, zm: Vreg { n: 2 } }, "umullb\tz0.d, z1.s, z2.s[0]"),
+        (Inst::Sve2IdxWideMulD { op: 3, index: 1, zd: Vreg { n: 0 }, zn: Vreg { n: 1 }, zm: Vreg { n: 2 } }, "umullt\tz0.d, z1.s, z2.s[1]"),
+        (Inst::Sve2IdxWideMulD { op: 4, index: 0, zd: Vreg { n: 0 }, zn: Vreg { n: 1 }, zm: Vreg { n: 2 } }, "smlalb\tz0.d, z1.s, z2.s[0]"),
+        (Inst::Sve2IdxWideMulD { op: 5, index: 1, zd: Vreg { n: 0 }, zn: Vreg { n: 1 }, zm: Vreg { n: 2 } }, "smlalt\tz0.d, z1.s, z2.s[1]"),
+        (Inst::Sve2IdxWideMulD { op: 6, index: 0, zd: Vreg { n: 0 }, zn: Vreg { n: 1 }, zm: Vreg { n: 2 } }, "umlalb\tz0.d, z1.s, z2.s[0]"),
+        (Inst::Sve2IdxWideMulD { op: 7, index: 1, zd: Vreg { n: 0 }, zn: Vreg { n: 1 }, zm: Vreg { n: 2 } }, "umlalt\tz0.d, z1.s, z2.s[1]"),
+        (Inst::Sve2IdxWideMulD { op: 8, index: 0, zd: Vreg { n: 0 }, zn: Vreg { n: 1 }, zm: Vreg { n: 2 } }, "smlslb\tz0.d, z1.s, z2.s[0]"),
+        (Inst::Sve2IdxWideMulD { op: 9, index: 1, zd: Vreg { n: 0 }, zn: Vreg { n: 1 }, zm: Vreg { n: 2 } }, "smlslt\tz0.d, z1.s, z2.s[1]"),
+        (Inst::Sve2IdxWideMulD { op: 10, index: 0, zd: Vreg { n: 0 }, zn: Vreg { n: 1 }, zm: Vreg { n: 2 } }, "umlslb\tz0.d, z1.s, z2.s[0]"),
+        (Inst::Sve2IdxWideMulD { op: 11, index: 1, zd: Vreg { n: 0 }, zn: Vreg { n: 1 }, zm: Vreg { n: 2 } }, "umlslt\tz0.d, z1.s, z2.s[1]"),
+        (Inst::Sve2ComplexExt { op: 0, double: false, rot: 1, zd: Vreg { n: 0 }, zn: Vreg { n: 1 }, zm: Vreg { n: 1 } }, "cadd\tz0.s, z0.s, z1.s, #270"),
+        (Inst::Sve2ComplexExt { op: 0, double: true, rot: 0, zd: Vreg { n: 0 }, zn: Vreg { n: 1 }, zm: Vreg { n: 1 } }, "cadd\tz0.d, z0.d, z1.d, #90"),
+        (Inst::Sve2ComplexExt { op: 0, double: true, rot: 1, zd: Vreg { n: 0 }, zn: Vreg { n: 1 }, zm: Vreg { n: 1 } }, "cadd\tz0.d, z0.d, z1.d, #270"),
+        (Inst::Sve2ComplexExt { op: 1, double: false, rot: 0, zd: Vreg { n: 0 }, zn: Vreg { n: 1 }, zm: Vreg { n: 1 } }, "sqcadd\tz0.s, z0.s, z1.s, #90"),
+        (Inst::Sve2ComplexExt { op: 1, double: true, rot: 0, zd: Vreg { n: 0 }, zn: Vreg { n: 1 }, zm: Vreg { n: 1 } }, "sqcadd\tz0.d, z0.d, z1.d, #90"),
+        (Inst::Sve2ComplexExt { op: 1, double: true, rot: 1, zd: Vreg { n: 0 }, zn: Vreg { n: 1 }, zm: Vreg { n: 1 } }, "sqcadd\tz0.d, z0.d, z1.d, #270"),
+        (Inst::Sve2ComplexExt { op: 2, double: false, rot: 0, zd: Vreg { n: 0 }, zn: Vreg { n: 1 }, zm: Vreg { n: 2 } }, "cmla\tz0.s, z1.s, z2.s, #0"),
+        (Inst::Sve2ComplexExt { op: 2, double: false, rot: 1, zd: Vreg { n: 0 }, zn: Vreg { n: 1 }, zm: Vreg { n: 2 } }, "cmla\tz0.s, z1.s, z2.s, #90"),
+        (Inst::Sve2ComplexExt { op: 2, double: true, rot: 0, zd: Vreg { n: 0 }, zn: Vreg { n: 1 }, zm: Vreg { n: 2 } }, "cmla\tz0.d, z1.d, z2.d, #0"),
+        (Inst::Sve2ComplexExt { op: 2, double: true, rot: 1, zd: Vreg { n: 0 }, zn: Vreg { n: 1 }, zm: Vreg { n: 2 } }, "cmla\tz0.d, z1.d, z2.d, #90"),
+        (Inst::Sve2ComplexExt { op: 3, double: false, rot: 0, zd: Vreg { n: 0 }, zn: Vreg { n: 1 }, zm: Vreg { n: 2 } }, "sqrdcmlah\tz0.s, z1.s, z2.s, #0"),
+        (Inst::Sve2ComplexExt { op: 3, double: true, rot: 1, zd: Vreg { n: 0 }, zn: Vreg { n: 1 }, zm: Vreg { n: 2 } }, "sqrdcmlah\tz0.d, z1.d, z2.d, #90"),
+        (Inst::Sve2WshSqdm { op: 0, double: true, shift: 2, zd: Vreg { n: 0 }, zn: Vreg { n: 1 }, zm: Vreg { n: 1 } }, "sshllb\tz0.d, z1.s, #2"),
+        (Inst::Sve2WshSqdm { op: 1, double: true, shift: 2, zd: Vreg { n: 0 }, zn: Vreg { n: 1 }, zm: Vreg { n: 1 } }, "sshllt\tz0.d, z1.s, #2"),
+        (Inst::Sve2WshSqdm { op: 2, double: true, shift: 2, zd: Vreg { n: 0 }, zn: Vreg { n: 1 }, zm: Vreg { n: 1 } }, "ushllb\tz0.d, z1.s, #2"),
+        (Inst::Sve2WshSqdm { op: 3, double: true, shift: 2, zd: Vreg { n: 0 }, zn: Vreg { n: 1 }, zm: Vreg { n: 1 } }, "ushllt\tz0.d, z1.s, #2"),
+        (Inst::Sve2WshSqdm { op: 0, double: false, shift: 2, zd: Vreg { n: 0 }, zn: Vreg { n: 1 }, zm: Vreg { n: 1 } }, "sshllb\tz0.s, z1.h, #2"),
+        (Inst::Sve2WshSqdm { op: 1, double: false, shift: 2, zd: Vreg { n: 0 }, zn: Vreg { n: 1 }, zm: Vreg { n: 1 } }, "sshllt\tz0.s, z1.h, #2"),
+        (Inst::Sve2WshSqdm { op: 2, double: false, shift: 2, zd: Vreg { n: 0 }, zn: Vreg { n: 1 }, zm: Vreg { n: 1 } }, "ushllb\tz0.s, z1.h, #2"),
+        (Inst::Sve2WshSqdm { op: 3, double: false, shift: 2, zd: Vreg { n: 0 }, zn: Vreg { n: 1 }, zm: Vreg { n: 1 } }, "ushllt\tz0.s, z1.h, #2"),
+        (Inst::Sve2WshSqdm { op: 4, double: false, shift: 0, zd: Vreg { n: 0 }, zn: Vreg { n: 1 }, zm: Vreg { n: 2 } }, "sqdmulh\tz0.s, z1.s, z2.s"),
+        (Inst::Sve2WshSqdm { op: 5, double: false, shift: 0, zd: Vreg { n: 0 }, zn: Vreg { n: 1 }, zm: Vreg { n: 2 } }, "sqrdmulh\tz0.s, z1.s, z2.s"),
+        (Inst::Sve2WshSqdm { op: 4, double: true, shift: 0, zd: Vreg { n: 0 }, zn: Vreg { n: 1 }, zm: Vreg { n: 2 } }, "sqdmulh\tz0.d, z1.d, z2.d"),
+        (Inst::Sve2WshSqdm { op: 5, double: true, shift: 0, zd: Vreg { n: 0 }, zn: Vreg { n: 1 }, zm: Vreg { n: 2 } }, "sqrdmulh\tz0.d, z1.d, z2.d"),
+        (Inst::SveMadRedExt { op: 0, double: false, pg: 0, zd: Vreg { n: 0 }, zn: Vreg { n: 1 }, zm: Vreg { n: 2 } }, "mad\tz0.s, p0/m, z1.s, z2.s"),
+        (Inst::SveMadRedExt { op: 1, double: false, pg: 0, zd: Vreg { n: 0 }, zn: Vreg { n: 1 }, zm: Vreg { n: 2 } }, "msb\tz0.s, p0/m, z1.s, z2.s"),
+        (Inst::SveMadRedExt { op: 0, double: true, pg: 0, zd: Vreg { n: 0 }, zn: Vreg { n: 1 }, zm: Vreg { n: 2 } }, "mad\tz0.d, p0/m, z1.d, z2.d"),
+        (Inst::SveMadRedExt { op: 1, double: true, pg: 0, zd: Vreg { n: 0 }, zn: Vreg { n: 1 }, zm: Vreg { n: 2 } }, "msb\tz0.d, p0/m, z1.d, z2.d"),
+        (Inst::SveMadRedExt { op: 2, double: false, pg: 0, zd: Vreg { n: 0 }, zn: Vreg { n: 1 }, zm: Vreg { n: 1 } }, "saddv\td0, p0, z1.s"),
+        (Inst::SveMadRedExt { op: 4, double: false, pg: 0, zd: Vreg { n: 0 }, zn: Vreg { n: 1 }, zm: Vreg { n: 1 } }, "umaxv\ts0, p0, z1.s"),
+        (Inst::SveMadRedExt { op: 5, double: false, pg: 0, zd: Vreg { n: 0 }, zn: Vreg { n: 1 }, zm: Vreg { n: 1 } }, "sminv\ts0, p0, z1.s"),
+        (Inst::SveMadRedExt { op: 6, double: false, pg: 0, zd: Vreg { n: 0 }, zn: Vreg { n: 1 }, zm: Vreg { n: 1 } }, "uminv\ts0, p0, z1.s"),
+        (Inst::SveMadRedExt { op: 3, double: true, pg: 0, zd: Vreg { n: 0 }, zn: Vreg { n: 1 }, zm: Vreg { n: 1 } }, "smaxv\td0, p0, z1.d"),
+        (Inst::SveMadRedExt { op: 4, double: true, pg: 0, zd: Vreg { n: 0 }, zn: Vreg { n: 1 }, zm: Vreg { n: 1 } }, "umaxv\td0, p0, z1.d"),
+        (Inst::SveMadRedExt { op: 5, double: true, pg: 0, zd: Vreg { n: 0 }, zn: Vreg { n: 1 }, zm: Vreg { n: 1 } }, "sminv\td0, p0, z1.d"),
+        (Inst::SveMadRedExt { op: 6, double: true, pg: 0, zd: Vreg { n: 0 }, zn: Vreg { n: 1 }, zm: Vreg { n: 1 } }, "uminv\td0, p0, z1.d"),
         (Inst::FloatMadd { double: true, sub: false, rd: Vreg { n: 0 }, rn: Vreg { n: 1 }, rm: Vreg { n: 2 }, ra: Vreg { n: 3 } }, "fmadd\td0, d1, d2, d3"),
         (Inst::FloatMadd { double: true, sub: true, rd: Vreg { n: 0 }, rn: Vreg { n: 1 }, rm: Vreg { n: 2 }, ra: Vreg { n: 3 } }, "fmsub\td0, d1, d2, d3"),
         (Inst::FloatMadd { double: false, sub: false, rd: Vreg { n: 0 }, rn: Vreg { n: 1 }, rm: Vreg { n: 2 }, ra: Vreg { n: 3 } }, "fmadd\ts0, s1, s2, s3"),
@@ -11754,6 +11802,70 @@ fn gen_sve2_wmul_sat(out_path: &str) {
     std::fs::write(out_path, elf).expect("write sve2_wmul_sat");
 }
 
+fn gen_sve2_idx_cplx(out_path: &str) {
+    // 48 VL-agnostic checks for SVE2 indexed wide mul/mac .d<-.s, complex int, widening shift/SQDMULH, MAD/MSB/reductions
+    let mut stmts: Vec<Stmt> = vec![
+        Stmt::Assign { dst: Local(0), src: Operand::Const(0) },
+    ];
+    let mut total: u64 = 0;
+    let check_eq = |stmts: &mut Vec<Stmt>, total: &mut u64, got: Local, exp: u64| {
+        stmts.push(Stmt::Compare { dst: Local(2), op: CmpOp::Eq, lhs: Operand::Copy(got), rhs: Operand::Const(exp) });
+        stmts.push(Stmt::Binary { dst: Local(0), op: BinOp::Add, lhs: Operand::Copy(Local(0)), rhs: Operand::Copy(Local(2)) });
+        *total += 1;
+    };
+    let idx_cases: &[(u8, u8, u64)] = &[
+        (0, 0, 42), (1, 1, 42), (2, 0, 42), (3, 1, 42),
+        (4, 0, 142), (5, 1, 142), (6, 0, 142), (7, 1, 142),
+        (8, 0, 58), (9, 1, 58), (10, 0, 58), (11, 1, 58),
+    ];
+    for &(op, index, exp) in idx_cases {
+        stmts.push(Stmt::Sve2IdxWideMulDTest { op, index, dst: Local(1) });
+        check_eq(&mut stmts, &mut total, Local(1), exp);
+    }
+    let cplx_cases: &[(u8, bool, u8, u64)] = &[
+        (0, false, 1, 13), (0, true, 0, 7), (0, true, 1, 13),
+        (1, false, 0, 7),  (1, true, 0, 7), (1, true, 1, 13),
+        (2, false, 0, 106), (2, false, 1, 94), (2, true, 0, 106), (2, true, 1, 94),
+        (3, false, 0, 108), (3, true, 1, 92),
+    ];
+    for &(op, double, rot, exp) in cplx_cases {
+        stmts.push(Stmt::Sve2ComplexExtTest { op, double, rot, dst: Local(1) });
+        check_eq(&mut stmts, &mut total, Local(1), exp);
+    }
+    let wsh_cases: &[(u8, bool, u64)] = &[
+        (0, true, 20), (1, true, 20), (2, true, 20), (3, true, 20),
+        (0, false, 20), (1, false, 20), (2, false, 20), (3, false, 20),
+        (4, false, 7), (5, false, 8), (4, true, 7), (5, true, 8),
+    ];
+    for &(op, double, exp) in wsh_cases {
+        stmts.push(Stmt::Sve2WshSqdmTest { op, double, dst: Local(1) });
+        check_eq(&mut stmts, &mut total, Local(1), exp);
+    }
+    let mad_cases: &[(u8, bool, u64)] = &[
+        (0, false, 23), (1, false, 10), (0, true, 23), (1, true, 10),
+        (2, false, 30), (4, false, 20), (5, false, 10), (6, false, 10),
+        (3, true, 20),  (4, true, 20),  (5, true, 10),  (6, true, 10),
+    ];
+    for &(op, double, exp) in mad_cases {
+        stmts.push(Stmt::SveMadRedExtTest { op, double, dst: Local(1) });
+        check_eq(&mut stmts, &mut total, Local(1), exp);
+    }
+    assert_eq!(total, 48);
+    stmts.push(Stmt::Compare { dst: Local(2), op: CmpOp::Eq, lhs: Operand::Copy(Local(0)), rhs: Operand::Const(total) });
+    stmts.push(Stmt::Select { dst: Local(3), cond: Operand::Copy(Local(2)), if_nonzero: Operand::Const(42), if_zero: Operand::Copy(Local(0)) });
+    let prog = Program {
+        functions: vec![Function {
+            param_count: 0,
+            local_count: 4,
+            blocks: vec![Block { stmts, term: Term::Return(Operand::Copy(Local(3))) }],
+        }],
+        main: 0,
+        data: vec![],
+    };
+    let elf = compile_program_pie(&prog).expect("compile sve2_idx_cplx");
+    std::fs::write(out_path, elf).expect("write sve2_idx_cplx");
+}
+
 fn main() {
     let dir = std::env::args().nth(1).unwrap();
     gen_fib10(&format!("{dir}/fib10"));
@@ -11866,6 +11978,7 @@ fn main() {
     gen_sve_imm_adr(&format!("{dir}/sve_imm_adr"));
     gen_sve2_carry_pair(&format!("{dir}/sve2_carry_pair"));
     gen_sve2_wmul_sat(&format!("{dir}/sve2_wmul_sat"));
+    gen_sve2_idx_cplx(&format!("{dir}/sve2_idx_cplx"));
     gen_runtime_pie(&format!("{dir}/runtime_pie"));
     gen_encode_corpus(&format!("{dir}/encode_corpus.bin"), &format!("{dir}/encode_corpus.expect"));
 }
@@ -11880,7 +11993,7 @@ rustc --edition 2024 -Awarnings -L dependency="$TMP" \
   "$TMP/driver.rs" -o "$TMP/driver"
 
 "$TMP/driver" "$TMP"
-chmod +x "$TMP/fib10" "$TMP/alu_ops" "$TMP/array_loop" "$TMP/globals_fnptr" "$TMP/atomics_llsc" "$TMP/atomics32_f64" "$TMP/float_conv_cmp" "$TMP/signed_f32" "$TMP/switch_fmath" "$TMP/rem_fsqrt" "$TMP/bitops_mulh" "$TMP/args_abi" "$TMP/mem_alloca" "$TMP/memmove_cmp" "$TMP/checked_arith" "$TMP/rot_ok" "$TMP/trap_pie" "$TMP/atomics_8_16" "$TMP/atomic_rmw_fence" "$TMP/int128_arith" "$TMP/int128_shift" "$TMP/int128_cmp" "$TMP/select_popcnt" "$TMP/float_mm_fma" "$TMP/float_round" "$TMP/sat_atomic32" "$TMP/int32_ops" "$TMP/int32_uext" "$TMP/int32_chksat" "$TMP/atomic_rmw_8_16" "$TMP/atomic_minmax" "$TMP/atomic_minmax_8_16" "$TMP/int128_bitops" "$TMP/int128_div" "$TMP/float_copysign" "$TMP/float_conv32" "$TMP/int128_chksat" "$TMP/int128_rotpop" "$TMP/neon_simd" "$TMP/neon_ops" "$TMP/neon_cmp_fma" "$TMP/neon_shuffle_cvt" "$TMP/neon_sat_round" "$TMP/neon_lane_widen" "$TMP/neon_ext_arith" "$TMP/neon_imm_abd" "$TMP/neon_mlal_hadd" "$TMP/lse_atomics" "$TMP/bitfield_crc32" "$TMP/crypto_ext" "$TMP/dot_fcmla_qdmul" "$TMP/sha1_sha3" "$TMP/sha512_i8mm" "$TMP/bf16_fjcvtzs" "$TMP/fp16_simd" "$TMP/fp16_ext_frint" "$TMP/rdma_fhm_ld2" "$TMP/ld34_ld1r_tbx" "$TMP/tbl_sli_sra" "$TMP/fminmaxp_recip" "$TMP/elem_mul_fabd" "$TMP/neon_sat_cmp" "$TMP/cmpz_qrshl_shrn" "$TMP/modimm_hn_w" "$TMP/maxp_addlv_abdl" "$TMP/fixcvt_fcvtr_qshl" "$TMP/shll_shrn_high" "$TMP/neon_high_ops" "$TMP/neon_high_narrow" "$TMP/scalar_cond_bit" "$TMP/scalar_fp_ext" "$TMP/scalar_mul_tbz_qpair" "$TMP/mem_addr_modes" "$TMP/prepost_nt_prfm" "$TMP/barrier_flagm_ext" "$TMP/casp_rcpc_flagm2" "$TMP/sysreg_fp16_bti" "$TMP/fp16_scalar_ext" "$TMP/neon_scalar_sat" "$TMP/neon_scalar_ext" "$TMP/neon_scalar_cmp_cvt" "$TMP/fp16_neon_ext" "$TMP/fp16_elem_complex" "$TMP/neon_elem_indexed" "$TMP/neon_struct_single" "$TMP/lse_bh_poststruct" "$TMP/lse_st_fp_elem" "$TMP/fp_elem_fhm_v64" "$TMP/neon_v64_ext" "$TMP/neon_v64_shift_red" "$TMP/neon_v64_cvt_struct" "$TMP/neon_v64_sat_pair" "$TMP/neon_v64_dot_fp_ext" "$TMP/sm3_sm4_rng_pac" "$TMP/mte_pacld_sb" "$TMP/sve_core" "$TMP/sve_ext" "$TMP/sve2_core" "$TMP/sve2_dot_crypto" "$TMP/sve_mm_bitperm" "$TMP/sve_shift_cvt" "$TMP/sve_fp_perm" "$TMP/sve_alu_pred" "$TMP/sve2_widen_shift" "$TMP/sve2_fp_satmac" "$TMP/sve2_idx_bf16" "$TMP/sve_mem_ext" "$TMP/sve_cmpi_last" "$TMP/sve_imm_adr" "$TMP/sve2_carry_pair" "$TMP/sve2_wmul_sat" "$TMP/runtime_pie"
+chmod +x "$TMP/fib10" "$TMP/alu_ops" "$TMP/array_loop" "$TMP/globals_fnptr" "$TMP/atomics_llsc" "$TMP/atomics32_f64" "$TMP/float_conv_cmp" "$TMP/signed_f32" "$TMP/switch_fmath" "$TMP/rem_fsqrt" "$TMP/bitops_mulh" "$TMP/args_abi" "$TMP/mem_alloca" "$TMP/memmove_cmp" "$TMP/checked_arith" "$TMP/rot_ok" "$TMP/trap_pie" "$TMP/atomics_8_16" "$TMP/atomic_rmw_fence" "$TMP/int128_arith" "$TMP/int128_shift" "$TMP/int128_cmp" "$TMP/select_popcnt" "$TMP/float_mm_fma" "$TMP/float_round" "$TMP/sat_atomic32" "$TMP/int32_ops" "$TMP/int32_uext" "$TMP/int32_chksat" "$TMP/atomic_rmw_8_16" "$TMP/atomic_minmax" "$TMP/atomic_minmax_8_16" "$TMP/int128_bitops" "$TMP/int128_div" "$TMP/float_copysign" "$TMP/float_conv32" "$TMP/int128_chksat" "$TMP/int128_rotpop" "$TMP/neon_simd" "$TMP/neon_ops" "$TMP/neon_cmp_fma" "$TMP/neon_shuffle_cvt" "$TMP/neon_sat_round" "$TMP/neon_lane_widen" "$TMP/neon_ext_arith" "$TMP/neon_imm_abd" "$TMP/neon_mlal_hadd" "$TMP/lse_atomics" "$TMP/bitfield_crc32" "$TMP/crypto_ext" "$TMP/dot_fcmla_qdmul" "$TMP/sha1_sha3" "$TMP/sha512_i8mm" "$TMP/bf16_fjcvtzs" "$TMP/fp16_simd" "$TMP/fp16_ext_frint" "$TMP/rdma_fhm_ld2" "$TMP/ld34_ld1r_tbx" "$TMP/tbl_sli_sra" "$TMP/fminmaxp_recip" "$TMP/elem_mul_fabd" "$TMP/neon_sat_cmp" "$TMP/cmpz_qrshl_shrn" "$TMP/modimm_hn_w" "$TMP/maxp_addlv_abdl" "$TMP/fixcvt_fcvtr_qshl" "$TMP/shll_shrn_high" "$TMP/neon_high_ops" "$TMP/neon_high_narrow" "$TMP/scalar_cond_bit" "$TMP/scalar_fp_ext" "$TMP/scalar_mul_tbz_qpair" "$TMP/mem_addr_modes" "$TMP/prepost_nt_prfm" "$TMP/barrier_flagm_ext" "$TMP/casp_rcpc_flagm2" "$TMP/sysreg_fp16_bti" "$TMP/fp16_scalar_ext" "$TMP/neon_scalar_sat" "$TMP/neon_scalar_ext" "$TMP/neon_scalar_cmp_cvt" "$TMP/fp16_neon_ext" "$TMP/fp16_elem_complex" "$TMP/neon_elem_indexed" "$TMP/neon_struct_single" "$TMP/lse_bh_poststruct" "$TMP/lse_st_fp_elem" "$TMP/fp_elem_fhm_v64" "$TMP/neon_v64_ext" "$TMP/neon_v64_shift_red" "$TMP/neon_v64_cvt_struct" "$TMP/neon_v64_sat_pair" "$TMP/neon_v64_dot_fp_ext" "$TMP/sm3_sm4_rng_pac" "$TMP/mte_pacld_sb" "$TMP/sve_core" "$TMP/sve_ext" "$TMP/sve2_core" "$TMP/sve2_dot_crypto" "$TMP/sve_mm_bitperm" "$TMP/sve_shift_cvt" "$TMP/sve_fp_perm" "$TMP/sve_alu_pred" "$TMP/sve2_widen_shift" "$TMP/sve2_fp_satmac" "$TMP/sve2_idx_bf16" "$TMP/sve_mem_ext" "$TMP/sve_cmpi_last" "$TMP/sve_imm_adr" "$TMP/sve2_carry_pair" "$TMP/sve2_wmul_sat" "$TMP/sve2_idx_cplx" "$TMP/runtime_pie"
 
 set +e
 run_a64 "$TMP/fib10"; rc_fib=$?
@@ -11994,6 +12107,7 @@ run_a64 "$TMP/sve_cmpi_last"; rc_scml=$?
 run_a64 "$TMP/sve_imm_adr"; rc_siad=$?
 run_a64 "$TMP/sve2_carry_pair"; rc_s2cp=$?
 run_a64 "$TMP/sve2_wmul_sat"; rc_s2ws=$?
+run_a64 "$TMP/sve2_idx_cplx"; rc_s2ic=$?
 stderr_rt=$(run_a64 "$TMP/runtime_pie" 2>&1 >/dev/null); rc_rt=$?
 set -e
 
@@ -12108,6 +12222,7 @@ echo "  sve_cmpi_last  => exit $rc_scml (expected 42)"
 echo "  sve_imm_adr    => exit $rc_siad (expected 42)"
 echo "  sve2_carry_pair=> exit $rc_s2cp (expected 42)"
 echo "  sve2_wmul_sat  => exit $rc_s2ws (expected 42)"
+echo "  sve2_idx_cplx  => exit $rc_s2ic (expected 42)"
 echo "  runtime_pie    => exit $rc_rt, stderr=\"$stderr_rt\""
 
 test "$rc_fib" -eq 55
@@ -12214,6 +12329,7 @@ test "$rc_ssvc" -eq 42
 test "$rc_sfpp" -eq 42
 test "$rc_salp" -eq 42
 test "$rc_s2ws" -eq 42
+test "$rc_s2ic" -eq 42
 test "$rc_s2fm" -eq 42
 test "$rc_s2ib" -eq 42
 test "$rc_smex" -eq 42
