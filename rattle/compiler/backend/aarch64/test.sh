@@ -1329,6 +1329,21 @@ fn gen_encode_corpus(out_path: &str, expect_path: &str) {
         (Inst::VecBf16 { op: 5, rd: Vreg { n: 0 }, rn: Vreg { n: 1 }, rm: Vreg { n: 0 } }, "bfcvtn2\tv0.8h, v1.4s"),
         (Inst::VecBf16 { op: 6, rd: Vreg { n: 0 }, rn: Vreg { n: 1 }, rm: Vreg { n: 0 } }, "bfcvt\th0, s1"),
         (Inst::Fjcvtzs { rd: X0, rn: Vreg { n: 1 } }, "fjcvtzs\tw0, d1"),
+        (Inst::VecFp16Bin { op: 0, rd: Vreg { n: 0 }, rn: Vreg { n: 1 }, rm: Vreg { n: 2 } }, "fadd\tv0.8h, v1.8h, v2.8h"),
+        (Inst::VecFp16Bin { op: 1, rd: Vreg { n: 0 }, rn: Vreg { n: 1 }, rm: Vreg { n: 2 } }, "fsub\tv0.8h, v1.8h, v2.8h"),
+        (Inst::VecFp16Bin { op: 2, rd: Vreg { n: 0 }, rn: Vreg { n: 1 }, rm: Vreg { n: 2 } }, "fmul\tv0.8h, v1.8h, v2.8h"),
+        (Inst::VecFp16Bin { op: 3, rd: Vreg { n: 0 }, rn: Vreg { n: 1 }, rm: Vreg { n: 2 } }, "fdiv\tv0.8h, v1.8h, v2.8h"),
+        (Inst::VecFp16Bin { op: 4, rd: Vreg { n: 0 }, rn: Vreg { n: 1 }, rm: Vreg { n: 2 } }, "fmaxnm\tv0.8h, v1.8h, v2.8h"),
+        (Inst::VecFp16Bin { op: 5, rd: Vreg { n: 0 }, rn: Vreg { n: 1 }, rm: Vreg { n: 2 } }, "fminnm\tv0.8h, v1.8h, v2.8h"),
+        (Inst::VecFp16Bin { op: 6, rd: Vreg { n: 0 }, rn: Vreg { n: 1 }, rm: Vreg { n: 2 } }, "fmla\tv0.8h, v1.8h, v2.8h"),
+        (Inst::VecFp16Bin { op: 7, rd: Vreg { n: 0 }, rn: Vreg { n: 1 }, rm: Vreg { n: 2 } }, "fmls\tv0.8h, v1.8h, v2.8h"),
+        (Inst::VecFp16Unary { op: 0, rd: Vreg { n: 0 }, rn: Vreg { n: 1 } }, "fsqrt\tv0.8h, v1.8h"),
+        (Inst::VecFp16Unary { op: 1, rd: Vreg { n: 0 }, rn: Vreg { n: 1 } }, "fabs\tv0.8h, v1.8h"),
+        (Inst::VecFp16Unary { op: 2, rd: Vreg { n: 0 }, rn: Vreg { n: 1 } }, "fneg\tv0.8h, v1.8h"),
+        (Inst::VecFp16Unary { op: 3, rd: Vreg { n: 0 }, rn: Vreg { n: 1 } }, "fcvtl\tv0.4s, v1.4h"),
+        (Inst::VecFp16Unary { op: 4, rd: Vreg { n: 0 }, rn: Vreg { n: 1 } }, "fcvtl2\tv0.4s, v1.8h"),
+        (Inst::VecFp16Unary { op: 5, rd: Vreg { n: 0 }, rn: Vreg { n: 1 } }, "fcvtn\tv0.4h, v1.4s"),
+        (Inst::VecFp16Unary { op: 6, rd: Vreg { n: 0 }, rn: Vreg { n: 1 } }, "fcvtn2\tv0.8h, v1.4s"),
         (Inst::FloatMadd { double: true, sub: false, rd: Vreg { n: 0 }, rn: Vreg { n: 1 }, rm: Vreg { n: 2 }, ra: Vreg { n: 3 } }, "fmadd\td0, d1, d2, d3"),
         (Inst::FloatMadd { double: true, sub: true, rd: Vreg { n: 0 }, rn: Vreg { n: 1 }, rm: Vreg { n: 2 }, ra: Vreg { n: 3 } }, "fmsub\td0, d1, d2, d3"),
         (Inst::FloatMadd { double: false, sub: false, rd: Vreg { n: 0 }, rn: Vreg { n: 1 }, rm: Vreg { n: 2 }, ra: Vreg { n: 3 } }, "fmadd\ts0, s1, s2, s3"),
@@ -3990,6 +4005,113 @@ fn gen_bf16_fjcvtzs(out_path: &str) {
     std::fs::write(out_path, elf).unwrap();
 }
 
+fn gen_fp16_simd(out_path: &str) {
+    // Local(0)=p_acc, Local(1)=p_a, Local(2)=p_b, Local(3)=p_out, Local(4)=p_f32
+    // Local(5)=pass, Local(6)=v_lo, Local(7)=v_hi, Local(8)=cmp, Local(9)=ret, Local(10)=ptr_hi
+    let mut stmts = vec![
+        Stmt::Assign { dst: Local(5), src: Operand::Const(0) },
+    ];
+    for l in 0..=4 {
+        stmts.push(Stmt::Alloca { dst: Local(l), bytes: Operand::Const(16) });
+    }
+    let set_vec = |stmts: &mut Vec<Stmt>, ptr: Local, lo: u64, hi: u64| {
+        stmts.push(Stmt::Store64 { addr: Operand::Copy(ptr), val: Operand::Const(lo) });
+        stmts.push(Stmt::Binary { dst: Local(10), op: BinOp::Add, lhs: Operand::Copy(ptr), rhs: Operand::Const(8) });
+        stmts.push(Stmt::Store64 { addr: Operand::Copy(Local(10)), val: Operand::Const(hi) });
+    };
+    let check_vec = |stmts: &mut Vec<Stmt>, ptr: Local, exp_lo: u64, exp_hi: u64| {
+        stmts.push(Stmt::Load64 { dst: Local(6), addr: Operand::Copy(ptr) });
+        stmts.push(Stmt::Binary { dst: Local(10), op: BinOp::Add, lhs: Operand::Copy(ptr), rhs: Operand::Const(8) });
+        stmts.push(Stmt::Load64 { dst: Local(7), addr: Operand::Copy(Local(10)) });
+        stmts.push(Stmt::Compare { dst: Local(8), op: CmpOp::Eq, lhs: Operand::Copy(Local(6)), rhs: Operand::Const(exp_lo) });
+        stmts.push(Stmt::Binary { dst: Local(5), op: BinOp::Add, lhs: Operand::Copy(Local(5)), rhs: Operand::Copy(Local(8)) });
+        stmts.push(Stmt::Compare { dst: Local(8), op: CmpOp::Eq, lhs: Operand::Copy(Local(7)), rhs: Operand::Const(exp_hi) });
+        stmts.push(Stmt::Binary { dst: Local(5), op: BinOp::Add, lhs: Operand::Copy(Local(5)), rhs: Operand::Copy(Local(8)) });
+    };
+    let pack_f32 = |a: f32, b: f32| -> u64 { (a.to_bits() as u64) | ((b.to_bits() as u64) << 32) };
+    // Exact IEEE 754 binary16 helper for normal/zero values
+    let f16_bits = |x: f32| -> u16 {
+        let b = x.to_bits();
+        let sign = ((b >> 16) & 0x8000) as u16;
+        let exp = ((b >> 23) & 0xff) as i32;
+        let frac = b & 0x7f_ffff;
+        if exp == 0 { return sign; }
+        let h_exp = (exp - 127 + 15) as u16;
+        sign | (h_exp << 10) | ((frac >> 13) as u16)
+    };
+    let pack_h4 = |xs: [f32; 4]| -> u64 {
+        (f16_bits(xs[0]) as u64)
+            | ((f16_bits(xs[1]) as u64) << 16)
+            | ((f16_bits(xs[2]) as u64) << 32)
+            | ((f16_bits(xs[3]) as u64) << 48)
+    };
+
+    // 1. FCVTN, FCVTN2, FCVTL, FCVTL2 (8 checks)
+    set_vec(&mut stmts, Local(4), pack_f32(1.0, 2.0), pack_f32(-3.5, 4.0));
+    stmts.push(Stmt::VecFp16Unary { op: 5, dst_addr: Operand::Copy(Local(1)), src_addr: Operand::Copy(Local(4)) });
+    check_vec(&mut stmts, Local(1), pack_h4([1.0, 2.0, -3.5, 4.0]), 0);
+
+    set_vec(&mut stmts, Local(4), pack_f32(9.0, 16.0), pack_f32(-0.5, 8.0));
+    stmts.push(Stmt::VecFp16Unary { op: 6, dst_addr: Operand::Copy(Local(1)), src_addr: Operand::Copy(Local(4)) });
+    check_vec(&mut stmts, Local(1), pack_h4([1.0, 2.0, -3.5, 4.0]), pack_h4([9.0, 16.0, -0.5, 8.0]));
+
+    stmts.push(Stmt::VecFp16Unary { op: 3, dst_addr: Operand::Copy(Local(3)), src_addr: Operand::Copy(Local(1)) });
+    check_vec(&mut stmts, Local(3), pack_f32(1.0, 2.0), pack_f32(-3.5, 4.0));
+    stmts.push(Stmt::VecFp16Unary { op: 4, dst_addr: Operand::Copy(Local(3)), src_addr: Operand::Copy(Local(1)) });
+    check_vec(&mut stmts, Local(3), pack_f32(9.0, 16.0), pack_f32(-0.5, 8.0));
+
+    // 2. FADD, FSUB, FMUL, FDIV, FMAXNM, FMINNM .8h (12 checks)
+    set_vec(&mut stmts, Local(2), pack_h4([2.0, 4.0, 0.5, 2.0]), pack_h4([3.0, 4.0, 2.0, 2.0]));
+    stmts.push(Stmt::VecFp16Bin { op: 0, dst_addr: Operand::Copy(Local(3)), lhs_addr: Operand::Copy(Local(1)), rhs_addr: Operand::Copy(Local(2)) });
+    check_vec(&mut stmts, Local(3), pack_h4([3.0, 6.0, -3.0, 6.0]), pack_h4([12.0, 20.0, 1.5, 10.0]));
+
+    stmts.push(Stmt::VecFp16Bin { op: 1, dst_addr: Operand::Copy(Local(3)), lhs_addr: Operand::Copy(Local(1)), rhs_addr: Operand::Copy(Local(2)) });
+    check_vec(&mut stmts, Local(3), pack_h4([-1.0, -2.0, -4.0, 2.0]), pack_h4([6.0, 12.0, -2.5, 6.0]));
+
+    stmts.push(Stmt::VecFp16Bin { op: 2, dst_addr: Operand::Copy(Local(3)), lhs_addr: Operand::Copy(Local(1)), rhs_addr: Operand::Copy(Local(2)) });
+    check_vec(&mut stmts, Local(3), pack_h4([2.0, 8.0, -1.75, 8.0]), pack_h4([27.0, 64.0, -1.0, 16.0]));
+
+    stmts.push(Stmt::VecFp16Bin { op: 3, dst_addr: Operand::Copy(Local(3)), lhs_addr: Operand::Copy(Local(1)), rhs_addr: Operand::Copy(Local(2)) });
+    check_vec(&mut stmts, Local(3), pack_h4([0.5, 0.5, -7.0, 2.0]), pack_h4([3.0, 4.0, -0.25, 4.0]));
+
+    stmts.push(Stmt::VecFp16Bin { op: 4, dst_addr: Operand::Copy(Local(3)), lhs_addr: Operand::Copy(Local(1)), rhs_addr: Operand::Copy(Local(2)) });
+    check_vec(&mut stmts, Local(3), pack_h4([2.0, 4.0, 0.5, 4.0]), pack_h4([9.0, 16.0, 2.0, 8.0]));
+
+    stmts.push(Stmt::VecFp16Bin { op: 5, dst_addr: Operand::Copy(Local(3)), lhs_addr: Operand::Copy(Local(1)), rhs_addr: Operand::Copy(Local(2)) });
+    check_vec(&mut stmts, Local(3), pack_h4([1.0, 2.0, -3.5, 2.0]), pack_h4([3.0, 4.0, -0.5, 2.0]));
+
+    // 3. FMLA & FMLS .8h (4 checks)
+    set_vec(&mut stmts, Local(0), pack_h4([10.0, 10.0, 10.0, 10.0]), pack_h4([10.0, 10.0, 10.0, 10.0]));
+    stmts.push(Stmt::VecFp16Fma { sub: false, dst_addr: Operand::Copy(Local(3)), acc_addr: Operand::Copy(Local(0)), lhs_addr: Operand::Copy(Local(1)), rhs_addr: Operand::Copy(Local(2)) });
+    check_vec(&mut stmts, Local(3), pack_h4([12.0, 18.0, 8.25, 18.0]), pack_h4([37.0, 74.0, 9.0, 26.0]));
+
+    stmts.push(Stmt::VecFp16Fma { sub: true, dst_addr: Operand::Copy(Local(3)), acc_addr: Operand::Copy(Local(0)), lhs_addr: Operand::Copy(Local(1)), rhs_addr: Operand::Copy(Local(2)) });
+    check_vec(&mut stmts, Local(3), pack_h4([8.0, 2.0, 11.75, 2.0]), pack_h4([-17.0, -54.0, 11.0, -6.0]));
+
+    // 4. FSQRT, FABS, FNEG .8h (6 checks)
+    set_vec(&mut stmts, Local(2), pack_h4([1.0, 4.0, 9.0, 16.0]), pack_h4([25.0, 36.0, 49.0, 64.0]));
+    stmts.push(Stmt::VecFp16Unary { op: 0, dst_addr: Operand::Copy(Local(3)), src_addr: Operand::Copy(Local(2)) });
+    check_vec(&mut stmts, Local(3), pack_h4([1.0, 2.0, 3.0, 4.0]), pack_h4([5.0, 6.0, 7.0, 8.0]));
+
+    stmts.push(Stmt::VecFp16Unary { op: 1, dst_addr: Operand::Copy(Local(3)), src_addr: Operand::Copy(Local(1)) });
+    check_vec(&mut stmts, Local(3), pack_h4([1.0, 2.0, 3.5, 4.0]), pack_h4([9.0, 16.0, 0.5, 8.0]));
+
+    stmts.push(Stmt::VecFp16Unary { op: 2, dst_addr: Operand::Copy(Local(3)), src_addr: Operand::Copy(Local(1)) });
+    check_vec(&mut stmts, Local(3), pack_h4([-1.0, -2.0, 3.5, -4.0]), pack_h4([-9.0, -16.0, 0.5, -8.0]));
+
+    // Return 42 if all 30 checks passed, else pass count
+    stmts.push(Stmt::Compare { dst: Local(8), op: CmpOp::Eq, lhs: Operand::Copy(Local(5)), rhs: Operand::Const(30) });
+    stmts.push(Stmt::Select { dst: Local(9), cond: Operand::Copy(Local(8)), if_nonzero: Operand::Const(42), if_zero: Operand::Copy(Local(5)) });
+
+    let main_fn = Function {
+        param_count: 0,
+        local_count: 11,
+        blocks: vec![Block { stmts, term: Term::Return(Operand::Copy(Local(9))) }],
+    };
+    let elf = compile_program_pie(&Program { functions: vec![main_fn], main: 0, data: Vec::new() }).unwrap();
+    std::fs::write(out_path, elf).unwrap();
+}
+
 fn main() {
     let dir = std::env::args().nth(1).unwrap();
     gen_fib10(&format!("{dir}/fib10"));
@@ -4045,6 +4167,7 @@ fn main() {
     gen_sha1_sha3(&format!("{dir}/sha1_sha3"));
     gen_sha512_i8mm(&format!("{dir}/sha512_i8mm"));
     gen_bf16_fjcvtzs(&format!("{dir}/bf16_fjcvtzs"));
+    gen_fp16_simd(&format!("{dir}/fp16_simd"));
     gen_runtime_pie(&format!("{dir}/runtime_pie"));
     gen_encode_corpus(&format!("{dir}/encode_corpus.bin"), &format!("{dir}/encode_corpus.expect"));
 }
@@ -4059,7 +4182,7 @@ rustc --edition 2024 -Awarnings -L dependency="$TMP" \
   "$TMP/driver.rs" -o "$TMP/driver"
 
 "$TMP/driver" "$TMP"
-chmod +x "$TMP/fib10" "$TMP/alu_ops" "$TMP/array_loop" "$TMP/globals_fnptr" "$TMP/atomics_llsc" "$TMP/atomics32_f64" "$TMP/float_conv_cmp" "$TMP/signed_f32" "$TMP/switch_fmath" "$TMP/rem_fsqrt" "$TMP/bitops_mulh" "$TMP/args_abi" "$TMP/mem_alloca" "$TMP/memmove_cmp" "$TMP/checked_arith" "$TMP/rot_ok" "$TMP/trap_pie" "$TMP/atomics_8_16" "$TMP/atomic_rmw_fence" "$TMP/int128_arith" "$TMP/int128_shift" "$TMP/int128_cmp" "$TMP/select_popcnt" "$TMP/float_mm_fma" "$TMP/float_round" "$TMP/sat_atomic32" "$TMP/int32_ops" "$TMP/int32_uext" "$TMP/int32_chksat" "$TMP/atomic_rmw_8_16" "$TMP/atomic_minmax" "$TMP/atomic_minmax_8_16" "$TMP/int128_bitops" "$TMP/int128_div" "$TMP/float_copysign" "$TMP/float_conv32" "$TMP/int128_chksat" "$TMP/int128_rotpop" "$TMP/neon_simd" "$TMP/neon_ops" "$TMP/neon_cmp_fma" "$TMP/neon_shuffle_cvt" "$TMP/neon_sat_round" "$TMP/neon_lane_widen" "$TMP/neon_ext_arith" "$TMP/neon_imm_abd" "$TMP/neon_mlal_hadd" "$TMP/lse_atomics" "$TMP/bitfield_crc32" "$TMP/crypto_ext" "$TMP/dot_fcmla_qdmul" "$TMP/sha1_sha3" "$TMP/sha512_i8mm" "$TMP/bf16_fjcvtzs" "$TMP/runtime_pie"
+chmod +x "$TMP/fib10" "$TMP/alu_ops" "$TMP/array_loop" "$TMP/globals_fnptr" "$TMP/atomics_llsc" "$TMP/atomics32_f64" "$TMP/float_conv_cmp" "$TMP/signed_f32" "$TMP/switch_fmath" "$TMP/rem_fsqrt" "$TMP/bitops_mulh" "$TMP/args_abi" "$TMP/mem_alloca" "$TMP/memmove_cmp" "$TMP/checked_arith" "$TMP/rot_ok" "$TMP/trap_pie" "$TMP/atomics_8_16" "$TMP/atomic_rmw_fence" "$TMP/int128_arith" "$TMP/int128_shift" "$TMP/int128_cmp" "$TMP/select_popcnt" "$TMP/float_mm_fma" "$TMP/float_round" "$TMP/sat_atomic32" "$TMP/int32_ops" "$TMP/int32_uext" "$TMP/int32_chksat" "$TMP/atomic_rmw_8_16" "$TMP/atomic_minmax" "$TMP/atomic_minmax_8_16" "$TMP/int128_bitops" "$TMP/int128_div" "$TMP/float_copysign" "$TMP/float_conv32" "$TMP/int128_chksat" "$TMP/int128_rotpop" "$TMP/neon_simd" "$TMP/neon_ops" "$TMP/neon_cmp_fma" "$TMP/neon_shuffle_cvt" "$TMP/neon_sat_round" "$TMP/neon_lane_widen" "$TMP/neon_ext_arith" "$TMP/neon_imm_abd" "$TMP/neon_mlal_hadd" "$TMP/lse_atomics" "$TMP/bitfield_crc32" "$TMP/crypto_ext" "$TMP/dot_fcmla_qdmul" "$TMP/sha1_sha3" "$TMP/sha512_i8mm" "$TMP/bf16_fjcvtzs" "$TMP/fp16_simd" "$TMP/runtime_pie"
 
 set +e
 run_a64 "$TMP/fib10"; rc_fib=$?
@@ -4116,6 +4239,7 @@ run_a64 "$TMP/dot_fcmla_qdmul"; rc_dot=$?
 run_a64 "$TMP/sha1_sha3"; rc_sha13=$?
 run_a64 "$TMP/sha512_i8mm"; rc_s512=$?
 run_a64 "$TMP/bf16_fjcvtzs"; rc_bf16=$?
+run_a64 "$TMP/fp16_simd"; rc_fp16=$?
 stderr_rt=$(run_a64 "$TMP/runtime_pie" 2>&1 >/dev/null); rc_rt=$?
 set -e
 
@@ -4173,6 +4297,7 @@ echo "  dot_fcmla_qdm  => exit $rc_dot (expected 42)"
 echo "  sha1_sha3      => exit $rc_sha13 (expected 42)"
 echo "  sha512_i8mm    => exit $rc_s512 (expected 42)"
 echo "  bf16_fjcvtzs   => exit $rc_bf16 (expected 42)"
+echo "  fp16_simd      => exit $rc_fp16 (expected 42)"
 echo "  runtime_pie    => exit $rc_rt, stderr=\"$stderr_rt\""
 
 test "$rc_fib" -eq 55
@@ -4229,6 +4354,7 @@ test "$rc_dot" -eq 42
 test "$rc_sha13" -eq 42
 test "$rc_s512" -eq 42
 test "$rc_bf16" -eq 42
+test "$rc_fp16" -eq 42
 test "$rc_rt" -eq 0
 test "$stderr_rt" = "AArch64 PIE OK!"
 echo "ALL AARCH64 BACKEND TESTS PASSED."

@@ -299,4 +299,8 @@ pub enum Inst {
     VecBf16 { op: u8, rd: Vreg, rn: Vreg, rm: Vreg },
     /// Armv8.3-A JavaScript f64->i32 modulo-2^32 conversion (`FJCVTZS Wd, Dn`).
     Fjcvtzs { rd: Reg, rn: Vreg },
+    /// Armv8.2-A 128-bit FP16 binary/FMA (`op`: 0=FADD, 1=FSUB, 2=FMUL, 3=FDIV, 4=FMAXNM, 5=FMINNM, 6=FMLA, 7=FMLS on `.8h`).
+    VecFp16Bin { op: u8, rd: Vreg, rn: Vreg, rm: Vreg },
+    /// Armv8.2-A 128-bit FP16 unary & FP16<->FP32 cvt (`op`: 0=FSQRT, 1=FABS, 2=FNEG on `.8h`, 3=FCVTL, 4=FCVTL2, 5=FCVTN, 6=FCVTN2).
+    VecFp16Unary { op: u8, rd: Vreg, rn: Vreg },
 }

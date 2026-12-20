@@ -670,6 +670,12 @@ pub enum Stmt {
     VecBf16Cvtn { high: bool, dst_addr: Operand, src_addr: Operand },
     /// Armv8.3-A JavaScript `f64 -> i32` modulo-2^32 conversion (`FJCVTZS Wd, Dn`; `src` holds f64 bits).
     Fjcvtzs { dst: Local, src: Operand },
+    /// Armv8.2-A 128-bit FP16 binary (`op`: 0=FADD, 1=FSUB, 2=FMUL, 3=FDIV, 4=FMAXNM, 5=FMINNM on `.8h`).
+    VecFp16Bin { op: u8, dst_addr: Operand, lhs_addr: Operand, rhs_addr: Operand },
+    /// Armv8.2-A 128-bit FP16 FMA (`FMLA` when `!sub`, `FMLS` when `sub` on `.8h`).
+    VecFp16Fma { sub: bool, dst_addr: Operand, acc_addr: Operand, lhs_addr: Operand, rhs_addr: Operand },
+    /// Armv8.2-A 128-bit FP16 unary & FP16<->FP32 cvt (`op`: 0=FSQRT, 1=FABS, 2=FNEG, 3=FCVTL, 4=FCVTL2, 5=FCVTN, 6=FCVTN2).
+    VecFp16Unary { op: u8, dst_addr: Operand, src_addr: Operand },
 }
 
 /// Basic block terminator.
