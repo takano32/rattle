@@ -4223,6 +4223,74 @@ fn emit_function(
                     asm.emit(Inst::AddSubExt { width: w, sub, set_flags, rd: X9, rn: X9, rm: X10, option, shift });
                     store_local(asm, X9, dst, func.local_count)?;
                 }
+                Stmt::CaspPair { width_32, acquire, release, dst_lo, dst_hi, addr, exp_lo, exp_hi, new_lo, new_hi } => {
+                    let w = if width_32 { Width::W32 } else { Width::W64 };
+                    load_operand(asm, X9, addr, func.local_count)?;
+                    load_operand(asm, X10, exp_lo, func.local_count)?;
+                    load_operand(asm, X11, exp_hi, func.local_count)?;
+                    load_operand(asm, X12, new_lo, func.local_count)?;
+                    load_operand(asm, X13, new_hi, func.local_count)?;
+                    asm.emit(Inst::Casp { width: w, acquire, release, rs: X10, rt: X12, rn: X9 });
+                    store_local(asm, X10, dst_lo, func.local_count)?;
+                    store_local(asm, X11, dst_hi, func.local_count)?;
+                }
+                Stmt::LlscPairSwap { width_32, acquire, release, dst_lo, dst_hi, addr, new_lo, new_hi } => {
+                    let w = if width_32 { Width::W32 } else { Width::W64 };
+                    load_operand(asm, X9, addr, func.local_count)?;
+                    load_operand(asm, X12, new_lo, func.local_count)?;
+                    load_operand(asm, X13, new_hi, func.local_count)?;
+                    let retry = asm.label();
+                    let retry_t = retry.label();
+                    asm.bind(retry);
+                    asm.emit(Inst::Ldxp { width: w, acquire, rt: X10, rt2: X11, rn: X9 });
+                    asm.emit(Inst::Stxp { width: w, release, rs: X14, rt: X12, rt2: X13, rn: X9 });
+                    asm.compare_branch(Width::W32, true, X14, retry_t);
+                    store_local(asm, X10, dst_lo, func.local_count)?;
+                    store_local(asm, X11, dst_hi, func.local_count)?;
+                }
+                Stmt::Ldapr { size_log2, dst, addr } => {
+                    load_operand(asm, X9, addr, func.local_count)?;
+                    asm.emit(Inst::Ldapr { size_log2, rt: X10, rn: X9 });
+                    store_local(asm, X10, dst, func.local_count)?;
+                }
+                Stmt::RcpcStore { size_log2, addr, imm9, val } => {
+                    load_operand(asm, X9, addr, func.local_count)?;
+                    load_operand(asm, X10, val, func.local_count)?;
+                    asm.emit(Inst::RcpcUnscaled { size_log2, opc: 0, rt: X10, rn: X9, imm9 });
+                }
+                Stmt::RcpcLoad { size_log2, opc, dst, addr, imm9 } => {
+                    load_operand(asm, X9, addr, func.local_count)?;
+                    asm.emit(Inst::RcpcUnscaled { size_log2, opc, rt: X10, rn: X9, imm9 });
+                    store_local(asm, X10, dst, func.local_count)?;
+                }
+                Stmt::FlagmRmif { dst, src, shift, mask } => {
+                    load_operand(asm, X9, src, func.local_count)?;
+                    // Clear NZCV = 0000 via ADDS XZR, XZR, #1
+                    asm.emit(Inst::AddSubImm { width: Width::W64, sub: false, set_flags: true, rd: XZR, rn: XZR, imm12: 1, shift12: false });
+                    asm.emit(Inst::Rmif { rn: X9, shift, mask });
+                    // Pack (N<<3)|(Z<<2)|(C<<1)|V
+                    asm.emit(Inst::CselExt { width: Width::W64, kind: 0, rd: X10, rn: XZR, rm: XZR, cond: BranchCond::Pl }); // MI -> N
+                    asm.emit(Inst::CselExt { width: Width::W64, kind: 0, rd: X11, rn: XZR, rm: XZR, cond: BranchCond::Ne }); // EQ -> Z
+                    asm.emit(Inst::CselExt { width: Width::W64, kind: 0, rd: X12, rn: XZR, rm: XZR, cond: BranchCond::Cc }); // CS -> C
+                    asm.emit(Inst::CselExt { width: Width::W64, kind: 0, rd: X13, rn: XZR, rm: XZR, cond: BranchCond::Vc }); // VS -> V
+                    asm.emit(Inst::AluReg { width: Width::W64, op: AluOp::Orr, rd: X13, rn: X13, rm: X12, shift: ShiftKind::Lsl, amount: 1 });
+                    asm.emit(Inst::AluReg { width: Width::W64, op: AluOp::Orr, rd: X13, rn: X13, rm: X11, shift: ShiftKind::Lsl, amount: 2 });
+                    asm.emit(Inst::AluReg { width: Width::W64, op: AluOp::Orr, rd: X13, rn: X13, rm: X10, shift: ShiftKind::Lsl, amount: 3 });
+                    store_local(asm, X13, dst, func.local_count)?;
+                }
+                Stmt::Flagm2Convert { is_axflag, dst, nzcv_in } => {
+                    load_operand(asm, X9, nzcv_in, func.local_count)?;
+                    asm.emit(Inst::Rmif { rn: X9, shift: 0, mask: 0xf });
+                    asm.emit(Inst::Flagm2 { is_axflag });
+                    asm.emit(Inst::CselExt { width: Width::W64, kind: 0, rd: X10, rn: XZR, rm: XZR, cond: BranchCond::Pl }); // MI -> N
+                    asm.emit(Inst::CselExt { width: Width::W64, kind: 0, rd: X11, rn: XZR, rm: XZR, cond: BranchCond::Ne }); // EQ -> Z
+                    asm.emit(Inst::CselExt { width: Width::W64, kind: 0, rd: X12, rn: XZR, rm: XZR, cond: BranchCond::Cc }); // CS -> C
+                    asm.emit(Inst::CselExt { width: Width::W64, kind: 0, rd: X13, rn: XZR, rm: XZR, cond: BranchCond::Vc }); // VS -> V
+                    asm.emit(Inst::AluReg { width: Width::W64, op: AluOp::Orr, rd: X13, rn: X13, rm: X12, shift: ShiftKind::Lsl, amount: 1 });
+                    asm.emit(Inst::AluReg { width: Width::W64, op: AluOp::Orr, rd: X13, rn: X13, rm: X11, shift: ShiftKind::Lsl, amount: 2 });
+                    asm.emit(Inst::AluReg { width: Width::W64, op: AluOp::Orr, rd: X13, rn: X13, rm: X10, shift: ShiftKind::Lsl, amount: 3 });
+                    store_local(asm, X13, dst, func.local_count)?;
+                }
             }
             si += 1;
         }

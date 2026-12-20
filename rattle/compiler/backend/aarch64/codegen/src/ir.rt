@@ -854,6 +854,20 @@ pub enum Stmt {
     FlagmSetf { is_16: bool, dst: Local, src: Operand },
     /// Extended-register `ADD`/`ADDS`/`SUB`/`SUBS` (`option`: 0=UXTB..7=SXTX, `shift`: 0..=4).
     AddSubExt { width_32: bool, sub: bool, set_flags: bool, option: u8, shift: u8, dst: Local, lhs: Operand, rhs: Operand },
+    /// Armv8.1-A LSE atomic compare-and-swap pair (`width_32`: false=128-bit X pair, true=64-bit W pair).
+    CaspPair { width_32: bool, acquire: bool, release: bool, dst_lo: Local, dst_hi: Local, addr: Operand, exp_lo: Operand, exp_hi: Operand, new_lo: Operand, new_hi: Operand },
+    /// Armv8.0-A LL/SC atomic pair swap via `LDXP`/`LDAXP` + `STXP`/`STLXP`.
+    LlscPairSwap { width_32: bool, acquire: bool, release: bool, dst_lo: Local, dst_hi: Local, addr: Operand, new_lo: Operand, new_hi: Operand },
+    /// Armv8.3-A RCpc load-acquire (`LDAPRB`/`LDAPRH`/`LDAPR W`/`LDAPR X`).
+    Ldapr { size_log2: u8, dst: Local, addr: Operand },
+    /// Armv8.4-A RCpc2 unscaled store-release (`STLURB`/`STLURH`/`STLUR W`/`STLUR X`).
+    RcpcStore { size_log2: u8, addr: Operand, imm9: i16, val: Operand },
+    /// Armv8.4-A RCpc2 unscaled load-acquire (`opc`: 1=LDAPUR*, 2=LDAPURS* X, 3=LDAPURS* W).
+    RcpcLoad { size_log2: u8, opc: u8, dst: Local, addr: Operand, imm9: i16 },
+    /// Armv8.4-A FlagM `RMIF src, #shift, #mask` after clearing NZCV, returning packed `(N<<3)|(Z<<2)|(C<<1)|V`.
+    FlagmRmif { dst: Local, src: Operand, shift: u8, mask: u8 },
+    /// Armv8.5-A FlagM2 `XAFLAG`/`AXFLAG` on 4-bit NZCV input, returning packed `(N<<3)|(Z<<2)|(C<<1)|V`.
+    Flagm2Convert { is_axflag: bool, dst: Local, nzcv_in: Operand },
 }
 
 /// Basic block terminator.

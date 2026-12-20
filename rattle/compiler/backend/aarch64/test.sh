@@ -1825,6 +1825,37 @@ fn gen_encode_corpus(out_path: &str, expect_path: &str) {
         (Inst::AddSubExt { width: Width::W64, sub: true, set_flags: false, rd: X0, rn: X1, rm: X2, option: 6, shift: 0 }, "sub\tx0, x1, w2, sxtw"),
         (Inst::AddSubExt { width: Width::W32, sub: false, set_flags: true, rd: X0, rn: X1, rm: X2, option: 0, shift: 2 }, "adds\tw0, w1, w2, uxtb #2"),
         (Inst::AddSubExt { width: Width::W64, sub: true, set_flags: true, rd: X0, rn: X1, rm: X2, option: 5, shift: 0 }, "subs\tx0, x1, w2, sxth"),
+        (Inst::Casp { width: Width::W64, acquire: false, release: false, rs: X0, rt: X2, rn: X4 }, "casp\tx0, x1, x2, x3, [x4]"),
+        (Inst::Casp { width: Width::W64, acquire: true, release: false, rs: X0, rt: X2, rn: X4 }, "caspa\tx0, x1, x2, x3, [x4]"),
+        (Inst::Casp { width: Width::W64, acquire: false, release: true, rs: X0, rt: X2, rn: X4 }, "caspl\tx0, x1, x2, x3, [x4]"),
+        (Inst::Casp { width: Width::W64, acquire: true, release: true, rs: X0, rt: X2, rn: X4 }, "caspal\tx0, x1, x2, x3, [x4]"),
+        (Inst::Casp { width: Width::W32, acquire: true, release: true, rs: X0, rt: X2, rn: X4 }, "caspal\tw0, w1, w2, w3, [x4]"),
+        (Inst::Ldxp { width: Width::W64, acquire: false, rt: X0, rt2: X1, rn: X2 }, "ldxp\tx0, x1, [x2]"),
+        (Inst::Ldxp { width: Width::W64, acquire: true, rt: X0, rt2: X1, rn: X2 }, "ldaxp\tx0, x1, [x2]"),
+        (Inst::Ldxp { width: Width::W32, acquire: false, rt: X0, rt2: X1, rn: X2 }, "ldxp\tw0, w1, [x2]"),
+        (Inst::Ldxp { width: Width::W32, acquire: true, rt: X0, rt2: X1, rn: X2 }, "ldaxp\tw0, w1, [x2]"),
+        (Inst::Stxp { width: Width::W64, release: false, rs: X3, rt: X0, rt2: X1, rn: X2 }, "stxp\tw3, x0, x1, [x2]"),
+        (Inst::Stxp { width: Width::W64, release: true, rs: X3, rt: X0, rt2: X1, rn: X2 }, "stlxp\tw3, x0, x1, [x2]"),
+        (Inst::Stxp { width: Width::W32, release: false, rs: X3, rt: X0, rt2: X1, rn: X2 }, "stxp\tw3, w0, w1, [x2]"),
+        (Inst::Stxp { width: Width::W32, release: true, rs: X3, rt: X0, rt2: X1, rn: X2 }, "stlxp\tw3, w0, w1, [x2]"),
+        (Inst::Ldapr { size_log2: 0, rt: X0, rn: X1 }, "ldaprb\tw0, [x1]"),
+        (Inst::Ldapr { size_log2: 1, rt: X0, rn: X1 }, "ldaprh\tw0, [x1]"),
+        (Inst::Ldapr { size_log2: 2, rt: X0, rn: X1 }, "ldapr\tw0, [x1]"),
+        (Inst::Ldapr { size_log2: 3, rt: X0, rn: X1 }, "ldapr\tx0, [x1]"),
+        (Inst::RcpcUnscaled { size_log2: 0, opc: 0, rt: X0, rn: X1, imm9: 16 }, "stlurb\tw0, [x1, #16]"),
+        (Inst::RcpcUnscaled { size_log2: 0, opc: 1, rt: X0, rn: X1, imm9: -8 }, "ldapurb\tw0, [x1, #-8]"),
+        (Inst::RcpcUnscaled { size_log2: 0, opc: 2, rt: X0, rn: X1, imm9: 4 }, "ldapursb\tx0, [x1, #4]"),
+        (Inst::RcpcUnscaled { size_log2: 1, opc: 0, rt: X0, rn: X1, imm9: 8 }, "stlurh\tw0, [x1, #8]"),
+        (Inst::RcpcUnscaled { size_log2: 1, opc: 1, rt: X0, rn: X1, imm9: 8 }, "ldapurh\tw0, [x1, #8]"),
+        (Inst::RcpcUnscaled { size_log2: 1, opc: 2, rt: X0, rn: X1, imm9: 8 }, "ldapursh\tx0, [x1, #8]"),
+        (Inst::RcpcUnscaled { size_log2: 2, opc: 0, rt: X0, rn: X1, imm9: 16 }, "stlur\tw0, [x1, #16]"),
+        (Inst::RcpcUnscaled { size_log2: 2, opc: 1, rt: X0, rn: X1, imm9: 16 }, "ldapur\tw0, [x1, #16]"),
+        (Inst::RcpcUnscaled { size_log2: 2, opc: 2, rt: X0, rn: X1, imm9: 16 }, "ldapursw\tx0, [x1, #16]"),
+        (Inst::RcpcUnscaled { size_log2: 3, opc: 0, rt: X0, rn: X1, imm9: 24 }, "stlur\tx0, [x1, #24]"),
+        (Inst::RcpcUnscaled { size_log2: 3, opc: 1, rt: X0, rn: X1, imm9: -16 }, "ldapur\tx0, [x1, #-16]"),
+        (Inst::Flagm2 { is_axflag: false }, "xaflag"),
+        (Inst::Flagm2 { is_axflag: true }, "axflag"),
+        (Inst::Rmif { rn: X1, shift: 8, mask: 0xf }, "rmif\tx1, #8, #15"),
         (Inst::FloatMadd { double: true, sub: false, rd: Vreg { n: 0 }, rn: Vreg { n: 1 }, rm: Vreg { n: 2 }, ra: Vreg { n: 3 } }, "fmadd\td0, d1, d2, d3"),
         (Inst::FloatMadd { double: true, sub: true, rd: Vreg { n: 0 }, rn: Vreg { n: 1 }, rm: Vreg { n: 2 }, ra: Vreg { n: 3 } }, "fmsub\td0, d1, d2, d3"),
         (Inst::FloatMadd { double: false, sub: false, rd: Vreg { n: 0 }, rn: Vreg { n: 1 }, rm: Vreg { n: 2 }, ra: Vreg { n: 3 } }, "fmadd\ts0, s1, s2, s3"),
@@ -6659,6 +6690,136 @@ fn gen_barrier_flagm_ext(out_path: &str) {
     std::fs::write(out_path, elf).unwrap();
 }
 
+fn gen_casp_rcpc_flagm2(out_path: &str) {
+    // Local(0)=pass, Local(1)=tmp, Local(2)=cmp, Local(3)=ret,
+    // Local(4)=buf (64B alloca), Local(5)=mid (buf+32), Local(6)=lo, Local(7)=hi
+    let mut stmts = vec![
+        Stmt::Assign { dst: Local(0), src: Operand::Const(0) },
+        Stmt::Alloca { dst: Local(4), bytes: Operand::Const(64) },
+        Stmt::Binary { dst: Local(5), op: BinOp::Add, lhs: Operand::Copy(Local(4)), rhs: Operand::Const(32) },
+    ];
+    let check_eq = |stmts: &mut Vec<Stmt>, loc: Local, expected: u64| {
+        stmts.push(Stmt::Compare { dst: Local(2), op: CmpOp::Eq, lhs: Operand::Copy(loc), rhs: Operand::Const(expected) });
+        stmts.push(Stmt::Binary { dst: Local(0), op: BinOp::Add, lhs: Operand::Copy(Local(0)), rhs: Operand::Copy(Local(2)) });
+    };
+
+    // 1. 128-bit CASP / CASPAL on 16B-aligned buf[0..16] (4 checks)
+    stmts.push(Stmt::Store64 { addr: Operand::Copy(Local(4)), val: Operand::Const(0x1111_2222_3333_4444) });
+    stmts.push(Stmt::Binary { dst: Local(1), op: BinOp::Add, lhs: Operand::Copy(Local(4)), rhs: Operand::Const(8) });
+    stmts.push(Stmt::Store64 { addr: Operand::Copy(Local(1)), val: Operand::Const(0x5555_6666_7777_8888) });
+    // Matching CASPAL: succeeds and returns old pair
+    stmts.push(Stmt::CaspPair {
+        width_32: false, acquire: true, release: true,
+        dst_lo: Local(6), dst_hi: Local(7), addr: Operand::Copy(Local(4)),
+        exp_lo: Operand::Const(0x1111_2222_3333_4444), exp_hi: Operand::Const(0x5555_6666_7777_8888),
+        new_lo: Operand::Const(0xaaaa_bbbb_cccc_dddd), new_hi: Operand::Const(0x1234_5678_9abc_def0),
+    });
+    check_eq(&mut stmts, Local(6), 0x1111_2222_3333_4444);
+    check_eq(&mut stmts, Local(7), 0x5555_6666_7777_8888);
+    // Mismatching CASP: fails and returns current pair without overwriting
+    stmts.push(Stmt::CaspPair {
+        width_32: false, acquire: false, release: false,
+        dst_lo: Local(6), dst_hi: Local(7), addr: Operand::Copy(Local(4)),
+        exp_lo: Operand::Const(0xdead_beef), exp_hi: Operand::Const(0x1234_5678_9abc_def0),
+        new_lo: Operand::Const(0), new_hi: Operand::Const(0),
+    });
+    check_eq(&mut stmts, Local(6), 0xaaaa_bbbb_cccc_dddd);
+    check_eq(&mut stmts, Local(7), 0x1234_5678_9abc_def0);
+
+    // 2. 64-bit pair (32-bit W pair) CASPAL on buf[16..24] (2 checks)
+    stmts.push(Stmt::Binary { dst: Local(1), op: BinOp::Add, lhs: Operand::Copy(Local(4)), rhs: Operand::Const(16) });
+    stmts.push(Stmt::Store64 { addr: Operand::Copy(Local(1)), val: Operand::Const(0x0000_0020_0000_0010) });
+    stmts.push(Stmt::CaspPair {
+        width_32: true, acquire: true, release: true,
+        dst_lo: Local(6), dst_hi: Local(7), addr: Operand::Copy(Local(1)),
+        exp_lo: Operand::Const(0x10), exp_hi: Operand::Const(0x20),
+        new_lo: Operand::Const(0x30), new_hi: Operand::Const(0x40),
+    });
+    check_eq(&mut stmts, Local(6), 0x10);
+    check_eq(&mut stmts, Local(7), 0x20);
+
+    // 3. LDXP/STXP & LDAXP/STLXP pair swaps (4 checks)
+    stmts.push(Stmt::LlscPairSwap {
+        width_32: false, acquire: true, release: true,
+        dst_lo: Local(6), dst_hi: Local(7), addr: Operand::Copy(Local(4)),
+        new_lo: Operand::Const(0xfedc_ba98_7654_3210), new_hi: Operand::Const(0x0123_4567_89ab_cdef),
+    });
+    check_eq(&mut stmts, Local(6), 0xaaaa_bbbb_cccc_dddd);
+    check_eq(&mut stmts, Local(7), 0x1234_5678_9abc_def0);
+    stmts.push(Stmt::LlscPairSwap {
+        width_32: true, acquire: false, release: false,
+        dst_lo: Local(6), dst_hi: Local(7), addr: Operand::Copy(Local(1)),
+        new_lo: Operand::Const(0x55), new_hi: Operand::Const(0x66),
+    });
+    check_eq(&mut stmts, Local(6), 0x30);
+    check_eq(&mut stmts, Local(7), 0x40);
+
+    // 4. Armv8.3-A LDAPR/LDAPRB/LDAPRH + Armv8.4-A STLUR*/LDAPUR*/LDAPURS* (11 checks)
+    stmts.push(Stmt::Ldapr { size_log2: 3, dst: Local(1), addr: Operand::Copy(Local(4)) });
+    check_eq(&mut stmts, Local(1), 0xfedc_ba98_7654_3210);
+    stmts.push(Stmt::Ldapr { size_log2: 2, dst: Local(1), addr: Operand::Copy(Local(4)) });
+    check_eq(&mut stmts, Local(1), 0x7654_3210);
+    stmts.push(Stmt::Ldapr { size_log2: 1, dst: Local(1), addr: Operand::Copy(Local(4)) });
+    check_eq(&mut stmts, Local(1), 0x3210);
+    stmts.push(Stmt::Ldapr { size_log2: 0, dst: Local(1), addr: Operand::Copy(Local(4)) });
+    check_eq(&mut stmts, Local(1), 0x10);
+
+    stmts.push(Stmt::RcpcStore { size_log2: 3, addr: Operand::Copy(Local(5)), imm9: 8, val: Operand::Const(0x1122_3344_5566_7788) });
+    stmts.push(Stmt::RcpcLoad { size_log2: 3, opc: 1, dst: Local(1), addr: Operand::Copy(Local(5)), imm9: 8 });
+    check_eq(&mut stmts, Local(1), 0x1122_3344_5566_7788);
+    stmts.push(Stmt::RcpcStore { size_log2: 2, addr: Operand::Copy(Local(5)), imm9: -8, val: Operand::Const(0xffff_ffe0) });
+    stmts.push(Stmt::RcpcLoad { size_log2: 2, opc: 1, dst: Local(1), addr: Operand::Copy(Local(5)), imm9: -8 });
+    check_eq(&mut stmts, Local(1), 0xffff_ffe0);
+    stmts.push(Stmt::RcpcLoad { size_log2: 2, opc: 2, dst: Local(1), addr: Operand::Copy(Local(5)), imm9: -8 });
+    check_eq(&mut stmts, Local(1), (-32i64) as u64);
+    stmts.push(Stmt::RcpcStore { size_log2: 1, addr: Operand::Copy(Local(5)), imm9: -4, val: Operand::Const(0xfff0) });
+    stmts.push(Stmt::RcpcLoad { size_log2: 1, opc: 1, dst: Local(1), addr: Operand::Copy(Local(5)), imm9: -4 });
+    check_eq(&mut stmts, Local(1), 0xfff0);
+    stmts.push(Stmt::RcpcLoad { size_log2: 1, opc: 2, dst: Local(1), addr: Operand::Copy(Local(5)), imm9: -4 });
+    check_eq(&mut stmts, Local(1), (-16i64) as u64);
+    stmts.push(Stmt::RcpcStore { size_log2: 0, addr: Operand::Copy(Local(5)), imm9: -1, val: Operand::Const(0xfb) });
+    stmts.push(Stmt::RcpcLoad { size_log2: 0, opc: 1, dst: Local(1), addr: Operand::Copy(Local(5)), imm9: -1 });
+    check_eq(&mut stmts, Local(1), 0xfb);
+    stmts.push(Stmt::RcpcLoad { size_log2: 0, opc: 2, dst: Local(1), addr: Operand::Copy(Local(5)), imm9: -1 });
+    check_eq(&mut stmts, Local(1), (-5i64) as u64);
+
+    // 5. Armv8.4-A RMIF & Armv8.5-A FlagM2 AXFLAG / XAFLAG (8 checks)
+    stmts.push(Stmt::FlagmRmif { dst: Local(1), src: Operand::Const(0x0a00), shift: 8, mask: 0xf });
+    check_eq(&mut stmts, Local(1), 0xa); // N=1, Z=0, C=1, V=0
+    stmts.push(Stmt::FlagmRmif { dst: Local(1), src: Operand::Const(0x000f), shift: 0, mask: 0x5 });
+    check_eq(&mut stmts, Local(1), 0x5); // only Z and V updated from 0000 -> 0101
+    // AXFLAG: Arm EQ (Z=1,C=1 = 0b0110) -> 0b0110
+    stmts.push(Stmt::Flagm2Convert { is_axflag: true, dst: Local(1), nzcv_in: Operand::Const(0b0110) });
+    check_eq(&mut stmts, Local(1), 0b0110);
+    // AXFLAG: Arm Unordered (C=1,V=1 = 0b0011) -> Z=1, C=0 (0b0100)
+    stmts.push(Stmt::Flagm2Convert { is_axflag: true, dst: Local(1), nzcv_in: Operand::Const(0b0011) });
+    check_eq(&mut stmts, Local(1), 0b0100);
+    // AXFLAG: Arm LT (N=1 = 0b1000) -> 0b0000
+    stmts.push(Stmt::Flagm2Convert { is_axflag: true, dst: Local(1), nzcv_in: Operand::Const(0b1000) });
+    check_eq(&mut stmts, Local(1), 0b0000);
+    // XAFLAG: alt EQ (0b0110) -> Arm EQ (0b0110)
+    stmts.push(Stmt::Flagm2Convert { is_axflag: false, dst: Local(1), nzcv_in: Operand::Const(0b0110) });
+    check_eq(&mut stmts, Local(1), 0b0110);
+    // XAFLAG: alt Unordered (0b0100) -> Arm Unordered (0b0011)
+    stmts.push(Stmt::Flagm2Convert { is_axflag: false, dst: Local(1), nzcv_in: Operand::Const(0b0100) });
+    check_eq(&mut stmts, Local(1), 0b0011);
+    // XAFLAG: alt LT (0b0000) -> Arm LT (0b1000)
+    stmts.push(Stmt::Flagm2Convert { is_axflag: false, dst: Local(1), nzcv_in: Operand::Const(0b0000) });
+    check_eq(&mut stmts, Local(1), 0b1000);
+
+    // Return 42 if all 29 checks passed, else pass count
+    stmts.push(Stmt::Compare { dst: Local(2), op: CmpOp::Eq, lhs: Operand::Copy(Local(0)), rhs: Operand::Const(29) });
+    stmts.push(Stmt::Select { dst: Local(3), cond: Operand::Copy(Local(2)), if_nonzero: Operand::Const(42), if_zero: Operand::Copy(Local(0)) });
+
+    let main_fn = Function {
+        param_count: 0,
+        local_count: 8,
+        blocks: vec![Block { stmts, term: Term::Return(Operand::Copy(Local(3))) }],
+    };
+    let elf = compile_program_pie(&Program { functions: vec![main_fn], main: 0, data: Vec::new() }).unwrap();
+    std::fs::write(out_path, elf).unwrap();
+}
+
 fn main() {
     let dir = std::env::args().nth(1).unwrap();
     gen_fib10(&format!("{dir}/fib10"));
@@ -6735,6 +6896,7 @@ fn main() {
     gen_mem_addr_modes(&format!("{dir}/mem_addr_modes"));
     gen_prepost_nt_prfm(&format!("{dir}/prepost_nt_prfm"));
     gen_barrier_flagm_ext(&format!("{dir}/barrier_flagm_ext"));
+    gen_casp_rcpc_flagm2(&format!("{dir}/casp_rcpc_flagm2"));
     gen_runtime_pie(&format!("{dir}/runtime_pie"));
     gen_encode_corpus(&format!("{dir}/encode_corpus.bin"), &format!("{dir}/encode_corpus.expect"));
 }
@@ -6749,7 +6911,7 @@ rustc --edition 2024 -Awarnings -L dependency="$TMP" \
   "$TMP/driver.rs" -o "$TMP/driver"
 
 "$TMP/driver" "$TMP"
-chmod +x "$TMP/fib10" "$TMP/alu_ops" "$TMP/array_loop" "$TMP/globals_fnptr" "$TMP/atomics_llsc" "$TMP/atomics32_f64" "$TMP/float_conv_cmp" "$TMP/signed_f32" "$TMP/switch_fmath" "$TMP/rem_fsqrt" "$TMP/bitops_mulh" "$TMP/args_abi" "$TMP/mem_alloca" "$TMP/memmove_cmp" "$TMP/checked_arith" "$TMP/rot_ok" "$TMP/trap_pie" "$TMP/atomics_8_16" "$TMP/atomic_rmw_fence" "$TMP/int128_arith" "$TMP/int128_shift" "$TMP/int128_cmp" "$TMP/select_popcnt" "$TMP/float_mm_fma" "$TMP/float_round" "$TMP/sat_atomic32" "$TMP/int32_ops" "$TMP/int32_uext" "$TMP/int32_chksat" "$TMP/atomic_rmw_8_16" "$TMP/atomic_minmax" "$TMP/atomic_minmax_8_16" "$TMP/int128_bitops" "$TMP/int128_div" "$TMP/float_copysign" "$TMP/float_conv32" "$TMP/int128_chksat" "$TMP/int128_rotpop" "$TMP/neon_simd" "$TMP/neon_ops" "$TMP/neon_cmp_fma" "$TMP/neon_shuffle_cvt" "$TMP/neon_sat_round" "$TMP/neon_lane_widen" "$TMP/neon_ext_arith" "$TMP/neon_imm_abd" "$TMP/neon_mlal_hadd" "$TMP/lse_atomics" "$TMP/bitfield_crc32" "$TMP/crypto_ext" "$TMP/dot_fcmla_qdmul" "$TMP/sha1_sha3" "$TMP/sha512_i8mm" "$TMP/bf16_fjcvtzs" "$TMP/fp16_simd" "$TMP/fp16_ext_frint" "$TMP/rdma_fhm_ld2" "$TMP/ld34_ld1r_tbx" "$TMP/tbl_sli_sra" "$TMP/fminmaxp_recip" "$TMP/elem_mul_fabd" "$TMP/neon_sat_cmp" "$TMP/cmpz_qrshl_shrn" "$TMP/modimm_hn_w" "$TMP/maxp_addlv_abdl" "$TMP/fixcvt_fcvtr_qshl" "$TMP/shll_shrn_high" "$TMP/neon_high_ops" "$TMP/neon_high_narrow" "$TMP/scalar_cond_bit" "$TMP/scalar_fp_ext" "$TMP/scalar_mul_tbz_qpair" "$TMP/mem_addr_modes" "$TMP/prepost_nt_prfm" "$TMP/barrier_flagm_ext" "$TMP/runtime_pie"
+chmod +x "$TMP/fib10" "$TMP/alu_ops" "$TMP/array_loop" "$TMP/globals_fnptr" "$TMP/atomics_llsc" "$TMP/atomics32_f64" "$TMP/float_conv_cmp" "$TMP/signed_f32" "$TMP/switch_fmath" "$TMP/rem_fsqrt" "$TMP/bitops_mulh" "$TMP/args_abi" "$TMP/mem_alloca" "$TMP/memmove_cmp" "$TMP/checked_arith" "$TMP/rot_ok" "$TMP/trap_pie" "$TMP/atomics_8_16" "$TMP/atomic_rmw_fence" "$TMP/int128_arith" "$TMP/int128_shift" "$TMP/int128_cmp" "$TMP/select_popcnt" "$TMP/float_mm_fma" "$TMP/float_round" "$TMP/sat_atomic32" "$TMP/int32_ops" "$TMP/int32_uext" "$TMP/int32_chksat" "$TMP/atomic_rmw_8_16" "$TMP/atomic_minmax" "$TMP/atomic_minmax_8_16" "$TMP/int128_bitops" "$TMP/int128_div" "$TMP/float_copysign" "$TMP/float_conv32" "$TMP/int128_chksat" "$TMP/int128_rotpop" "$TMP/neon_simd" "$TMP/neon_ops" "$TMP/neon_cmp_fma" "$TMP/neon_shuffle_cvt" "$TMP/neon_sat_round" "$TMP/neon_lane_widen" "$TMP/neon_ext_arith" "$TMP/neon_imm_abd" "$TMP/neon_mlal_hadd" "$TMP/lse_atomics" "$TMP/bitfield_crc32" "$TMP/crypto_ext" "$TMP/dot_fcmla_qdmul" "$TMP/sha1_sha3" "$TMP/sha512_i8mm" "$TMP/bf16_fjcvtzs" "$TMP/fp16_simd" "$TMP/fp16_ext_frint" "$TMP/rdma_fhm_ld2" "$TMP/ld34_ld1r_tbx" "$TMP/tbl_sli_sra" "$TMP/fminmaxp_recip" "$TMP/elem_mul_fabd" "$TMP/neon_sat_cmp" "$TMP/cmpz_qrshl_shrn" "$TMP/modimm_hn_w" "$TMP/maxp_addlv_abdl" "$TMP/fixcvt_fcvtr_qshl" "$TMP/shll_shrn_high" "$TMP/neon_high_ops" "$TMP/neon_high_narrow" "$TMP/scalar_cond_bit" "$TMP/scalar_fp_ext" "$TMP/scalar_mul_tbz_qpair" "$TMP/mem_addr_modes" "$TMP/prepost_nt_prfm" "$TMP/barrier_flagm_ext" "$TMP/casp_rcpc_flagm2" "$TMP/runtime_pie"
 
 set +e
 run_a64 "$TMP/fib10"; rc_fib=$?
@@ -6827,6 +6989,7 @@ run_a64 "$TMP/scalar_mul_tbz_qpair"; rc_smq=$?
 run_a64 "$TMP/mem_addr_modes"; rc_mam=$?
 run_a64 "$TMP/prepost_nt_prfm"; rc_pnp=$?
 run_a64 "$TMP/barrier_flagm_ext"; rc_bfe=$?
+run_a64 "$TMP/casp_rcpc_flagm2"; rc_crf=$?
 stderr_rt=$(run_a64 "$TMP/runtime_pie" 2>&1 >/dev/null); rc_rt=$?
 set -e
 
@@ -6905,6 +7068,7 @@ echo "  scalar_mul_tbz => exit $rc_smq (expected 42)"
 echo "  mem_addr_modes => exit $rc_mam (expected 42)"
 echo "  prepost_nt_prf => exit $rc_pnp (expected 42)"
 echo "  barrier_flagm  => exit $rc_bfe (expected 42)"
+echo "  casp_rcpc_flg2 => exit $rc_crf (expected 42)"
 echo "  runtime_pie    => exit $rc_rt, stderr=\"$stderr_rt\""
 
 test "$rc_fib" -eq 55
@@ -6982,6 +7146,7 @@ test "$rc_smq" -eq 42
 test "$rc_mam" -eq 42
 test "$rc_pnp" -eq 42
 test "$rc_bfe" -eq 42
+test "$rc_crf" -eq 42
 test "$rc_rt" -eq 0
 test "$stderr_rt" = "AArch64 PIE OK!"
 echo "ALL AARCH64 BACKEND TESTS PASSED."

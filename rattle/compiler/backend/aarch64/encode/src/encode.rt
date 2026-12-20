@@ -1372,6 +1372,59 @@ pub fn encode_word(inst: Inst) -> u32 {
                 | (r(rn) << 5)
                 | r(rd)
         }
+        Inst::Casp { width, acquire, release, rs, rt, rn } => {
+            let l_bit: u32 = if acquire { 1 } else { 0 };
+            let o0_bit: u32 = if release { 1 } else { 0 };
+            0x0820_7C00
+                | (sf(width) << 30)
+                | (l_bit << 22)
+                | (r(rs) << 16)
+                | (o0_bit << 15)
+                | (r(rn) << 5)
+                | r(rt)
+        }
+        Inst::Ldxp { width, acquire, rt, rt2, rn } => {
+            let o0_bit: u32 = if acquire { 1 } else { 0 };
+            0x887F_0000
+                | (sf(width) << 30)
+                | (o0_bit << 15)
+                | (r(rt2) << 10)
+                | (r(rn) << 5)
+                | r(rt)
+        }
+        Inst::Stxp { width, release, rs, rt, rt2, rn } => {
+            let o0_bit: u32 = if release { 1 } else { 0 };
+            0x8820_0000
+                | (sf(width) << 30)
+                | (r(rs) << 16)
+                | (o0_bit << 15)
+                | (r(rt2) << 10)
+                | (r(rn) << 5)
+                | r(rt)
+        }
+        Inst::Ldapr { size_log2, rt, rn } => {
+            (((size_log2 as u32) & 0x3) << 30)
+                | 0x38BF_C000
+                | (r(rn) << 5)
+                | r(rt)
+        }
+        Inst::RcpcUnscaled { size_log2, opc, rt, rn, imm9 } => {
+            (((size_log2 as u32) & 0x3) << 30)
+                | 0x1900_0000
+                | (((opc as u32) & 0x3) << 22)
+                | (((imm9 as u32) & 0x1ff) << 12)
+                | (r(rn) << 5)
+                | r(rt)
+        }
+        Inst::Flagm2 { is_axflag } => {
+            if is_axflag { 0xD500_405F } else { 0xD500_403F }
+        }
+        Inst::Rmif { rn, shift, mask } => {
+            0xBA00_0400
+                | (((shift as u32) & 0x3f) << 15)
+                | (r(rn) << 5)
+                | ((mask as u32) & 0xf)
+        }
     }
 }
 

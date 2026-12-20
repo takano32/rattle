@@ -457,4 +457,18 @@ pub enum Inst {
     Setf { is_16: bool, rn: Reg },
     /// Extended-register `ADD`/`ADDS`/`SUB`/`SUBS` (`option`: 0=UXTB, 1=UXTH, 2=UXTW, 3=UXTX, 4=SXTB, 5=SXTH, 6=SXTW, 7=SXTX; `shift`: 0..=4).
     AddSubExt { width: Width, sub: bool, set_flags: bool, rd: Reg, rn: Reg, rm: Reg, option: u8, shift: u8 },
+    /// Armv8.1-A LSE atomic compare-and-swap pair (`CASP`/`CASPA`/`CASPL`/`CASPAL`; `rs`/`rt` must be even).
+    Casp { width: Width, acquire: bool, release: bool, rs: Reg, rt: Reg, rn: Reg },
+    /// Armv8.0-A load-exclusive pair (`LDXP`/`LDAXP` `Xt1, Xt2, [Xn]` or `Wt1, Wt2, [Xn]`).
+    Ldxp { width: Width, acquire: bool, rt: Reg, rt2: Reg, rn: Reg },
+    /// Armv8.0-A store-exclusive pair (`STXP`/`STLXP` `Ws, Xt1, Xt2, [Xn]` or `Ws, Wt1, Wt2, [Xn]`).
+    Stxp { width: Width, release: bool, rs: Reg, rt: Reg, rt2: Reg, rn: Reg },
+    /// Armv8.3-A RCpc load-acquire (`LDAPRB`/`LDAPRH`/`LDAPR W`/`LDAPR X`; `size_log2`: 0..=3).
+    Ldapr { size_log2: u8, rt: Reg, rn: Reg },
+    /// Armv8.4-A RCpc2 unscaled load-acquire / store-release (`opc`: 0=STLUR*, 1=LDAPUR*, 2=LDAPURS* X, 3=LDAPURS* W).
+    RcpcUnscaled { size_log2: u8, opc: u8, rt: Reg, rn: Reg, imm9: i16 },
+    /// Armv8.5-A FlagM2 floating-point flag conversion (`is_axflag`: true=`AXFLAG`, false=`XAFLAG`).
+    Flagm2 { is_axflag: bool },
+    /// Armv8.4-A FlagM rotate, mask insert into NZCV flags (`RMIF Xn, #shift, #mask`).
+    Rmif { rn: Reg, shift: u8, mask: u8 },
 }
