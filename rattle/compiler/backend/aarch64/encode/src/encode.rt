@@ -755,21 +755,38 @@ pub fn encode_word(inst: Inst) -> u32 {
                 4 => 0x4E40_0400, // FMAXNM .8h
                 5 => 0x4EC0_0400, // FMINNM .8h
                 6 => 0x4E40_0C00, // FMLA .8h
-                _ => 0x4EC0_0C00, // FMLS .8h
+                7 => 0x4EC0_0C00, // FMLS .8h
+                8 => 0x4E40_2400, // FCMEQ .8h
+                9 => 0x6EC0_2400, // FCMGT .8h
+                _ => 0x6E40_2400, // FCMGE .8h
             };
             base | (v(rm) << 16) | (v(rn) << 5) | v(rd)
         }
         Inst::VecFp16Unary { op, rd, rn } => {
             let base: u32 = match op {
-                0 => 0x6EF9_F800, // FSQRT .8h
-                1 => 0x4EF8_F800, // FABS .8h
-                2 => 0x6EF8_F800, // FNEG .8h
-                3 => 0x0E21_7800, // FCVTL .4s, .4h
-                4 => 0x4E21_7800, // FCVTL2 .4s, .8h
-                5 => 0x0E21_6800, // FCVTN .4h, .4s
-                _ => 0x4E21_6800, // FCVTN2 .8h, .4s
+                0 => 0x6EF9_F800,  // FSQRT .8h
+                1 => 0x4EF8_F800,  // FABS .8h
+                2 => 0x6EF8_F800,  // FNEG .8h
+                3 => 0x0E21_7800,  // FCVTL .4s, .4h
+                4 => 0x4E21_7800,  // FCVTL2 .4s, .8h
+                5 => 0x0E21_6800,  // FCVTN .4h, .4s
+                6 => 0x4E21_6800,  // FCVTN2 .8h, .4s
+                7 => 0x4E79_9800,  // FRINTM .8h
+                8 => 0x4EF9_8800,  // FRINTP .8h
+                9 => 0x4EF9_9800,  // FRINTZ .8h
+                10 => 0x6E79_8800, // FRINTA .8h
+                11 => 0x4E79_D800, // SCVTF .8h
+                12 => 0x6E79_D800, // UCVTF .8h
+                13 => 0x4EF9_B800, // FCVTZS .8h
+                _ => 0x6EF9_B800,  // FCVTZU .8h
             };
             base | (v(rn) << 5) | v(rd)
+        }
+        Inst::FloatRoundInt { double, bits64, exact, rd, rn } => {
+            let ty: u32 = if double { 1u32 << 22 } else { 0 };
+            let b64: u32 = if bits64 { 1u32 << 16 } else { 0 };
+            let ex: u32 = if exact { 1u32 << 15 } else { 0 };
+            0x1E28_4000 | ty | b64 | ex | (v(rn) << 5) | v(rd)
         }
     }
 }

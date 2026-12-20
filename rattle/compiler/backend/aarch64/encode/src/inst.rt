@@ -299,8 +299,10 @@ pub enum Inst {
     VecBf16 { op: u8, rd: Vreg, rn: Vreg, rm: Vreg },
     /// Armv8.3-A JavaScript f64->i32 modulo-2^32 conversion (`FJCVTZS Wd, Dn`).
     Fjcvtzs { rd: Reg, rn: Vreg },
-    /// Armv8.2-A 128-bit FP16 binary/FMA (`op`: 0=FADD, 1=FSUB, 2=FMUL, 3=FDIV, 4=FMAXNM, 5=FMINNM, 6=FMLA, 7=FMLS on `.8h`).
+    /// Armv8.2-A 128-bit FP16 binary/FMA/cmp (`op`: 0=FADD, 1=FSUB, 2=FMUL, 3=FDIV, 4=FMAXNM, 5=FMINNM, 6=FMLA, 7=FMLS, 8=FCMEQ, 9=FCMGT, 10=FCMGE on `.8h`).
     VecFp16Bin { op: u8, rd: Vreg, rn: Vreg, rm: Vreg },
-    /// Armv8.2-A 128-bit FP16 unary & FP16<->FP32 cvt (`op`: 0=FSQRT, 1=FABS, 2=FNEG on `.8h`, 3=FCVTL, 4=FCVTL2, 5=FCVTN, 6=FCVTN2).
+    /// Armv8.2-A 128-bit FP16 unary/round/cvt (`op`: 0=FSQRT, 1=FABS, 2=FNEG, 3=FCVTL, 4=FCVTL2, 5=FCVTN, 6=FCVTN2, 7=FRINTM, 8=FRINTP, 9=FRINTZ, 10=FRINTA, 11=SCVTF, 12=UCVTF, 13=FCVTZS, 14=FCVTZU).
     VecFp16Unary { op: u8, rd: Vreg, rn: Vreg },
+    /// Armv8.5-A scalar round to 32/64-bit integer (`FRINT32Z`/`FRINT32X`/`FRINT64Z`/`FRINT64X` on `Sd`/`Dd`).
+    FloatRoundInt { double: bool, bits64: bool, exact: bool, rd: Vreg, rn: Vreg },
 }

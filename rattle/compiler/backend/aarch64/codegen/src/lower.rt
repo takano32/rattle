@@ -3206,6 +3206,19 @@ fn emit_function(
                     asm.emit(Inst::VecFp16Unary { op, rd: Vreg { n: 0 }, rn: Vreg { n: 1 } });
                     asm.emit(Inst::VecMemImm { load: false, rt: Vreg { n: 0 }, rn: X11, imm12: 0 });
                 }
+                Stmt::FloatRoundInt { double, bits64, exact, dst, src } => {
+                    load_operand(asm, X9, src, func.local_count)?;
+                    if double {
+                        asm.emit(Inst::FmovToD { rd: Vreg { n: 1 }, rn: X9 });
+                        asm.emit(Inst::FloatRoundInt { double: true, bits64, exact, rd: Vreg { n: 0 }, rn: Vreg { n: 1 } });
+                        asm.emit(Inst::FmovFromD { rd: X0, rn: Vreg { n: 0 } });
+                    } else {
+                        asm.emit(Inst::FmovToS { rd: Vreg { n: 1 }, rn: X9 });
+                        asm.emit(Inst::FloatRoundInt { double: false, bits64, exact, rd: Vreg { n: 0 }, rn: Vreg { n: 1 } });
+                        asm.emit(Inst::FmovFromS { rd: X0, rn: Vreg { n: 0 } });
+                    }
+                    store_local(asm, X0, dst, func.local_count)?;
+                }
             }
             si += 1;
         }
