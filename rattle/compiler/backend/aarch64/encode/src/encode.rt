@@ -472,7 +472,9 @@ pub fn encode_word(inst: Inst) -> u32 {
                 2 => 0x4E20_0800 | (((size as u32) & 0b11) << 22), // REV64
                 3 => 0x6E20_0800 | (((size as u32) & 0b11) << 22), // REV32
                 4 => 0x4E20_1800, // REV16 .16b
-                _ => 0x6E20_5800, // MVN/NOT .16b
+                5 => 0x6E20_5800, // MVN/NOT .16b
+                6 => 0x6E20_4800 | (((size as u32) & 0b11) << 22), // CLZ
+                _ => 0x4E20_4800 | (((size as u32) & 0b11) << 22), // CLS
             };
             base | (v(rn) << 5) | v(rd)
         }
@@ -576,6 +578,33 @@ pub fn encode_word(inst: Inst) -> u32 {
         }
         Inst::VecMulLong { unsigned, size, rd, rn, rm } => {
             let base: u32 = if unsigned { 0x2E20_C000 } else { 0x0E20_C000 };
+            base | (((size as u32) & 0b11) << 22) | (v(rm) << 16) | (v(rn) << 5) | v(rd)
+        }
+        Inst::VecShiftImm { kind, size, shift, rd, rn } => {
+            let esize: u32 = 8u32 << ((size as u32) & 0b11);
+            let (base, imm): (u32, u32) = match kind {
+                0 => (0x4F00_5400, (esize + (shift as u32)) & 0x7f), // SHL
+                1 => (0x4F00_0400, (2 * esize - (shift as u32)) & 0x7f), // SSHR
+                _ => (0x6F00_0400, (2 * esize - (shift as u32)) & 0x7f), // USHR
+            };
+            base | (imm << 16) | (v(rn) << 5) | v(rd)
+        }
+        Inst::VecAddSubLong { unsigned, sub, size, rd, rn, rm } => {
+            let base: u32 = match (unsigned, sub) {
+                (false, false) => 0x0E20_0000, // SADDL
+                (true, false) => 0x2E20_0000,  // UADDL
+                (false, true) => 0x0E20_2000,  // SSUBL
+                (true, true) => 0x2E20_2000,   // USUBL
+            };
+            base | (((size as u32) & 0b11) << 22) | (v(rm) << 16) | (v(rn) << 5) | v(rd)
+        }
+        Inst::VecAbsDiff { unsigned, accum, size, rd, rn, rm } => {
+            let base: u32 = match (unsigned, accum) {
+                (false, false) => 0x4E20_7400, // SABD
+                (true, false) => 0x6E20_7400,  // UABD
+                (false, true) => 0x4E20_7C00,  // SABA
+                (true, true) => 0x6E20_7C00,   // UABA
+            };
             base | (((size as u32) & 0b11) << 22) | (v(rm) << 16) | (v(rn) << 5) | v(rd)
         }
     }

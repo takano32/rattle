@@ -219,7 +219,7 @@ pub enum Inst {
     VecIntMinMax { unsigned: bool, min: bool, size: u8, rd: Vreg, rn: Vreg, rm: Vreg },
     /// 128-bit NEON signed/unsigned variable shift (`SSHL`/`USHL`; `size`: 0=16B..3=2D).
     VecShiftVar { unsigned: bool, size: u8, rd: Vreg, rn: Vreg, rm: Vreg },
-    /// 128-bit NEON bit/byte unary (`op`: 0=CNT.16B, 1=RBIT.16B, 2=REV64, 3=REV32, 4=REV16.16B, 5=MVN/NOT.16B).
+    /// 128-bit NEON bit/byte unary (`op`: 0=CNT.16B, 1=RBIT.16B, 2=REV64, 3=REV32, 4=REV16.16B, 5=MVN/NOT.16B, 6=CLZ, 7=CLS).
     VecBitUnary { op: u8, size: u8, rd: Vreg, rn: Vreg },
     /// 128-bit NEON byte extract (`EXT Vd.16B, Vn.16B, Vm.16B, #imm4`).
     VecExt { rd: Vreg, rn: Vreg, rm: Vreg, imm4: u8 },
@@ -251,4 +251,10 @@ pub enum Inst {
     VecSatNarrow { kind: u8, size: u8, rd: Vreg, rn: Vreg },
     /// 128-bit NEON widening multiply (`SMULL`/`UMULL`; `size`: 0=8B->8H, 1=4H->4S, 2=2S->2D).
     VecMulLong { unsigned: bool, size: u8, rd: Vreg, rn: Vreg, rm: Vreg },
+    /// 128-bit NEON immediate shift (`kind`: 0=SHL, 1=SSHR, 2=USHR; `size`: 0=16B..3=2D).
+    VecShiftImm { kind: u8, size: u8, shift: u8, rd: Vreg, rn: Vreg },
+    /// 128-bit NEON widening add/sub (`SADDL`/`UADDL`/`SSUBL`/`USUBL`; `size`: 0=8B->8H, 1=4H->4S, 2=2S->2D).
+    VecAddSubLong { unsigned: bool, sub: bool, size: u8, rd: Vreg, rn: Vreg, rm: Vreg },
+    /// 128-bit NEON absolute difference (and accumulate) (`SABD`/`UABD`/`SABA`/`UABA`; `size`: 0=16B, 1=8H, 2=4S).
+    VecAbsDiff { unsigned: bool, accum: bool, size: u8, rd: Vreg, rn: Vreg, rm: Vreg },
 }
