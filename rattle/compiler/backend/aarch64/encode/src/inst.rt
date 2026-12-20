@@ -741,4 +741,12 @@ pub enum Inst {
     SveFpImm { op: u8, double: bool, i1: bool, pg: u8, zd: Vreg },
     /// SVE ADR, predicate unpack/rev/permute, and INDEX reg/imm (`op`: 0=ADR lsl, 1=ADR uxtw, 2=ADR sxtw, 3=PUNPKLO, 4=PUNPKHI, 5=REV pred, 6=TRN1 pred, 7=TRN2 pred, 8=ZIP1 pred, 9=UZP1 pred, 10=INDEX reg/imm, 11=INDEX imm/reg, 12=INDEX reg/reg).
     SveAdrPredIdx { op: u8, double: bool, shift: u8, rd_pd: u8, rn_pn: u8, rm_pm: u8 },
+    /// SVE2 multi-precision carry/borrow & interleaved XOR (`op`: 0=ADCLB, 1=ADCLT, 2=SBCLB, 3=SBCLT, 4=EORBT, 5=EORTB; `double`: .s vs .d).
+    Sve2CarryXor { op: u8, double: bool, zd: Vreg, zn: Vreg, zm: Vreg },
+    /// SVE2 WHILERW/WHILEWR, HISTCNT.d, MATCH.b/NMATCH.b, PMUL.b (`op`: 0=WHILERW, 1=WHILEWR, 2=HISTCNT.d, 3=MATCH.b, 4=NMATCH.b, 5=PMUL.b).
+    Sve2WhileMatch { op: u8, size: u8, pg: u8, rd_pd: u8, rn_zn: u8, rm_zm: u8 },
+    /// SVE2 halving sub/add & pairwise add (`op`: 0=SHSUB, 1=UHSUB, 2=SHSUBR, 3=UHSUBR, 4=SHADD, 5=UHADD, 6=SRHADD, 7=URHADD, 8=ADDP; `double`: .s vs .d).
+    Sve2HalvPair { op: u8, double: bool, pg: u8, zd: Vreg, zm: Vreg },
+    /// SVE2 integer & FP pairwise min/max/add (`op`: 0=SMAXP, 1=UMAXP, 2=SMINP, 3=UMINP, 4=FADDP, 5=FMAXP, 6=FMINP; `double`: .s vs .d).
+    Sve2PairExt { op: u8, double: bool, pg: u8, zd: Vreg, zm: Vreg },
 }

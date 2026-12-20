@@ -1163,6 +1163,14 @@ pub enum Stmt {
     SveFpImmTest { op: u8, double: bool, i1: bool, val: Operand, dst: Local },
     /// SVE ADR, predicate unpack/rev/permute, INDEX reg/imm test (`op`: 0..=12; `double`: .s vs .d).
     SveAdrPredIdxTest { op: u8, double: bool, dst: Local },
+    /// SVE2 carry/borrow & EORBT/EORTB test (`op`: 0..=5; `double`: .s vs .d).
+    Sve2CarryXorTest { op: u8, double: bool, dst: Local },
+    /// SVE2 WHILERW/WHILEWR, HISTCNT.d, MATCH.b/NMATCH.b, PMUL.b test (`op`: 0..=5; `size`: 0..=3).
+    Sve2WhileMatchTest { op: u8, size: u8, dst: Local },
+    /// SVE2 halving sub/add & ADDP test (`op`: 0..=8; `double`: .s vs .d).
+    Sve2HalvPairTest { op: u8, double: bool, lhs: Operand, rhs: Operand, dst: Local },
+    /// SVE2 pairwise min/max & FP pairwise test (`op`: 0..=6; `double`: .s vs .d).
+    Sve2PairExtTest { op: u8, double: bool, lhs: Operand, rhs: Operand, dst: Local },
 }
 
 /// Basic block terminator.

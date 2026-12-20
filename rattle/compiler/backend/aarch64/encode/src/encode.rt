@@ -3176,6 +3176,61 @@ pub fn encode_word(inst: Inst) -> u32 {
                 _ => 0x0420_4c00 | (size << 22) | (((rm_pm as u32) & 31) << 16) | (((rn_pn as u32) & 31) << 5) | ((rd_pd as u32) & 31), // INDEX reg, reg
             }
         }
+        Inst::Sve2CarryXor { op, double, zd, zn, zm } => {
+            let base: u32 = match (op, double) {
+                (0, false) => 0x4500_d000, // ADCLB.s
+                (0, true)  => 0x4540_d000, // ADCLB.d
+                (1, false) => 0x4500_d400, // ADCLT.s
+                (1, true)  => 0x4540_d400, // ADCLT.d
+                (2, false) => 0x4580_d000, // SBCLB.s
+                (2, true)  => 0x45c0_d000, // SBCLB.d
+                (3, false) => 0x4580_d400, // SBCLT.s
+                (3, true)  => 0x45c0_d400, // SBCLT.d
+                (4, false) => 0x4580_9000, // EORBT.s
+                (4, true)  => 0x45c0_9000, // EORBT.d
+                (_, false) => 0x4580_9400, // EORTB.s
+                (_, true)  => 0x45c0_9400, // EORTB.d
+            };
+            base | (((zm.n as u32) & 31) << 16) | (((zn.n as u32) & 31) << 5) | ((zd.n as u32) & 31)
+        }
+        Inst::Sve2WhileMatch { op, size, pg, rd_pd, rn_zn, rm_zm } => {
+            match op {
+                0 => 0x2520_3010 | (((size as u32) & 3) << 22) | (((rm_zm as u32) & 31) << 16) | (((rn_zn as u32) & 31) << 5) | ((rd_pd as u32) & 15), // WHILERW
+                1 => 0x2520_3000 | (((size as u32) & 3) << 22) | (((rm_zm as u32) & 31) << 16) | (((rn_zn as u32) & 31) << 5) | ((rd_pd as u32) & 15), // WHILEWR
+                2 => 0x45e0_c000 | (((rm_zm as u32) & 31) << 16) | (((pg as u32) & 7) << 10) | (((rn_zn as u32) & 31) << 5) | ((rd_pd as u32) & 31), // HISTCNT.d
+                3 => 0x4520_8000 | (((rm_zm as u32) & 31) << 16) | (((pg as u32) & 7) << 10) | (((rn_zn as u32) & 31) << 5) | ((rd_pd as u32) & 15), // MATCH.b
+                4 => 0x4520_8010 | (((rm_zm as u32) & 31) << 16) | (((pg as u32) & 7) << 10) | (((rn_zn as u32) & 31) << 5) | ((rd_pd as u32) & 15), // NMATCH.b
+                _ => 0x0420_6400 | (((rm_zm as u32) & 31) << 16) | (((rn_zn as u32) & 31) << 5) | ((rd_pd as u32) & 31), // PMUL.b
+            }
+        }
+        Inst::Sve2HalvPair { op, double, pg, zd, zm } => {
+            let size: u32 = if double { 3 } else { 2 };
+            let base: u32 = match op {
+                0 => 0x4412_8000, // SHSUB
+                1 => 0x4413_8000, // UHSUB
+                2 => 0x4416_8000, // SHSUBR
+                3 => 0x4417_8000, // UHSUBR
+                4 => 0x4410_8000, // SHADD
+                5 => 0x4411_8000, // UHADD
+                6 => 0x4414_8000, // SRHADD
+                7 => 0x4415_8000, // URHADD
+                _ => 0x4411_a000, // ADDP
+            };
+            base | (size << 22) | (((pg as u32) & 7) << 10) | (((zm.n as u32) & 31) << 5) | ((zd.n as u32) & 31)
+        }
+        Inst::Sve2PairExt { op, double, pg, zd, zm } => {
+            let size: u32 = if double { 3 } else { 2 };
+            let base: u32 = match op {
+                0 => 0x4414_a000, // SMAXP
+                1 => 0x4415_a000, // UMAXP
+                2 => 0x4416_a000, // SMINP
+                3 => 0x4417_a000, // UMINP
+                4 => 0x6410_8000, // FADDP
+                5 => 0x6416_8000, // FMAXP
+                _ => 0x6417_8000, // FMINP
+            };
+            base | (size << 22) | (((pg as u32) & 7) << 10) | (((zm.n as u32) & 31) << 5) | ((zd.n as u32) & 31)
+        }
     }
 }
 
