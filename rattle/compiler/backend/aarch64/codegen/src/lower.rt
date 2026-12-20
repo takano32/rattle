@@ -6419,6 +6419,144 @@ fn emit_function(
                     asm.emit(Inst::SveSatIncDec { op, rd: X9, pm: 0 });
                     store_local(asm, X9, dst, func.local_count)?;
                 }
+                Stmt::SveIntImmTest { op, double, val, imm8, dst } => {
+                    let z0 = Vreg { n: 0 };
+                    let sz: u8 = if double { 3 } else { 2 };
+                    load_operand(asm, X9, val, func.local_count)?;
+                    asm.emit(Inst::SveVec { op: 0, size: sz, pg: 0, zd: z0, zn: z0, zm: z0, rn: X9, imm5_1: 0, imm5_2: 0 });
+                    asm.emit(Inst::SveIntImm { op, double, zd: z0, imm8 });
+                    if double { asm.emit(Inst::FmovFromD { rd: X9, rn: z0 }); } else { asm.emit(Inst::FmovFromS { rd: X9, rn: z0 }); }
+                    store_local(asm, X9, dst, func.local_count)?;
+                }
+                Stmt::SveLogImmTest { op, double, val, imm13, dst } => {
+                    let z0 = Vreg { n: 0 };
+                    let sz: u8 = if double { 3 } else { 2 };
+                    if op != 3 {
+                        load_operand(asm, X9, val, func.local_count)?;
+                        asm.emit(Inst::SveVec { op: 0, size: sz, pg: 0, zd: z0, zn: z0, zm: z0, rn: X9, imm5_1: 0, imm5_2: 0 });
+                    }
+                    asm.emit(Inst::SveLogImm { op, zd: z0, imm13 });
+                    if double { asm.emit(Inst::FmovFromD { rd: X9, rn: z0 }); } else { asm.emit(Inst::FmovFromS { rd: X9, rn: z0 }); }
+                    store_local(asm, X9, dst, func.local_count)?;
+                }
+                Stmt::SveFpImmTest { op, double, i1, val, dst } => {
+                    let z0 = Vreg { n: 0 };
+                    let sz: u8 = if double { 3 } else { 2 };
+                    asm.emit(Inst::SvePred { op: 0, size: sz, pd: 0, rn: XZR, rm: XZR });
+                    load_operand(asm, X9, val, func.local_count)?;
+                    asm.emit(Inst::SveVec { op: 0, size: sz, pg: 0, zd: z0, zn: z0, zm: z0, rn: X9, imm5_1: 0, imm5_2: 0 });
+                    asm.emit(Inst::SveFpImm { op, double, i1, pg: 0, zd: z0 });
+                    if double { asm.emit(Inst::FmovFromD { rd: X9, rn: z0 }); } else { asm.emit(Inst::FmovFromS { rd: X9, rn: z0 }); }
+                    store_local(asm, X9, dst, func.local_count)?;
+                }
+                Stmt::SveAdrPredIdxTest { op, double, dst } => {
+                    let z0 = Vreg { n: 0 };
+                    let z1 = Vreg { n: 1 };
+                    let z2 = Vreg { n: 2 };
+                    let sz: u8 = if double { 3 } else { 2 };
+                    match op {
+                        0 => {
+                            load_operand(asm, X10, Operand::Const(1000), func.local_count)?;
+                            load_operand(asm, X11, Operand::Const(3), func.local_count)?;
+                            asm.emit(Inst::SveVec { op: 0, size: sz, pg: 0, zd: z1, zn: z1, zm: z1, rn: X10, imm5_1: 0, imm5_2: 0 });
+                            asm.emit(Inst::SveVec { op: 0, size: sz, pg: 0, zd: z2, zn: z2, zm: z2, rn: X11, imm5_1: 0, imm5_2: 0 });
+                            asm.emit(Inst::SveAdrPredIdx { op: 0, double, shift: if double { 3 } else { 2 }, rd_pd: 0, rn_pn: 1, rm_pm: 2 });
+                            if double { asm.emit(Inst::FmovFromD { rd: X9, rn: z0 }); } else { asm.emit(Inst::FmovFromS { rd: X9, rn: z0 }); }
+                        }
+                        1 => {
+                            load_operand(asm, X10, Operand::Const(1000), func.local_count)?;
+                            load_operand(asm, X11, Operand::Const(0x1_0000_0003), func.local_count)?;
+                            asm.emit(Inst::SveVec { op: 0, size: 3, pg: 0, zd: z1, zn: z1, zm: z1, rn: X10, imm5_1: 0, imm5_2: 0 });
+                            asm.emit(Inst::SveVec { op: 0, size: 3, pg: 0, zd: z2, zn: z2, zm: z2, rn: X11, imm5_1: 0, imm5_2: 0 });
+                            asm.emit(Inst::SveAdrPredIdx { op: 1, double: true, shift: 2, rd_pd: 0, rn_pn: 1, rm_pm: 2 });
+                            asm.emit(Inst::FmovFromD { rd: X9, rn: z0 });
+                        }
+                        2 => {
+                            load_operand(asm, X10, Operand::Const(1000), func.local_count)?;
+                            load_operand(asm, X11, Operand::Const(0xffff_ffff), func.local_count)?;
+                            asm.emit(Inst::SveVec { op: 0, size: 3, pg: 0, zd: z1, zn: z1, zm: z1, rn: X10, imm5_1: 0, imm5_2: 0 });
+                            asm.emit(Inst::SveVec { op: 0, size: 3, pg: 0, zd: z2, zn: z2, zm: z2, rn: X11, imm5_1: 0, imm5_2: 0 });
+                            asm.emit(Inst::SveAdrPredIdx { op: 2, double: true, shift: 2, rd_pd: 0, rn_pn: 1, rm_pm: 2 });
+                            asm.emit(Inst::FmovFromD { rd: X9, rn: z0 });
+                        }
+                        3 => {
+                            load_operand(asm, X10, Operand::Const(0), func.local_count)?;
+                            load_operand(asm, X11, Operand::Const(3), func.local_count)?;
+                            asm.emit(Inst::SvePred { op: 2, size: 1, pd: 1, rn: X10, rm: X11 }); // p1 = WHILELT.h(0,3)
+                            asm.emit(Inst::SveAdrPredIdx { op: 3, double: false, shift: 0, rd_pd: 0, rn_pn: 1, rm_pm: 0 }); // PUNPKLO p0.s, p1.h
+                            asm.emit(Inst::SvePred { op: 0, size: 2, pd: 2, rn: XZR, rm: XZR }); // p2 = PTRUE.s
+                            asm.emit(Inst::SvePerm { op: 4, double: false, pg: 2, pn: 0, rd: X9, zd: z0, zn: z0, zm: z0 });
+                        }
+                        4 => {
+                            load_operand(asm, X10, Operand::Const(0), func.local_count)?;
+                            load_operand(asm, X11, Operand::Const(4), func.local_count)?;
+                            asm.emit(Inst::SvePred { op: 0, size: 1, pd: 1, rn: XZR, rm: XZR }); // p1 = PTRUE.h
+                            asm.emit(Inst::SveAdrPredIdx { op: 4, double: false, shift: 0, rd_pd: 0, rn_pn: 1, rm_pm: 0 }); // PUNPKHI p0.s, p1.h
+                            asm.emit(Inst::SvePred { op: 2, size: 2, pd: 2, rn: X10, rm: X11 }); // p2 = WHILELT.s(0,4)
+                            asm.emit(Inst::SvePerm { op: 4, double: false, pg: 2, pn: 0, rd: X9, zd: z0, zn: z0, zm: z0 });
+                        }
+                        5 => {
+                            load_operand(asm, X10, Operand::Const(0), func.local_count)?;
+                            load_operand(asm, X11, Operand::Const(1), func.local_count)?;
+                            asm.emit(Inst::SvePred { op: 2, size: sz, pd: 1, rn: X10, rm: X11 }); // p1 = WHILELT.{s,d}(0,1)
+                            asm.emit(Inst::SveAdrPredIdx { op: 5, double, shift: 0, rd_pd: 0, rn_pn: 1, rm_pm: 0 }); // REV p0, p1
+                            asm.emit(Inst::SvePred { op: 0, size: sz, pd: 2, rn: XZR, rm: XZR }); // p2 = PTRUE.{s,d}
+                            asm.emit(Inst::SvePerm { op: 4, double, pg: 2, pn: 0, rd: X9, zd: z0, zn: z0, zm: z0 }); // total active = 1
+                            asm.emit(Inst::SvePerm { op: 4, double, pg: 1, pn: 0, rd: X12, zd: z0, zn: z0, zm: z0 }); // lane 0 active = 0
+                            load_operand(asm, X13, Operand::Const(10), func.local_count)?;
+                            asm.emit(Inst::Madd { width: Width::W64, rd: X9, rn: X9, rm: X13, ra: X12 });
+                        }
+                        6 | 7 | 8 => {
+                            load_operand(asm, X10, Operand::Const(0), func.local_count)?;
+                            load_operand(asm, X11, Operand::Const(1), func.local_count)?;
+                            load_operand(asm, X12, Operand::Const(2), func.local_count)?;
+                            asm.emit(Inst::SvePred { op: 2, size: 2, pd: 1, rn: X10, rm: X11 }); // p1 = WHILELT.s(0,1)
+                            asm.emit(Inst::SvePred { op: 2, size: 2, pd: 2, rn: X10, rm: X12 }); // p2 = WHILELT.s(0,2)
+                            asm.emit(Inst::SveAdrPredIdx { op, double: false, shift: 0, rd_pd: 0, rn_pn: 1, rm_pm: 2 });
+                            asm.emit(Inst::SvePred { op: 0, size: 2, pd: 3, rn: XZR, rm: XZR });
+                            asm.emit(Inst::SvePerm { op: 4, double: false, pg: 3, pn: 0, rd: X9, zd: z0, zn: z0, zm: z0 });
+                        }
+                        9 => {
+                            load_operand(asm, X10, Operand::Const(0), func.local_count)?;
+                            load_operand(asm, X11, Operand::Const(3), func.local_count)?;
+                            load_operand(asm, X12, Operand::Const(1), func.local_count)?;
+                            asm.emit(Inst::SvePred { op: 2, size: 2, pd: 1, rn: X10, rm: X11 }); // p1 = WHILELT.s(0,3)
+                            asm.emit(Inst::SvePred { op: 2, size: 2, pd: 2, rn: X10, rm: X12 }); // p2 = WHILELT.s(0,1)
+                            asm.emit(Inst::SveAdrPredIdx { op: 9, double: false, shift: 0, rd_pd: 0, rn_pn: 1, rm_pm: 2 });
+                            asm.emit(Inst::SvePred { op: 0, size: 2, pd: 3, rn: XZR, rm: XZR });
+                            asm.emit(Inst::SvePerm { op: 4, double: false, pg: 3, pn: 0, rd: X9, zd: z0, zn: z0, zm: z0 });
+                        }
+                        10 => {
+                            load_operand(asm, X10, Operand::Const(10), func.local_count)?;
+                            asm.emit(Inst::SveAdrPredIdx { op: 10, double: false, shift: 0, rd_pd: 0, rn_pn: X10.n, rm_pm: 2 });
+                            load_operand(asm, X11, Operand::Const(0), func.local_count)?;
+                            load_operand(asm, X12, Operand::Const(2), func.local_count)?;
+                            asm.emit(Inst::SvePred { op: 2, size: 2, pd: 0, rn: X11, rm: X12 });
+                            asm.emit(Inst::SveVec { op: 8, size: 2, pg: 0, zd: z0, zn: z0, zm: z0, rn: XZR, imm5_1: 0, imm5_2: 0 });
+                            asm.emit(Inst::FmovFromD { rd: X9, rn: z0 });
+                        }
+                        11 => {
+                            load_operand(asm, X10, Operand::Const(5), func.local_count)?;
+                            asm.emit(Inst::SveAdrPredIdx { op: 11, double: false, shift: 0, rd_pd: 0, rn_pn: 1, rm_pm: X10.n });
+                            load_operand(asm, X11, Operand::Const(0), func.local_count)?;
+                            load_operand(asm, X12, Operand::Const(2), func.local_count)?;
+                            asm.emit(Inst::SvePred { op: 2, size: 2, pd: 0, rn: X11, rm: X12 });
+                            asm.emit(Inst::SveVec { op: 8, size: 2, pg: 0, zd: z0, zn: z0, zm: z0, rn: XZR, imm5_1: 0, imm5_2: 0 });
+                            asm.emit(Inst::FmovFromD { rd: X9, rn: z0 });
+                        }
+                        _ => {
+                            load_operand(asm, X10, Operand::Const(10), func.local_count)?;
+                            load_operand(asm, X11, Operand::Const(3), func.local_count)?;
+                            asm.emit(Inst::SveAdrPredIdx { op: 12, double, shift: 0, rd_pd: 0, rn_pn: X10.n, rm_pm: X11.n });
+                            load_operand(asm, X12, Operand::Const(0), func.local_count)?;
+                            load_operand(asm, X13, Operand::Const(2), func.local_count)?;
+                            asm.emit(Inst::SvePred { op: 2, size: sz, pd: 0, rn: X12, rm: X13 });
+                            asm.emit(Inst::SveVec { op: 8, size: sz, pg: 0, zd: z0, zn: z0, zm: z0, rn: XZR, imm5_1: 0, imm5_2: 0 });
+                            asm.emit(Inst::FmovFromD { rd: X9, rn: z0 });
+                        }
+                    }
+                    store_local(asm, X9, dst, func.local_count)?;
+                }
             }
             si += 1;
         }

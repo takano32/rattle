@@ -3116,6 +3116,66 @@ pub fn encode_word(inst: Inst) -> u32 {
                 base | (((pm as u32) & 15) << 5) | (rd.n as u32 & 31)
             }
         }
+        Inst::SveIntImm { op, double, zd, imm8 } => {
+            let size: u32 = if double { 3 } else { 2 };
+            let base: u32 = match op {
+                0 => 0x2520_c000,  // ADD imm
+                1 => 0x2521_c000,  // SUB imm
+                2 => 0x2523_c000,  // SUBR imm
+                3 => 0x2530_c000,  // MUL imm
+                4 => 0x2528_c000,  // SMAX imm
+                5 => 0x2529_c000,  // UMAX imm
+                6 => 0x252a_c000,  // SMIN imm
+                7 => 0x252b_c000,  // UMIN imm
+                8 => 0x2524_c000,  // SQADD imm
+                9 => 0x2525_c000,  // UQADD imm
+                10 => 0x2526_c000, // SQSUB imm
+                _ => 0x2527_c000,  // UQSUB imm
+            };
+            base | (size << 22) | ((imm8 as u32) << 5) | (zd.n as u32 & 31)
+        }
+        Inst::SveLogImm { op, zd, imm13 } => {
+            let base: u32 = match op {
+                0 => 0x0500_0000, // ORR imm
+                1 => 0x0540_0000, // EOR imm
+                2 => 0x0580_0000, // AND imm
+                _ => 0x05c0_0000, // DUPM (MOV imm)
+            };
+            base | (((imm13 as u32) & 0x1fff) << 5) | (zd.n as u32 & 31)
+        }
+        Inst::SveFpImm { op, double, i1, pg, zd } => {
+            let size: u32 = if double { 3 } else { 2 };
+            let base: u32 = match op {
+                0 => 0x6518_8000, // FADD imm
+                1 => 0x6519_8000, // FSUB imm
+                2 => 0x651a_8000, // FMUL imm
+                3 => 0x651b_8000, // FSUBR imm
+                4 => 0x651c_8000, // FMAXNM imm
+                5 => 0x651d_8000, // FMINNM imm
+                6 => 0x651e_8000, // FMAX imm
+                _ => 0x651f_8000, // FMIN imm
+            };
+            let i_bit: u32 = if i1 { 1 } else { 0 };
+            base | (size << 22) | (((pg as u32) & 7) << 10) | (i_bit << 5) | (zd.n as u32 & 31)
+        }
+        Inst::SveAdrPredIdx { op, double, shift, rd_pd, rn_pn, rm_pm } => {
+            let size: u32 = if double { 3 } else { 2 };
+            match op {
+                0 => 0x0420_a000 | (size << 22) | (((rm_pm as u32) & 31) << 16) | (((shift as u32) & 3) << 10) | (((rn_pn as u32) & 31) << 5) | ((rd_pd as u32) & 31), // ADR lsl
+                1 => 0x0460_a000 | (((rm_pm as u32) & 31) << 16) | (((shift as u32) & 3) << 10) | (((rn_pn as u32) & 31) << 5) | ((rd_pd as u32) & 31), // ADR uxtw
+                2 => 0x0420_a000 | (((rm_pm as u32) & 31) << 16) | (((shift as u32) & 3) << 10) | (((rn_pn as u32) & 31) << 5) | ((rd_pd as u32) & 31), // ADR sxtw
+                3 => 0x0530_4000 | (((rn_pn as u32) & 15) << 5) | ((rd_pd as u32) & 15), // PUNPKLO
+                4 => 0x0531_4000 | (((rn_pn as u32) & 15) << 5) | ((rd_pd as u32) & 15), // PUNPKHI
+                5 => 0x0534_4000 | (size << 22) | (((rn_pn as u32) & 15) << 5) | ((rd_pd as u32) & 15), // REV pred
+                6 => 0x0520_5000 | (size << 22) | (((rm_pm as u32) & 15) << 16) | (((rn_pn as u32) & 15) << 5) | ((rd_pd as u32) & 15), // TRN1 pred
+                7 => 0x0520_5400 | (size << 22) | (((rm_pm as u32) & 15) << 16) | (((rn_pn as u32) & 15) << 5) | ((rd_pd as u32) & 15), // TRN2 pred
+                8 => 0x0520_4000 | (size << 22) | (((rm_pm as u32) & 15) << 16) | (((rn_pn as u32) & 15) << 5) | ((rd_pd as u32) & 15), // ZIP1 pred
+                9 => 0x0520_4800 | (size << 22) | (((rm_pm as u32) & 15) << 16) | (((rn_pn as u32) & 15) << 5) | ((rd_pd as u32) & 15), // UZP1 pred
+                10 => 0x0420_4400 | (size << 22) | (((rm_pm as u32) & 31) << 16) | (((rn_pn as u32) & 31) << 5) | ((rd_pd as u32) & 31), // INDEX reg, imm
+                11 => 0x0420_4800 | (size << 22) | (((rm_pm as u32) & 31) << 16) | (((rn_pn as u32) & 31) << 5) | ((rd_pd as u32) & 31), // INDEX imm, reg
+                _ => 0x0420_4c00 | (size << 22) | (((rm_pm as u32) & 31) << 16) | (((rn_pn as u32) & 31) << 5) | ((rd_pd as u32) & 31), // INDEX reg, reg
+            }
+        }
     }
 }
 

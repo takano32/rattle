@@ -733,4 +733,12 @@ pub enum Inst {
     SveUnpkInsr { op: u8, double: bool, pg: u8, zd: Vreg, rn_zn: u8 },
     /// SVE saturating inc/dec by VL or predicate (`op`: 0=SQINCW, 1=SQINCD, 2=UQINCW, 3=UQINCD, 4=SQDECW, 5=SQDECD, 6=UQDECW, 7=UQDECD, 8=SQINCP.s, 9=UQINCP.s, 10=SQDECP.s, 11=UQDECP.s).
     SveSatIncDec { op: u8, rd: Reg, pm: u8 },
+    /// SVE integer immediate arith (`op`: 0=ADD, 1=SUB, 2=SUBR, 3=MUL, 4=SMAX, 5=UMAX, 6=SMIN, 7=UMIN, 8=SQADD, 9=UQADD, 10=SQSUB, 11=UQSUB; `double`: .s vs .d).
+    SveIntImm { op: u8, double: bool, zd: Vreg, imm8: u8 },
+    /// SVE logical immediate & DUPM (`op`: 0=ORR, 1=EOR, 2=AND, 3=DUPM; `imm13`: 13-bit SVE bitmask immediate).
+    SveLogImm { op: u8, zd: Vreg, imm13: u16 },
+    /// SVE FP immediate arith (`op`: 0=FADD, 1=FSUB, 2=FMUL, 3=FSUBR, 4=FMAXNM, 5=FMINNM, 6=FMAX, 7=FMIN; `double`: .s vs .d; `i1`: imm selector).
+    SveFpImm { op: u8, double: bool, i1: bool, pg: u8, zd: Vreg },
+    /// SVE ADR, predicate unpack/rev/permute, and INDEX reg/imm (`op`: 0=ADR lsl, 1=ADR uxtw, 2=ADR sxtw, 3=PUNPKLO, 4=PUNPKHI, 5=REV pred, 6=TRN1 pred, 7=TRN2 pred, 8=ZIP1 pred, 9=UZP1 pred, 10=INDEX reg/imm, 11=INDEX imm/reg, 12=INDEX reg/reg).
+    SveAdrPredIdx { op: u8, double: bool, shift: u8, rd_pd: u8, rn_pn: u8, rm_pm: u8 },
 }

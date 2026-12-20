@@ -1155,6 +1155,14 @@ pub enum Stmt {
     SveUnpkInsrTest { op: u8, double: bool, val: Operand, dst: Local },
     /// SVE saturating inc/dec test (`op`: 0..=11).
     SveSatIncDecTest { op: u8, val: Operand, dst: Local },
+    /// SVE integer immediate arith test (`op`: 0..=11; `double`: .s vs .d).
+    SveIntImmTest { op: u8, double: bool, val: Operand, imm8: u8, dst: Local },
+    /// SVE logical immediate & DUPM test (`op`: 0..=3; `double`: .s vs .d).
+    SveLogImmTest { op: u8, double: bool, val: Operand, imm13: u16, dst: Local },
+    /// SVE FP immediate arith test (`op`: 0..=7; `double`: .s vs .d; `i1`: imm selector).
+    SveFpImmTest { op: u8, double: bool, i1: bool, val: Operand, dst: Local },
+    /// SVE ADR, predicate unpack/rev/permute, INDEX reg/imm test (`op`: 0..=12; `double`: .s vs .d).
+    SveAdrPredIdxTest { op: u8, double: bool, dst: Local },
 }
 
 /// Basic block terminator.
