@@ -830,6 +830,22 @@ pub enum Stmt {
     VecStoreUnscaled { base: Operand, offset: i16, src_addr: Operand },
     /// 128-bit NEON unscaled signed 9-bit offset load (`LDUR Q0, [base, #offset]`).
     VecLoadUnscaled { dst_addr: Operand, base: Operand, offset: i16 },
+    /// Pre/post-indexed store (`STR* [base, #offset]!` or `[base], #offset`), writing updated base to `dst_ptr`.
+    StorePrePost { size_log2: u8, pre: bool, dst_ptr: Local, base: Operand, offset: i16, val: Operand },
+    /// Pre/post-indexed load (`LDR*`/`LDRS* [base, #offset]!` or `[base], #offset`), writing value & updated base.
+    LoadPrePost { size_log2: u8, signed: bool, pre: bool, dst_val: Local, dst_ptr: Local, base: Operand, offset: i16 },
+    /// 128-bit NEON pre/post-indexed store (`STR Q0, [base, #offset]!` or `[base], #offset`).
+    VecStorePrePost { pre: bool, dst_ptr: Local, base: Operand, offset: i16, src_addr: Operand },
+    /// 128-bit NEON pre/post-indexed load (`LDR Q0, [base, #offset]!` or `[base], #offset`).
+    VecLoadPrePost { pre: bool, dst_ptr: Local, dst_addr: Operand, base: Operand, offset: i16 },
+    /// Extended 64-bit pair store (`mode`: 0=STNP, 1=STP post, 2=STP pre), writing updated base to `dst_ptr`.
+    PairStoreExt { mode: u8, dst_ptr: Local, base: Operand, imm7: i8, v0: Operand, v1: Operand },
+    /// Extended 64-bit pair load (`mode`: 0=LDNP, 1=LDP post, 2=LDP pre), writing loaded pair & updated base.
+    PairLoadExt { mode: u8, dst_ptr: Local, dst0: Local, dst1: Local, base: Operand, imm7: i8 },
+    /// 32-byte non-temporal copy with `PRFM` + `LDNP Q` + `STNP Q`.
+    VecPairCopyNt { dst_addr: Operand, src_addr: Operand },
+    /// 32-byte vector pair push (`STP Q [base, #-32]!`) then pop (`LDP Q [base], #32`).
+    VecPairPushPop { dst_ptr: Local, dst_addr: Operand, base: Operand, src_addr: Operand },
 }
 
 /// Basic block terminator.

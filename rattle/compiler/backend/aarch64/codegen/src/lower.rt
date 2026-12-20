@@ -4130,6 +4130,65 @@ fn emit_function(
                     asm.emit(Inst::VecMemUnscaled { load: true, rt: Vreg { n: 0 }, rn: X9, imm9: offset });
                     asm.emit(Inst::VecMemImm { load: false, rt: Vreg { n: 0 }, rn: X10, imm12: 0 });
                 }
+                Stmt::StorePrePost { size_log2, pre, dst_ptr, base, offset, val } => {
+                    load_operand(asm, X9, base, func.local_count)?;
+                    load_operand(asm, X10, val, func.local_count)?;
+                    asm.emit(Inst::MemPrePost { size_log2, opc: 0, pre, rt: X10, rn: X9, imm9: offset });
+                    store_local(asm, X9, dst_ptr, func.local_count)?;
+                }
+                Stmt::LoadPrePost { size_log2, signed, pre, dst_val, dst_ptr, base, offset } => {
+                    load_operand(asm, X9, base, func.local_count)?;
+                    let opc: u8 = if signed { 2 } else { 1 };
+                    asm.emit(Inst::MemPrePost { size_log2, opc, pre, rt: X10, rn: X9, imm9: offset });
+                    store_local(asm, X10, dst_val, func.local_count)?;
+                    store_local(asm, X9, dst_ptr, func.local_count)?;
+                }
+                Stmt::VecStorePrePost { pre, dst_ptr, base, offset, src_addr } => {
+                    load_operand(asm, X9, base, func.local_count)?;
+                    load_operand(asm, X10, src_addr, func.local_count)?;
+                    asm.emit(Inst::VecMemImm { load: true, rt: Vreg { n: 0 }, rn: X10, imm12: 0 });
+                    asm.emit(Inst::VecMemPrePost { load: false, pre, rt: Vreg { n: 0 }, rn: X9, imm9: offset });
+                    store_local(asm, X9, dst_ptr, func.local_count)?;
+                }
+                Stmt::VecLoadPrePost { pre, dst_ptr, dst_addr, base, offset } => {
+                    load_operand(asm, X9, base, func.local_count)?;
+                    load_operand(asm, X10, dst_addr, func.local_count)?;
+                    asm.emit(Inst::VecMemPrePost { load: true, pre, rt: Vreg { n: 0 }, rn: X9, imm9: offset });
+                    asm.emit(Inst::VecMemImm { load: false, rt: Vreg { n: 0 }, rn: X10, imm12: 0 });
+                    store_local(asm, X9, dst_ptr, func.local_count)?;
+                }
+                Stmt::PairStoreExt { mode, dst_ptr, base, imm7, v0, v1 } => {
+                    load_operand(asm, X9, base, func.local_count)?;
+                    load_operand(asm, X10, v0, func.local_count)?;
+                    load_operand(asm, X11, v1, func.local_count)?;
+                    asm.emit(Inst::PairExt { vec: false, mode, load: false, rt: X10.n, rt2: X11.n, rn: X9, imm7 });
+                    store_local(asm, X9, dst_ptr, func.local_count)?;
+                }
+                Stmt::PairLoadExt { mode, dst_ptr, dst0, dst1, base, imm7 } => {
+                    load_operand(asm, X9, base, func.local_count)?;
+                    asm.emit(Inst::PairExt { vec: false, mode, load: true, rt: X10.n, rt2: X11.n, rn: X9, imm7 });
+                    store_local(asm, X10, dst0, func.local_count)?;
+                    store_local(asm, X11, dst1, func.local_count)?;
+                    store_local(asm, X9, dst_ptr, func.local_count)?;
+                }
+                Stmt::VecPairCopyNt { dst_addr, src_addr } => {
+                    load_operand(asm, X9, src_addr, func.local_count)?;
+                    load_operand(asm, X10, dst_addr, func.local_count)?;
+                    asm.emit(Inst::Prefetch { prfop: 1, rn: X9, imm12: 0 });
+                    asm.emit(Inst::Prefetch { prfop: 16, rn: X10, imm12: 0 });
+                    asm.emit(Inst::PairExt { vec: true, mode: 0, load: true, rt: 0, rt2: 1, rn: X9, imm7: 0 });
+                    asm.emit(Inst::PairExt { vec: true, mode: 0, load: false, rt: 0, rt2: 1, rn: X10, imm7: 0 });
+                }
+                Stmt::VecPairPushPop { dst_ptr, dst_addr, base, src_addr } => {
+                    load_operand(asm, X9, base, func.local_count)?;
+                    load_operand(asm, X10, src_addr, func.local_count)?;
+                    load_operand(asm, X11, dst_addr, func.local_count)?;
+                    asm.emit(Inst::PairExt { vec: true, mode: 0, load: true, rt: 0, rt2: 1, rn: X10, imm7: 0 });
+                    asm.emit(Inst::PairExt { vec: true, mode: 2, load: false, rt: 0, rt2: 1, rn: X9, imm7: -2 });
+                    asm.emit(Inst::PairExt { vec: true, mode: 1, load: true, rt: 2, rt2: 3, rn: X9, imm7: 2 });
+                    asm.emit(Inst::PairExt { vec: true, mode: 0, load: false, rt: 2, rt2: 3, rn: X11, imm7: 0 });
+                    store_local(asm, X9, dst_ptr, func.local_count)?;
+                }
             }
             si += 1;
         }

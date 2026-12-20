@@ -439,4 +439,12 @@ pub enum Inst {
     MemUnscaled { size_log2: u8, opc: u8, rt: Reg, rn: Reg, imm9: i16 },
     /// 128-bit NEON unscaled signed 9-bit offset load/store (`LDUR`/`STUR Qt, [Xn, #imm9]`).
     VecMemUnscaled { load: bool, rt: Vreg, rn: Reg, imm9: i16 },
+    /// Pre/post-indexed load/store (`opc`: 0=STR, 1=LDR, 2=LDRS64; `pre`: true=`[Xn, #imm9]!`, false=`[Xn], #imm9`).
+    MemPrePost { size_log2: u8, opc: u8, pre: bool, rt: Reg, rn: Reg, imm9: i16 },
+    /// 128-bit NEON pre/post-indexed load/store (`LDR`/`STR Qt, [Xn, #imm9]!` or `[Xn], #imm9`).
+    VecMemPrePost { load: bool, pre: bool, rt: Vreg, rn: Reg, imm9: i16 },
+    /// Extended pair load/store (`vec`: false=X, true=Q; `mode`: 0=LDNP/STNP, 1=post-index, 2=pre-index).
+    PairExt { vec: bool, mode: u8, load: bool, rt: u8, rt2: u8, rn: Reg, imm7: i8 },
+    /// Memory prefetch (`PRFM prfop, [Xn, #(imm12*8)]`).
+    Prefetch { prfop: u8, rn: Reg, imm12: u16 },
 }

@@ -1773,6 +1773,32 @@ fn gen_encode_corpus(out_path: &str, expect_path: &str) {
         (Inst::MemUnscaled { size_log2: 2, opc: 2, rt: X0, rn: X1, imm9: -4 }, "ldursw\tx0, [x1, #-4]"),
         (Inst::VecMemUnscaled { load: false, rt: Vreg { n: 0 }, rn: X1, imm9: -16 }, "stur\tq0, [x1, #-16]"),
         (Inst::VecMemUnscaled { load: true, rt: Vreg { n: 0 }, rn: X1, imm9: -16 }, "ldur\tq0, [x1, #-16]"),
+        (Inst::MemPrePost { size_log2: 0, opc: 0, pre: true, rt: X0, rn: X1, imm9: 1 }, "strb\tw0, [x1, #1]!"),
+        (Inst::MemPrePost { size_log2: 0, opc: 1, pre: false, rt: X0, rn: X1, imm9: 1 }, "ldrb\tw0, [x1], #1"),
+        (Inst::MemPrePost { size_log2: 1, opc: 0, pre: true, rt: X0, rn: X1, imm9: 2 }, "strh\tw0, [x1, #2]!"),
+        (Inst::MemPrePost { size_log2: 1, opc: 1, pre: false, rt: X0, rn: X1, imm9: 2 }, "ldrh\tw0, [x1], #2"),
+        (Inst::MemPrePost { size_log2: 2, opc: 0, pre: true, rt: X0, rn: X1, imm9: 4 }, "str\tw0, [x1, #4]!"),
+        (Inst::MemPrePost { size_log2: 2, opc: 1, pre: false, rt: X0, rn: X1, imm9: 4 }, "ldr\tw0, [x1], #4"),
+        (Inst::MemPrePost { size_log2: 3, opc: 0, pre: true, rt: X0, rn: X1, imm9: -8 }, "str\tx0, [x1, #-8]!"),
+        (Inst::MemPrePost { size_log2: 3, opc: 1, pre: false, rt: X0, rn: X1, imm9: 8 }, "ldr\tx0, [x1], #8"),
+        (Inst::MemPrePost { size_log2: 2, opc: 2, pre: false, rt: X0, rn: X1, imm9: 4 }, "ldrsw\tx0, [x1], #4"),
+        (Inst::VecMemPrePost { load: false, pre: true, rt: Vreg { n: 0 }, rn: X1, imm9: 16 }, "str\tq0, [x1, #16]!"),
+        (Inst::VecMemPrePost { load: true, pre: false, rt: Vreg { n: 0 }, rn: X1, imm9: 16 }, "ldr\tq0, [x1], #16"),
+        (Inst::PairExt { vec: false, mode: 0, load: false, rt: 0, rt2: 1, rn: X2, imm7: 0 }, "stnp\tx0, x1, [x2]"),
+        (Inst::PairExt { vec: false, mode: 0, load: true, rt: 0, rt2: 1, rn: X2, imm7: 0 }, "ldnp\tx0, x1, [x2]"),
+        (Inst::PairExt { vec: false, mode: 1, load: false, rt: 0, rt2: 1, rn: X2, imm7: 2 }, "stp\tx0, x1, [x2], #16"),
+        (Inst::PairExt { vec: false, mode: 1, load: true, rt: 0, rt2: 1, rn: X2, imm7: 2 }, "ldp\tx0, x1, [x2], #16"),
+        (Inst::PairExt { vec: false, mode: 2, load: false, rt: 0, rt2: 1, rn: X2, imm7: -2 }, "stp\tx0, x1, [x2, #-16]!"),
+        (Inst::PairExt { vec: false, mode: 2, load: true, rt: 0, rt2: 1, rn: X2, imm7: 2 }, "ldp\tx0, x1, [x2, #16]!"),
+        (Inst::PairExt { vec: true, mode: 0, load: false, rt: 0, rt2: 1, rn: X2, imm7: 0 }, "stnp\tq0, q1, [x2]"),
+        (Inst::PairExt { vec: true, mode: 0, load: true, rt: 0, rt2: 1, rn: X2, imm7: 0 }, "ldnp\tq0, q1, [x2]"),
+        (Inst::PairExt { vec: true, mode: 1, load: false, rt: 0, rt2: 1, rn: X2, imm7: 2 }, "stp\tq0, q1, [x2], #32"),
+        (Inst::PairExt { vec: true, mode: 1, load: true, rt: 0, rt2: 1, rn: X2, imm7: 2 }, "ldp\tq0, q1, [x2], #32"),
+        (Inst::PairExt { vec: true, mode: 2, load: false, rt: 0, rt2: 1, rn: X2, imm7: -2 }, "stp\tq0, q1, [x2, #-32]!"),
+        (Inst::PairExt { vec: true, mode: 2, load: true, rt: 0, rt2: 1, rn: X2, imm7: 2 }, "ldp\tq0, q1, [x2, #32]!"),
+        (Inst::Prefetch { prfop: 0, rn: X1, imm12: 0 }, "prfm\tpldl1keep, [x1]"),
+        (Inst::Prefetch { prfop: 1, rn: X1, imm12: 8 }, "prfm\tpldl1strm, [x1, #64]"),
+        (Inst::Prefetch { prfop: 16, rn: X1, imm12: 0 }, "prfm\tpstl1keep, [x1]"),
         (Inst::FloatMadd { double: true, sub: false, rd: Vreg { n: 0 }, rn: Vreg { n: 1 }, rm: Vreg { n: 2 }, ra: Vreg { n: 3 } }, "fmadd\td0, d1, d2, d3"),
         (Inst::FloatMadd { double: true, sub: true, rd: Vreg { n: 0 }, rn: Vreg { n: 1 }, rm: Vreg { n: 2 }, ra: Vreg { n: 3 } }, "fmsub\td0, d1, d2, d3"),
         (Inst::FloatMadd { double: false, sub: false, rd: Vreg { n: 0 }, rn: Vreg { n: 1 }, rm: Vreg { n: 2 }, ra: Vreg { n: 3 } }, "fmadd\ts0, s1, s2, s3"),
@@ -6432,6 +6458,115 @@ fn gen_mem_addr_modes(out_path: &str) {
     std::fs::write(out_path, elf).unwrap();
 }
 
+fn gen_prepost_nt_prfm(out_path: &str) {
+    // Local(0)=pass, Local(1)=tmp, Local(2)=cmp, Local(3)=ret
+    // Local(4)=buf(64B), Local(5)=p, Local(6)=exp_p, Local(7)=vsrc(32B), Local(8)=vdst(32B), Local(9)=ptr, Local(10)=tmp2
+    let mut stmts = vec![
+        Stmt::Assign { dst: Local(0), src: Operand::Const(0) },
+        Stmt::Alloca { dst: Local(4), bytes: Operand::Const(64) },
+        Stmt::Alloca { dst: Local(7), bytes: Operand::Const(32) },
+        Stmt::Alloca { dst: Local(8), bytes: Operand::Const(32) },
+    ];
+    let check_eq = |stmts: &mut Vec<Stmt>, loc: Local, exp: u64| {
+        stmts.push(Stmt::Compare { dst: Local(2), op: CmpOp::Eq, lhs: Operand::Copy(loc), rhs: Operand::Const(exp) });
+        stmts.push(Stmt::Binary { dst: Local(0), op: BinOp::Add, lhs: Operand::Copy(Local(0)), rhs: Operand::Copy(Local(2)) });
+    };
+    let check_ptr_off = |stmts: &mut Vec<Stmt>, ptr_loc: Local, off: u64| {
+        stmts.push(Stmt::Binary { dst: Local(6), op: BinOp::Add, lhs: Operand::Copy(Local(4)), rhs: Operand::Const(off) });
+        stmts.push(Stmt::Compare { dst: Local(2), op: CmpOp::Eq, lhs: Operand::Copy(ptr_loc), rhs: Operand::Copy(Local(6)) });
+        stmts.push(Stmt::Binary { dst: Local(0), op: BinOp::Add, lhs: Operand::Copy(Local(0)), rhs: Operand::Copy(Local(2)) });
+    };
+
+    // 1. Pre/post-indexed integer loads/stores (12 checks: 4 val + 8 ptr writebacks)
+    stmts.push(Stmt::Binary { dst: Local(5), op: BinOp::Add, lhs: Operand::Copy(Local(4)), rhs: Operand::Const(16) });
+    stmts.push(Stmt::StorePrePost { size_log2: 3, pre: true, dst_ptr: Local(5), base: Operand::Copy(Local(5)), offset: -8, val: Operand::Const(0x1122_3344_5566_7788) });
+    check_ptr_off(&mut stmts, Local(5), 8);
+    stmts.push(Stmt::LoadPrePost { size_log2: 3, signed: false, pre: false, dst_val: Local(1), dst_ptr: Local(5), base: Operand::Copy(Local(5)), offset: 8 });
+    check_eq(&mut stmts, Local(1), 0x1122_3344_5566_7788);
+    check_ptr_off(&mut stmts, Local(5), 16);
+
+    stmts.push(Stmt::StorePrePost { size_log2: 2, pre: true, dst_ptr: Local(5), base: Operand::Copy(Local(5)), offset: 4, val: Operand::Const(0xffff_fff0) });
+    check_ptr_off(&mut stmts, Local(5), 20);
+    stmts.push(Stmt::LoadPrePost { size_log2: 2, signed: true, pre: false, dst_val: Local(1), dst_ptr: Local(5), base: Operand::Copy(Local(5)), offset: 4 });
+    check_eq(&mut stmts, Local(1), (-16i64) as u64);
+    check_ptr_off(&mut stmts, Local(5), 24);
+
+    stmts.push(Stmt::StorePrePost { size_log2: 1, pre: true, dst_ptr: Local(5), base: Operand::Copy(Local(5)), offset: 2, val: Operand::Const(0xabcd) });
+    check_ptr_off(&mut stmts, Local(5), 26);
+    stmts.push(Stmt::LoadPrePost { size_log2: 1, signed: false, pre: false, dst_val: Local(1), dst_ptr: Local(5), base: Operand::Copy(Local(5)), offset: 2 });
+    check_eq(&mut stmts, Local(1), 0xabcd);
+    check_ptr_off(&mut stmts, Local(5), 28);
+
+    stmts.push(Stmt::StorePrePost { size_log2: 0, pre: true, dst_ptr: Local(5), base: Operand::Copy(Local(5)), offset: 1, val: Operand::Const(0x7f) });
+    check_ptr_off(&mut stmts, Local(5), 29);
+    stmts.push(Stmt::LoadPrePost { size_log2: 0, signed: false, pre: false, dst_val: Local(1), dst_ptr: Local(5), base: Operand::Copy(Local(5)), offset: 1 });
+    check_eq(&mut stmts, Local(1), 0x7f);
+    check_ptr_off(&mut stmts, Local(5), 30);
+
+    // 2. 128-bit Q pre/post-indexed (4 checks)
+    stmts.push(Stmt::Store64 { addr: Operand::Copy(Local(7)), val: Operand::Const(0x0102_0304_0506_0708) });
+    stmts.push(Stmt::Binary { dst: Local(9), op: BinOp::Add, lhs: Operand::Copy(Local(7)), rhs: Operand::Const(8) });
+    stmts.push(Stmt::Store64 { addr: Operand::Copy(Local(9)), val: Operand::Const(0x1112_1314_1516_1718) });
+    stmts.push(Stmt::VecStorePrePost { pre: true, dst_ptr: Local(5), base: Operand::Copy(Local(4)), offset: 16, src_addr: Operand::Copy(Local(7)) });
+    check_ptr_off(&mut stmts, Local(5), 16);
+    stmts.push(Stmt::VecLoadPrePost { pre: false, dst_ptr: Local(5), dst_addr: Operand::Copy(Local(8)), base: Operand::Copy(Local(5)), offset: 16 });
+    check_ptr_off(&mut stmts, Local(5), 32);
+    stmts.push(Stmt::Load64 { dst: Local(1), addr: Operand::Copy(Local(8)) });
+    check_eq(&mut stmts, Local(1), 0x0102_0304_0506_0708);
+    stmts.push(Stmt::Binary { dst: Local(9), op: BinOp::Add, lhs: Operand::Copy(Local(8)), rhs: Operand::Const(8) });
+    stmts.push(Stmt::Load64 { dst: Local(1), addr: Operand::Copy(Local(9)) });
+    check_eq(&mut stmts, Local(1), 0x1112_1314_1516_1718);
+
+    // 3. 64-bit pair STNP/LDNP + pre-index STP / post-index LDP (6 checks)
+    stmts.push(Stmt::PairStoreExt { mode: 0, dst_ptr: Local(5), base: Operand::Copy(Local(4)), imm7: 0, v0: Operand::Const(0xaaa1), v1: Operand::Const(0xbbb2) });
+    stmts.push(Stmt::PairLoadExt { mode: 0, dst_ptr: Local(5), dst0: Local(1), dst1: Local(10), base: Operand::Copy(Local(4)), imm7: 0 });
+    check_eq(&mut stmts, Local(1), 0xaaa1);
+    check_eq(&mut stmts, Local(10), 0xbbb2);
+
+    stmts.push(Stmt::Binary { dst: Local(5), op: BinOp::Add, lhs: Operand::Copy(Local(4)), rhs: Operand::Const(32) });
+    stmts.push(Stmt::PairStoreExt { mode: 2, dst_ptr: Local(5), base: Operand::Copy(Local(5)), imm7: -2, v0: Operand::Const(0xccc3), v1: Operand::Const(0xddd4) });
+    check_ptr_off(&mut stmts, Local(5), 16);
+    stmts.push(Stmt::PairLoadExt { mode: 1, dst_ptr: Local(5), dst0: Local(1), dst1: Local(10), base: Operand::Copy(Local(5)), imm7: 2 });
+    check_eq(&mut stmts, Local(1), 0xccc3);
+    check_eq(&mut stmts, Local(10), 0xddd4);
+    check_ptr_off(&mut stmts, Local(5), 32);
+
+    // 4. 128-bit Q PRFM + LDNP/STNP + pre/post push-pop (9 checks)
+    let words: [u64; 4] = [0x1010_2020_3030_4040, 0x5050_6060_7070_8080, 0x9090_a0a0_b0b0_c0c0, 0xd0d0_e0e0_f0f0_0000];
+    for (i, &w) in words.iter().enumerate() {
+        stmts.push(Stmt::Binary { dst: Local(9), op: BinOp::Add, lhs: Operand::Copy(Local(7)), rhs: Operand::Const((i * 8) as u64) });
+        stmts.push(Stmt::Store64 { addr: Operand::Copy(Local(9)), val: Operand::Const(w) });
+    }
+    stmts.push(Stmt::VecPairCopyNt { dst_addr: Operand::Copy(Local(8)), src_addr: Operand::Copy(Local(7)) });
+    for (i, &w) in words.iter().enumerate() {
+        stmts.push(Stmt::Binary { dst: Local(9), op: BinOp::Add, lhs: Operand::Copy(Local(8)), rhs: Operand::Const((i * 8) as u64) });
+        stmts.push(Stmt::Load64 { dst: Local(1), addr: Operand::Copy(Local(9)) });
+        check_eq(&mut stmts, Local(1), w);
+    }
+
+    // Push-pop 32 bytes onto [buf+64] -> [buf+32] -> [buf+64]
+    stmts.push(Stmt::Binary { dst: Local(5), op: BinOp::Add, lhs: Operand::Copy(Local(4)), rhs: Operand::Const(64) });
+    stmts.push(Stmt::VecPairPushPop { dst_ptr: Local(5), dst_addr: Operand::Copy(Local(8)), base: Operand::Copy(Local(5)), src_addr: Operand::Copy(Local(7)) });
+    check_ptr_off(&mut stmts, Local(5), 64);
+    for (i, &w) in words.iter().enumerate() {
+        stmts.push(Stmt::Binary { dst: Local(9), op: BinOp::Add, lhs: Operand::Copy(Local(8)), rhs: Operand::Const((i * 8) as u64) });
+        stmts.push(Stmt::Load64 { dst: Local(1), addr: Operand::Copy(Local(9)) });
+        check_eq(&mut stmts, Local(1), w);
+    }
+
+    // Return 42 if all 31 checks passed, else pass count
+    stmts.push(Stmt::Compare { dst: Local(2), op: CmpOp::Eq, lhs: Operand::Copy(Local(0)), rhs: Operand::Const(31) });
+    stmts.push(Stmt::Select { dst: Local(3), cond: Operand::Copy(Local(2)), if_nonzero: Operand::Const(42), if_zero: Operand::Copy(Local(0)) });
+
+    let main_fn = Function {
+        param_count: 0,
+        local_count: 11,
+        blocks: vec![Block { stmts, term: Term::Return(Operand::Copy(Local(3))) }],
+    };
+    let elf = compile_program_pie(&Program { functions: vec![main_fn], main: 0, data: Vec::new() }).unwrap();
+    std::fs::write(out_path, elf).unwrap();
+}
+
 fn main() {
     let dir = std::env::args().nth(1).unwrap();
     gen_fib10(&format!("{dir}/fib10"));
@@ -6506,6 +6641,7 @@ fn main() {
     gen_scalar_fp_ext(&format!("{dir}/scalar_fp_ext"));
     gen_scalar_mul_tbz_qpair(&format!("{dir}/scalar_mul_tbz_qpair"));
     gen_mem_addr_modes(&format!("{dir}/mem_addr_modes"));
+    gen_prepost_nt_prfm(&format!("{dir}/prepost_nt_prfm"));
     gen_runtime_pie(&format!("{dir}/runtime_pie"));
     gen_encode_corpus(&format!("{dir}/encode_corpus.bin"), &format!("{dir}/encode_corpus.expect"));
 }
@@ -6520,7 +6656,7 @@ rustc --edition 2024 -Awarnings -L dependency="$TMP" \
   "$TMP/driver.rs" -o "$TMP/driver"
 
 "$TMP/driver" "$TMP"
-chmod +x "$TMP/fib10" "$TMP/alu_ops" "$TMP/array_loop" "$TMP/globals_fnptr" "$TMP/atomics_llsc" "$TMP/atomics32_f64" "$TMP/float_conv_cmp" "$TMP/signed_f32" "$TMP/switch_fmath" "$TMP/rem_fsqrt" "$TMP/bitops_mulh" "$TMP/args_abi" "$TMP/mem_alloca" "$TMP/memmove_cmp" "$TMP/checked_arith" "$TMP/rot_ok" "$TMP/trap_pie" "$TMP/atomics_8_16" "$TMP/atomic_rmw_fence" "$TMP/int128_arith" "$TMP/int128_shift" "$TMP/int128_cmp" "$TMP/select_popcnt" "$TMP/float_mm_fma" "$TMP/float_round" "$TMP/sat_atomic32" "$TMP/int32_ops" "$TMP/int32_uext" "$TMP/int32_chksat" "$TMP/atomic_rmw_8_16" "$TMP/atomic_minmax" "$TMP/atomic_minmax_8_16" "$TMP/int128_bitops" "$TMP/int128_div" "$TMP/float_copysign" "$TMP/float_conv32" "$TMP/int128_chksat" "$TMP/int128_rotpop" "$TMP/neon_simd" "$TMP/neon_ops" "$TMP/neon_cmp_fma" "$TMP/neon_shuffle_cvt" "$TMP/neon_sat_round" "$TMP/neon_lane_widen" "$TMP/neon_ext_arith" "$TMP/neon_imm_abd" "$TMP/neon_mlal_hadd" "$TMP/lse_atomics" "$TMP/bitfield_crc32" "$TMP/crypto_ext" "$TMP/dot_fcmla_qdmul" "$TMP/sha1_sha3" "$TMP/sha512_i8mm" "$TMP/bf16_fjcvtzs" "$TMP/fp16_simd" "$TMP/fp16_ext_frint" "$TMP/rdma_fhm_ld2" "$TMP/ld34_ld1r_tbx" "$TMP/tbl_sli_sra" "$TMP/fminmaxp_recip" "$TMP/elem_mul_fabd" "$TMP/neon_sat_cmp" "$TMP/cmpz_qrshl_shrn" "$TMP/modimm_hn_w" "$TMP/maxp_addlv_abdl" "$TMP/fixcvt_fcvtr_qshl" "$TMP/shll_shrn_high" "$TMP/neon_high_ops" "$TMP/neon_high_narrow" "$TMP/scalar_cond_bit" "$TMP/scalar_fp_ext" "$TMP/scalar_mul_tbz_qpair" "$TMP/mem_addr_modes" "$TMP/runtime_pie"
+chmod +x "$TMP/fib10" "$TMP/alu_ops" "$TMP/array_loop" "$TMP/globals_fnptr" "$TMP/atomics_llsc" "$TMP/atomics32_f64" "$TMP/float_conv_cmp" "$TMP/signed_f32" "$TMP/switch_fmath" "$TMP/rem_fsqrt" "$TMP/bitops_mulh" "$TMP/args_abi" "$TMP/mem_alloca" "$TMP/memmove_cmp" "$TMP/checked_arith" "$TMP/rot_ok" "$TMP/trap_pie" "$TMP/atomics_8_16" "$TMP/atomic_rmw_fence" "$TMP/int128_arith" "$TMP/int128_shift" "$TMP/int128_cmp" "$TMP/select_popcnt" "$TMP/float_mm_fma" "$TMP/float_round" "$TMP/sat_atomic32" "$TMP/int32_ops" "$TMP/int32_uext" "$TMP/int32_chksat" "$TMP/atomic_rmw_8_16" "$TMP/atomic_minmax" "$TMP/atomic_minmax_8_16" "$TMP/int128_bitops" "$TMP/int128_div" "$TMP/float_copysign" "$TMP/float_conv32" "$TMP/int128_chksat" "$TMP/int128_rotpop" "$TMP/neon_simd" "$TMP/neon_ops" "$TMP/neon_cmp_fma" "$TMP/neon_shuffle_cvt" "$TMP/neon_sat_round" "$TMP/neon_lane_widen" "$TMP/neon_ext_arith" "$TMP/neon_imm_abd" "$TMP/neon_mlal_hadd" "$TMP/lse_atomics" "$TMP/bitfield_crc32" "$TMP/crypto_ext" "$TMP/dot_fcmla_qdmul" "$TMP/sha1_sha3" "$TMP/sha512_i8mm" "$TMP/bf16_fjcvtzs" "$TMP/fp16_simd" "$TMP/fp16_ext_frint" "$TMP/rdma_fhm_ld2" "$TMP/ld34_ld1r_tbx" "$TMP/tbl_sli_sra" "$TMP/fminmaxp_recip" "$TMP/elem_mul_fabd" "$TMP/neon_sat_cmp" "$TMP/cmpz_qrshl_shrn" "$TMP/modimm_hn_w" "$TMP/maxp_addlv_abdl" "$TMP/fixcvt_fcvtr_qshl" "$TMP/shll_shrn_high" "$TMP/neon_high_ops" "$TMP/neon_high_narrow" "$TMP/scalar_cond_bit" "$TMP/scalar_fp_ext" "$TMP/scalar_mul_tbz_qpair" "$TMP/mem_addr_modes" "$TMP/prepost_nt_prfm" "$TMP/runtime_pie"
 
 set +e
 run_a64 "$TMP/fib10"; rc_fib=$?
@@ -6596,6 +6732,7 @@ run_a64 "$TMP/scalar_cond_bit"; rc_scb=$?
 run_a64 "$TMP/scalar_fp_ext"; rc_sfp=$?
 run_a64 "$TMP/scalar_mul_tbz_qpair"; rc_smq=$?
 run_a64 "$TMP/mem_addr_modes"; rc_mam=$?
+run_a64 "$TMP/prepost_nt_prfm"; rc_pnp=$?
 stderr_rt=$(run_a64 "$TMP/runtime_pie" 2>&1 >/dev/null); rc_rt=$?
 set -e
 
@@ -6672,6 +6809,7 @@ echo "  scalar_condbit => exit $rc_scb (expected 42)"
 echo "  scalar_fp_ext  => exit $rc_sfp (expected 42)"
 echo "  scalar_mul_tbz => exit $rc_smq (expected 42)"
 echo "  mem_addr_modes => exit $rc_mam (expected 42)"
+echo "  prepost_nt_prf => exit $rc_pnp (expected 42)"
 echo "  runtime_pie    => exit $rc_rt, stderr=\"$stderr_rt\""
 
 test "$rc_fib" -eq 55
@@ -6747,6 +6885,7 @@ test "$rc_scb" -eq 42
 test "$rc_sfp" -eq 42
 test "$rc_smq" -eq 42
 test "$rc_mam" -eq 42
+test "$rc_pnp" -eq 42
 test "$rc_rt" -eq 0
 test "$stderr_rt" = "AArch64 PIE OK!"
 echo "ALL AARCH64 BACKEND TESTS PASSED."

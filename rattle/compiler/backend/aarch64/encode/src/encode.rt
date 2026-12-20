@@ -1304,6 +1304,44 @@ pub fn encode_word(inst: Inst) -> u32 {
             let off: u32 = (imm9 as u32) & 0x1ff;
             base | (off << 12) | (r(rn) << 5) | v(rt)
         }
+        Inst::MemPrePost { size_log2, opc, pre, rt, rn, imm9 } => {
+            let m: u32 = if pre { 3 } else { 1 };
+            let off: u32 = (imm9 as u32) & 0x1ff;
+            (((size_log2 as u32) & 0b11) << 30)
+                | 0x3800_0000
+                | (((opc as u32) & 0b11) << 22)
+                | (off << 12)
+                | (m << 10)
+                | (r(rn) << 5)
+                | r(rt)
+        }
+        Inst::VecMemPrePost { load, pre, rt, rn, imm9 } => {
+            let base: u32 = if load { 0x3CC0_0000 } else { 0x3C80_0000 };
+            let m: u32 = if pre { 3 } else { 1 };
+            let off: u32 = (imm9 as u32) & 0x1ff;
+            base | (off << 12) | (m << 10) | (r(rn) << 5) | v(rt)
+        }
+        Inst::PairExt { vec, mode, load, rt, rt2, rn, imm7 } => {
+            let base: u32 = match (vec, mode, load) {
+                (false, 0, false) => 0xA800_0000, // STNP X
+                (false, 0, true) => 0xA840_0000,  // LDNP X
+                (false, 1, false) => 0xA880_0000, // STP X post
+                (false, 1, true) => 0xA8C0_0000,  // LDP X post
+                (false, _, false) => 0xA980_0000, // STP X pre
+                (false, _, true) => 0xA9C0_0000,  // LDP X pre
+                (true, 0, false) => 0xAC00_0000,  // STNP Q
+                (true, 0, true) => 0xAC40_0000,   // LDNP Q
+                (true, 1, false) => 0xAC80_0000,  // STP Q post
+                (true, 1, true) => 0xACC0_0000,   // LDP Q post
+                (true, _, false) => 0xAD80_0000,  // STP Q pre
+                (true, _, true) => 0xADC0_0000,   // LDP Q pre
+            };
+            let off: u32 = (imm7 as u32) & 0x7f;
+            base | (off << 15) | (((rt2 as u32) & 31) << 10) | (r(rn) << 5) | ((rt as u32) & 31)
+        }
+        Inst::Prefetch { prfop, rn, imm12 } => {
+            0xF980_0000 | (((imm12 as u32) & 0xfff) << 10) | (r(rn) << 5) | ((prfop as u32) & 31)
+        }
     }
 }
 
