@@ -1892,6 +1892,31 @@ pub fn encode_word(inst: Inst) -> u32 {
                 | (r(rn) << 5)
                 | v(rt)
         }
+        Inst::VecLdStStructPost { load, count, size, rt, rn, post_rm } => {
+            let base: u32 = if load { 0x4CC0_0000 } else { 0x4C80_0000 };
+            let opcode: u32 = match count {
+                2 => 0x8,
+                3 => 0x4,
+                _ => 0x0,
+            };
+            base | (r(post_rm) << 16) | (opcode << 12) | (((size as u32) & 0x3) << 10) | (r(rn) << 5) | v(rt)
+        }
+        Inst::LseAtomicOrd { size_log2, ord, op, rs, rt, rn } => {
+            let sz = ((size_log2 as u32) & 0x3) << 30;
+            let a = ((ord as u32) >> 1) & 1;
+            let rel = (ord as u32) & 1;
+            if op == 8 {
+                sz | 0x3820_8000 | (a << 23) | (rel << 22) | (r(rs) << 16) | (r(rn) << 5) | r(rt)
+            } else {
+                sz | 0x3820_0000 | (a << 23) | (rel << 22) | (r(rs) << 16) | (((op as u32) & 0x7) << 12) | (r(rn) << 5) | r(rt)
+            }
+        }
+        Inst::LseCasOrd { size_log2, ord, rs, rt, rn } => {
+            let sz = ((size_log2 as u32) & 0x3) << 30;
+            let l = ((ord as u32) >> 1) & 1;
+            let o0 = (ord as u32) & 1;
+            sz | 0x08A0_7C00 | (l << 22) | (r(rs) << 16) | (o0 << 15) | (r(rn) << 5) | r(rt)
+        }
     }
 }
 

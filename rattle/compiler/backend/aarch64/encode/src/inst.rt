@@ -557,4 +557,10 @@ pub enum Inst {
     VecLdStSingle { load: bool, count: u8, size: u8, index: u8, rt: Vreg, rn: Reg, post_rm: Option<Reg> },
     /// NEON replicating structure load `LD{1..4}R` (`count`: 1..=4; `size`: 0=.16b, 1=.8h, 2=.4s, 3=.2d; `post_rm`: optional post-index).
     VecLdRep { count: u8, size: u8, rt: Vreg, rn: Reg, post_rm: Option<Reg> },
+    /// NEON post-index multi-vector structure `LD{2..4}`/`ST{2..4}` (`count`: 2..=4; `size`: 0=.16b, 1=.8h, 2=.4s, 3=.2d; `post_rm`: `Reg{31}`=imm, else reg).
+    VecLdStStructPost { load: bool, count: u8, size: u8, rt: Vreg, rn: Reg, post_rm: Reg },
+    /// Armv8.1-A LSE atomic RMW with explicit ordering (`size_log2`: 0=B, 1=H, 2=W, 3=X; `ord`: 0=none, 1=L, 2=A, 3=AL; `op`: 0..=7=LD*, 8=SWP).
+    LseAtomicOrd { size_log2: u8, ord: u8, op: u8, rs: Reg, rt: Reg, rn: Reg },
+    /// Armv8.1-A LSE compare-and-swap with explicit ordering (`size_log2`: 0=B, 1=H, 2=W, 3=X; `ord`: 0=none, 1=L, 2=A, 3=AL).
+    LseCasOrd { size_log2: u8, ord: u8, rs: Reg, rt: Reg, rn: Reg },
 }

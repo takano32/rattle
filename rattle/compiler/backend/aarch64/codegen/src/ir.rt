@@ -960,6 +960,14 @@ pub enum Stmt {
     VecStSingle { count: u8, size: u8, index: u8, post_inc: bool, dst_ptr: Local, ptr: Operand, v0_lo: Operand, v0_hi: Operand, v1_lo: Operand, v1_hi: Operand },
     /// NEON replicating structure load `LD{1..4}R` (`count`: 1..=4, `size`: 0..=3, optional immediate post-index), returning `D0`, `D(count-1)`, and updated pointer.
     VecLdRep { count: u8, size: u8, post_inc: bool, dst_v0: Local, dst_vlast: Local, dst_ptr: Local, ptr: Operand },
+    /// NEON post-index multi-vector structure `LD{2..4}` (`count`: 2..=4, `size`: 0..=3), returning `D0`, `D(count-1)`, and updated pointer.
+    VecLdStructPost { count: u8, size: u8, dst_v0: Local, dst_vlast: Local, dst_ptr: Local, ptr: Operand },
+    /// NEON post-index multi-vector structure `ST{2..4}` (`count`: 2..=4, `size`: 0..=3), returning updated pointer.
+    VecStStructPost { count: u8, size: u8, dst_ptr: Local, ptr: Operand, v0_lo: Operand, v0_hi: Operand, v1_lo: Operand, v1_hi: Operand },
+    /// Armv8.1-A LSE atomic RMW with explicit ordering (`size_log2`: 0=B, 1=H, 2=W, 3=X; `ord`: 0..=3; `op`: 0..=8).
+    LseAtomicOrd { size_log2: u8, ord: u8, op: u8, dst: Local, addr: Operand, val: Operand },
+    /// Armv8.1-A LSE CAS with explicit ordering (`size_log2`: 0=B, 1=H, 2=W, 3=X; `ord`: 0..=3), returning previous value.
+    LseCasOrd { size_log2: u8, ord: u8, dst: Local, addr: Operand, expected: Operand, new_val: Operand },
 }
 
 /// Basic block terminator.

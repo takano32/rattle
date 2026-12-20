@@ -2132,6 +2132,36 @@ fn gen_encode_corpus(out_path: &str, expect_path: &str) {
         (Inst::VecLdRep { count: 3, size: 2, rt: Vreg { n: 0 }, rn: X1, post_rm: None }, "ld3r\t{v0.4s-v2.4s}, [x1]"),
         (Inst::VecLdRep { count: 4, size: 0, rt: Vreg { n: 0 }, rn: X1, post_rm: None }, "ld4r\t{v0.16b-v3.16b}, [x1]"),
         (Inst::VecLdRep { count: 4, size: 2, rt: Vreg { n: 0 }, rn: X1, post_rm: None }, "ld4r\t{v0.4s-v3.4s}, [x1]"),
+        (Inst::LseAtomicOrd { size_log2: 0, ord: 0, op: 0, rs: X1, rt: X2, rn: X3 }, "ldaddb\tw1, w2, [x3]"),
+        (Inst::LseAtomicOrd { size_log2: 0, ord: 1, op: 0, rs: X1, rt: X2, rn: X3 }, "ldaddlb\tw1, w2, [x3]"),
+        (Inst::LseAtomicOrd { size_log2: 0, ord: 2, op: 0, rs: X1, rt: X2, rn: X3 }, "ldaddab\tw1, w2, [x3]"),
+        (Inst::LseAtomicOrd { size_log2: 0, ord: 3, op: 0, rs: X1, rt: X2, rn: X3 }, "ldaddalb\tw1, w2, [x3]"),
+        (Inst::LseAtomicOrd { size_log2: 1, ord: 0, op: 8, rs: X1, rt: X2, rn: X3 }, "swph\tw1, w2, [x3]"),
+        (Inst::LseAtomicOrd { size_log2: 1, ord: 1, op: 8, rs: X1, rt: X2, rn: X3 }, "swplh\tw1, w2, [x3]"),
+        (Inst::LseAtomicOrd { size_log2: 1, ord: 2, op: 8, rs: X1, rt: X2, rn: X3 }, "swpah\tw1, w2, [x3]"),
+        (Inst::LseAtomicOrd { size_log2: 1, ord: 3, op: 8, rs: X1, rt: X2, rn: X3 }, "swpalh\tw1, w2, [x3]"),
+        (Inst::LseAtomicOrd { size_log2: 0, ord: 2, op: 3, rs: X1, rt: X2, rn: X3 }, "ldsetab\tw1, w2, [x3]"),
+        (Inst::LseAtomicOrd { size_log2: 1, ord: 1, op: 1, rs: X1, rt: X2, rn: X3 }, "ldclrlh\tw1, w2, [x3]"),
+        (Inst::LseAtomicOrd { size_log2: 0, ord: 0, op: 4, rs: X1, rt: X2, rn: X3 }, "ldsmaxb\tw1, w2, [x3]"),
+        (Inst::LseAtomicOrd { size_log2: 1, ord: 3, op: 6, rs: X1, rt: X2, rn: X3 }, "ldumaxalh\tw1, w2, [x3]"),
+        (Inst::LseAtomicOrd { size_log2: 1, ord: 0, op: 2, rs: X1, rt: X2, rn: X3 }, "ldeorh\tw1, w2, [x3]"),
+        (Inst::LseAtomicOrd { size_log2: 0, ord: 1, op: 5, rs: X1, rt: X2, rn: X3 }, "ldsminlb\tw1, w2, [x3]"),
+        (Inst::LseCasOrd { size_log2: 0, ord: 0, rs: X1, rt: X2, rn: X3 }, "casb\tw1, w2, [x3]"),
+        (Inst::LseCasOrd { size_log2: 0, ord: 1, rs: X1, rt: X2, rn: X3 }, "caslb\tw1, w2, [x3]"),
+        (Inst::LseCasOrd { size_log2: 0, ord: 2, rs: X1, rt: X2, rn: X3 }, "casab\tw1, w2, [x3]"),
+        (Inst::LseCasOrd { size_log2: 0, ord: 3, rs: X1, rt: X2, rn: X3 }, "casalb\tw1, w2, [x3]"),
+        (Inst::LseCasOrd { size_log2: 1, ord: 0, rs: X1, rt: X2, rn: X3 }, "cash\tw1, w2, [x3]"),
+        (Inst::LseCasOrd { size_log2: 1, ord: 1, rs: X1, rt: X2, rn: X3 }, "caslh\tw1, w2, [x3]"),
+        (Inst::LseCasOrd { size_log2: 1, ord: 2, rs: X1, rt: X2, rn: X3 }, "casah\tw1, w2, [x3]"),
+        (Inst::LseCasOrd { size_log2: 1, ord: 3, rs: X1, rt: X2, rn: X3 }, "casalh\tw1, w2, [x3]"),
+        (Inst::VecLdStStructPost { load: true, count: 2, size: 2, rt: Vreg { n: 0 }, rn: X1, post_rm: Reg { n: 31 } }, "ld2\t{v0.4s, v1.4s}, [x1], #32"),
+        (Inst::VecLdStStructPost { load: false, count: 2, size: 2, rt: Vreg { n: 0 }, rn: X1, post_rm: Reg { n: 31 } }, "st2\t{v0.4s, v1.4s}, [x1], #32"),
+        (Inst::VecLdStStructPost { load: true, count: 2, size: 2, rt: Vreg { n: 0 }, rn: X1, post_rm: X2 }, "ld2\t{v0.4s, v1.4s}, [x1], x2"),
+        (Inst::VecLdStStructPost { load: true, count: 3, size: 1, rt: Vreg { n: 0 }, rn: X1, post_rm: Reg { n: 31 } }, "ld3\t{v0.8h-v2.8h}, [x1], #48"),
+        (Inst::VecLdStStructPost { load: false, count: 3, size: 1, rt: Vreg { n: 0 }, rn: X1, post_rm: Reg { n: 31 } }, "st3\t{v0.8h-v2.8h}, [x1], #48"),
+        (Inst::VecLdStStructPost { load: true, count: 4, size: 0, rt: Vreg { n: 0 }, rn: X1, post_rm: Reg { n: 31 } }, "ld4\t{v0.16b-v3.16b}, [x1], #64"),
+        (Inst::VecLdStStructPost { load: false, count: 4, size: 0, rt: Vreg { n: 0 }, rn: X1, post_rm: Reg { n: 31 } }, "st4\t{v0.16b-v3.16b}, [x1], #64"),
+        (Inst::VecLdStStructPost { load: true, count: 4, size: 2, rt: Vreg { n: 0 }, rn: X1, post_rm: X2 }, "ld4\t{v0.4s-v3.4s}, [x1], x2"),
         (Inst::FloatMadd { double: true, sub: false, rd: Vreg { n: 0 }, rn: Vreg { n: 1 }, rm: Vreg { n: 2 }, ra: Vreg { n: 3 } }, "fmadd\td0, d1, d2, d3"),
         (Inst::FloatMadd { double: true, sub: true, rd: Vreg { n: 0 }, rn: Vreg { n: 1 }, rm: Vreg { n: 2 }, ra: Vreg { n: 3 } }, "fmsub\td0, d1, d2, d3"),
         (Inst::FloatMadd { double: false, sub: false, rd: Vreg { n: 0 }, rn: Vreg { n: 1 }, rm: Vreg { n: 2 }, ra: Vreg { n: 3 } }, "fmadd\ts0, s1, s2, s3"),
@@ -8075,6 +8105,123 @@ fn gen_neon_struct_single(out_path: &str) {
     std::fs::write(out_path, elf).unwrap();
 }
 
+/// Exercises Armv8.1-A 8/16-bit LSE atomics (all 4 orderings) and post-index LD2/ST2/LD3/ST3/LD4/ST4.
+fn gen_lse_bh_poststruct(out_path: &str) {
+    let mut stmts: Vec<Stmt> = Vec::new();
+    stmts.push(Stmt::Assign { dst: Local(0), src: Operand::Const(0) });
+    let mut total: u64 = 0;
+
+    // Local(0)=pass, Local(1)=buf, Local(2)=v0_out, Local(3)=vlast_out, Local(4)=ptr_out, Local(5)=tmp, Local(6)=diff
+    let check_eq = |stmts: &mut Vec<Stmt>, total: &mut u64, got: Local, expected: u64| {
+        stmts.push(Stmt::Compare { dst: Local(5), op: CmpOp::Eq, lhs: Operand::Copy(got), rhs: Operand::Const(expected) });
+        stmts.push(Stmt::Binary { dst: Local(0), op: BinOp::Add, lhs: Operand::Copy(Local(0)), rhs: Operand::Copy(Local(5)) });
+        *total += 1;
+    };
+    let check_delta = |stmts: &mut Vec<Stmt>, total: &mut u64, end_ptr: Local, base_ptr: Local, delta: u64| {
+        stmts.push(Stmt::Binary { dst: Local(6), op: BinOp::Sub, lhs: Operand::Copy(end_ptr), rhs: Operand::Copy(base_ptr) });
+        stmts.push(Stmt::Compare { dst: Local(5), op: CmpOp::Eq, lhs: Operand::Copy(Local(6)), rhs: Operand::Const(delta) });
+        stmts.push(Stmt::Binary { dst: Local(0), op: BinOp::Add, lhs: Operand::Copy(Local(0)), rhs: Operand::Copy(Local(5)) });
+        *total += 1;
+    };
+
+    stmts.push(Stmt::Alloca { dst: Local(1), bytes: Operand::Const(128) });
+    stmts.push(Stmt::Store64 { addr: Operand::Copy(Local(1)), val: Operand::Const(0) });
+
+    // 1. 8-bit LSE ordering variants on byte at buf[0]
+    stmts.push(Stmt::LseAtomicOrd { size_log2: 0, ord: 0, op: 0, dst: Local(2), addr: Operand::Copy(Local(1)), val: Operand::Const(10) }); // LDADDB -> 0, mem=10
+    check_eq(&mut stmts, &mut total, Local(2), 0);
+    stmts.push(Stmt::LseAtomicOrd { size_log2: 0, ord: 1, op: 0, dst: Local(2), addr: Operand::Copy(Local(1)), val: Operand::Const(5) });  // LDADDLB -> 10, mem=15
+    check_eq(&mut stmts, &mut total, Local(2), 10);
+    stmts.push(Stmt::LseAtomicOrd { size_log2: 0, ord: 2, op: 3, dst: Local(2), addr: Operand::Copy(Local(1)), val: Operand::Const(0x10) }); // LDSETAB -> 15, mem=0x1f
+    check_eq(&mut stmts, &mut total, Local(2), 15);
+    stmts.push(Stmt::LseAtomicOrd { size_log2: 0, ord: 3, op: 1, dst: Local(2), addr: Operand::Copy(Local(1)), val: Operand::Const(0x03) }); // LDCLRALB -> 0x1f, mem=0x1c
+    check_eq(&mut stmts, &mut total, Local(2), 0x1f);
+    stmts.push(Stmt::LseAtomicOrd { size_log2: 0, ord: 0, op: 4, dst: Local(2), addr: Operand::Copy(Local(1)), val: Operand::Const(0x20) }); // LDSMAXB -> 0x1c, mem=0x20
+    check_eq(&mut stmts, &mut total, Local(2), 0x1c);
+    stmts.push(Stmt::LseCasOrd { size_log2: 0, ord: 0, dst: Local(2), addr: Operand::Copy(Local(1)), expected: Operand::Const(0x20), new_val: Operand::Const(0x25) }); // CASB ok
+    check_eq(&mut stmts, &mut total, Local(2), 0x20);
+    stmts.push(Stmt::LseCasOrd { size_log2: 0, ord: 1, dst: Local(2), addr: Operand::Copy(Local(1)), expected: Operand::Const(0x99), new_val: Operand::Const(0x77) }); // CASLB fail -> 0x25
+    check_eq(&mut stmts, &mut total, Local(2), 0x25);
+    stmts.push(Stmt::LseCasOrd { size_log2: 0, ord: 2, dst: Local(2), addr: Operand::Copy(Local(1)), expected: Operand::Const(0x25), new_val: Operand::Const(0x2A) }); // CASAB ok
+    check_eq(&mut stmts, &mut total, Local(2), 0x25);
+    stmts.push(Stmt::LseCasOrd { size_log2: 0, ord: 3, dst: Local(2), addr: Operand::Copy(Local(1)), expected: Operand::Const(0x2A), new_val: Operand::Const(0x33) }); // CASALB ok
+    check_eq(&mut stmts, &mut total, Local(2), 0x2A);
+
+    // 2. 16-bit LSE ordering variants on halfword at buf[0]
+    stmts.push(Stmt::LseAtomicOrd { size_log2: 1, ord: 0, op: 8, dst: Local(2), addr: Operand::Copy(Local(1)), val: Operand::Const(0x1000) }); // SWPH -> 0x33, mem=0x1000
+    check_eq(&mut stmts, &mut total, Local(2), 0x33);
+    stmts.push(Stmt::LseAtomicOrd { size_log2: 1, ord: 1, op: 2, dst: Local(2), addr: Operand::Copy(Local(1)), val: Operand::Const(0x00FF) }); // LDEORLH -> 0x1000, mem=0x10FF
+    check_eq(&mut stmts, &mut total, Local(2), 0x1000);
+    stmts.push(Stmt::LseAtomicOrd { size_log2: 1, ord: 2, op: 6, dst: Local(2), addr: Operand::Copy(Local(1)), val: Operand::Const(0x2000) }); // LDUMAXAH -> 0x10FF, mem=0x2000
+    check_eq(&mut stmts, &mut total, Local(2), 0x10FF);
+    stmts.push(Stmt::LseAtomicOrd { size_log2: 1, ord: 3, op: 8, dst: Local(2), addr: Operand::Copy(Local(1)), val: Operand::Const(0x1234) }); // SWPALH -> 0x2000, mem=0x1234
+    check_eq(&mut stmts, &mut total, Local(2), 0x2000);
+    stmts.push(Stmt::LseCasOrd { size_log2: 1, ord: 0, dst: Local(2), addr: Operand::Copy(Local(1)), expected: Operand::Const(0x1234), new_val: Operand::Const(0x2222) }); // CASH ok
+    check_eq(&mut stmts, &mut total, Local(2), 0x1234);
+    stmts.push(Stmt::LseCasOrd { size_log2: 1, ord: 1, dst: Local(2), addr: Operand::Copy(Local(1)), expected: Operand::Const(0x2222), new_val: Operand::Const(0x3333) }); // CASLH ok
+    check_eq(&mut stmts, &mut total, Local(2), 0x2222);
+    stmts.push(Stmt::LseCasOrd { size_log2: 1, ord: 2, dst: Local(2), addr: Operand::Copy(Local(1)), expected: Operand::Const(0x3333), new_val: Operand::Const(0x4444) }); // CASAH ok
+    check_eq(&mut stmts, &mut total, Local(2), 0x3333);
+    stmts.push(Stmt::LseCasOrd { size_log2: 1, ord: 3, dst: Local(2), addr: Operand::Copy(Local(1)), expected: Operand::Const(0x4444), new_val: Operand::Const(0x5555) }); // CASALH ok
+    check_eq(&mut stmts, &mut total, Local(2), 0x4444);
+
+    // 3. Post-index multi-vector ST2/LD2 (.4s, #32), ST3/LD3 (.8h, #48), ST4/LD4 (.16b, #64)
+    let a_lo: u64 = 0x0000_0002_0000_0001;
+    let a_hi: u64 = 0x0000_0004_0000_0003;
+    let b_lo: u64 = 0x0000_0012_0000_0011;
+    let b_hi: u64 = 0x0000_0014_0000_0013;
+
+    stmts.push(Stmt::VecStStructPost {
+        count: 2, size: 2, dst_ptr: Local(4), ptr: Operand::Copy(Local(1)),
+        v0_lo: Operand::Const(a_lo), v0_hi: Operand::Const(a_hi),
+        v1_lo: Operand::Const(b_lo), v1_hi: Operand::Const(b_hi),
+    });
+    check_delta(&mut stmts, &mut total, Local(4), Local(1), 32);
+    stmts.push(Stmt::VecLdStructPost {
+        count: 2, size: 2, dst_v0: Local(2), dst_vlast: Local(3), dst_ptr: Local(4), ptr: Operand::Copy(Local(1)),
+    });
+    check_eq(&mut stmts, &mut total, Local(2), a_lo);
+    check_eq(&mut stmts, &mut total, Local(3), b_lo);
+    check_delta(&mut stmts, &mut total, Local(4), Local(1), 32);
+
+    stmts.push(Stmt::VecStStructPost {
+        count: 3, size: 1, dst_ptr: Local(4), ptr: Operand::Copy(Local(1)),
+        v0_lo: Operand::Const(a_lo), v0_hi: Operand::Const(a_hi),
+        v1_lo: Operand::Const(b_lo), v1_hi: Operand::Const(b_hi),
+    });
+    check_delta(&mut stmts, &mut total, Local(4), Local(1), 48);
+    stmts.push(Stmt::VecLdStructPost {
+        count: 3, size: 1, dst_v0: Local(2), dst_vlast: Local(3), dst_ptr: Local(4), ptr: Operand::Copy(Local(1)),
+    });
+    check_eq(&mut stmts, &mut total, Local(2), a_lo);
+    check_eq(&mut stmts, &mut total, Local(3), a_lo);
+    check_delta(&mut stmts, &mut total, Local(4), Local(1), 48);
+
+    stmts.push(Stmt::VecStStructPost {
+        count: 4, size: 0, dst_ptr: Local(4), ptr: Operand::Copy(Local(1)),
+        v0_lo: Operand::Const(a_lo), v0_hi: Operand::Const(a_hi),
+        v1_lo: Operand::Const(b_lo), v1_hi: Operand::Const(b_hi),
+    });
+    check_delta(&mut stmts, &mut total, Local(4), Local(1), 64);
+    stmts.push(Stmt::VecLdStructPost {
+        count: 4, size: 0, dst_v0: Local(2), dst_vlast: Local(3), dst_ptr: Local(4), ptr: Operand::Copy(Local(1)),
+    });
+    check_eq(&mut stmts, &mut total, Local(2), a_lo);
+    check_eq(&mut stmts, &mut total, Local(3), b_lo);
+    check_delta(&mut stmts, &mut total, Local(4), Local(1), 64);
+
+    stmts.push(Stmt::Compare { dst: Local(5), op: CmpOp::Eq, lhs: Operand::Copy(Local(0)), rhs: Operand::Const(total) });
+    stmts.push(Stmt::Select { dst: Local(6), cond: Operand::Copy(Local(5)), if_nonzero: Operand::Const(42), if_zero: Operand::Copy(Local(0)) });
+
+    let main_fn = Function {
+        param_count: 0,
+        local_count: 7,
+        blocks: vec![Block { stmts, term: Term::Return(Operand::Copy(Local(6))) }],
+    };
+    let elf = compile_program_pie(&Program { functions: vec![main_fn], main: 0, data: Vec::new() }).unwrap();
+    std::fs::write(out_path, elf).unwrap();
+}
+
 fn main() {
     let dir = std::env::args().nth(1).unwrap();
     gen_fib10(&format!("{dir}/fib10"));
@@ -8161,6 +8308,7 @@ fn main() {
     gen_fp16_elem_complex(&format!("{dir}/fp16_elem_complex"));
     gen_neon_elem_indexed(&format!("{dir}/neon_elem_indexed"));
     gen_neon_struct_single(&format!("{dir}/neon_struct_single"));
+    gen_lse_bh_poststruct(&format!("{dir}/lse_bh_poststruct"));
     gen_runtime_pie(&format!("{dir}/runtime_pie"));
     gen_encode_corpus(&format!("{dir}/encode_corpus.bin"), &format!("{dir}/encode_corpus.expect"));
 }
@@ -8175,7 +8323,7 @@ rustc --edition 2024 -Awarnings -L dependency="$TMP" \
   "$TMP/driver.rs" -o "$TMP/driver"
 
 "$TMP/driver" "$TMP"
-chmod +x "$TMP/fib10" "$TMP/alu_ops" "$TMP/array_loop" "$TMP/globals_fnptr" "$TMP/atomics_llsc" "$TMP/atomics32_f64" "$TMP/float_conv_cmp" "$TMP/signed_f32" "$TMP/switch_fmath" "$TMP/rem_fsqrt" "$TMP/bitops_mulh" "$TMP/args_abi" "$TMP/mem_alloca" "$TMP/memmove_cmp" "$TMP/checked_arith" "$TMP/rot_ok" "$TMP/trap_pie" "$TMP/atomics_8_16" "$TMP/atomic_rmw_fence" "$TMP/int128_arith" "$TMP/int128_shift" "$TMP/int128_cmp" "$TMP/select_popcnt" "$TMP/float_mm_fma" "$TMP/float_round" "$TMP/sat_atomic32" "$TMP/int32_ops" "$TMP/int32_uext" "$TMP/int32_chksat" "$TMP/atomic_rmw_8_16" "$TMP/atomic_minmax" "$TMP/atomic_minmax_8_16" "$TMP/int128_bitops" "$TMP/int128_div" "$TMP/float_copysign" "$TMP/float_conv32" "$TMP/int128_chksat" "$TMP/int128_rotpop" "$TMP/neon_simd" "$TMP/neon_ops" "$TMP/neon_cmp_fma" "$TMP/neon_shuffle_cvt" "$TMP/neon_sat_round" "$TMP/neon_lane_widen" "$TMP/neon_ext_arith" "$TMP/neon_imm_abd" "$TMP/neon_mlal_hadd" "$TMP/lse_atomics" "$TMP/bitfield_crc32" "$TMP/crypto_ext" "$TMP/dot_fcmla_qdmul" "$TMP/sha1_sha3" "$TMP/sha512_i8mm" "$TMP/bf16_fjcvtzs" "$TMP/fp16_simd" "$TMP/fp16_ext_frint" "$TMP/rdma_fhm_ld2" "$TMP/ld34_ld1r_tbx" "$TMP/tbl_sli_sra" "$TMP/fminmaxp_recip" "$TMP/elem_mul_fabd" "$TMP/neon_sat_cmp" "$TMP/cmpz_qrshl_shrn" "$TMP/modimm_hn_w" "$TMP/maxp_addlv_abdl" "$TMP/fixcvt_fcvtr_qshl" "$TMP/shll_shrn_high" "$TMP/neon_high_ops" "$TMP/neon_high_narrow" "$TMP/scalar_cond_bit" "$TMP/scalar_fp_ext" "$TMP/scalar_mul_tbz_qpair" "$TMP/mem_addr_modes" "$TMP/prepost_nt_prfm" "$TMP/barrier_flagm_ext" "$TMP/casp_rcpc_flagm2" "$TMP/sysreg_fp16_bti" "$TMP/fp16_scalar_ext" "$TMP/neon_scalar_sat" "$TMP/neon_scalar_ext" "$TMP/neon_scalar_cmp_cvt" "$TMP/fp16_neon_ext" "$TMP/fp16_elem_complex" "$TMP/neon_elem_indexed" "$TMP/neon_struct_single" "$TMP/runtime_pie"
+chmod +x "$TMP/fib10" "$TMP/alu_ops" "$TMP/array_loop" "$TMP/globals_fnptr" "$TMP/atomics_llsc" "$TMP/atomics32_f64" "$TMP/float_conv_cmp" "$TMP/signed_f32" "$TMP/switch_fmath" "$TMP/rem_fsqrt" "$TMP/bitops_mulh" "$TMP/args_abi" "$TMP/mem_alloca" "$TMP/memmove_cmp" "$TMP/checked_arith" "$TMP/rot_ok" "$TMP/trap_pie" "$TMP/atomics_8_16" "$TMP/atomic_rmw_fence" "$TMP/int128_arith" "$TMP/int128_shift" "$TMP/int128_cmp" "$TMP/select_popcnt" "$TMP/float_mm_fma" "$TMP/float_round" "$TMP/sat_atomic32" "$TMP/int32_ops" "$TMP/int32_uext" "$TMP/int32_chksat" "$TMP/atomic_rmw_8_16" "$TMP/atomic_minmax" "$TMP/atomic_minmax_8_16" "$TMP/int128_bitops" "$TMP/int128_div" "$TMP/float_copysign" "$TMP/float_conv32" "$TMP/int128_chksat" "$TMP/int128_rotpop" "$TMP/neon_simd" "$TMP/neon_ops" "$TMP/neon_cmp_fma" "$TMP/neon_shuffle_cvt" "$TMP/neon_sat_round" "$TMP/neon_lane_widen" "$TMP/neon_ext_arith" "$TMP/neon_imm_abd" "$TMP/neon_mlal_hadd" "$TMP/lse_atomics" "$TMP/bitfield_crc32" "$TMP/crypto_ext" "$TMP/dot_fcmla_qdmul" "$TMP/sha1_sha3" "$TMP/sha512_i8mm" "$TMP/bf16_fjcvtzs" "$TMP/fp16_simd" "$TMP/fp16_ext_frint" "$TMP/rdma_fhm_ld2" "$TMP/ld34_ld1r_tbx" "$TMP/tbl_sli_sra" "$TMP/fminmaxp_recip" "$TMP/elem_mul_fabd" "$TMP/neon_sat_cmp" "$TMP/cmpz_qrshl_shrn" "$TMP/modimm_hn_w" "$TMP/maxp_addlv_abdl" "$TMP/fixcvt_fcvtr_qshl" "$TMP/shll_shrn_high" "$TMP/neon_high_ops" "$TMP/neon_high_narrow" "$TMP/scalar_cond_bit" "$TMP/scalar_fp_ext" "$TMP/scalar_mul_tbz_qpair" "$TMP/mem_addr_modes" "$TMP/prepost_nt_prfm" "$TMP/barrier_flagm_ext" "$TMP/casp_rcpc_flagm2" "$TMP/sysreg_fp16_bti" "$TMP/fp16_scalar_ext" "$TMP/neon_scalar_sat" "$TMP/neon_scalar_ext" "$TMP/neon_scalar_cmp_cvt" "$TMP/fp16_neon_ext" "$TMP/fp16_elem_complex" "$TMP/neon_elem_indexed" "$TMP/neon_struct_single" "$TMP/lse_bh_poststruct" "$TMP/runtime_pie"
 
 set +e
 run_a64 "$TMP/fib10"; rc_fib=$?
@@ -8263,6 +8411,7 @@ run_a64 "$TMP/fp16_neon_ext"; rc_f16n=$?
 run_a64 "$TMP/fp16_elem_complex"; rc_f16c=$?
 run_a64 "$TMP/neon_elem_indexed"; rc_nei=$?
 run_a64 "$TMP/neon_struct_single"; rc_nss2=$?
+run_a64 "$TMP/lse_bh_poststruct"; rc_lbp=$?
 stderr_rt=$(run_a64 "$TMP/runtime_pie" 2>&1 >/dev/null); rc_rt=$?
 set -e
 
@@ -8351,6 +8500,7 @@ echo "  fp16_neon_ext  => exit $rc_f16n (expected 42)"
 echo "  fp16_elem_cplx => exit $rc_f16c (expected 42)"
 echo "  neon_elem_idx  => exit $rc_nei (expected 42)"
 echo "  neon_struct_s  => exit $rc_nss2 (expected 42)"
+echo "  lse_bh_poststr => exit $rc_lbp (expected 42)"
 echo "  runtime_pie    => exit $rc_rt, stderr=\"$stderr_rt\""
 
 test "$rc_fib" -eq 55
@@ -8438,6 +8588,7 @@ test "$rc_f16n" -eq 42
 test "$rc_f16c" -eq 42
 test "$rc_nei" -eq 42
 test "$rc_nss2" -eq 42
+test "$rc_lbp" -eq 42
 test "$rc_rt" -eq 0
 test "$stderr_rt" = "AArch64 PIE OK!"
 echo "ALL AARCH64 BACKEND TESTS PASSED."

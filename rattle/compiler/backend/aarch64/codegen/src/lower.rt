@@ -4845,6 +4845,48 @@ fn emit_function(
                     store_local(asm, X11, dst_vlast, func.local_count)?;
                     store_local(asm, X9, dst_ptr, func.local_count)?;
                 }
+                Stmt::VecLdStructPost { count, size, dst_v0, dst_vlast, dst_ptr, ptr } => {
+                    let v0 = Vreg { n: 0 };
+                    let vlast = Vreg { n: (count.saturating_sub(1)) & 3 };
+                    load_operand(asm, X9, ptr, func.local_count)?;
+                    asm.emit(Inst::VecLdStStructPost { load: true, count, size, rt: v0, rn: X9, post_rm: Reg { n: 31 } });
+                    asm.emit(Inst::FmovFromD { rd: X10, rn: v0 });
+                    asm.emit(Inst::FmovFromD { rd: X11, rn: vlast });
+                    store_local(asm, X10, dst_v0, func.local_count)?;
+                    store_local(asm, X11, dst_vlast, func.local_count)?;
+                    store_local(asm, X9, dst_ptr, func.local_count)?;
+                }
+                Stmt::VecStStructPost { count, size, dst_ptr, ptr, v0_lo, v0_hi, v1_lo, v1_hi } => {
+                    let (v0, v1, v2, v3) = (Vreg { n: 0 }, Vreg { n: 1 }, Vreg { n: 2 }, Vreg { n: 3 });
+                    load_operand(asm, X9, ptr, func.local_count)?;
+                    load_operand(asm, X10, v0_lo, func.local_count)?;
+                    load_operand(asm, X11, v0_hi, func.local_count)?;
+                    load_operand(asm, X12, v1_lo, func.local_count)?;
+                    load_operand(asm, X13, v1_hi, func.local_count)?;
+                    asm.emit(Inst::FmovToD { rd: v0, rn: X10 });
+                    asm.emit(Inst::VecInsGen { size: 3, lane: 1, rd: v0, rn: X11 });
+                    asm.emit(Inst::FmovToD { rd: v1, rn: X12 });
+                    asm.emit(Inst::VecInsGen { size: 3, lane: 1, rd: v1, rn: X13 });
+                    asm.emit(Inst::FmovToD { rd: v2, rn: X10 });
+                    asm.emit(Inst::VecInsGen { size: 3, lane: 1, rd: v2, rn: X11 });
+                    asm.emit(Inst::FmovToD { rd: v3, rn: X12 });
+                    asm.emit(Inst::VecInsGen { size: 3, lane: 1, rd: v3, rn: X13 });
+                    asm.emit(Inst::VecLdStStructPost { load: false, count, size, rt: v0, rn: X9, post_rm: Reg { n: 31 } });
+                    store_local(asm, X9, dst_ptr, func.local_count)?;
+                }
+                Stmt::LseAtomicOrd { size_log2, ord, op, dst, addr, val } => {
+                    load_operand(asm, X9, addr, func.local_count)?;
+                    load_operand(asm, X10, val, func.local_count)?;
+                    asm.emit(Inst::LseAtomicOrd { size_log2, ord, op, rs: X10, rt: X11, rn: X9 });
+                    store_local(asm, X11, dst, func.local_count)?;
+                }
+                Stmt::LseCasOrd { size_log2, ord, dst, addr, expected, new_val } => {
+                    load_operand(asm, X9, addr, func.local_count)?;
+                    load_operand(asm, X10, expected, func.local_count)?;
+                    load_operand(asm, X11, new_val, func.local_count)?;
+                    asm.emit(Inst::LseCasOrd { size_log2, ord, rs: X10, rt: X11, rn: X9 });
+                    store_local(asm, X10, dst, func.local_count)?;
+                }
             }
             si += 1;
         }
