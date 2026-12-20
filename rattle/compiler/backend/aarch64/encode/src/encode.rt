@@ -315,6 +315,22 @@ pub fn encode_word(inst: Inst) -> u32 {
                 | (v(rn) << 5)
                 | v(rd)
         }
+        Inst::FloatRound { double, mode, rd, rn } => {
+            let ftype: u32 = if double { 0b01 } else { 0b00 };
+            let opcode: u32 = match mode {
+                0 => 0b001010, // FRINTM (floor)
+                1 => 0b001001, // FRINTP (ceil)
+                2 => 0b001011, // FRINTZ (trunc)
+                _ => 0b001100, // FRINTA (round ties away from 0)
+            };
+            (0b000_11110 << 24)
+                | (ftype << 22)
+                | (1 << 21)
+                | (opcode << 15)
+                | (0b10000 << 10)
+                | (v(rn) << 5)
+                | v(rd)
+        }
     }
 }
 

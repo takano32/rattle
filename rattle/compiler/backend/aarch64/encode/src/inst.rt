@@ -181,4 +181,6 @@ pub enum Inst {
     AddSubCarry { width: Width, sub: bool, set_flags: bool, rd: Reg, rn: Reg, rm: Reg },
     /// `FMADD`/`FMSUB Dd/Sd, Dn/Sn, Dm/Sm, Da/Sa` (`sub == false`: `ra + rn * rm`, `sub == true`: `ra - rn * rm`).
     FloatMadd { double: bool, sub: bool, rd: Vreg, rn: Vreg, rm: Vreg, ra: Vreg },
+    /// `FRINTM`/`FRINTP`/`FRINTZ`/`FRINTA Dd/Sd, Dn/Sn` (`mode`: 0=Floor/M, 1=Ceil/P, 2=Trunc/Z, 3=Round/A).
+    FloatRound { double: bool, mode: u8, rd: Vreg, rn: Vreg },
 }

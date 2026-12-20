@@ -8,5 +8,5 @@
 pub mod ir;
 pub mod lower;
 
-pub use ir::{BinOp, Block, CheckedOp, CmpOp, FloatCmpOp, FloatOp, Function, Local, Operand, Program, Stmt, Term, UnOp};
+pub use ir::{BinOp, Block, CheckedOp, CmpOp, FloatCmpOp, FloatOp, FloatRoundMode, Function, Local, Operand, Program, Stmt, Term, UnOp};
 pub use lower::{CodegenError, compile_program_pie};

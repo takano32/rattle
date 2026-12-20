@@ -3,7 +3,7 @@
 
 //! Single-pass AArch64 baseline lowering from [`Program`] to a static PIE ELF64 image.
 
-use crate::ir::{BinOp, CheckedOp, CmpOp, FloatCmpOp, FloatOp, Function, Local, Operand, Program, Stmt, Term, UnOp};
+use crate::ir::{BinOp, CheckedOp, CmpOp, FloatCmpOp, FloatOp, FloatRoundMode, Function, Local, Operand, Program, Stmt, Term, UnOp};
 use aarch64_assembler::{Assembler, FixupError, Label};
 use aarch64_elf::{AArch64Reloc, PAGE_BYTES, RelocError, apply_reloc, build_pie};
 use aarch64_encode::{
@@ -1450,6 +1450,32 @@ fn emit_function(
                     asm.emit(Inst::FmovToS { rd: Vreg { n: 1 }, rn: X10 });
                     asm.emit(Inst::FmovToS { rd: Vreg { n: 2 }, rn: X11 });
                     asm.emit(Inst::FloatMadd { double: false, sub, rd: Vreg { n: 0 }, rn: Vreg { n: 0 }, rm: Vreg { n: 1 }, ra: Vreg { n: 2 } });
+                    asm.emit(Inst::FmovFromS { rd: X9, rn: Vreg { n: 0 } });
+                    store_local(asm, X9, dst, func.local_count)?;
+                }
+                Stmt::FloatRound64 { dst, mode, src } => {
+                    load_operand(asm, X9, src, func.local_count)?;
+                    asm.emit(Inst::FmovToD { rd: Vreg { n: 0 }, rn: X9 });
+                    let m = match mode {
+                        FloatRoundMode::Floor => 0,
+                        FloatRoundMode::Ceil => 1,
+                        FloatRoundMode::Trunc => 2,
+                        FloatRoundMode::Round => 3,
+                    };
+                    asm.emit(Inst::FloatRound { double: true, mode: m, rd: Vreg { n: 0 }, rn: Vreg { n: 0 } });
+                    asm.emit(Inst::FmovFromD { rd: X9, rn: Vreg { n: 0 } });
+                    store_local(asm, X9, dst, func.local_count)?;
+                }
+                Stmt::FloatRound32 { dst, mode, src } => {
+                    load_operand(asm, X9, src, func.local_count)?;
+                    asm.emit(Inst::FmovToS { rd: Vreg { n: 0 }, rn: X9 });
+                    let m = match mode {
+                        FloatRoundMode::Floor => 0,
+                        FloatRoundMode::Ceil => 1,
+                        FloatRoundMode::Trunc => 2,
+                        FloatRoundMode::Round => 3,
+                    };
+                    asm.emit(Inst::FloatRound { double: false, mode: m, rd: Vreg { n: 0 }, rn: Vreg { n: 0 } });
                     asm.emit(Inst::FmovFromS { rd: X9, rn: Vreg { n: 0 } });
                     store_local(asm, X9, dst, func.local_count)?;
                 }
