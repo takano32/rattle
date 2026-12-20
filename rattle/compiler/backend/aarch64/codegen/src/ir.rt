@@ -229,6 +229,16 @@ pub enum Stmt {
     AtomicFetchAdd16 { dst: Local, addr: Operand, delta: Operand },
     /// Sequentially-consistent 16-bit compare-exchange via `LDAXRH`/`STLXRH`.
     AtomicCas16 { dst: Local, addr: Operand, expected: Operand, new: Operand },
+    /// Full inner-shareable memory barrier (`DMB ISH`).
+    Fence,
+    /// Sequentially-consistent 64-bit atomic fetch-sub via `LDAXR`/`STLXR`.
+    AtomicFetchSub64 { dst: Local, addr: Operand, delta: Operand },
+    /// Sequentially-consistent 64-bit atomic fetch-and via `LDAXR`/`STLXR`.
+    AtomicFetchAnd64 { dst: Local, addr: Operand, mask: Operand },
+    /// Sequentially-consistent 64-bit atomic fetch-or via `LDAXR`/`STLXR`.
+    AtomicFetchOr64 { dst: Local, addr: Operand, mask: Operand },
+    /// Sequentially-consistent 64-bit atomic fetch-xor via `LDAXR`/`STLXR`.
+    AtomicFetchXor64 { dst: Local, addr: Operand, mask: Operand },
 }
 
 /// Basic block terminator.

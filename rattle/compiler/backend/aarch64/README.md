@@ -6,11 +6,11 @@ AArch64 (`aarch64-linux`) backend crates, pure AnTT verified bootstrap backend, 
 
 | Crate | Purpose |
 |---|---|
-| `encode/` | Fixed-width 32-bit A64 instruction AST and bit-exact little-endian encoder (ALU, `MADD`/`MSUB`, `UMULH`/`SMULH`, `UDIV`/`SDIV`, `CLZ`/`RBIT`/`REV`, shifts, `CSEL`, branches, `ADRP`/`ADR`, unsigned/signed loads `LDR`/`LDRSB`/`LDRSH`/`LDRSW`, `LDAR`/`STLR`, `LDAXR`/`STLXR`, `FMOV`, `FADD`/`FSUB`/`FMUL`/`FDIV`, `FNEG`/`FABS`/`FSQRT`, `FCMP`, `SCVTF`/`UCVTF`/`FCVTZS`/`FCVTZU`/`FCVT`) |
+| `encode/` | Fixed-width 32-bit A64 instruction AST and bit-exact little-endian encoder (ALU, `MADD`/`MSUB`, `UMULH`/`SMULH`, `UDIV`/`SDIV`, `CLZ`/`RBIT`/`REV`, shifts/`RORV`, `CSEL`, branches, `ADRP`/`ADR`, `BRK`, `DMB ISH`, unsigned/signed loads `LDR`/`LDRSB`/`LDRSH`/`LDRSW`, 8/16/32/64-bit `LDAR`/`STLR`/`LDAXR`/`STLXR`, `FMOV`, `FADD`/`FSUB`/`FMUL`/`FDIV`, `FNEG`/`FABS`/`FSQRT`, `FCMP`, `SCVTF`/`UCVTF`/`FCVTZS`/`FCVTZU`/`FCVT`) |
 | `assembler/` | Single-pass assembler with affine `Label`/`Unbound`, forward/backward branch & `ADR` fixups, `emit_imm64`, and Linux syscall helpers |
 | `elf/` | AAELF64 relocation patching (`Branch26`, `AdrpPage21`, `AddLo12`, `Abs64`) and static PIE (`ET_DYN`, `DF_1_PIE`) ELF64 writer |
 | `runtime/` | AAPCS64 Linux runtime helpers (`_start`, `report` via `pwritev2` with `-ENOSYS` `writev` fallback, `map_pages`, `unmap_pages`, `remap_pages`, `futex_wait`, `futex_wake`, `sched_yield`, `exit_group`) |
-| `codegen/` | Baseline single-pass CFG IR → AArch64 static PIE compiler (`compile_program_pie`): integer ALU/unary/rem/bitops/mulh, `Term::Switch`, 8/16/32/64-bit unsigned & signed loads/stores, stack `AddrOf` + dynamic `Alloca`, `MemSet`/`MemCopy`/`MemMove`/`MemCmp`, static `.data` + `DataAddr`/`FuncAddr` (`ADRP`+`ADD` relocs), direct/indirect AAPCS64 calls (`x0`..`x7` + stack args), 32/64-bit LL/SC atomics, and IEEE-754 `f64`/`f32` arithmetic/sqrt/unary/comparison/conversion |
+| `codegen/` | Baseline single-pass CFG IR → AArch64 static PIE compiler (`compile_program_pie`): integer ALU/unary/rem/bitops/mulh/rot/checked overflow, `Term::Switch`/`Unreachable`/`Trap`, 8/16/32/64-bit unsigned & signed loads/stores, stack `AddrOf` + dynamic `Alloca`, `MemSet`/`MemCopy`/`MemMove`/`MemCmp`, static `.data` + `DataAddr`/`FuncAddr` (`ADRP`+`ADD` relocs), direct/indirect AAPCS64 calls (`x0`..`x7` + stack args), 8/16/32/64-bit LL/SC atomics + `Fence` + bitwise RMW, and IEEE-754 `f64`/`f32` arithmetic/sqrt/unary/comparison/conversion |
 
 ## Pure AnTT Bootstrap Backend
 
@@ -24,7 +24,7 @@ AArch64 (`aarch64-linux`) backend crates, pure AnTT verified bootstrap backend, 
 
 ## Running the Test Suite
 
-Runs natively on `aarch64` Linux, or automatically via `qemu-aarch64` on `x86_64` Linux (15 Rust PIE + 4 AnTT PIE = 19 AArch64 PIE binaries):
+Runs natively on `aarch64` Linux, or automatically via `qemu-aarch64` on `x86_64` Linux (20 Rust PIE + 4 AnTT PIE = 24 AArch64 PIE binaries + 82-instruction `objdump` round-trip encoding corpus):
 
 ```bash
 ./rattle/compiler/backend/aarch64/test.sh

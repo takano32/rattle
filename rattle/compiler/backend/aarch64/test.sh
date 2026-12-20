@@ -1027,6 +1027,41 @@ fn gen_atomics_8_16(out_path: &str) {
     std::fs::write(out_path, elf).unwrap();
 }
 
+fn gen_atomic_rmw_fence(out_path: &str) {
+    // 160 | 0x0F = 175 -> & 0x3F = 47 -> ^ 0x05 = 42 -> - 10 = 32
+    let main_fn = Function {
+        param_count: 0,
+        local_count: 12,
+        blocks: vec![Block {
+            stmts: vec![
+                Stmt::AddrOf { dst: Local(1), slot: Local(0) },
+                Stmt::AtomicStore64 { addr: Operand::Copy(Local(1)), val: Operand::Const(0b1010_0000) },
+                Stmt::Fence,
+                Stmt::AtomicFetchOr64 { dst: Local(2), addr: Operand::Copy(Local(1)), mask: Operand::Const(0b0000_1111) },
+                Stmt::AtomicFetchAnd64 { dst: Local(3), addr: Operand::Copy(Local(1)), mask: Operand::Const(0b0011_1111) },
+                Stmt::AtomicFetchXor64 { dst: Local(4), addr: Operand::Copy(Local(1)), mask: Operand::Const(0b0000_0101) },
+                Stmt::AtomicFetchSub64 { dst: Local(5), addr: Operand::Copy(Local(1)), delta: Operand::Const(10) },
+                Stmt::Fence,
+                Stmt::AtomicLoad64 { dst: Local(6), addr: Operand::Copy(Local(1)) },
+                // Verify all 4 intermediate values + final load == 32
+                Stmt::Compare { dst: Local(7), op: CmpOp::Eq, lhs: Operand::Copy(Local(2)), rhs: Operand::Const(160) },
+                Stmt::Compare { dst: Local(8), op: CmpOp::Eq, lhs: Operand::Copy(Local(3)), rhs: Operand::Const(175) },
+                Stmt::Compare { dst: Local(9), op: CmpOp::Eq, lhs: Operand::Copy(Local(4)), rhs: Operand::Const(47) },
+                Stmt::Compare { dst: Local(10), op: CmpOp::Eq, lhs: Operand::Copy(Local(6)), rhs: Operand::Const(32) },
+                // Local(5) (42) + L7 + L8 + L9 + L10 - 4 = 42
+                Stmt::Binary { dst: Local(11), op: BinOp::Add, lhs: Operand::Copy(Local(5)), rhs: Operand::Copy(Local(7)) },
+                Stmt::Binary { dst: Local(11), op: BinOp::Add, lhs: Operand::Copy(Local(11)), rhs: Operand::Copy(Local(8)) },
+                Stmt::Binary { dst: Local(11), op: BinOp::Add, lhs: Operand::Copy(Local(11)), rhs: Operand::Copy(Local(9)) },
+                Stmt::Binary { dst: Local(11), op: BinOp::Add, lhs: Operand::Copy(Local(11)), rhs: Operand::Copy(Local(10)) },
+                Stmt::Binary { dst: Local(11), op: BinOp::Sub, lhs: Operand::Copy(Local(11)), rhs: Operand::Const(4) },
+            ],
+            term: Term::Return(Operand::Copy(Local(11))),
+        }],
+    };
+    let elf = compile_program_pie(&Program { functions: vec![main_fn], main: 0, data: Vec::new() }).unwrap();
+    std::fs::write(out_path, elf).unwrap();
+}
+
 fn main() {
     let dir = std::env::args().nth(1).unwrap();
     gen_fib10(&format!("{dir}/fib10"));
@@ -1046,6 +1081,7 @@ fn main() {
     gen_checked_arith(&format!("{dir}/checked_arith"));
     gen_rot_trap(&format!("{dir}/rot_ok"), &format!("{dir}/trap_pie"));
     gen_atomics_8_16(&format!("{dir}/atomics_8_16"));
+    gen_atomic_rmw_fence(&format!("{dir}/atomic_rmw_fence"));
     gen_runtime_pie(&format!("{dir}/runtime_pie"));
     gen_encode_corpus(&format!("{dir}/encode_corpus.bin"), &format!("{dir}/encode_corpus.expect"));
 }
@@ -1060,7 +1096,7 @@ rustc --edition 2024 -Awarnings -L dependency="$TMP" \
   "$TMP/driver.rs" -o "$TMP/driver"
 
 "$TMP/driver" "$TMP"
-chmod +x "$TMP/fib10" "$TMP/alu_ops" "$TMP/array_loop" "$TMP/globals_fnptr" "$TMP/atomics_llsc" "$TMP/atomics32_f64" "$TMP/float_conv_cmp" "$TMP/signed_f32" "$TMP/switch_fmath" "$TMP/rem_fsqrt" "$TMP/bitops_mulh" "$TMP/args_abi" "$TMP/mem_alloca" "$TMP/memmove_cmp" "$TMP/checked_arith" "$TMP/rot_ok" "$TMP/trap_pie" "$TMP/atomics_8_16" "$TMP/runtime_pie"
+chmod +x "$TMP/fib10" "$TMP/alu_ops" "$TMP/array_loop" "$TMP/globals_fnptr" "$TMP/atomics_llsc" "$TMP/atomics32_f64" "$TMP/float_conv_cmp" "$TMP/signed_f32" "$TMP/switch_fmath" "$TMP/rem_fsqrt" "$TMP/bitops_mulh" "$TMP/args_abi" "$TMP/mem_alloca" "$TMP/memmove_cmp" "$TMP/checked_arith" "$TMP/rot_ok" "$TMP/trap_pie" "$TMP/atomics_8_16" "$TMP/atomic_rmw_fence" "$TMP/runtime_pie"
 
 set +e
 run_a64 "$TMP/fib10"; rc_fib=$?
@@ -1081,6 +1117,7 @@ run_a64 "$TMP/checked_arith"; rc_chk=$?
 run_a64 "$TMP/rot_ok"; rc_rot=$?
 run_a64 "$TMP/trap_pie" 2>/dev/null; rc_trap=$?
 run_a64 "$TMP/atomics_8_16"; rc_a816=$?
+run_a64 "$TMP/atomic_rmw_fence"; rc_rmw=$?
 stderr_rt=$(run_a64 "$TMP/runtime_pie" 2>&1 >/dev/null); rc_rt=$?
 set -e
 
@@ -1102,6 +1139,7 @@ echo "  checked_arith  => exit $rc_chk (expected 42)"
 echo "  rot_ok         => exit $rc_rot (expected 42)"
 echo "  trap_pie       => exit $rc_trap (expected 133 / SIGTRAP)"
 echo "  atomics_8_16   => exit $rc_a816 (expected 42)"
+echo "  atomic_rmw_fnc => exit $rc_rmw (expected 42)"
 echo "  runtime_pie    => exit $rc_rt, stderr=\"$stderr_rt\""
 
 test "$rc_fib" -eq 55
@@ -1122,6 +1160,7 @@ test "$rc_chk" -eq 42
 test "$rc_rot" -eq 42
 test "$rc_trap" -eq 133
 test "$rc_a816" -eq 42
+test "$rc_rmw" -eq 42
 test "$rc_rt" -eq 0
 test "$stderr_rt" = "AArch64 PIE OK!"
 echo "ALL AARCH64 BACKEND TESTS PASSED."
