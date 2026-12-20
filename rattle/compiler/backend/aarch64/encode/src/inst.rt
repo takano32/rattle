@@ -367,4 +367,14 @@ pub enum Inst {
     VecAddSubHn { sub: bool, rounding: bool, size: u8, rd: Vreg, rn: Vreg, rm: Vreg },
     /// NEON widen add/sub (`SADDW`/`UADDW`/`SSUBW`/`USUBW`; `size`: 0=.8h<-.8h,.8b, 1=.4s<-.4s,.4h, 2=.2d<-.2d,.2s).
     VecAddSubW { sub: bool, unsigned: bool, size: u8, rd: Vreg, rn: Vreg, rm: Vreg },
+    /// NEON integer pairwise max/min (`SMAXP`/`SMINP`/`UMAXP`/`UMINP`; `size`: 0=16B, 1=8H, 2=4S).
+    VecIntPairwiseMinMax { min: bool, unsigned: bool, size: u8, rd: Vreg, rn: Vreg, rm: Vreg },
+    /// NEON long across-vector sum (`SADDLV`/`UADDLV`; `size`: 0=.16b->H, 1=.8h->S, 2=.4s->D).
+    VecAddlv { unsigned: bool, size: u8, rd: Vreg, rn: Vreg },
+    /// NEON mixed-sign saturating accumulate (`usqadd`: false=SUQADD, true=USQADD; `size`: 0=16B..3=2D).
+    VecMixedSatAdd { usqadd: bool, size: u8, rd: Vreg, rn: Vreg },
+    /// NEON halving subtract (`SHSUB`/`UHSUB`; `size`: 0=16B, 1=8H, 2=4S).
+    VecHsub { unsigned: bool, size: u8, rd: Vreg, rn: Vreg, rm: Vreg },
+    /// NEON long absolute difference & accumulate (`SABDL`/`UABDL`/`SABAL`/`UABAL`; `size`: 0=.8h<-.8b..2=.2d<-.2s).
+    VecAbdlAba { acc: bool, unsigned: bool, size: u8, rd: Vreg, rn: Vreg, rm: Vreg },
 }

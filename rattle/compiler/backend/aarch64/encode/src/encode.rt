@@ -1010,6 +1010,36 @@ pub fn encode_word(inst: Inst) -> u32 {
             };
             base | (((size as u32) & 0b11) << 22) | (v(rm) << 16) | (v(rn) << 5) | v(rd)
         }
+        Inst::VecIntPairwiseMinMax { min, unsigned, size, rd, rn, rm } => {
+            let base: u32 = match (min, unsigned) {
+                (false, false) => 0x4E20_A400, // SMAXP
+                (true, false) => 0x4E20_AC00,  // SMINP
+                (false, true) => 0x6E20_A400,  // UMAXP
+                (true, true) => 0x6E20_AC00,   // UMINP
+            };
+            base | (((size as u32) & 0b11) << 22) | (v(rm) << 16) | (v(rn) << 5) | v(rd)
+        }
+        Inst::VecAddlv { unsigned, size, rd, rn } => {
+            let base: u32 = if unsigned { 0x6E30_3800 } else { 0x4E30_3800 };
+            base | (((size as u32) & 0b11) << 22) | (v(rn) << 5) | v(rd)
+        }
+        Inst::VecMixedSatAdd { usqadd, size, rd, rn } => {
+            let base: u32 = if usqadd { 0x6E20_3800 } else { 0x4E20_3800 };
+            base | (((size as u32) & 0b11) << 22) | (v(rn) << 5) | v(rd)
+        }
+        Inst::VecHsub { unsigned, size, rd, rn, rm } => {
+            let base: u32 = if unsigned { 0x6E20_2400 } else { 0x4E20_2400 };
+            base | (((size as u32) & 0b11) << 22) | (v(rm) << 16) | (v(rn) << 5) | v(rd)
+        }
+        Inst::VecAbdlAba { acc, unsigned, size, rd, rn, rm } => {
+            let base: u32 = match (acc, unsigned) {
+                (false, false) => 0x0E20_7000, // SABDL
+                (false, true) => 0x2E20_7000,  // UABDL
+                (true, false) => 0x0E20_5000,  // SABAL
+                (true, true) => 0x2E20_5000,   // UABAL
+            };
+            base | (((size as u32) & 0b11) << 22) | (v(rm) << 16) | (v(rn) << 5) | v(rd)
+        }
     }
 }
 
