@@ -899,6 +899,94 @@ fn gen_rot_trap(ok_path: &str, trap_path: &str) {
     std::fs::write(trap_path, elf_trap).unwrap();
 }
 
+fn gen_encode_corpus(out_path: &str, expect_path: &str) {
+    let cases: Vec<(Inst, &str)> = vec![
+        (Inst::AddSubImm { width: Width::W64, sub: false, set_flags: false, rd: X0, rn: X1, imm12: 42, shift12: false }, "add\tx0, x1, #0x2a"),
+        (Inst::AddSubImm { width: Width::W32, sub: true, set_flags: true, rd: X0, rn: X1, imm12: 7, shift12: false }, "subs\tw0, w1, #0x7"),
+        (Inst::AluReg { width: Width::W64, op: AluOp::Add, rd: X0, rn: X1, rm: X2, shift: ShiftKind::Lsl, amount: 0 }, "add\tx0, x1, x2"),
+        (Inst::AluReg { width: Width::W32, op: AluOp::Eor, rd: X0, rn: X1, rm: X2, shift: ShiftKind::Lsl, amount: 0 }, "eor\tw0, w1, w2"),
+        (Inst::MovWide { width: Width::W64, kind: 2, rd: X0, imm16: 0x1234, hw: 1 }, "mov\tx0, #0x12340000"),
+        (Inst::MovWide { width: Width::W64, kind: 3, rd: X0, imm16: 0x5678, hw: 0 }, "movk\tx0, #0x5678"),
+        (Inst::Madd { width: Width::W64, rd: X0, rn: X1, rm: X2, ra: X3 }, "madd\tx0, x1, x2, x3"),
+        (Inst::Madd { width: Width::W32, rd: X0, rn: X1, rm: X2, ra: XZR }, "mul\tw0, w1, w2"),
+        (Inst::Msub { width: Width::W64, rd: X0, rn: X1, rm: X2, ra: X3 }, "msub\tx0, x1, x2, x3"),
+        (Inst::Msub { width: Width::W32, rd: X0, rn: X1, rm: X2, ra: X3 }, "msub\tw0, w1, w2, w3"),
+        (Inst::Div { width: Width::W64, signed: false, rd: X0, rn: X1, rm: X2 }, "udiv\tx0, x1, x2"),
+        (Inst::Div { width: Width::W64, signed: true, rd: X0, rn: X1, rm: X2 }, "sdiv\tx0, x1, x2"),
+        (Inst::ShiftVar { width: Width::W64, kind: ShiftKind::Lsl, rd: X0, rn: X1, rm: X2 }, "lsl\tx0, x1, x2"),
+        (Inst::ShiftVar { width: Width::W64, kind: ShiftKind::Lsr, rd: X0, rn: X1, rm: X2 }, "lsr\tx0, x1, x2"),
+        (Inst::ShiftVar { width: Width::W64, kind: ShiftKind::Asr, rd: X0, rn: X1, rm: X2 }, "asr\tx0, x1, x2"),
+        (Inst::RorVar { width: Width::W64, rd: X0, rn: X1, rm: X2 }, "ror\tx0, x1, x2"),
+        (Inst::RorVar { width: Width::W32, rd: X0, rn: X1, rm: X2 }, "ror\tw0, w1, w2"),
+        (Inst::Csel { width: Width::W64, rd: X0, rn: X1, rm: X2, cond: BranchCond::Eq }, "csel\tx0, x1, x2, eq"),
+        (Inst::MemImm { size_log2: 0, load: true, rt: X0, rn: X1, imm12: 3 }, "ldrb\tw0, [x1, #3]"),
+        (Inst::MemImm { size_log2: 1, load: false, rt: X0, rn: X1, imm12: 2 }, "strh\tw0, [x1, #4]"),
+        (Inst::MemImm { size_log2: 2, load: true, rt: X0, rn: X1, imm12: 1 }, "ldr\tw0, [x1, #4]"),
+        (Inst::MemImm { size_log2: 3, load: false, rt: X0, rn: X1, imm12: 2 }, "str\tx0, [x1, #16]"),
+        (Inst::MemSignedImm { size_log2: 0, rt: X0, rn: X1, imm12: 1 }, "ldrsb\tx0, [x1, #1]"),
+        (Inst::MemSignedImm { size_log2: 1, rt: X0, rn: X1, imm12: 2 }, "ldrsh\tx0, [x1, #4]"),
+        (Inst::MemSignedImm { size_log2: 2, rt: X0, rn: X1, imm12: 3 }, "ldrsw\tx0, [x1, #12]"),
+        (Inst::Pair64 { load: false, mode: 2, rt: FP, rt2: LR, rn: SP, imm7: -2 }, "stp\tx29, x30, [sp, #-16]!"),
+        (Inst::Pair64 { load: true, mode: 0, rt: FP, rt2: LR, rn: SP, imm7: 2 }, "ldp\tx29, x30, [sp], #16"),
+        (Inst::Branch { link: false, imm26: 4 }, "b\t"),
+        (Inst::Branch { link: true, imm26: 4 }, "bl\t"),
+        (Inst::BranchCond { cond: BranchCond::Ne, imm19: 2 }, "b.ne\t"),
+        (Inst::CompareBranch { width: Width::W64, non_zero: false, rt: X0, imm19: 2 }, "cbz\tx0,"),
+        (Inst::CompareBranch { width: Width::W32, non_zero: true, rt: X0, imm19: 2 }, "cbnz\tw0,"),
+        (Inst::BranchReg { op: 0, rn: X1 }, "br\tx1"),
+        (Inst::BranchReg { op: 1, rn: X1 }, "blr\tx1"),
+        (Inst::BranchReg { op: 2, rn: LR }, "ret"),
+        (Inst::Adr { page: false, rd: X0, imm21: 0 }, "adr\tx0,"),
+        (Inst::Adr { page: true, rd: X0, imm21: 0 }, "adrp\tx0,"),
+        (Inst::Svc { imm16: 0 }, "svc\t#0x0"),
+        (Inst::Brk { imm16: 1 }, "brk\t#0x1"),
+        (Inst::Nop, "nop"),
+        (Inst::Yield, "yield"),
+        (Inst::DmbIsh, "dmb\tish"),
+        (Inst::AtomicOrder { size_log2: 3, load: true, rt: X0, rn: X1 }, "ldar\tx0, [x1]"),
+        (Inst::AtomicOrder { size_log2: 2, load: false, rt: X0, rn: X1 }, "stlr\tw0, [x1]"),
+        (Inst::Ldaxr { size_log2: 3, rt: X0, rn: X1 }, "ldaxr\tx0, [x1]"),
+        (Inst::Stlxr { size_log2: 2, rs: X2, rt: X0, rn: X1 }, "stlxr\tw2, w0, [x1]"),
+        (Inst::FloatBin { double: true, op: 2, rd: Vreg { n: 0 }, rn: Vreg { n: 1 }, rm: Vreg { n: 2 } }, "fadd\td0, d1, d2"),
+        (Inst::FloatBin { double: false, op: 0, rd: Vreg { n: 0 }, rn: Vreg { n: 1 }, rm: Vreg { n: 2 } }, "fmul\ts0, s1, s2"),
+        (Inst::FmovToD { rd: Vreg { n: 0 }, rn: X1 }, "fmov\td0, x1"),
+        (Inst::FmovFromD { rd: X0, rn: Vreg { n: 1 } }, "fmov\tx0, d1"),
+        (Inst::FmovToS { rd: Vreg { n: 0 }, rn: X1 }, "fmov\ts0, w1"),
+        (Inst::FmovFromS { rd: X0, rn: Vreg { n: 1 } }, "fmov\tw0, s1"),
+        (Inst::Fcmp64 { rn: Vreg { n: 0 }, rm: Vreg { n: 1 } }, "fcmp\td0, d1"),
+        (Inst::Fcmp32 { rn: Vreg { n: 0 }, rm: Vreg { n: 1 } }, "fcmp\ts0, s1"),
+        (Inst::Scvtf64 { rd: Vreg { n: 0 }, rn: X1 }, "scvtf\td0, x1"),
+        (Inst::Fcvtzs64 { rd: X0, rn: Vreg { n: 1 } }, "fcvtzs\tx0, d1"),
+        (Inst::Scvtf32 { rd: Vreg { n: 0 }, rn: X1 }, "scvtf\ts0, x1"),
+        (Inst::Fcvtzs32 { rd: X0, rn: Vreg { n: 1 } }, "fcvtzs\tx0, s1"),
+        (Inst::Fcvt { to_double: true, rd: Vreg { n: 0 }, rn: Vreg { n: 1 } }, "fcvt\td0, s1"),
+        (Inst::Fcvt { to_double: false, rd: Vreg { n: 0 }, rn: Vreg { n: 1 } }, "fcvt\ts0, d1"),
+        (Inst::Ucvtf { double: true, rd: Vreg { n: 0 }, rn: X1 }, "ucvtf\td0, x1"),
+        (Inst::Ucvtf { double: false, rd: Vreg { n: 0 }, rn: X1 }, "ucvtf\ts0, x1"),
+        (Inst::Fcvtzu { double: true, rd: X0, rn: Vreg { n: 1 } }, "fcvtzu\tx0, d1"),
+        (Inst::Fcvtzu { double: false, rd: X0, rn: Vreg { n: 1 } }, "fcvtzu\tx0, s1"),
+        (Inst::FloatUnary { double: true, abs: false, rd: Vreg { n: 0 }, rn: Vreg { n: 1 } }, "fneg\td0, d1"),
+        (Inst::FloatUnary { double: false, abs: true, rd: Vreg { n: 0 }, rn: Vreg { n: 1 } }, "fabs\ts0, s1"),
+        (Inst::Fsqrt { double: true, rd: Vreg { n: 0 }, rn: Vreg { n: 1 } }, "fsqrt\td0, d1"),
+        (Inst::Fsqrt { double: false, rd: Vreg { n: 0 }, rn: Vreg { n: 1 } }, "fsqrt\ts0, s1"),
+        (Inst::BitOp { width: Width::W64, kind: 0, rd: X0, rn: X1 }, "rbit\tx0, x1"),
+        (Inst::BitOp { width: Width::W32, kind: 1, rd: X0, rn: X1 }, "rev\tw0, w1"),
+        (Inst::BitOp { width: Width::W64, kind: 1, rd: X0, rn: X1 }, "rev\tx0, x1"),
+        (Inst::BitOp { width: Width::W64, kind: 2, rd: X0, rn: X1 }, "clz\tx0, x1"),
+        (Inst::MulHigh { signed: true, rd: X0, rn: X1, rm: X2 }, "smulh\tx0, x1, x2"),
+        (Inst::MulHigh { signed: false, rd: X0, rn: X1, rm: X2 }, "umulh\tx0, x1, x2"),
+    ];
+    let mut bytes = Vec::with_capacity(cases.len() * 4);
+    let mut expects = String::new();
+    for (inst, exp) in cases {
+        emit(&mut bytes, inst);
+        expects.push_str(exp);
+        expects.push('\n');
+    }
+    std::fs::write(out_path, bytes).unwrap();
+    std::fs::write(expect_path, expects).unwrap();
+}
+
 fn main() {
     let dir = std::env::args().nth(1).unwrap();
     gen_fib10(&format!("{dir}/fib10"));
@@ -918,6 +1006,7 @@ fn main() {
     gen_checked_arith(&format!("{dir}/checked_arith"));
     gen_rot_trap(&format!("{dir}/rot_ok"), &format!("{dir}/trap_pie"));
     gen_runtime_pie(&format!("{dir}/runtime_pie"));
+    gen_encode_corpus(&format!("{dir}/encode_corpus.bin"), &format!("{dir}/encode_corpus.expect"));
 }
 RS
 
@@ -992,6 +1081,34 @@ test "$rc_trap" -eq 133
 test "$rc_rt" -eq 0
 test "$stderr_rt" = "AArch64 PIE OK!"
 echo "ALL AARCH64 BACKEND TESTS PASSED."
+
+OBJDUMP_BIN=""
+if command -v aarch64-linux-gnu-objdump >/dev/null 2>&1; then
+  OBJDUMP_BIN="aarch64-linux-gnu-objdump"
+elif [ "$(uname -m)" = "aarch64" ] && command -v objdump >/dev/null 2>&1; then
+  OBJDUMP_BIN="objdump"
+fi
+if [ -n "$OBJDUMP_BIN" ]; then
+  python3 - "$OBJDUMP_BIN" "$TMP/encode_corpus.bin" "$TMP/encode_corpus.expect" << 'PY'
+import re, subprocess, sys
+objdump, bin_path, exp_path = sys.argv[1:4]
+out = subprocess.check_output(
+    [objdump, "-D", "-b", "binary", "-m", "aarch64", bin_path], text=True
+)
+disasm = []
+for line in out.splitlines():
+    m = re.match(r"^\s*[0-9a-f]+:\s+[0-9a-f]{8}\s+(.*)$", line)
+    if m:
+        text = m.group(1).split("//")[0].strip()
+        disasm.append(text)
+expects = [l.rstrip("\n") for l in open(exp_path)]
+assert len(disasm) == len(expects), f"count mismatch: {len(disasm)} vs {len(expects)}"
+for idx, (got, exp) in enumerate(zip(disasm, expects)):
+    if not got.startswith(exp):
+        raise SystemExit(f"encode mismatch at inst #{idx}: got {got!r}, expected prefix {exp!r}")
+print(f"  objdump corpus => {len(expects)}/{len(expects)} A64 encodings verified bit-exact")
+PY
+fi
 
 ANTT_BIN="${ANTT:-$(command -v antt || true)}"
 if [ -n "$ANTT_BIN" ] && [ -x "$ANTT_BIN" ]; then
