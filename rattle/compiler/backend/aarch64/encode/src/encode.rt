@@ -1473,6 +1473,56 @@ pub fn encode_word(inst: Inst) -> u32 {
             1 => 0xD503_23BF, // AUTIASP
             _ => 0xD503_20FF, // XPACLRI
         },
+        Inst::FmovH { width, to_h, rd, rn } => {
+            let base: u32 = if to_h { 0x1EE7_0000 } else { 0x1EE6_0000 };
+            base | (sf(width) << 31) | (((rn as u32) & 0x1f) << 5) | ((rd as u32) & 0x1f)
+        }
+        Inst::Fp16Cmp { signaling, zero, rn, rm } => {
+            let mut w: u32 = 0x1EE0_2000 | (v(rn) << 5);
+            if zero {
+                w |= 0x8;
+            } else {
+                w |= v(rm) << 16;
+            }
+            if signaling {
+                w |= 0x10;
+            }
+            w
+        }
+        Inst::Fp16Csel { rd, rn, rm, cond } => {
+            0x1EE0_0C00 | (v(rm) << 16) | (cond_bits(cond) << 12) | (v(rn) << 5) | v(rd)
+        }
+        Inst::Fp16Ccmp { signaling, rn, rm, nzcv, cond } => {
+            let base: u32 = if signaling { 0x1EE0_0410 } else { 0x1EE0_0400 };
+            base | (v(rm) << 16) | (cond_bits(cond) << 12) | (v(rn) << 5) | ((nzcv as u32) & 0xf)
+        }
+        Inst::Fp16IntCvt { width, to_int, unsigned, rd, rn } => {
+            let base: u32 = match (to_int, unsigned) {
+                (false, false) => 0x1EE2_0000, // SCVTF H, W/X
+                (false, true) => 0x1EE3_0000,  // UCVTF H, W/X
+                (true, false) => 0x1EF8_0000,  // FCVTZS W/X, H
+                (true, true) => 0x1EF9_0000,   // FCVTZU W/X, H
+            };
+            base | (sf(width) << 31) | (((rn as u32) & 0x1f) << 5) | ((rd as u32) & 0x1f)
+        }
+        Inst::Fp16Round { mode, rd, rn } => {
+            let base: u32 = match mode {
+                0 => 0x1EE4_4000, // FRINTN H
+                1 => 0x1EE4_C000, // FRINTP H
+                2 => 0x1EE5_4000, // FRINTM H
+                3 => 0x1EE5_C000, // FRINTZ H
+                4 => 0x1EE6_4000, // FRINTA H
+                _ => 0x1EE7_C000, // FRINTI H
+            };
+            base | (v(rn) << 5) | v(rd)
+        }
+        Inst::Fp16NegMadd { sub, rd, rn, rm, ra } => {
+            let base: u32 = if sub { 0x1FE0_8000 } else { 0x1FE0_0000 };
+            base | (v(rm) << 16) | (v(ra) << 10) | (v(rn) << 5) | v(rd)
+        }
+        Inst::Fp16Nmul { rd, rn, rm } => {
+            0x1EE0_8800 | (v(rm) << 16) | (v(rn) << 5) | v(rd)
+        }
     }
 }
 

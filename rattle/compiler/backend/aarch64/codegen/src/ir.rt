@@ -886,6 +886,22 @@ pub enum Stmt {
     Fp16ScalarUnary { op: u8, dst: Local, src: Operand },
     /// Armv8.2-A scalar FP16 `FMADD`/`FMSUB` on `f64` inputs (`a * b + c` or `c - a * b`).
     Fp16ScalarMadd { sub: bool, dst: Local, a: Operand, b: Operand, c: Operand },
+    /// Armv8.2-A `FMOV H, W/X` + `FMOV W/X, H` round-trip of raw 16-bit FP16 bit pattern.
+    Fp16MovBits { width_64: bool, dst: Local, bits: Operand },
+    /// Armv8.2-A `FCMP`/`FCMPE`/`FCMP #0.0` + `FCSEL H` (`if a < b { t } else { f }`, or `if a == 0.0` when `zero`).
+    Fp16CmpSel { signaling: bool, zero: bool, dst: Local, a: Operand, b: Operand, t_val: Operand, f_val: Operand },
+    /// Armv8.2-A `FCCMP`/`FCCMPE H` after `CMP x, #0` (if `x != 0` compares `a` vs `b`, else sets `#nzcv`, returns `EQ` bit).
+    Fp16CcmpEq { signaling: bool, nzcv: u8, dst: Local, guard: Operand, a: Operand, b: Operand },
+    /// Armv8.2-A `SCVTF`/`UCVTF` integer (`W`/`X`) to FP16, returned as `f64` bits via `FCVT D, H`.
+    Fp16FromInt { width_64: bool, unsigned: bool, dst: Local, src: Operand },
+    /// Armv8.2-A `FCVTZS`/`FCVTZU` FP16 (from `f64` bits) to integer (`W`/`X`).
+    Fp16ToInt { width_64: bool, unsigned: bool, dst: Local, src: Operand },
+    /// Armv8.2-A `FRINT{N,P,M,Z,A,I} H` on `f64` input (`mode`: 0..=5), returned as `f64` bits.
+    Fp16Round { mode: u8, dst: Local, src: Operand },
+    /// Armv8.2-A `FNMADD`/`FNMSUB H` on `f64` inputs (`-(a*b + c)` or `a*b - c`).
+    Fp16NegMadd { sub: bool, dst: Local, a: Operand, b: Operand, c: Operand },
+    /// Armv8.2-A `FNMUL H` on `f64` inputs (`-(a * b)`).
+    Fp16Nmul { dst: Local, a: Operand, b: Operand },
 }
 
 /// Basic block terminator.

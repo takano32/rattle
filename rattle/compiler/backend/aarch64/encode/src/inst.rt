@@ -487,4 +487,20 @@ pub enum Inst {
     Bti { target: u8 },
     /// Armv8.3-A NOP-space pointer authentication hints (`op`: 0=PACIASP, 1=AUTIASP, 2=XPACLRI).
     PacHint { op: u8 },
+    /// Armv8.2-A scalar FP16 register transfer (`FMOV W/X <-> H`; `to_h`: true=`FMOV Hd, Wn/Xn`, false=`FMOV Wd/Xd, Hn`).
+    FmovH { width: Width, to_h: bool, rd: u8, rn: u8 },
+    /// Armv8.2-A scalar FP16 compare (`FCMP`/`FCMPE Hn, Hm` or `FCMP Hn, #0.0`).
+    Fp16Cmp { signaling: bool, zero: bool, rn: Vreg, rm: Vreg },
+    /// Armv8.2-A scalar FP16 conditional select (`FCSEL Hd, Hn, Hm, cond`).
+    Fp16Csel { rd: Vreg, rn: Vreg, rm: Vreg, cond: BranchCond },
+    /// Armv8.2-A scalar FP16 conditional compare (`FCCMP`/`FCCMPE Hn, Hm, #nzcv, cond`).
+    Fp16Ccmp { signaling: bool, rn: Vreg, rm: Vreg, nzcv: u8, cond: BranchCond },
+    /// Armv8.2-A scalar FP16 <-> integer conversion (`SCVTF`/`UCVTF`/`FCVTZS`/`FCVTZU` `W/X <-> H`).
+    Fp16IntCvt { width: Width, to_int: bool, unsigned: bool, rd: u8, rn: u8 },
+    /// Armv8.2-A scalar FP16 rounding (`mode`: 0=N, 1=P, 2=M, 3=Z, 4=A, 5=I -> `FRINT{N,P,M,Z,A,I} H`).
+    Fp16Round { mode: u8, rd: Vreg, rn: Vreg },
+    /// Armv8.2-A scalar FP16 negated FMA (`FNMADD`/`FNMSUB Hd, Hn, Hm, Ha`).
+    Fp16NegMadd { sub: bool, rd: Vreg, rn: Vreg, rm: Vreg, ra: Vreg },
+    /// Armv8.2-A scalar FP16 negated multiply (`FNMUL Hd, Hn, Hm`).
+    Fp16Nmul { rd: Vreg, rn: Vreg, rm: Vreg },
 }
