@@ -1703,6 +1703,30 @@ fn gen_encode_corpus(out_path: &str, expect_path: &str) {
         (Inst::ScalarBitUnary { width: Width::W64, kind: 1, rd: X0, rn: X1 }, "rev16\tx0, x1"),
         (Inst::ScalarBitUnary { width: Width::W32, kind: 1, rd: X0, rn: X1 }, "rev16\tw0, w1"),
         (Inst::ScalarBitUnary { width: Width::W64, kind: 2, rd: X0, rn: X1 }, "rev32\tx0, x1"),
+        (Inst::FloatNmadd { double: true, sub: false, rd: Vreg { n: 0 }, rn: Vreg { n: 1 }, rm: Vreg { n: 2 }, ra: Vreg { n: 3 } }, "fnmadd\td0, d1, d2, d3"),
+        (Inst::FloatNmadd { double: true, sub: true, rd: Vreg { n: 0 }, rn: Vreg { n: 1 }, rm: Vreg { n: 2 }, ra: Vreg { n: 3 } }, "fnmsub\td0, d1, d2, d3"),
+        (Inst::FloatNmadd { double: false, sub: false, rd: Vreg { n: 0 }, rn: Vreg { n: 1 }, rm: Vreg { n: 2 }, ra: Vreg { n: 3 } }, "fnmadd\ts0, s1, s2, s3"),
+        (Inst::FloatNmadd { double: false, sub: true, rd: Vreg { n: 0 }, rn: Vreg { n: 1 }, rm: Vreg { n: 2 }, ra: Vreg { n: 3 } }, "fnmsub\ts0, s1, s2, s3"),
+        (Inst::FloatNmul { double: true, rd: Vreg { n: 0 }, rn: Vreg { n: 1 }, rm: Vreg { n: 2 } }, "fnmul\td0, d1, d2"),
+        (Inst::FloatNmul { double: false, rd: Vreg { n: 0 }, rn: Vreg { n: 1 }, rm: Vreg { n: 2 } }, "fnmul\ts0, s1, s2"),
+        (Inst::FloatToIntRound { width: Width::W64, double: true, mode: 0, unsigned: false, rd: X0, rn: Vreg { n: 1 } }, "fcvtns\tx0, d1"),
+        (Inst::FloatToIntRound { width: Width::W64, double: true, mode: 0, unsigned: true, rd: X0, rn: Vreg { n: 1 } }, "fcvtnu\tx0, d1"),
+        (Inst::FloatToIntRound { width: Width::W64, double: true, mode: 1, unsigned: false, rd: X0, rn: Vreg { n: 1 } }, "fcvtms\tx0, d1"),
+        (Inst::FloatToIntRound { width: Width::W64, double: true, mode: 1, unsigned: true, rd: X0, rn: Vreg { n: 1 } }, "fcvtmu\tx0, d1"),
+        (Inst::FloatToIntRound { width: Width::W64, double: true, mode: 2, unsigned: false, rd: X0, rn: Vreg { n: 1 } }, "fcvtas\tx0, d1"),
+        (Inst::FloatToIntRound { width: Width::W64, double: true, mode: 2, unsigned: true, rd: X0, rn: Vreg { n: 1 } }, "fcvtau\tx0, d1"),
+        (Inst::FloatToIntRound { width: Width::W64, double: true, mode: 3, unsigned: false, rd: X0, rn: Vreg { n: 1 } }, "fcvtps\tx0, d1"),
+        (Inst::FloatToIntRound { width: Width::W64, double: true, mode: 3, unsigned: true, rd: X0, rn: Vreg { n: 1 } }, "fcvtpu\tx0, d1"),
+        (Inst::FloatToIntRound { width: Width::W32, double: false, mode: 0, unsigned: false, rd: X0, rn: Vreg { n: 1 } }, "fcvtns\tw0, s1"),
+        (Inst::FloatToIntRound { width: Width::W32, double: false, mode: 1, unsigned: true, rd: X0, rn: Vreg { n: 1 } }, "fcvtmu\tw0, s1"),
+        (Inst::FloatToIntRound { width: Width::W32, double: false, mode: 2, unsigned: false, rd: X0, rn: Vreg { n: 1 } }, "fcvtas\tw0, s1"),
+        (Inst::FloatToIntRound { width: Width::W32, double: false, mode: 3, unsigned: true, rd: X0, rn: Vreg { n: 1 } }, "fcvtpu\tw0, s1"),
+        (Inst::ScalarFixedCvt { width: Width::W64, double: true, to_int: false, unsigned: false, fbits: 4, rd_n: 0, rn_n: 1 }, "scvtf\td0, x1, #4"),
+        (Inst::ScalarFixedCvt { width: Width::W64, double: true, to_int: false, unsigned: true, fbits: 4, rd_n: 0, rn_n: 1 }, "ucvtf\td0, x1, #4"),
+        (Inst::ScalarFixedCvt { width: Width::W64, double: true, to_int: true, unsigned: false, fbits: 4, rd_n: 0, rn_n: 1 }, "fcvtzs\tx0, d1, #4"),
+        (Inst::ScalarFixedCvt { width: Width::W64, double: true, to_int: true, unsigned: true, fbits: 4, rd_n: 0, rn_n: 1 }, "fcvtzu\tx0, d1, #4"),
+        (Inst::ScalarFixedCvt { width: Width::W32, double: false, to_int: false, unsigned: false, fbits: 3, rd_n: 0, rn_n: 1 }, "scvtf\ts0, w1, #3"),
+        (Inst::ScalarFixedCvt { width: Width::W32, double: false, to_int: true, unsigned: true, fbits: 3, rd_n: 0, rn_n: 1 }, "fcvtzu\tw0, s1, #3"),
         (Inst::FloatMadd { double: true, sub: false, rd: Vreg { n: 0 }, rn: Vreg { n: 1 }, rm: Vreg { n: 2 }, ra: Vreg { n: 3 } }, "fmadd\td0, d1, d2, d3"),
         (Inst::FloatMadd { double: true, sub: true, rd: Vreg { n: 0 }, rn: Vreg { n: 1 }, rm: Vreg { n: 2 }, ra: Vreg { n: 3 } }, "fmsub\td0, d1, d2, d3"),
         (Inst::FloatMadd { double: false, sub: false, rd: Vreg { n: 0 }, rn: Vreg { n: 1 }, rm: Vreg { n: 2 }, ra: Vreg { n: 3 } }, "fmadd\ts0, s1, s2, s3"),
@@ -6090,6 +6114,98 @@ fn gen_scalar_cond_bit(out_path: &str) {
     std::fs::write(out_path, elf).unwrap();
 }
 
+fn gen_scalar_fp_ext(out_path: &str) {
+    // Local(0)=pass, Local(1)=tmp, Local(2)=cmp, Local(3)=ret
+    let mut stmts = vec![
+        Stmt::Assign { dst: Local(0), src: Operand::Const(0) },
+    ];
+    let check_eq = |stmts: &mut Vec<Stmt>, exp: u64| {
+        stmts.push(Stmt::Compare { dst: Local(2), op: CmpOp::Eq, lhs: Operand::Copy(Local(1)), rhs: Operand::Const(exp) });
+        stmts.push(Stmt::Binary { dst: Local(0), op: BinOp::Add, lhs: Operand::Copy(Local(0)), rhs: Operand::Copy(Local(2)) });
+    };
+
+    // 1. FNMADD / FNMSUB / FNMUL (f64 & f32, 6 checks)
+    stmts.push(Stmt::FloatNmadd { double: true, sub: false, dst: Local(1), a: Operand::Const(3.0f64.to_bits()), b: Operand::Const(4.0f64.to_bits()), c: Operand::Const(5.0f64.to_bits()) });
+    check_eq(&mut stmts, (-17.0f64).to_bits());
+    stmts.push(Stmt::FloatNmadd { double: true, sub: true, dst: Local(1), a: Operand::Const(3.0f64.to_bits()), b: Operand::Const(4.0f64.to_bits()), c: Operand::Const(5.0f64.to_bits()) });
+    check_eq(&mut stmts, 7.0f64.to_bits());
+    stmts.push(Stmt::FloatNmul { double: true, dst: Local(1), lhs: Operand::Const(3.0f64.to_bits()), rhs: Operand::Const((-4.0f64).to_bits()) });
+    check_eq(&mut stmts, 12.0f64.to_bits());
+    stmts.push(Stmt::FloatNmadd { double: false, sub: false, dst: Local(1), a: Operand::Const(2.5f32.to_bits() as u64), b: Operand::Const(4.0f32.to_bits() as u64), c: Operand::Const(1.5f32.to_bits() as u64) });
+    check_eq(&mut stmts, (-11.5f32).to_bits() as u64);
+    stmts.push(Stmt::FloatNmadd { double: false, sub: true, dst: Local(1), a: Operand::Const(2.5f32.to_bits() as u64), b: Operand::Const(4.0f32.to_bits() as u64), c: Operand::Const(1.5f32.to_bits() as u64) });
+    check_eq(&mut stmts, 8.5f32.to_bits() as u64);
+    stmts.push(Stmt::FloatNmul { double: false, dst: Local(1), lhs: Operand::Const(2.5f32.to_bits() as u64), rhs: Operand::Const(4.0f32.to_bits() as u64) });
+    check_eq(&mut stmts, (-10.0f32).to_bits() as u64);
+
+    // 2. Scalar FCVT{N,M,A,P}{S,U} (16 checks)
+    let p25 = 2.5f64.to_bits();
+    stmts.push(Stmt::FloatToIntRound { width_32: false, double: true, mode: 0, unsigned: false, dst: Local(1), src: Operand::Const(p25) });
+    check_eq(&mut stmts, 2);
+    stmts.push(Stmt::FloatToIntRound { width_32: false, double: true, mode: 1, unsigned: false, dst: Local(1), src: Operand::Const(p25) });
+    check_eq(&mut stmts, 2);
+    stmts.push(Stmt::FloatToIntRound { width_32: false, double: true, mode: 2, unsigned: false, dst: Local(1), src: Operand::Const(p25) });
+    check_eq(&mut stmts, 3);
+    stmts.push(Stmt::FloatToIntRound { width_32: false, double: true, mode: 3, unsigned: false, dst: Local(1), src: Operand::Const(p25) });
+    check_eq(&mut stmts, 3);
+
+    let m25 = (-2.5f64).to_bits();
+    stmts.push(Stmt::FloatToIntRound { width_32: false, double: true, mode: 0, unsigned: false, dst: Local(1), src: Operand::Const(m25) });
+    check_eq(&mut stmts, (-2i64) as u64);
+    stmts.push(Stmt::FloatToIntRound { width_32: false, double: true, mode: 1, unsigned: false, dst: Local(1), src: Operand::Const(m25) });
+    check_eq(&mut stmts, (-3i64) as u64);
+    stmts.push(Stmt::FloatToIntRound { width_32: false, double: true, mode: 2, unsigned: false, dst: Local(1), src: Operand::Const(m25) });
+    check_eq(&mut stmts, (-3i64) as u64);
+    stmts.push(Stmt::FloatToIntRound { width_32: false, double: true, mode: 3, unsigned: false, dst: Local(1), src: Operand::Const(m25) });
+    check_eq(&mut stmts, (-2i64) as u64);
+
+    let p35 = 3.5f64.to_bits();
+    stmts.push(Stmt::FloatToIntRound { width_32: false, double: true, mode: 0, unsigned: true, dst: Local(1), src: Operand::Const(p35) });
+    check_eq(&mut stmts, 4);
+    stmts.push(Stmt::FloatToIntRound { width_32: false, double: true, mode: 1, unsigned: true, dst: Local(1), src: Operand::Const(p35) });
+    check_eq(&mut stmts, 3);
+    stmts.push(Stmt::FloatToIntRound { width_32: false, double: true, mode: 2, unsigned: true, dst: Local(1), src: Operand::Const(p35) });
+    check_eq(&mut stmts, 4);
+    stmts.push(Stmt::FloatToIntRound { width_32: false, double: true, mode: 3, unsigned: true, dst: Local(1), src: Operand::Const(p35) });
+    check_eq(&mut stmts, 4);
+
+    let s25 = 2.5f32.to_bits() as u64;
+    stmts.push(Stmt::FloatToIntRound { width_32: true, double: false, mode: 0, unsigned: false, dst: Local(1), src: Operand::Const(s25) });
+    check_eq(&mut stmts, 2);
+    stmts.push(Stmt::FloatToIntRound { width_32: true, double: false, mode: 1, unsigned: true, dst: Local(1), src: Operand::Const(s25) });
+    check_eq(&mut stmts, 2);
+    stmts.push(Stmt::FloatToIntRound { width_32: true, double: false, mode: 2, unsigned: false, dst: Local(1), src: Operand::Const(s25) });
+    check_eq(&mut stmts, 3);
+    stmts.push(Stmt::FloatToIntRound { width_32: true, double: false, mode: 3, unsigned: true, dst: Local(1), src: Operand::Const(s25) });
+    check_eq(&mut stmts, 3);
+
+    // 3. Scalar fixed-point SCVTF / UCVTF / FCVTZS / FCVTZU (6 checks)
+    stmts.push(Stmt::ScalarFixedCvt { width_32: false, double: true, to_int: false, unsigned: false, fbits: 4, dst: Local(1), src: Operand::Const((-24i64) as u64) });
+    check_eq(&mut stmts, (-1.5f64).to_bits());
+    stmts.push(Stmt::ScalarFixedCvt { width_32: false, double: true, to_int: false, unsigned: true, fbits: 4, dst: Local(1), src: Operand::Const(40) });
+    check_eq(&mut stmts, 2.5f64.to_bits());
+    stmts.push(Stmt::ScalarFixedCvt { width_32: false, double: true, to_int: true, unsigned: false, fbits: 4, dst: Local(1), src: Operand::Const((-1.75f64).to_bits()) });
+    check_eq(&mut stmts, (-28i64) as u64);
+    stmts.push(Stmt::ScalarFixedCvt { width_32: false, double: true, to_int: true, unsigned: true, fbits: 4, dst: Local(1), src: Operand::Const(2.75f64.to_bits()) });
+    check_eq(&mut stmts, 44);
+    stmts.push(Stmt::ScalarFixedCvt { width_32: true, double: false, to_int: false, unsigned: false, fbits: 3, dst: Local(1), src: Operand::Const((-12i32 as u32) as u64) });
+    check_eq(&mut stmts, (-1.5f32).to_bits() as u64);
+    stmts.push(Stmt::ScalarFixedCvt { width_32: true, double: false, to_int: true, unsigned: true, fbits: 3, dst: Local(1), src: Operand::Const(3.25f32.to_bits() as u64) });
+    check_eq(&mut stmts, 26);
+
+    // Return 42 if all 28 checks passed, else pass count
+    stmts.push(Stmt::Compare { dst: Local(2), op: CmpOp::Eq, lhs: Operand::Copy(Local(0)), rhs: Operand::Const(28) });
+    stmts.push(Stmt::Select { dst: Local(3), cond: Operand::Copy(Local(2)), if_nonzero: Operand::Const(42), if_zero: Operand::Copy(Local(0)) });
+
+    let main_fn = Function {
+        param_count: 0,
+        local_count: 4,
+        blocks: vec![Block { stmts, term: Term::Return(Operand::Copy(Local(3))) }],
+    };
+    let elf = compile_program_pie(&Program { functions: vec![main_fn], main: 0, data: Vec::new() }).unwrap();
+    std::fs::write(out_path, elf).unwrap();
+}
+
 fn main() {
     let dir = std::env::args().nth(1).unwrap();
     gen_fib10(&format!("{dir}/fib10"));
@@ -6161,6 +6277,7 @@ fn main() {
     gen_neon_high_ops(&format!("{dir}/neon_high_ops"));
     gen_neon_high_narrow(&format!("{dir}/neon_high_narrow"));
     gen_scalar_cond_bit(&format!("{dir}/scalar_cond_bit"));
+    gen_scalar_fp_ext(&format!("{dir}/scalar_fp_ext"));
     gen_runtime_pie(&format!("{dir}/runtime_pie"));
     gen_encode_corpus(&format!("{dir}/encode_corpus.bin"), &format!("{dir}/encode_corpus.expect"));
 }
@@ -6175,7 +6292,7 @@ rustc --edition 2024 -Awarnings -L dependency="$TMP" \
   "$TMP/driver.rs" -o "$TMP/driver"
 
 "$TMP/driver" "$TMP"
-chmod +x "$TMP/fib10" "$TMP/alu_ops" "$TMP/array_loop" "$TMP/globals_fnptr" "$TMP/atomics_llsc" "$TMP/atomics32_f64" "$TMP/float_conv_cmp" "$TMP/signed_f32" "$TMP/switch_fmath" "$TMP/rem_fsqrt" "$TMP/bitops_mulh" "$TMP/args_abi" "$TMP/mem_alloca" "$TMP/memmove_cmp" "$TMP/checked_arith" "$TMP/rot_ok" "$TMP/trap_pie" "$TMP/atomics_8_16" "$TMP/atomic_rmw_fence" "$TMP/int128_arith" "$TMP/int128_shift" "$TMP/int128_cmp" "$TMP/select_popcnt" "$TMP/float_mm_fma" "$TMP/float_round" "$TMP/sat_atomic32" "$TMP/int32_ops" "$TMP/int32_uext" "$TMP/int32_chksat" "$TMP/atomic_rmw_8_16" "$TMP/atomic_minmax" "$TMP/atomic_minmax_8_16" "$TMP/int128_bitops" "$TMP/int128_div" "$TMP/float_copysign" "$TMP/float_conv32" "$TMP/int128_chksat" "$TMP/int128_rotpop" "$TMP/neon_simd" "$TMP/neon_ops" "$TMP/neon_cmp_fma" "$TMP/neon_shuffle_cvt" "$TMP/neon_sat_round" "$TMP/neon_lane_widen" "$TMP/neon_ext_arith" "$TMP/neon_imm_abd" "$TMP/neon_mlal_hadd" "$TMP/lse_atomics" "$TMP/bitfield_crc32" "$TMP/crypto_ext" "$TMP/dot_fcmla_qdmul" "$TMP/sha1_sha3" "$TMP/sha512_i8mm" "$TMP/bf16_fjcvtzs" "$TMP/fp16_simd" "$TMP/fp16_ext_frint" "$TMP/rdma_fhm_ld2" "$TMP/ld34_ld1r_tbx" "$TMP/tbl_sli_sra" "$TMP/fminmaxp_recip" "$TMP/elem_mul_fabd" "$TMP/neon_sat_cmp" "$TMP/cmpz_qrshl_shrn" "$TMP/modimm_hn_w" "$TMP/maxp_addlv_abdl" "$TMP/fixcvt_fcvtr_qshl" "$TMP/shll_shrn_high" "$TMP/neon_high_ops" "$TMP/neon_high_narrow" "$TMP/scalar_cond_bit" "$TMP/runtime_pie"
+chmod +x "$TMP/fib10" "$TMP/alu_ops" "$TMP/array_loop" "$TMP/globals_fnptr" "$TMP/atomics_llsc" "$TMP/atomics32_f64" "$TMP/float_conv_cmp" "$TMP/signed_f32" "$TMP/switch_fmath" "$TMP/rem_fsqrt" "$TMP/bitops_mulh" "$TMP/args_abi" "$TMP/mem_alloca" "$TMP/memmove_cmp" "$TMP/checked_arith" "$TMP/rot_ok" "$TMP/trap_pie" "$TMP/atomics_8_16" "$TMP/atomic_rmw_fence" "$TMP/int128_arith" "$TMP/int128_shift" "$TMP/int128_cmp" "$TMP/select_popcnt" "$TMP/float_mm_fma" "$TMP/float_round" "$TMP/sat_atomic32" "$TMP/int32_ops" "$TMP/int32_uext" "$TMP/int32_chksat" "$TMP/atomic_rmw_8_16" "$TMP/atomic_minmax" "$TMP/atomic_minmax_8_16" "$TMP/int128_bitops" "$TMP/int128_div" "$TMP/float_copysign" "$TMP/float_conv32" "$TMP/int128_chksat" "$TMP/int128_rotpop" "$TMP/neon_simd" "$TMP/neon_ops" "$TMP/neon_cmp_fma" "$TMP/neon_shuffle_cvt" "$TMP/neon_sat_round" "$TMP/neon_lane_widen" "$TMP/neon_ext_arith" "$TMP/neon_imm_abd" "$TMP/neon_mlal_hadd" "$TMP/lse_atomics" "$TMP/bitfield_crc32" "$TMP/crypto_ext" "$TMP/dot_fcmla_qdmul" "$TMP/sha1_sha3" "$TMP/sha512_i8mm" "$TMP/bf16_fjcvtzs" "$TMP/fp16_simd" "$TMP/fp16_ext_frint" "$TMP/rdma_fhm_ld2" "$TMP/ld34_ld1r_tbx" "$TMP/tbl_sli_sra" "$TMP/fminmaxp_recip" "$TMP/elem_mul_fabd" "$TMP/neon_sat_cmp" "$TMP/cmpz_qrshl_shrn" "$TMP/modimm_hn_w" "$TMP/maxp_addlv_abdl" "$TMP/fixcvt_fcvtr_qshl" "$TMP/shll_shrn_high" "$TMP/neon_high_ops" "$TMP/neon_high_narrow" "$TMP/scalar_cond_bit" "$TMP/scalar_fp_ext" "$TMP/runtime_pie"
 
 set +e
 run_a64 "$TMP/fib10"; rc_fib=$?
@@ -6248,6 +6365,7 @@ run_a64 "$TMP/shll_shrn_high"; rc_shh=$?
 run_a64 "$TMP/neon_high_ops"; rc_nhi=$?
 run_a64 "$TMP/neon_high_narrow"; rc_nhn=$?
 run_a64 "$TMP/scalar_cond_bit"; rc_scb=$?
+run_a64 "$TMP/scalar_fp_ext"; rc_sfp=$?
 stderr_rt=$(run_a64 "$TMP/runtime_pie" 2>&1 >/dev/null); rc_rt=$?
 set -e
 
@@ -6321,6 +6439,7 @@ echo "  shll_shrn_high => exit $rc_shh (expected 42)"
 echo "  neon_high_ops  => exit $rc_nhi (expected 42)"
 echo "  neon_high_nrw  => exit $rc_nhn (expected 42)"
 echo "  scalar_condbit => exit $rc_scb (expected 42)"
+echo "  scalar_fp_ext  => exit $rc_sfp (expected 42)"
 echo "  runtime_pie    => exit $rc_rt, stderr=\"$stderr_rt\""
 
 test "$rc_fib" -eq 55
@@ -6393,6 +6512,7 @@ test "$rc_shh" -eq 42
 test "$rc_nhi" -eq 42
 test "$rc_nhn" -eq 42
 test "$rc_scb" -eq 42
+test "$rc_sfp" -eq 42
 test "$rc_rt" -eq 0
 test "$stderr_rt" = "AArch64 PIE OK!"
 echo "ALL AARCH64 BACKEND TESTS PASSED."

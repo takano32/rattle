@@ -3982,6 +3982,76 @@ fn emit_function(
                     asm.emit(Inst::ScalarBitUnary { width: w, kind, rd: X9, rn: X9 });
                     store_local(asm, X9, dst, func.local_count)?;
                 }
+                Stmt::FloatNmadd { double, sub, dst, a, b, c } => {
+                    load_operand(asm, X9, a, func.local_count)?;
+                    load_operand(asm, X10, b, func.local_count)?;
+                    load_operand(asm, X11, c, func.local_count)?;
+                    if double {
+                        asm.emit(Inst::FmovToD { rd: Vreg { n: 1 }, rn: X9 });
+                        asm.emit(Inst::FmovToD { rd: Vreg { n: 2 }, rn: X10 });
+                        asm.emit(Inst::FmovToD { rd: Vreg { n: 3 }, rn: X11 });
+                    } else {
+                        asm.emit(Inst::FmovToS { rd: Vreg { n: 1 }, rn: X9 });
+                        asm.emit(Inst::FmovToS { rd: Vreg { n: 2 }, rn: X10 });
+                        asm.emit(Inst::FmovToS { rd: Vreg { n: 3 }, rn: X11 });
+                    }
+                    asm.emit(Inst::FloatNmadd { double, sub, rd: Vreg { n: 0 }, rn: Vreg { n: 1 }, rm: Vreg { n: 2 }, ra: Vreg { n: 3 } });
+                    if double {
+                        asm.emit(Inst::FmovFromD { rd: X9, rn: Vreg { n: 0 } });
+                    } else {
+                        asm.emit(Inst::FmovFromS { rd: X9, rn: Vreg { n: 0 } });
+                    }
+                    store_local(asm, X9, dst, func.local_count)?;
+                }
+                Stmt::FloatNmul { double, dst, lhs, rhs } => {
+                    load_operand(asm, X9, lhs, func.local_count)?;
+                    load_operand(asm, X10, rhs, func.local_count)?;
+                    if double {
+                        asm.emit(Inst::FmovToD { rd: Vreg { n: 1 }, rn: X9 });
+                        asm.emit(Inst::FmovToD { rd: Vreg { n: 2 }, rn: X10 });
+                    } else {
+                        asm.emit(Inst::FmovToS { rd: Vreg { n: 1 }, rn: X9 });
+                        asm.emit(Inst::FmovToS { rd: Vreg { n: 2 }, rn: X10 });
+                    }
+                    asm.emit(Inst::FloatNmul { double, rd: Vreg { n: 0 }, rn: Vreg { n: 1 }, rm: Vreg { n: 2 } });
+                    if double {
+                        asm.emit(Inst::FmovFromD { rd: X9, rn: Vreg { n: 0 } });
+                    } else {
+                        asm.emit(Inst::FmovFromS { rd: X9, rn: Vreg { n: 0 } });
+                    }
+                    store_local(asm, X9, dst, func.local_count)?;
+                }
+                Stmt::FloatToIntRound { width_32, double, mode, unsigned, dst, src } => {
+                    let w = if width_32 { Width::W32 } else { Width::W64 };
+                    load_operand(asm, X9, src, func.local_count)?;
+                    if double {
+                        asm.emit(Inst::FmovToD { rd: Vreg { n: 1 }, rn: X9 });
+                    } else {
+                        asm.emit(Inst::FmovToS { rd: Vreg { n: 1 }, rn: X9 });
+                    }
+                    asm.emit(Inst::FloatToIntRound { width: w, double, mode, unsigned, rd: X9, rn: Vreg { n: 1 } });
+                    store_local(asm, X9, dst, func.local_count)?;
+                }
+                Stmt::ScalarFixedCvt { width_32, double, to_int, unsigned, fbits, dst, src } => {
+                    let w = if width_32 { Width::W32 } else { Width::W64 };
+                    load_operand(asm, X9, src, func.local_count)?;
+                    if to_int {
+                        if double {
+                            asm.emit(Inst::FmovToD { rd: Vreg { n: 1 }, rn: X9 });
+                        } else {
+                            asm.emit(Inst::FmovToS { rd: Vreg { n: 1 }, rn: X9 });
+                        }
+                        asm.emit(Inst::ScalarFixedCvt { width: w, double, to_int: true, unsigned, fbits, rd_n: X9.n, rn_n: 1 });
+                    } else {
+                        asm.emit(Inst::ScalarFixedCvt { width: w, double, to_int: false, unsigned, fbits, rd_n: 0, rn_n: X9.n });
+                        if double {
+                            asm.emit(Inst::FmovFromD { rd: X9, rn: Vreg { n: 0 } });
+                        } else {
+                            asm.emit(Inst::FmovFromS { rd: X9, rn: Vreg { n: 0 } });
+                        }
+                    }
+                    store_local(asm, X9, dst, func.local_count)?;
+                }
             }
             si += 1;
         }

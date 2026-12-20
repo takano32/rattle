@@ -415,4 +415,12 @@ pub enum Inst {
     FloatCondCmp { double: bool, quiet_nan_trap: bool, rn: Vreg, rm: Vreg, cond: BranchCond, nzcv: u8 },
     /// Scalar bit unary (`kind`: 0=CLS, 1=REV16, 2=REV32).
     ScalarBitUnary { width: Width, kind: u8, rd: Reg, rn: Reg },
+    /// Scalar negated FP FMA (`FNMADD` when `sub=false`, `FNMSUB` when `sub=true`).
+    FloatNmadd { double: bool, sub: bool, rd: Vreg, rn: Vreg, rm: Vreg, ra: Vreg },
+    /// Scalar negated FP multiply (`FNMUL Dd/Sd, Dn/Sn, Dm/Sm`).
+    FloatNmul { double: bool, rd: Vreg, rn: Vreg, rm: Vreg },
+    /// Scalar FP->int convert with rounding mode (`mode`: 0=N, 1=M, 2=A, 3=P).
+    FloatToIntRound { width: Width, double: bool, mode: u8, unsigned: bool, rd: Reg, rn: Vreg },
+    /// Scalar fixed-point convert (`SCVTF`/`UCVTF`/`FCVTZS`/`FCVTZU #fbits`).
+    ScalarFixedCvt { width: Width, double: bool, to_int: bool, unsigned: bool, fbits: u8, rd_n: u8, rn_n: u8 },
 }

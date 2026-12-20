@@ -798,6 +798,14 @@ pub enum Stmt {
     FloatCondCmpLt { double: bool, quiet_nan_trap: bool, dst: Local, cond_val: Operand, lhs: Operand, rhs: Operand },
     /// Scalar bit unary (`kind`: 0=CLS, 1=REV16, 2=REV32).
     ScalarBitUnary { width_32: bool, kind: u8, dst: Local, src: Operand },
+    /// Scalar negated FP FMA (`FNMADD` when `sub=false`, `FNMSUB` when `sub=true`).
+    FloatNmadd { double: bool, sub: bool, dst: Local, a: Operand, b: Operand, c: Operand },
+    /// Scalar negated FP multiply (`FNMUL`).
+    FloatNmul { double: bool, dst: Local, lhs: Operand, rhs: Operand },
+    /// Scalar FP->int convert with rounding mode (`mode`: 0=N, 1=M, 2=A, 3=P).
+    FloatToIntRound { width_32: bool, double: bool, mode: u8, unsigned: bool, dst: Local, src: Operand },
+    /// Scalar fixed-point convert (`SCVTF`/`UCVTF`/`FCVTZS`/`FCVTZU #fbits`).
+    ScalarFixedCvt { width_32: bool, double: bool, to_int: bool, unsigned: bool, fbits: u8, dst: Local, src: Operand },
 }
 
 /// Basic block terminator.
