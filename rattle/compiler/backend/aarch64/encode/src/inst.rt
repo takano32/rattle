@@ -517,4 +517,14 @@ pub enum Inst {
     SimdScalarWideMul { op: u8, size: u8, rd: Vreg, rn: Vreg, rm: Vreg },
     /// Advanced SIMD scalar reciprocal estimate/step (`op`: 0=FRECPE, 1=FRECPX, 2=FRSQRTE, 3=FRECPS, 4=FRSQRTS; `double`: S vs D).
     SimdScalarRecip { op: u8, double: bool, rd: Vreg, rn: Vreg, rm: Vreg },
+    /// Advanced SIMD scalar 64-bit `D` integer compare (`op`: 0=CMEQ, 1=CMGE, 2=CMGT, 3=CMHI, 4=CMHS, 5=CMTST, 6=CMEQ#0, 7=CMGE#0, 8=CMGT#0, 9=CMLE#0, 10=CMLT#0).
+    SimdScalarCmpD { op: u8, rd: Vreg, rn: Vreg, rm: Vreg },
+    /// Advanced SIMD scalar saturating narrowing shift `S<-D` (`op`: 0=SQSHRN, 1=UQSHRN, 2=SQSHRUN, 3=SQRSHRN, 4=UQRSHRN, 5=SQRSHRUN; `shift`: 1..=32).
+    SimdScalarNarrowShift { op: u8, rd: Vreg, rn: Vreg, shift: u8 },
+    /// Advanced SIMD scalar FP binary (`op`: 0=FABD, 1=FACGE, 2=FACGT, 3=FMULX; `double`: S vs D).
+    SimdScalarFpExt { op: u8, double: bool, rd: Vreg, rn: Vreg, rm: Vreg },
+    /// Advanced SIMD scalar `D` `FCVT{N,M,A,P}{S,U}` (`op`: 0=NS, 1=NU, 2=MS, 3=MU, 4=AS, 5=AU, 6=PS, 7=PU).
+    SimdScalarFcvtRound { op: u8, rd: Vreg, rn: Vreg },
+    /// Advanced SIMD scalar `D` fixed-point conversion (`op`: 0=SCVTF, 1=UCVTF, 2=FCVTZS, 3=FCVTZU; `fbits`: 1..=64).
+    SimdScalarFixCvt { op: u8, rd: Vreg, rn: Vreg, fbits: u8 },
 }

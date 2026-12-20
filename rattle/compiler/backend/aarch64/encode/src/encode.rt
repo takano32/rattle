@@ -1608,6 +1608,64 @@ pub fn encode_word(inst: Inst) -> u32 {
                 _ => 0x5EA0_FC00 | (sz << 22) | (v(rm) << 16) | (v(rn) << 5) | v(rd), // FRSQRTS
             }
         }
+        Inst::SimdScalarCmpD { op, rd, rn, rm } => match op {
+            0 => 0x7EE0_8C00 | (v(rm) << 16) | (v(rn) << 5) | v(rd), // CMEQ D
+            1 => 0x5EE0_3C00 | (v(rm) << 16) | (v(rn) << 5) | v(rd), // CMGE D
+            2 => 0x5EE0_3400 | (v(rm) << 16) | (v(rn) << 5) | v(rd), // CMGT D
+            3 => 0x7EE0_3400 | (v(rm) << 16) | (v(rn) << 5) | v(rd), // CMHI D
+            4 => 0x7EE0_3C00 | (v(rm) << 16) | (v(rn) << 5) | v(rd), // CMHS D
+            5 => 0x5EE0_8C00 | (v(rm) << 16) | (v(rn) << 5) | v(rd), // CMTST D
+            6 => 0x5EE0_9800 | (v(rn) << 5) | v(rd),                 // CMEQ D, #0
+            7 => 0x7EE0_8800 | (v(rn) << 5) | v(rd),                 // CMGE D, #0
+            8 => 0x5EE0_8800 | (v(rn) << 5) | v(rd),                 // CMGT D, #0
+            9 => 0x7EE0_9800 | (v(rn) << 5) | v(rd),                 // CMLE D, #0
+            _ => 0x5EE0_A800 | (v(rn) << 5) | v(rd),                 // CMLT D, #0
+        },
+        Inst::SimdScalarNarrowShift { op, rd, rn, shift } => {
+            let imm7: u32 = 64 - (shift as u32);
+            let base: u32 = match op {
+                0 => 0x5F00_9400, // SQSHRN S, D
+                1 => 0x7F00_9400, // UQSHRN S, D
+                2 => 0x7F00_8400, // SQSHRUN S, D
+                3 => 0x5F00_9C00, // SQRSHRN S, D
+                4 => 0x7F00_9C00, // UQRSHRN S, D
+                _ => 0x7F00_8C00, // SQRSHRUN S, D
+            };
+            base | ((imm7 & 0x7f) << 16) | (v(rn) << 5) | v(rd)
+        }
+        Inst::SimdScalarFpExt { op, double, rd, rn, rm } => {
+            let sz: u32 = if double { 1 } else { 0 };
+            let base: u32 = match op {
+                0 => 0x7EA0_D400, // FABD
+                1 => 0x7E20_EC00, // FACGE
+                2 => 0x7EA0_EC00, // FACGT
+                _ => 0x5E20_DC00, // FMULX
+            };
+            base | (sz << 22) | (v(rm) << 16) | (v(rn) << 5) | v(rd)
+        }
+        Inst::SimdScalarFcvtRound { op, rd, rn } => {
+            let base: u32 = match op {
+                0 => 0x5E61_A800, // FCVTNS D
+                1 => 0x7E61_A800, // FCVTNU D
+                2 => 0x5E61_B800, // FCVTMS D
+                3 => 0x7E61_B800, // FCVTMU D
+                4 => 0x5E61_C800, // FCVTAS D
+                5 => 0x7E61_C800, // FCVTAU D
+                6 => 0x5EE1_A800, // FCVTPS D
+                _ => 0x7EE1_A800, // FCVTPU D
+            };
+            base | (v(rn) << 5) | v(rd)
+        }
+        Inst::SimdScalarFixCvt { op, rd, rn, fbits } => {
+            let imm7: u32 = 128 - (fbits as u32);
+            let base: u32 = match op {
+                0 => 0x5F00_E400, // SCVTF D, #fbits
+                1 => 0x7F00_E400, // UCVTF D, #fbits
+                2 => 0x5F00_FC00, // FCVTZS D, #fbits
+                _ => 0x7F00_FC00, // FCVTZU D, #fbits
+            };
+            base | ((imm7 & 0x7f) << 16) | (v(rn) << 5) | v(rd)
+        }
     }
 }
 

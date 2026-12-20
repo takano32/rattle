@@ -916,6 +916,16 @@ pub enum Stmt {
     SimdScalarWideMul { op: u8, size: u8, dst: Local, acc: Operand, lhs: Operand, rhs: Operand },
     /// Advanced SIMD scalar reciprocal estimate/step (`op`: 0=FRECPE, 1=FRECPX, 2=FRSQRTE, 3=FRECPS, 4=FRSQRTS).
     SimdScalarRecip { op: u8, double: bool, dst: Local, lhs: Operand, rhs: Operand },
+    /// Advanced SIMD scalar 64-bit `D` integer compare (`op`: 0..=10).
+    SimdScalarCmpD { op: u8, dst: Local, lhs: Operand, rhs: Operand },
+    /// Advanced SIMD scalar saturating narrowing shift `S<-D` (`op`: 0..=5, `shift`: 1..=32).
+    SimdScalarNarrowShift { op: u8, shift: u8, dst: Local, src: Operand },
+    /// Advanced SIMD scalar FP binary (`op`: 0=FABD, 1=FACGE, 2=FACGT, 3=FMULX; `double`: S vs D).
+    SimdScalarFpExt { op: u8, double: bool, dst: Local, lhs: Operand, rhs: Operand },
+    /// Advanced SIMD scalar `D` `FCVT{N,M,A,P}{S,U}` (`op`: 0..=7).
+    SimdScalarFcvtRound { op: u8, dst: Local, src: Operand },
+    /// Advanced SIMD scalar `D` fixed-point conversion (`op`: 0=SCVTF..3=FCVTZU, `fbits`: 1..=64).
+    SimdScalarFixCvt { op: u8, fbits: u8, dst: Local, src: Operand },
 }
 
 /// Basic block terminator.
