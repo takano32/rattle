@@ -1040,6 +1040,38 @@ pub fn encode_word(inst: Inst) -> u32 {
             };
             base | (((size as u32) & 0b11) << 22) | (v(rm) << 16) | (v(rn) << 5) | v(rd)
         }
+        Inst::VecFixedCvt { to_int, unsigned, double, fbits, rd, rn } => {
+            let esize: u32 = if double { 64 } else { 32 };
+            let imm: u32 = (2 * esize - (fbits as u32)) & 0x7f;
+            let base: u32 = match (to_int, unsigned) {
+                (false, false) => 0x4F00_E400, // SCVTF
+                (false, true) => 0x6F00_E400,  // UCVTF
+                (true, false) => 0x4F00_FC00,  // FCVTZS
+                (true, true) => 0x6F00_FC00,   // FCVTZU
+            };
+            base | (imm << 16) | (v(rn) << 5) | v(rd)
+        }
+        Inst::VecFloatCvtRound { mode, unsigned, double, rd, rn } => {
+            let sz: u32 = if double { 1u32 << 22 } else { 0 };
+            let u: u32 = if unsigned { 1u32 << 29 } else { 0 };
+            let base: u32 = match mode {
+                0 => 0x4E21_A800, // FCVTNS / FCVTNU
+                1 => 0x4E21_B800, // FCVTMS / FCVTMU
+                2 => 0x4E21_C800, // FCVTAS / FCVTAU
+                _ => 0x4EA1_A800, // FCVTPS / FCVTPU
+            };
+            base | u | sz | (v(rn) << 5) | v(rd)
+        }
+        Inst::VecSatShlImm { kind, size, shift, rd, rn } => {
+            let esize: u32 = 8u32 << (size & 0b11);
+            let imm: u32 = (esize + (shift as u32)) & 0x7f;
+            let base: u32 = match kind {
+                0 => 0x4F00_7400, // SQSHL
+                1 => 0x6F00_7400, // UQSHL
+                _ => 0x6F00_6400, // SQSHLU
+            };
+            base | (imm << 16) | (v(rn) << 5) | v(rd)
+        }
     }
 }
 

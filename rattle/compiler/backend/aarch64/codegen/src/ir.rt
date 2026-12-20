@@ -760,6 +760,12 @@ pub enum Stmt {
     VecHsub { unsigned: bool, size: VecElemSize, dst_addr: Operand, lhs_addr: Operand, rhs_addr: Operand },
     /// NEON long absolute difference & accumulate (`SABDL`/`UABDL`/`SABAL`/`UABAL`; `size`: B16->.8h, H8->.4s, S4->.2d).
     VecAbdlAba { acc: bool, unsigned: bool, size: VecElemSize, dst_addr: Operand, acc_addr: Operand, lhs_addr: Operand, rhs_addr: Operand },
+    /// NEON fixed-point convert (`SCVTF`/`UCVTF`/`FCVTZS`/`FCVTZU #fbits`).
+    VecFixedCvt { to_int: bool, unsigned: bool, double: bool, fbits: u8, dst_addr: Operand, src_addr: Operand },
+    /// NEON FP->int convert with rounding mode (`mode`: 0=N, 1=M, 2=A, 3=P).
+    VecFloatCvtRound { mode: u8, unsigned: bool, double: bool, dst_addr: Operand, src_addr: Operand },
+    /// NEON immediate saturating left shift (`kind`: 0=SQSHL, 1=UQSHL, 2=SQSHLU).
+    VecSatShlImm { kind: u8, size: VecElemSize, shift: u8, dst_addr: Operand, src_addr: Operand },
 }
 
 /// Basic block terminator.
