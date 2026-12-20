@@ -736,6 +736,14 @@ pub enum Stmt {
     VecCmtst { size: VecElemSize, dst_addr: Operand, lhs_addr: Operand, rhs_addr: Operand },
     /// NEON FP absolute compare (`gt`: false=FACGE, true=FACGT).
     VecFloatAbsCmp { gt: bool, double: bool, dst_addr: Operand, lhs_addr: Operand, rhs_addr: Operand },
+    /// NEON integer compare with zero (`op`: 0=CMEQ, 1=CMGT, 2=CMGE, 3=CMLT, 4=CMLE `#0`).
+    VecCmpZero { op: u8, size: VecElemSize, dst_addr: Operand, src_addr: Operand },
+    /// NEON FP compare with zero (`op`: 0=FCMEQ, 1=FCMGT, 2=FCMGE, 3=FCMLT, 4=FCMLE `#0.0`).
+    VecFloatCmpZero { op: u8, double: bool, dst_addr: Operand, src_addr: Operand },
+    /// NEON rounding saturating variable shift (`SQRSHL`/`UQRSHL`).
+    VecRoundSatShift { unsigned: bool, size: VecElemSize, dst_addr: Operand, lhs_addr: Operand, rhs_addr: Operand },
+    /// NEON saturating narrowing shift right (`kind`: 0=SQSHRN..5=SQRSHRUN; `size`: B16->.8b, H8->.4h, S4->.2s).
+    VecSatShiftNarrow { kind: u8, size: VecElemSize, shift: u8, dst_addr: Operand, src_addr: Operand },
 }
 
 /// Basic block terminator.

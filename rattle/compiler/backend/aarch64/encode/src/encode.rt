@@ -949,6 +949,44 @@ pub fn encode_word(inst: Inst) -> u32 {
             let base: u32 = if gt { 0x6EA0_EC00 } else { 0x6E20_EC00 };
             base | sz | (v(rm) << 16) | (v(rn) << 5) | v(rd)
         }
+        Inst::VecCmpZero { op, size, rd, rn } => {
+            let base: u32 = match op {
+                0 => 0x4E20_9800, // CMEQ #0
+                1 => 0x4E20_8800, // CMGT #0
+                2 => 0x6E20_8800, // CMGE #0
+                3 => 0x4E20_A800, // CMLT #0
+                _ => 0x6E20_9800, // CMLE #0
+            };
+            base | (((size as u32) & 0b11) << 22) | (v(rn) << 5) | v(rd)
+        }
+        Inst::VecFloatCmpZero { op, double, rd, rn } => {
+            let sz: u32 = if double { 1u32 << 22 } else { 0 };
+            let base: u32 = match op {
+                0 => 0x4EA0_D800, // FCMEQ #0.0
+                1 => 0x4EA0_C800, // FCMGT #0.0
+                2 => 0x6EA0_C800, // FCMGE #0.0
+                3 => 0x4EA0_E800, // FCMLT #0.0
+                _ => 0x6EA0_D800, // FCMLE #0.0
+            };
+            base | sz | (v(rn) << 5) | v(rd)
+        }
+        Inst::VecRoundSatShift { unsigned, size, rd, rn, rm } => {
+            let base: u32 = if unsigned { 0x6E20_5C00 } else { 0x4E20_5C00 };
+            base | (((size as u32) & 0b11) << 22) | (v(rm) << 16) | (v(rn) << 5) | v(rd)
+        }
+        Inst::VecSatShiftNarrow { kind, size, shift, rd, rn } => {
+            let esize: u32 = 8u32 << (size & 0b11);
+            let imm: u32 = (2 * esize - (shift as u32)) & 0x7f;
+            let base: u32 = match kind {
+                0 => 0x0F00_9400, // SQSHRN
+                1 => 0x2F00_9400, // UQSHRN
+                2 => 0x2F00_8400, // SQSHRUN
+                3 => 0x0F00_9C00, // SQRSHRN
+                4 => 0x2F00_9C00, // UQRSHRN
+                _ => 0x2F00_8C00, // SQRSHRUN
+            };
+            base | (imm << 16) | (v(rn) << 5) | v(rd)
+        }
     }
 }
 

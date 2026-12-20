@@ -353,4 +353,12 @@ pub enum Inst {
     VecCmtst { size: u8, rd: Vreg, rn: Vreg, rm: Vreg },
     /// NEON FP absolute compare (`gt`: false=FACGE, true=FACGT; `.4s` or `.2d`).
     VecFloatAbsCmp { gt: bool, double: bool, rd: Vreg, rn: Vreg, rm: Vreg },
+    /// NEON integer compare with zero (`op`: 0=CMEQ, 1=CMGT, 2=CMGE, 3=CMLT, 4=CMLE `#0`; `size`: 0=16B..3=2D).
+    VecCmpZero { op: u8, size: u8, rd: Vreg, rn: Vreg },
+    /// NEON FP compare with zero (`op`: 0=FCMEQ, 1=FCMGT, 2=FCMGE, 3=FCMLT, 4=FCMLE `#0.0`; `.4s` or `.2d`).
+    VecFloatCmpZero { op: u8, double: bool, rd: Vreg, rn: Vreg },
+    /// NEON rounding saturating variable shift (`SQRSHL`/`UQRSHL`; `size`: 0=16B..3=2D).
+    VecRoundSatShift { unsigned: bool, size: u8, rd: Vreg, rn: Vreg, rm: Vreg },
+    /// NEON saturating narrowing shift right (`kind`: 0=SQSHRN, 1=UQSHRN, 2=SQSHRUN, 3=SQRSHRN, 4=UQRSHRN, 5=SQRSHRUN; `size`: 0=.8b..2=.2s).
+    VecSatShiftNarrow { kind: u8, size: u8, shift: u8, rd: Vreg, rn: Vreg },
 }
