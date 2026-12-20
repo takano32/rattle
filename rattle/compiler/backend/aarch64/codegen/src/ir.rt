@@ -806,6 +806,14 @@ pub enum Stmt {
     FloatToIntRound { width_32: bool, double: bool, mode: u8, unsigned: bool, dst: Local, src: Operand },
     /// Scalar fixed-point convert (`SCVTF`/`UCVTF`/`FCVTZS`/`FCVTZU #fbits`).
     ScalarFixedCvt { width_32: bool, double: bool, to_int: bool, unsigned: bool, fbits: u8, dst: Local, src: Operand },
+    /// Scalar 32x32->64 widening multiply-accumulate/subtract (`SMADDL`/`SMSUBL`/`UMADDL`/`UMSUBL`).
+    MullAcc { unsigned: bool, sub: bool, dst: Local, lhs: Operand, rhs: Operand, acc: Operand },
+    /// Scalar negated bitwise logical (`kind`: 0=BIC, 1=ORN, 2=EON, 3=BICS).
+    LogicNot { width_32: bool, kind: u8, dst: Local, lhs: Operand, rhs: Operand },
+    /// Test bit branch select using `TBZ`/`TBNZ` (`bit`: 0..63).
+    TestBitSelect { non_zero: bool, bit: u8, dst: Local, val: Operand, when_taken: Operand, when_not_taken: Operand },
+    /// 32-byte vector pair copy using `LDP Q0, Q1, [src]` + `STP Q0, Q1, [dst]`.
+    VecPairCopy { dst_addr: Operand, src_addr: Operand },
 }
 
 /// Basic block terminator.

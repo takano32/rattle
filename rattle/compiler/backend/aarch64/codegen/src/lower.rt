@@ -4052,6 +4052,34 @@ fn emit_function(
                     }
                     store_local(asm, X9, dst, func.local_count)?;
                 }
+                Stmt::MullAcc { unsigned, sub, dst, lhs, rhs, acc } => {
+                    load_operand(asm, X9, lhs, func.local_count)?;
+                    load_operand(asm, X10, rhs, func.local_count)?;
+                    load_operand(asm, X11, acc, func.local_count)?;
+                    asm.emit(Inst::MullAcc { unsigned, sub, rd: X9, rn: X9, rm: X10, ra: X11 });
+                    store_local(asm, X9, dst, func.local_count)?;
+                }
+                Stmt::LogicNot { width_32, kind, dst, lhs, rhs } => {
+                    let w = if width_32 { Width::W32 } else { Width::W64 };
+                    load_operand(asm, X9, lhs, func.local_count)?;
+                    load_operand(asm, X10, rhs, func.local_count)?;
+                    asm.emit(Inst::LogicNot { width: w, kind, rd: X9, rn: X9, rm: X10 });
+                    store_local(asm, X9, dst, func.local_count)?;
+                }
+                Stmt::TestBitSelect { non_zero, bit, dst, val, when_taken, when_not_taken } => {
+                    load_operand(asm, X9, val, func.local_count)?;
+                    load_operand(asm, X10, when_taken, func.local_count)?;
+                    load_operand(asm, X11, when_not_taken, func.local_count)?;
+                    asm.emit(Inst::TestBitBranch { non_zero, bit, imm14: 2, rt: X9 });
+                    asm.emit(Inst::AluReg { width: Width::W64, op: AluOp::Orr, rd: X10, rn: XZR, rm: X11, shift: ShiftKind::Lsl, amount: 0 });
+                    store_local(asm, X10, dst, func.local_count)?;
+                }
+                Stmt::VecPairCopy { dst_addr, src_addr } => {
+                    load_operand(asm, X9, src_addr, func.local_count)?;
+                    load_operand(asm, X10, dst_addr, func.local_count)?;
+                    asm.emit(Inst::VecPair { load: true, rt: Vreg { n: 0 }, rt2: Vreg { n: 1 }, rn: X9, imm7: 0 });
+                    asm.emit(Inst::VecPair { load: false, rt: Vreg { n: 0 }, rt2: Vreg { n: 1 }, rn: X10, imm7: 0 });
+                }
             }
             si += 1;
         }

@@ -423,4 +423,12 @@ pub enum Inst {
     FloatToIntRound { width: Width, double: bool, mode: u8, unsigned: bool, rd: Reg, rn: Vreg },
     /// Scalar fixed-point convert (`SCVTF`/`UCVTF`/`FCVTZS`/`FCVTZU #fbits`).
     ScalarFixedCvt { width: Width, double: bool, to_int: bool, unsigned: bool, fbits: u8, rd_n: u8, rn_n: u8 },
+    /// Scalar 32x32->64 widening multiply-accumulate/subtract (`SMADDL`/`SMSUBL`/`UMADDL`/`UMSUBL`).
+    MullAcc { unsigned: bool, sub: bool, rd: Reg, rn: Reg, rm: Reg, ra: Reg },
+    /// Scalar negated bitwise logical (`kind`: 0=BIC, 1=ORN, 2=EON, 3=BICS).
+    LogicNot { width: Width, kind: u8, rd: Reg, rn: Reg, rm: Reg },
+    /// Test bit and branch (`TBZ` when `non_zero=false`, `TBNZ` when `non_zero=true`; `bit`: 0..63, `imm14` word offset).
+    TestBitBranch { non_zero: bool, bit: u8, imm14: i16, rt: Reg },
+    /// 128-bit NEON vector pair load/store (`LDP`/`STP Qt, Qt2, [Xn, #(imm7*16)]`).
+    VecPair { load: bool, rt: Vreg, rt2: Vreg, rn: Reg, imm7: i8 },
 }

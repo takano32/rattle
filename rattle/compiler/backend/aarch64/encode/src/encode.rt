@@ -1245,6 +1245,36 @@ pub fn encode_word(inst: Inst) -> u32 {
             };
             (sf(width) << 31) | base | (ft << 22) | (scale << 10) | (((rn_n as u32) & 31) << 5) | ((rd_n as u32) & 31)
         }
+        Inst::MullAcc { unsigned, sub, rd, rn, rm, ra } => {
+            let base: u32 = match (unsigned, sub) {
+                (false, false) => 0x9B20_0000, // SMADDL
+                (false, true) => 0x9B20_8000,  // SMSUBL
+                (true, false) => 0x9BA0_0000,  // UMADDL
+                (true, true) => 0x9BA0_8000,   // UMSUBL
+            };
+            base | (r(rm) << 16) | (r(ra) << 10) | (r(rn) << 5) | r(rd)
+        }
+        Inst::LogicNot { width, kind, rd, rn, rm } => {
+            let base: u32 = match kind {
+                0 => 0x0A20_0000, // BIC
+                1 => 0x2A20_0000, // ORN
+                2 => 0x4A20_0000, // EON
+                _ => 0x6A20_0000, // BICS
+            };
+            (sf(width) << 31) | base | (r(rm) << 16) | (r(rn) << 5) | r(rd)
+        }
+        Inst::TestBitBranch { non_zero, bit, imm14, rt } => {
+            let b5: u32 = ((bit >> 5) & 1) as u32;
+            let b40: u32 = (bit & 0x1f) as u32;
+            let op: u32 = if non_zero { 1 } else { 0 };
+            let off: u32 = (imm14 as u32) & 0x3fff;
+            (b5 << 31) | 0x3600_0000 | (op << 24) | (b40 << 19) | (off << 5) | r(rt)
+        }
+        Inst::VecPair { load, rt, rt2, rn, imm7 } => {
+            let base: u32 = if load { 0xAD40_0000 } else { 0xAD00_0000 };
+            let off: u32 = (imm7 as u32) & 0x7f;
+            base | (off << 15) | (v(rt2) << 10) | (r(rn) << 5) | v(rt)
+        }
     }
 }
 
