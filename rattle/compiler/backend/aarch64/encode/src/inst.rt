@@ -685,4 +685,12 @@ pub enum Inst {
     SveFpRecip { op: u8, double: bool, zd: Vreg, zn: Vreg, zm: Vreg },
     /// SVE permute & extract (`op`: 0=TRN1, 1=TRN2, 2=ZIP2, 3=UZP2, 4=COMPACT, 5=SPLICE, 6=EXT; `double`: .s vs .d).
     SvePermExt { op: u8, double: bool, pg: u8, zd: Vreg, zn: Vreg, zm: Vreg, imm8: u8 },
+    /// SVE horizontal bitwise reductions (`op`: 0=ANDV, 1=ORV, 2=EORV; `double`: .s vs .d).
+    SveBitReduce { op: u8, double: bool, pg: u8, vd: Vreg, zn: Vreg },
+    /// SVE predicated integer ext ALU (`op`: 0=SMAX, 1=UMAX, 2=SMIN, 3=UMIN, 4=SABD, 5=UABD, 6=SMULH, 7=UMULH, 8=SDIV, 9=UDIV, 10=MLA, 11=MLS; `double`: .s vs .d).
+    SveIntExt { op: u8, double: bool, pg: u8, zd: Vreg, zn: Vreg, zm: Vreg },
+    /// SVE predicated FP ext (`op`: 0=FMLS, 1=FNMLA, 2=FNMLS, 3=FMAX, 4=FMIN, 5=FMAXNM, 6=FMINNM, 7=FABD, 8=FSCALE; `double`: .s vs .d).
+    SveFpExt { op: u8, double: bool, pg: u8, zd: Vreg, zn: Vreg, zm: Vreg },
+    /// SVE predicate break/scan/FFR (`op`: 0=BRKA, 1=BRKB, 2=BRKN, 3=PFIRST, 4=PNEXT.s, 5=PTEST, 6=SETFFR, 7=RDFFR).
+    SvePredCtrl { op: u8, pd: u8, pg: u8, pn: u8 },
 }

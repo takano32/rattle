@@ -2448,7 +2448,7 @@ pub fn encode_word(inst: Inst) -> u32 {
             }
         }
         Inst::SvePerm { op, double, pg, pn, rd, zd, zn, zm } => match op {
-            0 => 0x05A0_C000 | (v(zm) << 16) | (((pg as u32) & 0xf) << 10) | (v(zn) << 5) | v(zd), // SEL.s
+            0 => (if double { 0x05E0_C000 } else { 0x05A0_C000 }) | (v(zm) << 16) | (((pg as u32) & 0xf) << 10) | (v(zn) << 5) | v(zd), // SEL.{s,d}
             1 => 0x05B8_3800 | (v(zn) << 5) | v(zd),                                                // REV.s
             2 => 0x05A0_6000 | (v(zm) << 16) | (v(zn) << 5) | v(zd),                                // ZIP1.s
             3 => 0x05A0_6800 | (v(zm) << 16) | (v(zn) << 5) | v(zd),                                // UZP1.s
@@ -2701,6 +2701,68 @@ pub fn encode_word(inst: Inst) -> u32 {
                 4 => 0x0521_8000 | (sz << 22) | (((pg as u32) & 7) << 10) | ((zn.n as u32 & 31) << 5) | (zd.n as u32 & 31),
                 5 => 0x052c_8000 | (sz << 22) | (((pg as u32) & 7) << 10) | ((zm.n as u32 & 31) << 5) | (zd.n as u32 & 31),
                 _ => 0x0520_0000 | (((imm8 as u32) >> 3) << 16) | (((imm8 as u32) & 7) << 10) | ((zm.n as u32 & 31) << 5) | (zd.n as u32 & 31),
+            }
+        }
+        Inst::SveBitReduce { op, double, pg, vd, zn } => {
+            let sz: u32 = if double { 3 } else { 2 };
+            let base: u32 = match op {
+                0 => 0x041a_2000, // ANDV
+                1 => 0x0418_2000, // ORV
+                _ => 0x0419_2000, // EORV
+            };
+            base | (sz << 22) | (((pg as u32) & 7) << 10) | ((zn.n as u32 & 31) << 5) | (vd.n as u32 & 31)
+        }
+        Inst::SveIntExt { op, double, pg, zd, zn, zm } => {
+            let sz: u32 = if double { 3 } else { 2 };
+            match op {
+                0..=9 => {
+                    let base: u32 = match op {
+                        0 => 0x0408_0000, // SMAX
+                        1 => 0x0409_0000, // UMAX
+                        2 => 0x040a_0000, // SMIN
+                        3 => 0x040b_0000, // UMIN
+                        4 => 0x040c_0000, // SABD
+                        5 => 0x040d_0000, // UABD
+                        6 => 0x0412_0000, // SMULH
+                        7 => 0x0413_0000, // UMULH
+                        8 => 0x0414_0000, // SDIV
+                        _ => 0x0415_0000, // UDIV
+                    };
+                    base | (sz << 22) | (((pg as u32) & 7) << 10) | ((zn.n as u32 & 31) << 5) | (zd.n as u32 & 31)
+                }
+                10 => 0x0400_4000 | (sz << 22) | ((zm.n as u32 & 31) << 16) | (((pg as u32) & 7) << 10) | ((zn.n as u32 & 31) << 5) | (zd.n as u32 & 31),
+                _  => 0x0400_6000 | (sz << 22) | ((zm.n as u32 & 31) << 16) | (((pg as u32) & 7) << 10) | ((zn.n as u32 & 31) << 5) | (zd.n as u32 & 31),
+            }
+        }
+        Inst::SveFpExt { op, double, pg, zd, zn, zm } => {
+            let sz: u32 = if double { 3 } else { 2 };
+            match op {
+                0 => 0x6520_2000 | (sz << 22) | ((zm.n as u32 & 31) << 16) | (((pg as u32) & 7) << 10) | ((zn.n as u32 & 31) << 5) | (zd.n as u32 & 31),
+                1 => 0x6520_4000 | (sz << 22) | ((zm.n as u32 & 31) << 16) | (((pg as u32) & 7) << 10) | ((zn.n as u32 & 31) << 5) | (zd.n as u32 & 31),
+                2 => 0x6520_6000 | (sz << 22) | ((zm.n as u32 & 31) << 16) | (((pg as u32) & 7) << 10) | ((zn.n as u32 & 31) << 5) | (zd.n as u32 & 31),
+                _ => {
+                    let base: u32 = match op {
+                        3 => 0x6506_8000, // FMAX
+                        4 => 0x6507_8000, // FMIN
+                        5 => 0x6504_8000, // FMAXNM
+                        6 => 0x6505_8000, // FMINNM
+                        7 => 0x6508_8000, // FABD
+                        _ => 0x6509_8000, // FSCALE
+                    };
+                    base | (sz << 22) | (((pg as u32) & 7) << 10) | ((zn.n as u32 & 31) << 5) | (zd.n as u32 & 31)
+                }
+            }
+        }
+        Inst::SvePredCtrl { op, pd, pg, pn } => {
+            match op {
+                0 => 0x2510_4000 | (((pg as u32) & 0xf) << 10) | (((pn as u32) & 0xf) << 5) | ((pd as u32) & 0xf), // BRKA
+                1 => 0x2590_4000 | (((pg as u32) & 0xf) << 10) | (((pn as u32) & 0xf) << 5) | ((pd as u32) & 0xf), // BRKB
+                2 => 0x2518_4000 | (((pg as u32) & 0xf) << 10) | (((pn as u32) & 0xf) << 5) | ((pd as u32) & 0xf), // BRKN
+                3 => 0x2558_c000 | (((pg as u32) & 0xf) << 5) | ((pd as u32) & 0xf),                                // PFIRST
+                4 => 0x2599_c400 | (((pg as u32) & 0xf) << 5) | ((pd as u32) & 0xf),                                // PNEXT.s
+                5 => 0x2550_c000 | (((pg as u32) & 0xf) << 10) | (((pn as u32) & 0xf) << 5),                        // PTEST
+                6 => 0x252c_9000,                                                                                   // SETFFR
+                _ => 0x2519_f000 | ((pd as u32) & 0xf),                                                             // RDFFR
             }
         }
     }
