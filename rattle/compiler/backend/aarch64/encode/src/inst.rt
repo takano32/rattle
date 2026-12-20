@@ -191,7 +191,7 @@ pub enum Inst {
     VecMemImm { load: bool, rt: Vreg, rn: Reg, imm12: u16 },
     /// 128-bit NEON integer `ADD`/`SUB Vd.T, Vn.T, Vm.T` (`size`: 0=16B, 1=8H, 2=4S, 3=2D).
     VecAddSub { sub: bool, size: u8, rd: Vreg, rn: Vreg, rm: Vreg },
-    /// 128-bit NEON bitwise `AND`/`ORR`/`EOR Vd.16B, Vn.16B, Vm.16B` (`op`: 0=AND, 1=ORR, 2=EOR).
+    /// 128-bit NEON bitwise `AND`/`ORR`/`EOR`/`BIC`/`ORN Vd.16B, Vn.16B, Vm.16B` (`op`: 0=AND, 1=ORR, 2=EOR, 3=BIC, 4=ORN).
     VecBit { op: u8, rd: Vreg, rn: Vreg, rm: Vreg },
     /// 128-bit NEON FP binary (`op`: 0=FADD, 1=FSUB, 2=FMUL, 3=FDIV, 4=FMAXNM, 5=FMINNM, 6=FMAX, 7=FMIN).
     VecFloatBin { double: bool, op: u8, rd: Vreg, rn: Vreg, rm: Vreg },
@@ -203,7 +203,7 @@ pub enum Inst {
     VecFloatUnary { double: bool, op: u8, rd: Vreg, rn: Vreg },
     /// 128-bit NEON `DUP Vd.T, Wn/Xn` (`size`: 0=16B, 1=8H, 2=4S, 3=2D).
     VecDupGen { size: u8, rd: Vreg, rn: Reg },
-    /// 128-bit NEON horizontal reduction (`op`: 0=ADDV/ADDP.2D, 1=UMAXV, 2=UMINV; `size`: 0=16B, 1=8H, 2=4S, 3=2D for op=0).
+    /// 128-bit NEON horizontal reduction (`op`: 0=ADDV/ADDP.2D, 1=UMAXV, 2=UMINV, 3=SMAXV, 4=SMINV; `size`: 0=16B, 1=8H, 2=4S, 3=2D for op=0).
     VecReduce { op: u8, size: u8, rd: Vreg, rn: Vreg },
     /// Extract lane 0 from vector register to GP register (`UMOV Wd/Xd, Vn.T[0]`, `size`: 0=B, 1=H, 2=S, 3=D).
     VecUmov0 { size: u8, rd: Reg, rn: Vreg },
@@ -219,7 +219,7 @@ pub enum Inst {
     VecIntMinMax { unsigned: bool, min: bool, size: u8, rd: Vreg, rn: Vreg, rm: Vreg },
     /// 128-bit NEON signed/unsigned variable shift (`SSHL`/`USHL`; `size`: 0=16B..3=2D).
     VecShiftVar { unsigned: bool, size: u8, rd: Vreg, rn: Vreg, rm: Vreg },
-    /// 128-bit NEON bit/byte unary (`op`: 0=CNT.16B, 1=RBIT.16B, 2=REV64, 3=REV32, 4=REV16.16B).
+    /// 128-bit NEON bit/byte unary (`op`: 0=CNT.16B, 1=RBIT.16B, 2=REV64, 3=REV32, 4=REV16.16B, 5=MVN/NOT.16B).
     VecBitUnary { op: u8, size: u8, rd: Vreg, rn: Vreg },
     /// 128-bit NEON byte extract (`EXT Vd.16B, Vn.16B, Vm.16B, #imm4`).
     VecExt { rd: Vreg, rn: Vreg, rm: Vreg, imm4: u8 },
@@ -247,4 +247,8 @@ pub enum Inst {
     VecIntNarrow { size: u8, rd: Vreg, rn: Vreg },
     /// 128-bit NEON FP widen/narrow (`FCVTL Vd.2D, Vn.2S` when `widen`, `FCVTN Vd.2S, Vn.2D` when `!widen`).
     VecFloatWidenNarrow { widen: bool, rd: Vreg, rn: Vreg },
+    /// 128-bit NEON saturating narrow (`kind`: 0=SQXTN, 1=UQXTN, 2=SQXTUN; `size`: 0=8H->8B, 1=4S->4H, 2=2D->2S).
+    VecSatNarrow { kind: u8, size: u8, rd: Vreg, rn: Vreg },
+    /// 128-bit NEON widening multiply (`SMULL`/`UMULL`; `size`: 0=8B->8H, 1=4H->4S, 2=2S->2D).
+    VecMulLong { unsigned: bool, size: u8, rd: Vreg, rn: Vreg, rm: Vreg },
 }

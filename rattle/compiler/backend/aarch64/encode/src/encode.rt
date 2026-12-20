@@ -353,7 +353,9 @@ pub fn encode_word(inst: Inst) -> u32 {
             let base: u32 = match op {
                 0 => 0x4E20_1C00, // AND .16b
                 1 => 0x4EA0_1C00, // ORR .16b
-                _ => 0x6E20_1C00, // EOR .16b
+                2 => 0x6E20_1C00, // EOR .16b
+                3 => 0x4E60_1C00, // BIC .16b
+                _ => 0x4EE0_1C00, // ORN .16b
             };
             base | (v(rm) << 16) | (v(rn) << 5) | v(rd)
         }
@@ -405,7 +407,9 @@ pub fn encode_word(inst: Inst) -> u32 {
                 (0, 3) => 0x5EF1_B800, // ADDP Dd, Vn.2D
                 (0, s) => 0x4E31_B800 | ((s as u32) << 22), // ADDV
                 (1, s) => 0x6E30_A800 | ((s as u32) << 22), // UMAXV
-                (_, s) => 0x6E31_A800 | ((s as u32) << 22), // UMINV
+                (2, s) => 0x6E31_A800 | ((s as u32) << 22), // UMINV
+                (3, s) => 0x4E30_A800 | ((s as u32) << 22), // SMAXV
+                (_, s) => 0x4E31_A800 | ((s as u32) << 22), // SMINV
             };
             base | (v(rn) << 5) | v(rd)
         }
@@ -467,7 +471,8 @@ pub fn encode_word(inst: Inst) -> u32 {
                 1 => 0x6E60_5800, // RBIT .16b
                 2 => 0x4E20_0800 | (((size as u32) & 0b11) << 22), // REV64
                 3 => 0x6E20_0800 | (((size as u32) & 0b11) << 22), // REV32
-                _ => 0x4E20_1800, // REV16 .16b
+                4 => 0x4E20_1800, // REV16 .16b
+                _ => 0x6E20_5800, // MVN/NOT .16b
             };
             base | (v(rn) << 5) | v(rd)
         }
@@ -560,6 +565,18 @@ pub fn encode_word(inst: Inst) -> u32 {
         Inst::VecFloatWidenNarrow { widen, rd, rn } => {
             let base: u32 = if widen { 0x0E61_7800 } else { 0x0E61_6800 };
             base | (v(rn) << 5) | v(rd)
+        }
+        Inst::VecSatNarrow { kind, size, rd, rn } => {
+            let base: u32 = match kind {
+                0 => 0x0E21_4800, // SQXTN
+                1 => 0x2E21_4800, // UQXTN
+                _ => 0x2E21_2800, // SQXTUN
+            };
+            base | (((size as u32) & 0b11) << 22) | (v(rn) << 5) | v(rd)
+        }
+        Inst::VecMulLong { unsigned, size, rd, rn, rm } => {
+            let base: u32 = if unsigned { 0x2E20_C000 } else { 0x0E20_C000 };
+            base | (((size as u32) & 0b11) << 22) | (v(rm) << 16) | (v(rn) << 5) | v(rd)
         }
     }
 }

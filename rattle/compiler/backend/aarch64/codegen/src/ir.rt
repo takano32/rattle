@@ -114,6 +114,8 @@ pub enum VecBitOp {
     And,
     Or,
     Xor,
+    Bic,
+    Orn,
 }
 
 /// 128-bit NEON integer lane-wise comparison predicate.
@@ -143,6 +145,14 @@ pub enum VecPermuteOp {
     Uzp2,
     Trn2,
     Zip2,
+}
+
+/// 128-bit NEON saturating narrowing mode (`SQXTN`/`UQXTN`/`SQXTUN`).
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+pub enum VecSatNarrowKind {
+    Signed,
+    Unsigned,
+    SignedToUnsigned,
 }
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
@@ -558,6 +568,16 @@ pub enum Stmt {
     VecIntNarrow { src_size: VecElemSize, dst_addr: Operand, src_addr: Operand },
     /// 128-bit NEON FP widen (`FCVTL .2d <- .2s` when `widen`) or narrow (`FCVTN .2s <- .2d` when `!widen`).
     VecFloatWidenNarrow { widen: bool, dst_addr: Operand, src_addr: Operand },
+    /// 128-bit NEON bitwise NOT (`MVN V0.16B, V0.16B`).
+    VecBitNot { dst_addr: Operand, src_addr: Operand },
+    /// 128-bit NEON saturating narrow (`SQXTN`/`UQXTN`/`SQXTUN`, upper 64 bits zeroed).
+    VecSatNarrow { src_size: VecElemSize, kind: VecSatNarrowKind, dst_addr: Operand, src_addr: Operand },
+    /// 128-bit NEON widening multiply (`SMULL`/`UMULL` low 64 bits -> 128 bits).
+    VecMulLong { src_size: VecElemSize, unsigned: bool, dst_addr: Operand, lhs_addr: Operand, rhs_addr: Operand },
+    /// 128-bit NEON horizontal signed max (`SMAXV` + `SMOV`, `.2d` via `CMP`+`CSEL Gt`), sign-extended to 64-bit.
+    VecReduceSMax { size: VecElemSize, dst: Local, src_addr: Operand },
+    /// 128-bit NEON horizontal signed min (`SMINV` + `SMOV`, `.2d` via `CMP`+`CSEL Lt`), sign-extended to 64-bit.
+    VecReduceSMin { size: VecElemSize, dst: Local, src_addr: Operand },
 }
 
 /// Basic block terminator.
