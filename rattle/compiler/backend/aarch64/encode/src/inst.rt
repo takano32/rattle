@@ -563,4 +563,6 @@ pub enum Inst {
     LseAtomicOrd { size_log2: u8, ord: u8, op: u8, rs: Reg, rt: Reg, rn: Reg },
     /// Armv8.1-A LSE compare-and-swap with explicit ordering (`size_log2`: 0=B, 1=H, 2=W, 3=X; `ord`: 0=none, 1=L, 2=A, 3=AL).
     LseCasOrd { size_log2: u8, ord: u8, rs: Reg, rt: Reg, rn: Reg },
+    /// NEON/scalar indexed FP mul/mac (`op`: 0=FMUL, 1=FMLA, 2=FMLS, 3=FMULX; `q`: 128-bit; `double`: S vs D; `scalar`: S/D vs vector).
+    VecFpElemExt { op: u8, q: bool, double: bool, scalar: bool, index: u8, rd: Vreg, rn: Vreg, rm: Vreg },
 }

@@ -968,6 +968,10 @@ pub enum Stmt {
     LseAtomicOrd { size_log2: u8, ord: u8, op: u8, dst: Local, addr: Operand, val: Operand },
     /// Armv8.1-A LSE CAS with explicit ordering (`size_log2`: 0=B, 1=H, 2=W, 3=X; `ord`: 0..=3), returning previous value.
     LseCasOrd { size_log2: u8, ord: u8, dst: Local, addr: Operand, expected: Operand, new_val: Operand },
+    /// Armv8.1-A LSE atomic store (`ST*`/`ST*L`, `rt=XZR`).
+    LseStoreOrd { size_log2: u8, release: bool, op: u8, addr: Operand, val: Operand },
+    /// NEON/scalar indexed FP mul/mac (`op`: 0=FMUL, 1=FMLA, 2=FMLS, 3=FMULX), returning low 64 bits (`D0`).
+    VecFpElemExt { op: u8, q: bool, double: bool, scalar: bool, index: u8, dst: Local, acc: Operand, a: Operand, b_lo: Operand, b_hi: Operand },
 }
 
 /// Basic block terminator.
