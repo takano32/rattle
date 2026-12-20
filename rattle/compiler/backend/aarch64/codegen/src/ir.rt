@@ -1071,6 +1071,12 @@ pub enum Stmt {
     SveIntRedCmp { mode: u8, dst: Local },
     /// Armv8.2-A SVE permute & byte/half mem (`mode`: 0=SEL, 1=REV, 2=ZIP1, 3=UZP1, 4=LD1B/ST1B, 5=LD1H/ST1H).
     SvePermMem { mode: u8, a: Operand, b: Operand, buf: Operand, dst: Local },
+    /// Armv8.5-A SVE2 3-way bitwise / XAR on `.d`, returning lane 0 in `dst`.
+    Sve2BitwiseLane0 { op: u8, imm6: u8, a: Operand, b: Operand, c: Operand, dst: Local },
+    /// Armv8.5-A SVE2 sat/pair (`kind=0`) or wide-mac/ABA/qdmulh (`kind=1`), returning `UADDV` (or lane 0 for qdmulh).
+    Sve2AluReduce { kind: u8, op: u8, acc: Operand, a: Operand, b: Operand, dst: Local },
+    /// Armv8.5-A SVE2 ext test (`mode`: 0=TBX, 1=HISTCNT, 2=MATCH, 3=NMATCH).
+    Sve2ExtTest { mode: u8, a: Operand, b: Operand, dst: Local },
 }
 
 /// Basic block terminator.

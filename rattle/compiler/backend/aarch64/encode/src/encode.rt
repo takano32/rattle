@@ -2466,6 +2466,56 @@ pub fn encode_word(inst: Inst) -> u32 {
                 (true, true) => 0xE4A0_E000,   // ST1H
             };
             base | p | (r(rn) << 5) | v(zt)
+        }
+        Inst::Sve2Bitwise { op, imm6, zd, zm, za } => match op {
+            0 => 0x0420_3800 | (v(zm) << 16) | (v(za) << 5) | v(zd), // EOR3
+            1 => 0x0460_3800 | (v(zm) << 16) | (v(za) << 5) | v(zd), // BCAX
+            2 => 0x0420_3C00 | (v(zm) << 16) | (v(za) << 5) | v(zd), // BSL
+            3 => 0x0460_3C00 | (v(zm) << 16) | (v(za) << 5) | v(zd), // BSL1N
+            4 => 0x04A0_3C00 | (v(zm) << 16) | (v(za) << 5) | v(zd), // BSL2N
+            5 => 0x04E0_3C00 | (v(zm) << 16) | (v(za) << 5) | v(zd), // NBSL
+            _ => 0x0480_3400 | (((128u32.wrapping_sub(imm6 as u32)) & 0x7f) << 16) | (v(zm) << 5) | v(zd), // XAR .d
+        },
+        Inst::Sve2SatPair { op, pg, zd, zm } => {
+            let p = ((pg as u32) & 0x7) << 10;
+            let base: u32 = match op {
+                0 => 0x4490_8000, // SHADD
+                1 => 0x4491_8000, // UHADD
+                2 => 0x4494_8000, // SRHADD
+                3 => 0x4495_8000, // URHADD
+                4 => 0x4491_A000, // ADDP
+                5 => 0x4494_A000, // SMAXP
+                6 => 0x4495_A000, // UMAXP
+                7 => 0x4496_A000, // SMINP
+                _ => 0x4497_A000, // UMINP
+            };
+            base | p | (v(zm) << 5) | v(zd)
+        }
+        Inst::Sve2WideMac { op, zd, zn, zm } => {
+            let base: u32 = match op {
+                0 => 0x4580_7000, // SMULLB
+                1 => 0x4580_7400, // SMULLT
+                2 => 0x4580_7800, // UMULLB
+                3 => 0x4580_7C00, // UMULLT
+                4 => 0x4480_4000, // SMLALB
+                5 => 0x4480_4400, // SMLALT
+                6 => 0x4480_4800, // UMLALB
+                7 => 0x4480_4C00, // UMLALT
+                8 => 0x4580_F800, // SABA
+                9 => 0x4580_FC00, // UABA
+                10 => 0x04A0_7000, // SQDMULH
+                _ => 0x04A0_7400,  // SQRDMULH
+            };
+            base | (v(zm) << 16) | (v(zn) << 5) | v(zd)
+        }
+        Inst::Sve2Ext { op, pd, pg, zd, zn, zm } => {
+            let p = ((pg as u32) & 0x7) << 10;
+            match op {
+                0 => 0x05A0_2C00 | (v(zm) << 16) | (v(zn) << 5) | v(zd),      // TBX.s
+                1 => 0x45A0_C000 | (v(zm) << 16) | p | (v(zn) << 5) | v(zd),  // HISTCNT.s
+                2 => 0x4560_8000 | (v(zm) << 16) | p | (v(zn) << 5) | ((pd as u32) & 0xf), // MATCH.h
+                _ => 0x4560_8010 | (v(zm) << 16) | p | (v(zn) << 5) | ((pd as u32) & 0xf), // NMATCH.h
+            }
         },
     }
 }

@@ -647,4 +647,12 @@ pub enum Inst {
     SvePerm { op: u8, double: bool, pg: u8, pn: u8, rd: Reg, zd: Vreg, zn: Vreg, zm: Vreg },
     /// Armv8.2-A SVE contiguous 8/16-bit load/store (`LD1B`/`ST1B`/`LD1H`/`ST1H`).
     SveMemBH { store: bool, is_h: bool, pg: u8, zt: Vreg, rn: Reg },
+    /// Armv8.5-A SVE2 3-way bitwise & XAR (`.d`; `op`: 0=EOR3, 1=BCAX, 2=BSL, 3=BSL1N, 4=BSL2N, 5=NBSL, 6=XAR).
+    Sve2Bitwise { op: u8, imm6: u8, zd: Vreg, zm: Vreg, za: Vreg },
+    /// Armv8.5-A SVE2 predicated halving & pairwise (`.s`; `op`: 0=SHADD, 1=UHADD, 2=SRHADD, 3=URHADD, 4=ADDP, 5=SMAXP, 6=UMAXP, 7=SMINP, 8=UMINP).
+    Sve2SatPair { op: u8, pg: u8, zd: Vreg, zm: Vreg },
+    /// Armv8.5-A SVE2 widening mul/mac, ABA & saturating mul-high (`op`: 0..=3=SMULL/UMULL B/T, 4..=7=SMLAL/UMLAL B/T, 8=SABA, 9=UABA, 10=SQDMULH, 11=SQRDMULH).
+    Sve2WideMac { op: u8, zd: Vreg, zn: Vreg, zm: Vreg },
+    /// Armv8.5-A SVE2 ext (`op`: 0=TBX.s, 1=HISTCNT.s, 2=MATCH.h, 3=NMATCH.h).
+    Sve2Ext { op: u8, pd: u8, pg: u8, zd: Vreg, zn: Vreg, zm: Vreg },
 }
