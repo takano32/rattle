@@ -257,4 +257,10 @@ pub enum Inst {
     VecAddSubLong { unsigned: bool, sub: bool, size: u8, rd: Vreg, rn: Vreg, rm: Vreg },
     /// 128-bit NEON absolute difference (and accumulate) (`SABD`/`UABD`/`SABA`/`UABA`; `size`: 0=16B, 1=8H, 2=4S).
     VecAbsDiff { unsigned: bool, accum: bool, size: u8, rd: Vreg, rn: Vreg, rm: Vreg },
+    /// 128-bit NEON widening multiply-accumulate/sub (`SMLAL`/`UMLAL`/`SMLSL`/`UMLSL`; `size`: 0=8B->8H, 1=4H->4S, 2=2S->2D).
+    VecMlal { unsigned: bool, sub: bool, size: u8, rd: Vreg, rn: Vreg, rm: Vreg },
+    /// 128-bit NEON pairwise widening add / accumulate (`SADDLP`/`UADDLP`/`SADALP`/`UADALP`; `size`: 0=16B->8H, 1=8H->4S, 2=4S->2D).
+    VecPairAddLong { unsigned: bool, accum: bool, size: u8, rd: Vreg, rn: Vreg },
+    /// 128-bit NEON halving / rounding-halving add (`SHADD`/`UHADD`/`SRHADD`/`URHADD`; `size`: 0=16B, 1=8H, 2=4S).
+    VecHalvingAdd { unsigned: bool, rounding: bool, size: u8, rd: Vreg, rn: Vreg, rm: Vreg },
 }

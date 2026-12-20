@@ -607,6 +607,33 @@ pub fn encode_word(inst: Inst) -> u32 {
             };
             base | (((size as u32) & 0b11) << 22) | (v(rm) << 16) | (v(rn) << 5) | v(rd)
         }
+        Inst::VecMlal { unsigned, sub, size, rd, rn, rm } => {
+            let base: u32 = match (unsigned, sub) {
+                (false, false) => 0x0E20_8000, // SMLAL
+                (true, false) => 0x2E20_8000,  // UMLAL
+                (false, true) => 0x0E20_A000,  // SMLSL
+                (true, true) => 0x2E20_A000,   // UMLSL
+            };
+            base | (((size as u32) & 0b11) << 22) | (v(rm) << 16) | (v(rn) << 5) | v(rd)
+        }
+        Inst::VecPairAddLong { unsigned, accum, size, rd, rn } => {
+            let base: u32 = match (unsigned, accum) {
+                (false, false) => 0x4E20_2800, // SADDLP
+                (true, false) => 0x6E20_2800,  // UADDLP
+                (false, true) => 0x4E20_6800,  // SADALP
+                (true, true) => 0x6E20_6800,   // UADALP
+            };
+            base | (((size as u32) & 0b11) << 22) | (v(rn) << 5) | v(rd)
+        }
+        Inst::VecHalvingAdd { unsigned, rounding, size, rd, rn, rm } => {
+            let base: u32 = match (unsigned, rounding) {
+                (false, false) => 0x4E20_0400, // SHADD
+                (true, false) => 0x6E20_0400,  // UHADD
+                (false, true) => 0x4E20_1400,  // SRHADD
+                (true, true) => 0x6E20_1400,   // URHADD
+            };
+            base | (((size as u32) & 0b11) << 22) | (v(rm) << 16) | (v(rn) << 5) | v(rd)
+        }
     }
 }
 

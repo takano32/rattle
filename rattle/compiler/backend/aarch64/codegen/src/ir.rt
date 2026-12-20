@@ -588,6 +588,14 @@ pub enum Stmt {
     VecAbsDiffAccum { size: VecElemSize, unsigned: bool, dst_addr: Operand, acc_addr: Operand, lhs_addr: Operand, rhs_addr: Operand },
     /// 128-bit NEON per-lane leading zeros (`CLZ`) or sign bits (`CLS`) for `.16b`/`.8h`/`.4s`.
     VecCountLeading { size: VecElemSize, sign_bits: bool, dst_addr: Operand, src_addr: Operand },
+    /// 128-bit NEON widening multiply-accumulate/sub (`SMLAL`/`UMLAL`/`SMLSL`/`UMLSL`: `*dst = *acc +/- widen(*lhs * *rhs)`).
+    VecMlal { src_size: VecElemSize, unsigned: bool, sub: bool, dst_addr: Operand, acc_addr: Operand, lhs_addr: Operand, rhs_addr: Operand },
+    /// 128-bit NEON pairwise widening add (`SADDLP`/`UADDLP`).
+    VecPairAddLong { src_size: VecElemSize, unsigned: bool, dst_addr: Operand, src_addr: Operand },
+    /// 128-bit NEON pairwise widening add & accumulate (`SADALP`/`UADALP`: `*dst = *acc + pairwise_widen(*src)`).
+    VecPairAddLongAccum { src_size: VecElemSize, unsigned: bool, dst_addr: Operand, acc_addr: Operand, src_addr: Operand },
+    /// 128-bit NEON overflow-free halving / rounding-halving add (`SHADD`/`UHADD`/`SRHADD`/`URHADD`).
+    VecHalvingAdd { size: VecElemSize, unsigned: bool, rounding: bool, dst_addr: Operand, lhs_addr: Operand, rhs_addr: Operand },
 }
 
 /// Basic block terminator.
