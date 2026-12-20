@@ -712,6 +712,14 @@ pub enum Stmt {
     VecShiftInsert { right: bool, size: VecElemSize, shift: u8, dst_addr: Operand, init_addr: Operand, src_addr: Operand },
     /// NEON shift-right-and-accumulate (`SSRA`/`USRA`/`SRSRA`/`URSRA`).
     VecShiftAcc { unsigned: bool, rounding: bool, size: VecElemSize, shift: u8, dst_addr: Operand, acc_addr: Operand, src_addr: Operand },
+    /// NEON FP pairwise max/min (`FMAXP`/`FMINP`/`FMAXNMP`/`FMINNMP`; `.4s` or `.2d`).
+    VecFloatPairwiseMinMax { min: bool, nm: bool, double: bool, dst_addr: Operand, lhs_addr: Operand, rhs_addr: Operand },
+    /// NEON FP across-vector max/min (`FMAXV`/`FMINV`/`FMAXNMV`/`FMINNMV` `Sd, Vn.4S`), returning raw f32 bits in `dst`.
+    VecFloatAcrossMinMax { min: bool, nm: bool, dst: Local, src_addr: Operand },
+    /// NEON FP reciprocal / reciprocal square-root estimate (`FRECPE`/`FRSQRTE`).
+    VecFloatRecipEst { rsqrt: bool, double: bool, dst_addr: Operand, src_addr: Operand },
+    /// NEON FP reciprocal / reciprocal square-root step (`FRECPS`/`FRSQRTS`).
+    VecFloatRecipStep { rsqrt: bool, double: bool, dst_addr: Operand, lhs_addr: Operand, rhs_addr: Operand },
 }
 
 /// Basic block terminator.

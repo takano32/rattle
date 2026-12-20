@@ -855,6 +855,35 @@ pub fn encode_word(inst: Inst) -> u32 {
             };
             base | (imm << 16) | (v(rn) << 5) | v(rd)
         }
+        Inst::VecFloatPairwiseMinMax { min, nm, double, rd, rn, rm } => {
+            let sz: u32 = if double { 1u32 << 22 } else { 0 };
+            let base: u32 = match (min, nm) {
+                (false, false) => 0x6E20_F400, // FMAXP
+                (true, false) => 0x6EA0_F400,  // FMINP
+                (false, true) => 0x6E20_C400,  // FMAXNMP
+                (true, true) => 0x6EA0_C400,   // FMINNMP
+            };
+            base | sz | (v(rm) << 16) | (v(rn) << 5) | v(rd)
+        }
+        Inst::VecFloatAcrossMinMax { min, nm, rd, rn } => {
+            let base: u32 = match (min, nm) {
+                (false, false) => 0x6E30_F800, // FMAXV
+                (true, false) => 0x6EB0_F800,  // FMINV
+                (false, true) => 0x6E30_C800,  // FMAXNMV
+                (true, true) => 0x6EB0_C800,   // FMINNMV
+            };
+            base | (v(rn) << 5) | v(rd)
+        }
+        Inst::VecFloatRecipEst { rsqrt, double, rd, rn } => {
+            let sz: u32 = if double { 1u32 << 22 } else { 0 };
+            let base: u32 = if rsqrt { 0x6EA1_D800 } else { 0x4EA1_D800 };
+            base | sz | (v(rn) << 5) | v(rd)
+        }
+        Inst::VecFloatRecipStep { rsqrt, double, rd, rn, rm } => {
+            let sz: u32 = if double { 1u32 << 22 } else { 0 };
+            let base: u32 = if rsqrt { 0x4EA0_FC00 } else { 0x4E20_FC00 };
+            base | sz | (v(rm) << 16) | (v(rn) << 5) | v(rd)
+        }
     }
 }
 

@@ -329,4 +329,12 @@ pub enum Inst {
     VecShiftInsert { right: bool, size: u8, shift: u8, rd: Vreg, rn: Vreg },
     /// NEON shift-right-and-accumulate (`SSRA`/`USRA`/`SRSRA`/`URSRA`; `size`: 0=16B..3=2D).
     VecShiftAcc { unsigned: bool, rounding: bool, size: u8, shift: u8, rd: Vreg, rn: Vreg },
+    /// NEON FP pairwise max/min (`FMAXP`/`FMINP`/`FMAXNMP`/`FMINNMP`; `.4s` or `.2d`).
+    VecFloatPairwiseMinMax { min: bool, nm: bool, double: bool, rd: Vreg, rn: Vreg, rm: Vreg },
+    /// NEON FP across-vector max/min (`FMAXV`/`FMINV`/`FMAXNMV`/`FMINNMV` `Sd, Vn.4S`).
+    VecFloatAcrossMinMax { min: bool, nm: bool, rd: Vreg, rn: Vreg },
+    /// NEON FP reciprocal / reciprocal square-root estimate (`FRECPE`/`FRSQRTE`; `.4s` or `.2d`).
+    VecFloatRecipEst { rsqrt: bool, double: bool, rd: Vreg, rn: Vreg },
+    /// NEON FP reciprocal / reciprocal square-root step (`FRECPS`/`FRSQRTS`; `.4s` or `.2d`).
+    VecFloatRecipStep { rsqrt: bool, double: bool, rd: Vreg, rn: Vreg, rm: Vreg },
 }

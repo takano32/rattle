@@ -3460,6 +3460,38 @@ fn emit_function(
                     asm.emit(Inst::VecShiftAcc { unsigned, rounding, size: sz, shift, rd: Vreg { n: 0 }, rn: Vreg { n: 1 } });
                     asm.emit(Inst::VecMemImm { load: false, rt: Vreg { n: 0 }, rn: X11, imm12: 0 });
                 }
+                Stmt::VecFloatPairwiseMinMax { min, nm, double, dst_addr, lhs_addr, rhs_addr } => {
+                    load_operand(asm, X9, lhs_addr, func.local_count)?;
+                    load_operand(asm, X10, rhs_addr, func.local_count)?;
+                    load_operand(asm, X11, dst_addr, func.local_count)?;
+                    asm.emit(Inst::VecMemImm { load: true, rt: Vreg { n: 1 }, rn: X9, imm12: 0 });
+                    asm.emit(Inst::VecMemImm { load: true, rt: Vreg { n: 2 }, rn: X10, imm12: 0 });
+                    asm.emit(Inst::VecFloatPairwiseMinMax { min, nm, double, rd: Vreg { n: 0 }, rn: Vreg { n: 1 }, rm: Vreg { n: 2 } });
+                    asm.emit(Inst::VecMemImm { load: false, rt: Vreg { n: 0 }, rn: X11, imm12: 0 });
+                }
+                Stmt::VecFloatAcrossMinMax { min, nm, dst, src_addr } => {
+                    load_operand(asm, X9, src_addr, func.local_count)?;
+                    asm.emit(Inst::VecMemImm { load: true, rt: Vreg { n: 1 }, rn: X9, imm12: 0 });
+                    asm.emit(Inst::VecFloatAcrossMinMax { min, nm, rd: Vreg { n: 0 }, rn: Vreg { n: 1 } });
+                    asm.emit(Inst::FmovFromS { rd: X0, rn: Vreg { n: 0 } });
+                    store_local(asm, X0, dst, func.local_count)?;
+                }
+                Stmt::VecFloatRecipEst { rsqrt, double, dst_addr, src_addr } => {
+                    load_operand(asm, X9, src_addr, func.local_count)?;
+                    load_operand(asm, X10, dst_addr, func.local_count)?;
+                    asm.emit(Inst::VecMemImm { load: true, rt: Vreg { n: 1 }, rn: X9, imm12: 0 });
+                    asm.emit(Inst::VecFloatRecipEst { rsqrt, double, rd: Vreg { n: 0 }, rn: Vreg { n: 1 } });
+                    asm.emit(Inst::VecMemImm { load: false, rt: Vreg { n: 0 }, rn: X10, imm12: 0 });
+                }
+                Stmt::VecFloatRecipStep { rsqrt, double, dst_addr, lhs_addr, rhs_addr } => {
+                    load_operand(asm, X9, lhs_addr, func.local_count)?;
+                    load_operand(asm, X10, rhs_addr, func.local_count)?;
+                    load_operand(asm, X11, dst_addr, func.local_count)?;
+                    asm.emit(Inst::VecMemImm { load: true, rt: Vreg { n: 1 }, rn: X9, imm12: 0 });
+                    asm.emit(Inst::VecMemImm { load: true, rt: Vreg { n: 2 }, rn: X10, imm12: 0 });
+                    asm.emit(Inst::VecFloatRecipStep { rsqrt, double, rd: Vreg { n: 0 }, rn: Vreg { n: 1 }, rm: Vreg { n: 2 } });
+                    asm.emit(Inst::VecMemImm { load: false, rt: Vreg { n: 0 }, rn: X11, imm12: 0 });
+                }
             }
             si += 1;
         }
