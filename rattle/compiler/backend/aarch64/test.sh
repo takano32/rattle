@@ -1253,7 +1253,7 @@ if [ -n "$ANTT_BIN" ] && [ -x "$ANTT_BIN" ]; then
   echo "[6/6] Verifying pure AnTT bootstrap/backend/aarch64..."
   RATTLE_DIR="$(cd "$ROOT/../../.." && pwd)"
   "$ANTT_BIN" check -j 1 "$RATTLE_DIR/bootstrap/backend/aarch64/src"
-  for spec in "Demo.antt:demo_elf:42" "Compile.antt:sample_elf:42" "LoopDemo.antt:loop_sum9_elf:45" "BranchDemo.antt:max_demo_elf:42"; do
+  for spec in "Demo.antt:demo_elf:42" "Compile.antt:sample_elf:42" "Compile.antt:sample_if_elf:42" "LoopDemo.antt:loop_sum9_elf:45" "BranchDemo.antt:max_demo_elf:42"; do
     IFS=: read -r file sym expected <<< "$spec"
     out=$("$ANTT_BIN" nf --whole "$RATTLE_DIR/bootstrap/backend/aarch64/src/$file" "$sym")
     python3 - "$out" "$TMP/$sym" << 'PY'
