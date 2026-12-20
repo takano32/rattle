@@ -1113,6 +1113,44 @@ fn gen_int128_arith(out_path: &str) {
     std::fs::write(out_path, elf).unwrap();
 }
 
+fn gen_int128_shift(out_path: &str) {
+    // 9 cases x 2 words (lo, hi) = 18 equality checks; return checks + 24 == 42.
+    let mut stmts: Vec<Stmt> = Vec::new();
+    let cases: [(u8, u64, u64, u64, u64, u64); 9] = [
+        // (kind: 0=Shl, 1=LShr, 2=AShr; a_lo, a_hi, shift, exp_lo, exp_hi)
+        (0, 0x8000_0000_0000_0005, 0x1, 0,   0x8000_0000_0000_0005, 0x1),
+        (0, 0x8000_0000_0000_0005, 0x1, 1,   0x0000_0000_0000_000A, 0x3),
+        (0, 0x7,                   0x99, 66, 0x0,                   0x1C),
+        (1, 0x0000_0000_0000_000A, 0x3, 0,   0x0000_0000_0000_000A, 0x3),
+        (1, 0x0000_0000_0000_000A, 0x3, 1,   0x8000_0000_0000_0005, 0x1),
+        (1, 0xDEAD, 0x8000_0000_0000_0010, 68, 0x0800_0000_0000_0001, 0x0),
+        (2, (-16i64) as u64, u64::MAX,  2,   (-4i64) as u64,        u64::MAX),
+        (2, 0, 1u64 << 63,              64,  1u64 << 63,            u64::MAX),
+        (2, 0, 1u64 << 63,              127, u64::MAX,              u64::MAX),
+    ];
+    // Local(0)=lo, Local(1)=hi, Local(2)=cmp, Local(3)=acc
+    stmts.push(Stmt::Assign { dst: Local(3), src: Operand::Const(24) });
+    for &(kind, a_lo, a_hi, sh, exp_lo, exp_hi) in &cases {
+        let s = match kind {
+            0 => Stmt::Shl128 { dst_lo: Local(0), dst_hi: Local(1), a_lo: Operand::Const(a_lo), a_hi: Operand::Const(a_hi), shift: Operand::Const(sh) },
+            1 => Stmt::LShr128 { dst_lo: Local(0), dst_hi: Local(1), a_lo: Operand::Const(a_lo), a_hi: Operand::Const(a_hi), shift: Operand::Const(sh) },
+            _ => Stmt::AShr128 { dst_lo: Local(0), dst_hi: Local(1), a_lo: Operand::Const(a_lo), a_hi: Operand::Const(a_hi), shift: Operand::Const(sh) },
+        };
+        stmts.push(s);
+        stmts.push(Stmt::Compare { dst: Local(2), op: CmpOp::Eq, lhs: Operand::Copy(Local(0)), rhs: Operand::Const(exp_lo) });
+        stmts.push(Stmt::Binary { dst: Local(3), op: BinOp::Add, lhs: Operand::Copy(Local(3)), rhs: Operand::Copy(Local(2)) });
+        stmts.push(Stmt::Compare { dst: Local(2), op: CmpOp::Eq, lhs: Operand::Copy(Local(1)), rhs: Operand::Const(exp_hi) });
+        stmts.push(Stmt::Binary { dst: Local(3), op: BinOp::Add, lhs: Operand::Copy(Local(3)), rhs: Operand::Copy(Local(2)) });
+    }
+    let main_fn = Function {
+        param_count: 0,
+        local_count: 4,
+        blocks: vec![Block { stmts, term: Term::Return(Operand::Copy(Local(3))) }],
+    };
+    let elf = compile_program_pie(&Program { functions: vec![main_fn], main: 0, data: Vec::new() }).unwrap();
+    std::fs::write(out_path, elf).unwrap();
+}
+
 fn main() {
     let dir = std::env::args().nth(1).unwrap();
     gen_fib10(&format!("{dir}/fib10"));
@@ -1134,6 +1172,7 @@ fn main() {
     gen_atomics_8_16(&format!("{dir}/atomics_8_16"));
     gen_atomic_rmw_fence(&format!("{dir}/atomic_rmw_fence"));
     gen_int128_arith(&format!("{dir}/int128_arith"));
+    gen_int128_shift(&format!("{dir}/int128_shift"));
     gen_runtime_pie(&format!("{dir}/runtime_pie"));
     gen_encode_corpus(&format!("{dir}/encode_corpus.bin"), &format!("{dir}/encode_corpus.expect"));
 }
@@ -1148,7 +1187,7 @@ rustc --edition 2024 -Awarnings -L dependency="$TMP" \
   "$TMP/driver.rs" -o "$TMP/driver"
 
 "$TMP/driver" "$TMP"
-chmod +x "$TMP/fib10" "$TMP/alu_ops" "$TMP/array_loop" "$TMP/globals_fnptr" "$TMP/atomics_llsc" "$TMP/atomics32_f64" "$TMP/float_conv_cmp" "$TMP/signed_f32" "$TMP/switch_fmath" "$TMP/rem_fsqrt" "$TMP/bitops_mulh" "$TMP/args_abi" "$TMP/mem_alloca" "$TMP/memmove_cmp" "$TMP/checked_arith" "$TMP/rot_ok" "$TMP/trap_pie" "$TMP/atomics_8_16" "$TMP/atomic_rmw_fence" "$TMP/int128_arith" "$TMP/runtime_pie"
+chmod +x "$TMP/fib10" "$TMP/alu_ops" "$TMP/array_loop" "$TMP/globals_fnptr" "$TMP/atomics_llsc" "$TMP/atomics32_f64" "$TMP/float_conv_cmp" "$TMP/signed_f32" "$TMP/switch_fmath" "$TMP/rem_fsqrt" "$TMP/bitops_mulh" "$TMP/args_abi" "$TMP/mem_alloca" "$TMP/memmove_cmp" "$TMP/checked_arith" "$TMP/rot_ok" "$TMP/trap_pie" "$TMP/atomics_8_16" "$TMP/atomic_rmw_fence" "$TMP/int128_arith" "$TMP/int128_shift" "$TMP/runtime_pie"
 
 set +e
 run_a64 "$TMP/fib10"; rc_fib=$?
@@ -1167,10 +1206,11 @@ run_a64 "$TMP/mem_alloca"; rc_ma=$?
 run_a64 "$TMP/memmove_cmp"; rc_mc=$?
 run_a64 "$TMP/checked_arith"; rc_chk=$?
 run_a64 "$TMP/rot_ok"; rc_rot=$?
-run_a64 "$TMP/trap_pie" 2>/dev/null; rc_trap=$?
+(ulimit -c 0; run_a64 "$TMP/trap_pie" 2>/dev/null); rc_trap=$?
 run_a64 "$TMP/atomics_8_16"; rc_a816=$?
 run_a64 "$TMP/atomic_rmw_fence"; rc_rmw=$?
 run_a64 "$TMP/int128_arith"; rc_i128=$?
+run_a64 "$TMP/int128_shift"; rc_i128s=$?
 stderr_rt=$(run_a64 "$TMP/runtime_pie" 2>&1 >/dev/null); rc_rt=$?
 set -e
 
@@ -1194,6 +1234,7 @@ echo "  trap_pie       => exit $rc_trap (expected 133 / SIGTRAP)"
 echo "  atomics_8_16   => exit $rc_a816 (expected 42)"
 echo "  atomic_rmw_fnc => exit $rc_rmw (expected 42)"
 echo "  int128_arith   => exit $rc_i128 (expected 42)"
+echo "  int128_shift   => exit $rc_i128s (expected 42)"
 echo "  runtime_pie    => exit $rc_rt, stderr=\"$stderr_rt\""
 
 test "$rc_fib" -eq 55
@@ -1216,6 +1257,7 @@ test "$rc_trap" -eq 133
 test "$rc_a816" -eq 42
 test "$rc_rmw" -eq 42
 test "$rc_i128" -eq 42
+test "$rc_i128s" -eq 42
 test "$rc_rt" -eq 0
 test "$stderr_rt" = "AArch64 PIE OK!"
 echo "ALL AARCH64 BACKEND TESTS PASSED."

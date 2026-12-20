@@ -245,6 +245,12 @@ pub enum Stmt {
     Sub128 { dst_lo: Local, dst_hi: Local, a_lo: Operand, a_hi: Operand, b_lo: Operand, b_hi: Operand },
     /// 128-bit multiplication `(dst_hi, dst_lo) = (a_hi, a_lo) * (b_hi, b_lo) mod 2^128`.
     Mul128 { dst_lo: Local, dst_hi: Local, a_lo: Operand, a_hi: Operand, b_lo: Operand, b_hi: Operand },
+    /// 128-bit left shift `(dst_hi, dst_lo) = (a_hi, a_lo) << (shift & 127)`.
+    Shl128 { dst_lo: Local, dst_hi: Local, a_lo: Operand, a_hi: Operand, shift: Operand },
+    /// 128-bit logical right shift `(dst_hi, dst_lo) = (a_hi, a_lo) >>u (shift & 127)`.
+    LShr128 { dst_lo: Local, dst_hi: Local, a_lo: Operand, a_hi: Operand, shift: Operand },
+    /// 128-bit arithmetic right shift `(dst_hi, dst_lo) = (a_hi, a_lo) >>a (shift & 127)`.
+    AShr128 { dst_lo: Local, dst_hi: Local, a_lo: Operand, a_hi: Operand, shift: Operand },
 }
 
 /// Basic block terminator.
