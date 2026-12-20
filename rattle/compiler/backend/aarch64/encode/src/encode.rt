@@ -2516,6 +2516,40 @@ pub fn encode_word(inst: Inst) -> u32 {
                 2 => 0x4560_8000 | (v(zm) << 16) | p | (v(zn) << 5) | ((pd as u32) & 0xf), // MATCH.h
                 _ => 0x4560_8010 | (v(zm) << 16) | p | (v(zn) << 5) | ((pd as u32) & 0xf), // NMATCH.h
             }
+        }
+        Inst::SveDotComplex { op, rot, zd, zn, zm } => match op {
+            0 => 0x4480_0000 | (v(zm) << 16) | (v(zn) << 5) | v(zd),                                  // SDOT
+            1 => 0x4480_0400 | (v(zm) << 16) | (v(zn) << 5) | v(zd),                                  // UDOT
+            2 => 0x4480_7800 | (v(zm) << 16) | (v(zn) << 5) | v(zd),                                  // USDOT
+            3 => 0x6460_8000 | (v(zm) << 16) | (v(zn) << 5) | v(zd),                                  // BFDOT
+            4 => 0x4580_D800 | (((rot as u32) & 0x1) << 10) | (v(zn) << 5) | v(zd),                   // CADD
+            5 => 0x4581_D800 | (((rot as u32) & 0x1) << 10) | (v(zn) << 5) | v(zd),                   // SQCADD
+            _ => 0x4480_1000 | (v(zm) << 16) | (((rot as u32) & 0x3) << 10) | (v(zn) << 5) | v(zd),   // CDOT
+        },
+        Inst::Sve2SatNarrow { op, zd, zn, zm } => match op {
+            0 => 0x04A0_1000 | (v(zm) << 16) | (v(zn) << 5) | v(zd), // SQADD
+            1 => 0x04A0_1400 | (v(zm) << 16) | (v(zn) << 5) | v(zd), // UQADD
+            2 => 0x04A0_1800 | (v(zm) << 16) | (v(zn) << 5) | v(zd), // SQSUB
+            3 => 0x04A0_1C00 | (v(zm) << 16) | (v(zn) << 5) | v(zd), // UQSUB
+            4 => 0x4530_4000 | (v(zn) << 5) | v(zd),                 // SQXTNB
+            5 => 0x4530_4800 | (v(zn) << 5) | v(zd),                 // UQXTNB
+            6 => 0x4530_5000 | (v(zn) << 5) | v(zd),                 // SQXTUNB
+            7 => 0x4530_4400 | (v(zn) << 5) | v(zd),                 // SQXTNT
+            8 => 0x4530_4C00 | (v(zn) << 5) | v(zd),                 // UQXTNT
+            _ => 0x4530_5400 | (v(zn) << 5) | v(zd),                 // SQXTUNT
+        },
+        Inst::Sve2Crypto { op, zd, zn, zm } => match op {
+            0 => 0x4540_6800 | (v(zm) << 16) | (v(zn) << 5) | v(zd), // PMULLB.h
+            1 => 0x4540_6C00 | (v(zm) << 16) | (v(zn) << 5) | v(zd), // PMULLT.h
+            2 => 0x4500_6800 | (v(zm) << 16) | (v(zn) << 5) | v(zd), // PMULLB.q
+            3 => 0x4500_6C00 | (v(zm) << 16) | (v(zn) << 5) | v(zd), // PMULLT.q
+            4 => 0x4522_E000 | (v(zn) << 5) | v(zd),                 // AESE
+            5 => 0x4522_E400 | (v(zn) << 5) | v(zd),                 // AESD
+            6 => 0x4520_E000 | v(zd),                                // AESMC
+            7 => 0x4520_E400 | v(zd),                                // AESIMC
+            8 => 0x4520_F400 | (v(zm) << 16) | (v(zn) << 5) | v(zd), // RAX1
+            9 => 0x4523_E000 | (v(zn) << 5) | v(zd),                 // SM4E
+            _ => 0x4520_F000 | (v(zm) << 16) | (v(zn) << 5) | v(zd), // SM4EKEY
         },
     }
 }

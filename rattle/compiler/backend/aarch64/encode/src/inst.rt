@@ -655,4 +655,10 @@ pub enum Inst {
     Sve2WideMac { op: u8, zd: Vreg, zn: Vreg, zm: Vreg },
     /// Armv8.5-A SVE2 ext (`op`: 0=TBX.s, 1=HISTCNT.s, 2=MATCH.h, 3=NMATCH.h).
     Sve2Ext { op: u8, pd: u8, pg: u8, zd: Vreg, zn: Vreg, zm: Vreg },
+    /// SVE/SVE2 dot product & complex (`op`: 0=SDOT, 1=UDOT, 2=USDOT, 3=BFDOT, 4=CADD, 5=SQCADD, 6=CDOT).
+    SveDotComplex { op: u8, rot: u8, zd: Vreg, zn: Vreg, zm: Vreg },
+    /// SVE/SVE2 saturating add/sub & saturating narrow (`op`: 0=SQADD, 1=UQADD, 2=SQSUB, 3=UQSUB, 4=SQXTNB, 5=UQXTNB, 6=SQXTUNB, 7=SQXTNT, 8=UQXTNT, 9=SQXTUNT).
+    Sve2SatNarrow { op: u8, zd: Vreg, zn: Vreg, zm: Vreg },
+    /// SVE2 crypto & polynomial mul (`op`: 0=PMULLB.h, 1=PMULLT.h, 2=PMULLB.q, 3=PMULLT.q, 4=AESE, 5=AESD, 6=AESMC, 7=AESIMC, 8=RAX1, 9=SM4E, 10=SM4EKEY).
+    Sve2Crypto { op: u8, zd: Vreg, zn: Vreg, zm: Vreg },
 }

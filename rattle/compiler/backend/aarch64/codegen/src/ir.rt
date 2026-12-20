@@ -1077,6 +1077,12 @@ pub enum Stmt {
     Sve2AluReduce { kind: u8, op: u8, acc: Operand, a: Operand, b: Operand, dst: Local },
     /// Armv8.5-A SVE2 ext test (`mode`: 0=TBX, 1=HISTCNT, 2=MATCH, 3=NMATCH).
     Sve2ExtTest { mode: u8, a: Operand, b: Operand, dst: Local },
+    /// SVE/SVE2 dot product & complex (`op`: 0..=6, `rot`), returning `UADDV` (or lane 0 for BFDOT).
+    SveDotComplexTest { op: u8, rot: u8, acc: Operand, a: Operand, b: Operand, dst: Local },
+    /// SVE/SVE2 saturating add/sub & saturating narrow (`op`: 0..=9), returning lane 0 (`W0`).
+    Sve2SatNarrowLane0 { op: u8, a: Operand, b: Operand, dst: Local },
+    /// SVE2 crypto & pmull test (`mode`: 0=PMULLB.h, 1=PMULLT.h, 2=PMULLB.q, 3=PMULLT.q, 4=AES round-trip, 5=RAX1, 6=SM4E, 7=SM4EKEY).
+    Sve2CryptoTest { mode: u8, a: Operand, b: Operand, dst: Local },
 }
 
 /// Basic block terminator.
