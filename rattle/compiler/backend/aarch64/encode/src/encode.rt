@@ -987,6 +987,29 @@ pub fn encode_word(inst: Inst) -> u32 {
             };
             base | (imm << 16) | (v(rn) << 5) | v(rd)
         }
+        Inst::VecModImm { op, cmode, imm8, rd } => {
+            let abc = ((imm8 >> 5) & 0x7) as u32;
+            let defgh = (imm8 & 0x1f) as u32;
+            0x4F00_0400 | (((op as u32) & 1) << 29) | (abc << 16) | (((cmode as u32) & 0xf) << 12) | (defgh << 5) | v(rd)
+        }
+        Inst::VecAddSubHn { sub, rounding, size, rd, rn, rm } => {
+            let base: u32 = match (sub, rounding) {
+                (false, false) => 0x0E20_4000, // ADDHN
+                (true, false) => 0x0E20_6000,  // SUBHN
+                (false, true) => 0x2E20_4000,  // RADDHN
+                (true, true) => 0x2E20_6000,   // RSUBHN
+            };
+            base | (((size as u32) & 0b11) << 22) | (v(rm) << 16) | (v(rn) << 5) | v(rd)
+        }
+        Inst::VecAddSubW { sub, unsigned, size, rd, rn, rm } => {
+            let base: u32 = match (sub, unsigned) {
+                (false, false) => 0x0E20_1000, // SADDW
+                (false, true) => 0x2E20_1000,  // UADDW
+                (true, false) => 0x0E20_3000,  // SSUBW
+                (true, true) => 0x2E20_3000,   // USUBW
+            };
+            base | (((size as u32) & 0b11) << 22) | (v(rm) << 16) | (v(rn) << 5) | v(rd)
+        }
     }
 }
 

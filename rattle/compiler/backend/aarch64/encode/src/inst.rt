@@ -361,4 +361,10 @@ pub enum Inst {
     VecRoundSatShift { unsigned: bool, size: u8, rd: Vreg, rn: Vreg, rm: Vreg },
     /// NEON saturating narrowing shift right (`kind`: 0=SQSHRN, 1=UQSHRN, 2=SQSHRUN, 3=SQRSHRN, 4=UQRSHRN, 5=SQRSHRUN; `size`: 0=.8b..2=.2s).
     VecSatShiftNarrow { kind: u8, size: u8, shift: u8, rd: Vreg, rn: Vreg },
+    /// NEON modified immediate (`MOVI`/`MVNI`/`FMOV`; Q=1, `op`: 0/1, `cmode`: 4-bit, `imm8`: 8-bit).
+    VecModImm { op: u8, cmode: u8, imm8: u8, rd: Vreg },
+    /// NEON add/sub high narrow (`ADDHN`/`SUBHN`/`RADDHN`/`RSUBHN`; `size`: 0=.8b<-.8h, 1=.4h<-.4s, 2=.2s<-.2d).
+    VecAddSubHn { sub: bool, rounding: bool, size: u8, rd: Vreg, rn: Vreg, rm: Vreg },
+    /// NEON widen add/sub (`SADDW`/`UADDW`/`SSUBW`/`USUBW`; `size`: 0=.8h<-.8h,.8b, 1=.4s<-.4s,.4h, 2=.2d<-.2d,.2s).
+    VecAddSubW { sub: bool, unsigned: bool, size: u8, rd: Vreg, rn: Vreg, rm: Vreg },
 }

@@ -744,6 +744,12 @@ pub enum Stmt {
     VecRoundSatShift { unsigned: bool, size: VecElemSize, dst_addr: Operand, lhs_addr: Operand, rhs_addr: Operand },
     /// NEON saturating narrowing shift right (`kind`: 0=SQSHRN..5=SQRSHRUN; `size`: B16->.8b, H8->.4h, S4->.2s).
     VecSatShiftNarrow { kind: u8, size: VecElemSize, shift: u8, dst_addr: Operand, src_addr: Operand },
+    /// NEON modified immediate (`MOVI`/`MVNI`/`FMOV`; Q=1).
+    VecModImm { op: u8, cmode: u8, imm8: u8, dst_addr: Operand },
+    /// NEON add/sub high narrow (`ADDHN`/`SUBHN`/`RADDHN`/`RSUBHN`; `size`: B16->.8b, H8->.4h, S4->.2s).
+    VecAddSubHn { sub: bool, rounding: bool, size: VecElemSize, dst_addr: Operand, lhs_addr: Operand, rhs_addr: Operand },
+    /// NEON widen add/sub (`SADDW`/`UADDW`/`SSUBW`/`USUBW`; `size`: B16->.8h, H8->.4s, S4->.2d).
+    VecAddSubW { sub: bool, unsigned: bool, size: VecElemSize, dst_addr: Operand, lhs_addr: Operand, rhs_addr: Operand },
 }
 
 /// Basic block terminator.
