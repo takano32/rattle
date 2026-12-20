@@ -1425,6 +1425,54 @@ pub fn encode_word(inst: Inst) -> u32 {
                 | (r(rn) << 5)
                 | ((mask as u32) & 0xf)
         }
+        Inst::SysReg { is_read, sysreg, rt } => {
+            let base: u32 = if is_read { 0xD530_0000 } else { 0xD510_0000 };
+            base | (((sysreg as u32) & 0x7fff) << 5) | r(rt)
+        }
+        Inst::FloatCvtPrec { src_ftype, dst_ftype, rd, rn } => {
+            0x1E22_4000
+                | (((src_ftype as u32) & 0x3) << 22)
+                | (((dst_ftype as u32) & 0x3) << 15)
+                | (v(rn) << 5)
+                | v(rd)
+        }
+        Inst::Fp16ScalarBin { op, rd, rn, rm } => {
+            let base: u32 = match op {
+                0 => 0x1EE0_0800, // FMUL H
+                1 => 0x1EE0_1800, // FDIV H
+                2 => 0x1EE0_2800, // FADD H
+                3 => 0x1EE0_3800, // FSUB H
+                4 => 0x1EE0_4800, // FMAX H
+                _ => 0x1EE0_5800, // FMIN H
+            };
+            base | (v(rm) << 16) | (v(rn) << 5) | v(rd)
+        }
+        Inst::Fp16ScalarUnary { op, rd, rn } => {
+            let base: u32 = match op {
+                0 => 0x1EE0_C000, // FABS H
+                1 => 0x1EE1_4000, // FNEG H
+                _ => 0x1EE1_C000, // FSQRT H
+            };
+            base | (v(rn) << 5) | v(rd)
+        }
+        Inst::Fp16ScalarMadd { sub, rd, rn, rm, ra } => {
+            let base: u32 = if sub { 0x1FC0_8000 } else { 0x1FC0_0000 };
+            base | (v(rm) << 16) | (v(ra) << 10) | (v(rn) << 5) | v(rd)
+        }
+        Inst::FloatMovImm { ftype, rd, imm8 } => {
+            0x1E20_1000
+                | (((ftype as u32) & 0x3) << 22)
+                | (((imm8 as u32) & 0xff) << 13)
+                | v(rd)
+        }
+        Inst::Bti { target } => {
+            0xD503_241F | (((target as u32) & 0x3) << 6)
+        }
+        Inst::PacHint { op } => match op {
+            0 => 0xD503_233F, // PACIASP
+            1 => 0xD503_23BF, // AUTIASP
+            _ => 0xD503_20FF, // XPACLRI
+        },
     }
 }
 

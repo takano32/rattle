@@ -471,4 +471,20 @@ pub enum Inst {
     Flagm2 { is_axflag: bool },
     /// Armv8.4-A FlagM rotate, mask insert into NZCV flags (`RMIF Xn, #shift, #mask`).
     Rmif { rn: Reg, shift: u8, mask: u8 },
+    /// System register move (`is_read`: true=`MRS Xt, sysreg`, false=`MSR sysreg, Xt`; `sysreg` is 15-bit `((op0-2)<<14)|(op1<<11)|(crn<<7)|(crm<<3)|op2`).
+    SysReg { is_read: bool, sysreg: u16, rt: Reg },
+    /// Scalar FP precision conversion (`FCVT dst, src`; `ftype`: 0=S, 1=D, 3=H).
+    FloatCvtPrec { src_ftype: u8, dst_ftype: u8, rd: Vreg, rn: Vreg },
+    /// Armv8.2-A scalar FP16 binary (`op`: 0=FMUL, 1=FDIV, 2=FADD, 3=FSUB, 4=FMAX, 5=FMIN).
+    Fp16ScalarBin { op: u8, rd: Vreg, rn: Vreg, rm: Vreg },
+    /// Armv8.2-A scalar FP16 unary (`op`: 0=FABS, 1=FNEG, 2=FSQRT).
+    Fp16ScalarUnary { op: u8, rd: Vreg, rn: Vreg },
+    /// Armv8.2-A scalar FP16 fused multiply-add/sub (`FMADD`/`FMSUB Hd, Hn, Hm, Ha`).
+    Fp16ScalarMadd { sub: bool, rd: Vreg, rn: Vreg, rm: Vreg, ra: Vreg },
+    /// Scalar floating-point immediate move (`FMOV H/S/D, #imm8`; `ftype`: 0=S, 1=D, 3=H).
+    FloatMovImm { ftype: u8, rd: Vreg, imm8: u8 },
+    /// Armv8.5-A Branch Target Identification (`BTI`; `target`: 0=none, 1=c, 2=j, 3=jc).
+    Bti { target: u8 },
+    /// Armv8.3-A NOP-space pointer authentication hints (`op`: 0=PACIASP, 1=AUTIASP, 2=XPACLRI).
+    PacHint { op: u8 },
 }

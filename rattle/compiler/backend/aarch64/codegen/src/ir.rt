@@ -868,6 +868,24 @@ pub enum Stmt {
     FlagmRmif { dst: Local, src: Operand, shift: u8, mask: u8 },
     /// Armv8.5-A FlagM2 `XAFLAG`/`AXFLAG` on 4-bit NZCV input, returning packed `(N<<3)|(Z<<2)|(C<<1)|V`.
     Flagm2Convert { is_axflag: bool, dst: Local, nzcv_in: Operand },
+    /// Read userspace system register (`MRS dst, sysreg`).
+    SysRegRead { sysreg: u16, dst: Local },
+    /// Write userspace system register (`MSR sysreg, src`).
+    SysRegWrite { sysreg: u16, src: Operand },
+    /// Emit `BTI c/j/jc` and `PACIASP`/`AUTIASP`/`XPACLRI` hint sequence.
+    BtiPacHints,
+    /// Measure `ADR X9, #imm_a; ADR X10, #0; SUB dst, X9, X10` (or `X10 - X9` if `rev`).
+    AdrDelta { imm_a: i32, rev: bool, dst: Local },
+    /// Scalar floating-point immediate (`FMOV H/S/D, #imm8`); `H` converts via `FCVT D, H` to `f64` bits.
+    FloatMovImm { ftype: u8, imm8: u8, dst: Local },
+    /// Round-trip `f32` bits through `FCVT H, S` and `FCVT S, H`, returning `f32` bits in low 32 bits.
+    Fp16RoundTripF32 { dst: Local, src: Operand },
+    /// Armv8.2-A scalar FP16 binary op on `f64` inputs (converted via `FCVT H, D` / `FCVT D, H`).
+    Fp16ScalarBin { op: u8, dst: Local, lhs: Operand, rhs: Operand },
+    /// Armv8.2-A scalar FP16 unary op on `f64` input (`op`: 0=FABS, 1=FNEG, 2=FSQRT).
+    Fp16ScalarUnary { op: u8, dst: Local, src: Operand },
+    /// Armv8.2-A scalar FP16 `FMADD`/`FMSUB` on `f64` inputs (`a * b + c` or `c - a * b`).
+    Fp16ScalarMadd { sub: bool, dst: Local, a: Operand, b: Operand, c: Operand },
 }
 
 /// Basic block terminator.

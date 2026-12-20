@@ -1856,6 +1856,40 @@ fn gen_encode_corpus(out_path: &str, expect_path: &str) {
         (Inst::Flagm2 { is_axflag: false }, "xaflag"),
         (Inst::Flagm2 { is_axflag: true }, "axflag"),
         (Inst::Rmif { rn: X1, shift: 8, mask: 0xf }, "rmif\tx1, #8, #15"),
+        (Inst::SysReg { is_read: true, sysreg: 0x5A10, rt: X0 }, "mrs\tx0, nzcv"),
+        (Inst::SysReg { is_read: false, sysreg: 0x5A10, rt: X0 }, "msr\tnzcv, x0"),
+        (Inst::SysReg { is_read: true, sysreg: 0x5A20, rt: X1 }, "mrs\tx1, fpcr"),
+        (Inst::SysReg { is_read: false, sysreg: 0x5A20, rt: X1 }, "msr\tfpcr, x1"),
+        (Inst::SysReg { is_read: true, sysreg: 0x5A21, rt: X2 }, "mrs\tx2, fpsr"),
+        (Inst::SysReg { is_read: false, sysreg: 0x5A21, rt: X2 }, "msr\tfpsr, x2"),
+        (Inst::SysReg { is_read: true, sysreg: 0x5E82, rt: X3 }, "mrs\tx3, tpidr_el0"),
+        (Inst::SysReg { is_read: true, sysreg: 0x5F02, rt: X4 }, "mrs\tx4, cntvct_el0"),
+        (Inst::SysReg { is_read: true, sysreg: 0x5807, rt: X5 }, "mrs\tx5, dczid_el0"),
+        (Inst::FloatCvtPrec { src_ftype: 0, dst_ftype: 3, rd: Vreg { n: 0 }, rn: Vreg { n: 1 } }, "fcvt\th0, s1"),
+        (Inst::FloatCvtPrec { src_ftype: 3, dst_ftype: 0, rd: Vreg { n: 0 }, rn: Vreg { n: 1 } }, "fcvt\ts0, h1"),
+        (Inst::FloatCvtPrec { src_ftype: 1, dst_ftype: 3, rd: Vreg { n: 0 }, rn: Vreg { n: 1 } }, "fcvt\th0, d1"),
+        (Inst::FloatCvtPrec { src_ftype: 3, dst_ftype: 1, rd: Vreg { n: 0 }, rn: Vreg { n: 1 } }, "fcvt\td0, h1"),
+        (Inst::Fp16ScalarBin { op: 2, rd: Vreg { n: 0 }, rn: Vreg { n: 1 }, rm: Vreg { n: 2 } }, "fadd\th0, h1, h2"),
+        (Inst::Fp16ScalarBin { op: 3, rd: Vreg { n: 0 }, rn: Vreg { n: 1 }, rm: Vreg { n: 2 } }, "fsub\th0, h1, h2"),
+        (Inst::Fp16ScalarBin { op: 0, rd: Vreg { n: 0 }, rn: Vreg { n: 1 }, rm: Vreg { n: 2 } }, "fmul\th0, h1, h2"),
+        (Inst::Fp16ScalarBin { op: 1, rd: Vreg { n: 0 }, rn: Vreg { n: 1 }, rm: Vreg { n: 2 } }, "fdiv\th0, h1, h2"),
+        (Inst::Fp16ScalarBin { op: 4, rd: Vreg { n: 0 }, rn: Vreg { n: 1 }, rm: Vreg { n: 2 } }, "fmax\th0, h1, h2"),
+        (Inst::Fp16ScalarBin { op: 5, rd: Vreg { n: 0 }, rn: Vreg { n: 1 }, rm: Vreg { n: 2 } }, "fmin\th0, h1, h2"),
+        (Inst::Fp16ScalarUnary { op: 2, rd: Vreg { n: 0 }, rn: Vreg { n: 1 } }, "fsqrt\th0, h1"),
+        (Inst::Fp16ScalarUnary { op: 0, rd: Vreg { n: 0 }, rn: Vreg { n: 1 } }, "fabs\th0, h1"),
+        (Inst::Fp16ScalarUnary { op: 1, rd: Vreg { n: 0 }, rn: Vreg { n: 1 } }, "fneg\th0, h1"),
+        (Inst::Fp16ScalarMadd { sub: false, rd: Vreg { n: 0 }, rn: Vreg { n: 1 }, rm: Vreg { n: 2 }, ra: Vreg { n: 3 } }, "fmadd\th0, h1, h2, h3"),
+        (Inst::Fp16ScalarMadd { sub: true, rd: Vreg { n: 0 }, rn: Vreg { n: 1 }, rm: Vreg { n: 2 }, ra: Vreg { n: 3 } }, "fmsub\th0, h1, h2, h3"),
+        (Inst::FloatMovImm { ftype: 3, rd: Vreg { n: 0 }, imm8: 0x70 }, "fmov\th0, #1.0"),
+        (Inst::FloatMovImm { ftype: 0, rd: Vreg { n: 1 }, imm8: 0x00 }, "fmov\ts1, #2.0"),
+        (Inst::FloatMovImm { ftype: 1, rd: Vreg { n: 2 }, imm8: 0x08 }, "fmov\td2, #3.0"),
+        (Inst::Adr { page: false, rd: X0, imm21: 16 }, "adr\tx0, 0x"),
+        (Inst::Bti { target: 1 }, "bti\tc"),
+        (Inst::Bti { target: 2 }, "bti\tj"),
+        (Inst::Bti { target: 3 }, "bti\tjc"),
+        (Inst::PacHint { op: 0 }, "paciasp"),
+        (Inst::PacHint { op: 1 }, "autiasp"),
+        (Inst::PacHint { op: 2 }, "xpaclri"),
         (Inst::FloatMadd { double: true, sub: false, rd: Vreg { n: 0 }, rn: Vreg { n: 1 }, rm: Vreg { n: 2 }, ra: Vreg { n: 3 } }, "fmadd\td0, d1, d2, d3"),
         (Inst::FloatMadd { double: true, sub: true, rd: Vreg { n: 0 }, rn: Vreg { n: 1 }, rm: Vreg { n: 2 }, ra: Vreg { n: 3 } }, "fmsub\td0, d1, d2, d3"),
         (Inst::FloatMadd { double: false, sub: false, rd: Vreg { n: 0 }, rn: Vreg { n: 1 }, rm: Vreg { n: 2 }, ra: Vreg { n: 3 } }, "fmadd\ts0, s1, s2, s3"),
@@ -6820,6 +6854,106 @@ fn gen_casp_rcpc_flagm2(out_path: &str) {
     std::fs::write(out_path, elf).unwrap();
 }
 
+fn gen_sysreg_fp16_bti(out_path: &str) {
+    // Local(0)=pass, Local(1)=tmp, Local(2)=cmp, Local(3)=ret, Local(4)=aux1, Local(5)=aux2
+    let mut stmts = vec![
+        Stmt::Assign { dst: Local(0), src: Operand::Const(0) },
+        Stmt::BtiPacHints,
+    ];
+    let mut total: u64 = 0;
+    let check_eq = |stmts: &mut Vec<Stmt>, total: &mut u64, loc: Local, expected: u64| {
+        *total += 1;
+        stmts.push(Stmt::Compare { dst: Local(2), op: CmpOp::Eq, lhs: Operand::Copy(loc), rhs: Operand::Const(expected) });
+        stmts.push(Stmt::Binary { dst: Local(0), op: BinOp::Add, lhs: Operand::Copy(Local(0)), rhs: Operand::Copy(Local(2)) });
+    };
+
+    // 1. Userspace MRS / MSR (NZCV, FPCR, FPSR, TPIDR_EL0, CNTVCT_EL0, DCZID_EL0)
+    stmts.push(Stmt::SysRegWrite { sysreg: 0x5A10, src: Operand::Const(0xa000_0000) });
+    stmts.push(Stmt::SysRegRead { sysreg: 0x5A10, dst: Local(1) });
+    check_eq(&mut stmts, &mut total, Local(1), 0xa000_0000);
+    stmts.push(Stmt::SysRegWrite { sysreg: 0x5A10, src: Operand::Const(0x5000_0000) });
+    stmts.push(Stmt::SysRegRead { sysreg: 0x5A10, dst: Local(1) });
+    check_eq(&mut stmts, &mut total, Local(1), 0x5000_0000);
+    // FPCR read-write-read roundtrip
+    stmts.push(Stmt::SysRegRead { sysreg: 0x5A20, dst: Local(4) });
+    stmts.push(Stmt::SysRegWrite { sysreg: 0x5A20, src: Operand::Copy(Local(4)) });
+    stmts.push(Stmt::SysRegRead { sysreg: 0x5A20, dst: Local(1) });
+    total += 1;
+    stmts.push(Stmt::Compare { dst: Local(2), op: CmpOp::Eq, lhs: Operand::Copy(Local(1)), rhs: Operand::Copy(Local(4)) });
+    stmts.push(Stmt::Binary { dst: Local(0), op: BinOp::Add, lhs: Operand::Copy(Local(0)), rhs: Operand::Copy(Local(2)) });
+    // FPSR clear & read back 0
+    stmts.push(Stmt::SysRegWrite { sysreg: 0x5A21, src: Operand::Const(0) });
+    stmts.push(Stmt::SysRegRead { sysreg: 0x5A21, dst: Local(1) });
+    check_eq(&mut stmts, &mut total, Local(1), 0);
+    // TPIDR_EL0 stable across two reads
+    stmts.push(Stmt::SysRegRead { sysreg: 0x5E82, dst: Local(4) });
+    stmts.push(Stmt::SysRegRead { sysreg: 0x5E82, dst: Local(1) });
+    total += 1;
+    stmts.push(Stmt::Compare { dst: Local(2), op: CmpOp::Eq, lhs: Operand::Copy(Local(1)), rhs: Operand::Copy(Local(4)) });
+    stmts.push(Stmt::Binary { dst: Local(0), op: BinOp::Add, lhs: Operand::Copy(Local(0)), rhs: Operand::Copy(Local(2)) });
+    // CNTVCT_EL0 monotonic (t2 >= t1)
+    stmts.push(Stmt::SysRegRead { sysreg: 0x5F02, dst: Local(4) });
+    stmts.push(Stmt::SysRegRead { sysreg: 0x5F02, dst: Local(5) });
+    total += 1;
+    stmts.push(Stmt::Compare { dst: Local(2), op: CmpOp::UGe, lhs: Operand::Copy(Local(5)), rhs: Operand::Copy(Local(4)) });
+    stmts.push(Stmt::Binary { dst: Local(0), op: BinOp::Add, lhs: Operand::Copy(Local(0)), rhs: Operand::Copy(Local(2)) });
+    // DCZID_EL0 reserved upper bits are 0
+    stmts.push(Stmt::SysRegRead { sysreg: 0x5807, dst: Local(4) });
+    stmts.push(Stmt::Binary { dst: Local(1), op: BinOp::And, lhs: Operand::Copy(Local(4)), rhs: Operand::Const(!0x1fu64) });
+    check_eq(&mut stmts, &mut total, Local(1), 0);
+
+    // 2. ADR PC-relative offsets
+    stmts.push(Stmt::AdrDelta { imm_a: 0, rev: true, dst: Local(1) });
+    check_eq(&mut stmts, &mut total, Local(1), 4);
+    stmts.push(Stmt::AdrDelta { imm_a: 16, rev: false, dst: Local(1) });
+    check_eq(&mut stmts, &mut total, Local(1), 12);
+
+    // 3. Scalar FMOV immediates (S, D, H)
+    stmts.push(Stmt::FloatMovImm { ftype: 0, imm8: 0x00, dst: Local(1) });
+    check_eq(&mut stmts, &mut total, Local(1), 2.0f32.to_bits() as u64);
+    stmts.push(Stmt::FloatMovImm { ftype: 1, imm8: 0x08, dst: Local(1) });
+    check_eq(&mut stmts, &mut total, Local(1), 3.0f64.to_bits());
+    stmts.push(Stmt::FloatMovImm { ftype: 3, imm8: 0x70, dst: Local(1) });
+    check_eq(&mut stmts, &mut total, Local(1), 1.0f64.to_bits());
+
+    // 4. Armv8.2-A Scalar FP16 FCVT & Arithmetic
+    stmts.push(Stmt::Fp16RoundTripF32 { dst: Local(1), src: Operand::Const(3.5f32.to_bits() as u64) });
+    check_eq(&mut stmts, &mut total, Local(1), 3.5f32.to_bits() as u64);
+    stmts.push(Stmt::Fp16ScalarBin { op: 2, dst: Local(1), lhs: Operand::Const(1.5f64.to_bits()), rhs: Operand::Const(2.25f64.to_bits()) });
+    check_eq(&mut stmts, &mut total, Local(1), 3.75f64.to_bits());
+    stmts.push(Stmt::Fp16ScalarBin { op: 3, dst: Local(1), lhs: Operand::Const(10.0f64.to_bits()), rhs: Operand::Const(3.5f64.to_bits()) });
+    check_eq(&mut stmts, &mut total, Local(1), 6.5f64.to_bits());
+    stmts.push(Stmt::Fp16ScalarBin { op: 0, dst: Local(1), lhs: Operand::Const(2.5f64.to_bits()), rhs: Operand::Const(4.0f64.to_bits()) });
+    check_eq(&mut stmts, &mut total, Local(1), 10.0f64.to_bits());
+    stmts.push(Stmt::Fp16ScalarBin { op: 1, dst: Local(1), lhs: Operand::Const(15.0f64.to_bits()), rhs: Operand::Const(3.0f64.to_bits()) });
+    check_eq(&mut stmts, &mut total, Local(1), 5.0f64.to_bits());
+    stmts.push(Stmt::Fp16ScalarBin { op: 4, dst: Local(1), lhs: Operand::Const((-2.0f64).to_bits()), rhs: Operand::Const(3.5f64.to_bits()) });
+    check_eq(&mut stmts, &mut total, Local(1), 3.5f64.to_bits());
+    stmts.push(Stmt::Fp16ScalarBin { op: 5, dst: Local(1), lhs: Operand::Const((-2.0f64).to_bits()), rhs: Operand::Const(3.5f64.to_bits()) });
+    check_eq(&mut stmts, &mut total, Local(1), (-2.0f64).to_bits());
+    stmts.push(Stmt::Fp16ScalarUnary { op: 2, dst: Local(1), src: Operand::Const(9.0f64.to_bits()) });
+    check_eq(&mut stmts, &mut total, Local(1), 3.0f64.to_bits());
+    stmts.push(Stmt::Fp16ScalarUnary { op: 0, dst: Local(1), src: Operand::Const((-7.5f64).to_bits()) });
+    check_eq(&mut stmts, &mut total, Local(1), 7.5f64.to_bits());
+    stmts.push(Stmt::Fp16ScalarUnary { op: 1, dst: Local(1), src: Operand::Const(4.5f64.to_bits()) });
+    check_eq(&mut stmts, &mut total, Local(1), (-4.5f64).to_bits());
+    stmts.push(Stmt::Fp16ScalarMadd { sub: false, dst: Local(1), a: Operand::Const(2.0f64.to_bits()), b: Operand::Const(3.0f64.to_bits()), c: Operand::Const(4.5f64.to_bits()) });
+    check_eq(&mut stmts, &mut total, Local(1), 10.5f64.to_bits());
+    stmts.push(Stmt::Fp16ScalarMadd { sub: true, dst: Local(1), a: Operand::Const(2.0f64.to_bits()), b: Operand::Const(3.5f64.to_bits()), c: Operand::Const(10.0f64.to_bits()) });
+    check_eq(&mut stmts, &mut total, Local(1), 3.0f64.to_bits());
+
+    stmts.push(Stmt::Compare { dst: Local(2), op: CmpOp::Eq, lhs: Operand::Copy(Local(0)), rhs: Operand::Const(total) });
+    stmts.push(Stmt::Select { dst: Local(3), cond: Operand::Copy(Local(2)), if_nonzero: Operand::Const(42), if_zero: Operand::Copy(Local(0)) });
+
+    let main_fn = Function {
+        param_count: 0,
+        local_count: 6,
+        blocks: vec![Block { stmts, term: Term::Return(Operand::Copy(Local(3))) }],
+    };
+    let elf = compile_program_pie(&Program { functions: vec![main_fn], main: 0, data: Vec::new() }).unwrap();
+    std::fs::write(out_path, elf).unwrap();
+}
+
 fn main() {
     let dir = std::env::args().nth(1).unwrap();
     gen_fib10(&format!("{dir}/fib10"));
@@ -6897,6 +7031,7 @@ fn main() {
     gen_prepost_nt_prfm(&format!("{dir}/prepost_nt_prfm"));
     gen_barrier_flagm_ext(&format!("{dir}/barrier_flagm_ext"));
     gen_casp_rcpc_flagm2(&format!("{dir}/casp_rcpc_flagm2"));
+    gen_sysreg_fp16_bti(&format!("{dir}/sysreg_fp16_bti"));
     gen_runtime_pie(&format!("{dir}/runtime_pie"));
     gen_encode_corpus(&format!("{dir}/encode_corpus.bin"), &format!("{dir}/encode_corpus.expect"));
 }
@@ -6911,7 +7046,7 @@ rustc --edition 2024 -Awarnings -L dependency="$TMP" \
   "$TMP/driver.rs" -o "$TMP/driver"
 
 "$TMP/driver" "$TMP"
-chmod +x "$TMP/fib10" "$TMP/alu_ops" "$TMP/array_loop" "$TMP/globals_fnptr" "$TMP/atomics_llsc" "$TMP/atomics32_f64" "$TMP/float_conv_cmp" "$TMP/signed_f32" "$TMP/switch_fmath" "$TMP/rem_fsqrt" "$TMP/bitops_mulh" "$TMP/args_abi" "$TMP/mem_alloca" "$TMP/memmove_cmp" "$TMP/checked_arith" "$TMP/rot_ok" "$TMP/trap_pie" "$TMP/atomics_8_16" "$TMP/atomic_rmw_fence" "$TMP/int128_arith" "$TMP/int128_shift" "$TMP/int128_cmp" "$TMP/select_popcnt" "$TMP/float_mm_fma" "$TMP/float_round" "$TMP/sat_atomic32" "$TMP/int32_ops" "$TMP/int32_uext" "$TMP/int32_chksat" "$TMP/atomic_rmw_8_16" "$TMP/atomic_minmax" "$TMP/atomic_minmax_8_16" "$TMP/int128_bitops" "$TMP/int128_div" "$TMP/float_copysign" "$TMP/float_conv32" "$TMP/int128_chksat" "$TMP/int128_rotpop" "$TMP/neon_simd" "$TMP/neon_ops" "$TMP/neon_cmp_fma" "$TMP/neon_shuffle_cvt" "$TMP/neon_sat_round" "$TMP/neon_lane_widen" "$TMP/neon_ext_arith" "$TMP/neon_imm_abd" "$TMP/neon_mlal_hadd" "$TMP/lse_atomics" "$TMP/bitfield_crc32" "$TMP/crypto_ext" "$TMP/dot_fcmla_qdmul" "$TMP/sha1_sha3" "$TMP/sha512_i8mm" "$TMP/bf16_fjcvtzs" "$TMP/fp16_simd" "$TMP/fp16_ext_frint" "$TMP/rdma_fhm_ld2" "$TMP/ld34_ld1r_tbx" "$TMP/tbl_sli_sra" "$TMP/fminmaxp_recip" "$TMP/elem_mul_fabd" "$TMP/neon_sat_cmp" "$TMP/cmpz_qrshl_shrn" "$TMP/modimm_hn_w" "$TMP/maxp_addlv_abdl" "$TMP/fixcvt_fcvtr_qshl" "$TMP/shll_shrn_high" "$TMP/neon_high_ops" "$TMP/neon_high_narrow" "$TMP/scalar_cond_bit" "$TMP/scalar_fp_ext" "$TMP/scalar_mul_tbz_qpair" "$TMP/mem_addr_modes" "$TMP/prepost_nt_prfm" "$TMP/barrier_flagm_ext" "$TMP/casp_rcpc_flagm2" "$TMP/runtime_pie"
+chmod +x "$TMP/fib10" "$TMP/alu_ops" "$TMP/array_loop" "$TMP/globals_fnptr" "$TMP/atomics_llsc" "$TMP/atomics32_f64" "$TMP/float_conv_cmp" "$TMP/signed_f32" "$TMP/switch_fmath" "$TMP/rem_fsqrt" "$TMP/bitops_mulh" "$TMP/args_abi" "$TMP/mem_alloca" "$TMP/memmove_cmp" "$TMP/checked_arith" "$TMP/rot_ok" "$TMP/trap_pie" "$TMP/atomics_8_16" "$TMP/atomic_rmw_fence" "$TMP/int128_arith" "$TMP/int128_shift" "$TMP/int128_cmp" "$TMP/select_popcnt" "$TMP/float_mm_fma" "$TMP/float_round" "$TMP/sat_atomic32" "$TMP/int32_ops" "$TMP/int32_uext" "$TMP/int32_chksat" "$TMP/atomic_rmw_8_16" "$TMP/atomic_minmax" "$TMP/atomic_minmax_8_16" "$TMP/int128_bitops" "$TMP/int128_div" "$TMP/float_copysign" "$TMP/float_conv32" "$TMP/int128_chksat" "$TMP/int128_rotpop" "$TMP/neon_simd" "$TMP/neon_ops" "$TMP/neon_cmp_fma" "$TMP/neon_shuffle_cvt" "$TMP/neon_sat_round" "$TMP/neon_lane_widen" "$TMP/neon_ext_arith" "$TMP/neon_imm_abd" "$TMP/neon_mlal_hadd" "$TMP/lse_atomics" "$TMP/bitfield_crc32" "$TMP/crypto_ext" "$TMP/dot_fcmla_qdmul" "$TMP/sha1_sha3" "$TMP/sha512_i8mm" "$TMP/bf16_fjcvtzs" "$TMP/fp16_simd" "$TMP/fp16_ext_frint" "$TMP/rdma_fhm_ld2" "$TMP/ld34_ld1r_tbx" "$TMP/tbl_sli_sra" "$TMP/fminmaxp_recip" "$TMP/elem_mul_fabd" "$TMP/neon_sat_cmp" "$TMP/cmpz_qrshl_shrn" "$TMP/modimm_hn_w" "$TMP/maxp_addlv_abdl" "$TMP/fixcvt_fcvtr_qshl" "$TMP/shll_shrn_high" "$TMP/neon_high_ops" "$TMP/neon_high_narrow" "$TMP/scalar_cond_bit" "$TMP/scalar_fp_ext" "$TMP/scalar_mul_tbz_qpair" "$TMP/mem_addr_modes" "$TMP/prepost_nt_prfm" "$TMP/barrier_flagm_ext" "$TMP/casp_rcpc_flagm2" "$TMP/sysreg_fp16_bti" "$TMP/runtime_pie"
 
 set +e
 run_a64 "$TMP/fib10"; rc_fib=$?
@@ -6990,6 +7125,7 @@ run_a64 "$TMP/mem_addr_modes"; rc_mam=$?
 run_a64 "$TMP/prepost_nt_prfm"; rc_pnp=$?
 run_a64 "$TMP/barrier_flagm_ext"; rc_bfe=$?
 run_a64 "$TMP/casp_rcpc_flagm2"; rc_crf=$?
+run_a64 "$TMP/sysreg_fp16_bti"; rc_sfb=$?
 stderr_rt=$(run_a64 "$TMP/runtime_pie" 2>&1 >/dev/null); rc_rt=$?
 set -e
 
@@ -7069,6 +7205,7 @@ echo "  mem_addr_modes => exit $rc_mam (expected 42)"
 echo "  prepost_nt_prf => exit $rc_pnp (expected 42)"
 echo "  barrier_flagm  => exit $rc_bfe (expected 42)"
 echo "  casp_rcpc_flg2 => exit $rc_crf (expected 42)"
+echo "  sysreg_fp16bti => exit $rc_sfb (expected 42)"
 echo "  runtime_pie    => exit $rc_rt, stderr=\"$stderr_rt\""
 
 test "$rc_fib" -eq 55
@@ -7147,6 +7284,7 @@ test "$rc_mam" -eq 42
 test "$rc_pnp" -eq 42
 test "$rc_bfe" -eq 42
 test "$rc_crf" -eq 42
+test "$rc_sfb" -eq 42
 test "$rc_rt" -eq 0
 test "$stderr_rt" = "AArch64 PIE OK!"
 echo "ALL AARCH64 BACKEND TESTS PASSED."

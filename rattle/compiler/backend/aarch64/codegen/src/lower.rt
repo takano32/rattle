@@ -4291,6 +4291,93 @@ fn emit_function(
                     asm.emit(Inst::AluReg { width: Width::W64, op: AluOp::Orr, rd: X13, rn: X13, rm: X10, shift: ShiftKind::Lsl, amount: 3 });
                     store_local(asm, X13, dst, func.local_count)?;
                 }
+                Stmt::SysRegRead { sysreg, dst } => {
+                    asm.emit(Inst::SysReg { is_read: true, sysreg, rt: X9 });
+                    store_local(asm, X9, dst, func.local_count)?;
+                }
+                Stmt::SysRegWrite { sysreg, src } => {
+                    load_operand(asm, X9, src, func.local_count)?;
+                    asm.emit(Inst::SysReg { is_read: false, sysreg, rt: X9 });
+                }
+                Stmt::BtiPacHints => {
+                    asm.emit(Inst::Bti { target: 1 });
+                    asm.emit(Inst::Bti { target: 2 });
+                    asm.emit(Inst::Bti { target: 3 });
+                    asm.emit(Inst::PacHint { op: 0 }); // PACIASP
+                    asm.emit(Inst::PacHint { op: 1 }); // AUTIASP
+                    asm.emit(Inst::PacHint { op: 2 }); // XPACLRI
+                }
+                Stmt::AdrDelta { imm_a, rev, dst } => {
+                    asm.emit(Inst::Adr { page: false, rd: X9, imm21: imm_a });
+                    asm.emit(Inst::Adr { page: false, rd: X10, imm21: 0 });
+                    if rev {
+                        asm.emit(Inst::AluReg { width: Width::W64, op: AluOp::Sub, rd: X9, rn: X10, rm: X9, shift: ShiftKind::Lsl, amount: 0 });
+                    } else {
+                        asm.emit(Inst::AluReg { width: Width::W64, op: AluOp::Sub, rd: X9, rn: X9, rm: X10, shift: ShiftKind::Lsl, amount: 0 });
+                    }
+                    store_local(asm, X9, dst, func.local_count)?;
+                }
+                Stmt::FloatMovImm { ftype, imm8, dst } => {
+                    let v0 = Vreg { n: 0 };
+                    asm.emit(Inst::FloatMovImm { ftype, rd: v0, imm8 });
+                    if ftype == 0 {
+                        asm.emit(Inst::FmovFromS { rd: X9, rn: v0 });
+                    } else if ftype == 1 {
+                        asm.emit(Inst::FmovFromD { rd: X9, rn: v0 });
+                    } else {
+                        asm.emit(Inst::FloatCvtPrec { src_ftype: 3, dst_ftype: 1, rd: v0, rn: v0 });
+                        asm.emit(Inst::FmovFromD { rd: X9, rn: v0 });
+                    }
+                    store_local(asm, X9, dst, func.local_count)?;
+                }
+                Stmt::Fp16RoundTripF32 { dst, src } => {
+                    let v0 = Vreg { n: 0 };
+                    load_operand(asm, X9, src, func.local_count)?;
+                    asm.emit(Inst::FmovToS { rd: v0, rn: X9 });
+                    asm.emit(Inst::FloatCvtPrec { src_ftype: 0, dst_ftype: 3, rd: v0, rn: v0 });
+                    asm.emit(Inst::FloatCvtPrec { src_ftype: 3, dst_ftype: 0, rd: v0, rn: v0 });
+                    asm.emit(Inst::FmovFromS { rd: X9, rn: v0 });
+                    store_local(asm, X9, dst, func.local_count)?;
+                }
+                Stmt::Fp16ScalarBin { op, dst, lhs, rhs } => {
+                    let (v0, v1) = (Vreg { n: 0 }, Vreg { n: 1 });
+                    load_operand(asm, X9, lhs, func.local_count)?;
+                    load_operand(asm, X10, rhs, func.local_count)?;
+                    asm.emit(Inst::FmovToD { rd: v0, rn: X9 });
+                    asm.emit(Inst::FmovToD { rd: v1, rn: X10 });
+                    asm.emit(Inst::FloatCvtPrec { src_ftype: 1, dst_ftype: 3, rd: v0, rn: v0 });
+                    asm.emit(Inst::FloatCvtPrec { src_ftype: 1, dst_ftype: 3, rd: v1, rn: v1 });
+                    asm.emit(Inst::Fp16ScalarBin { op, rd: v0, rn: v0, rm: v1 });
+                    asm.emit(Inst::FloatCvtPrec { src_ftype: 3, dst_ftype: 1, rd: v0, rn: v0 });
+                    asm.emit(Inst::FmovFromD { rd: X9, rn: v0 });
+                    store_local(asm, X9, dst, func.local_count)?;
+                }
+                Stmt::Fp16ScalarUnary { op, dst, src } => {
+                    let v0 = Vreg { n: 0 };
+                    load_operand(asm, X9, src, func.local_count)?;
+                    asm.emit(Inst::FmovToD { rd: v0, rn: X9 });
+                    asm.emit(Inst::FloatCvtPrec { src_ftype: 1, dst_ftype: 3, rd: v0, rn: v0 });
+                    asm.emit(Inst::Fp16ScalarUnary { op, rd: v0, rn: v0 });
+                    asm.emit(Inst::FloatCvtPrec { src_ftype: 3, dst_ftype: 1, rd: v0, rn: v0 });
+                    asm.emit(Inst::FmovFromD { rd: X9, rn: v0 });
+                    store_local(asm, X9, dst, func.local_count)?;
+                }
+                Stmt::Fp16ScalarMadd { sub, dst, a, b, c } => {
+                    let (v0, v1, v2) = (Vreg { n: 0 }, Vreg { n: 1 }, Vreg { n: 2 });
+                    load_operand(asm, X9, a, func.local_count)?;
+                    load_operand(asm, X10, b, func.local_count)?;
+                    load_operand(asm, X11, c, func.local_count)?;
+                    asm.emit(Inst::FmovToD { rd: v0, rn: X9 });
+                    asm.emit(Inst::FmovToD { rd: v1, rn: X10 });
+                    asm.emit(Inst::FmovToD { rd: v2, rn: X11 });
+                    asm.emit(Inst::FloatCvtPrec { src_ftype: 1, dst_ftype: 3, rd: v0, rn: v0 });
+                    asm.emit(Inst::FloatCvtPrec { src_ftype: 1, dst_ftype: 3, rd: v1, rn: v1 });
+                    asm.emit(Inst::FloatCvtPrec { src_ftype: 1, dst_ftype: 3, rd: v2, rn: v2 });
+                    asm.emit(Inst::Fp16ScalarMadd { sub, rd: v0, rn: v0, rm: v1, ra: v2 });
+                    asm.emit(Inst::FloatCvtPrec { src_ftype: 3, dst_ftype: 1, rd: v0, rn: v0 });
+                    asm.emit(Inst::FmovFromD { rd: X9, rn: v0 });
+                    store_local(asm, X9, dst, func.local_count)?;
+                }
             }
             si += 1;
         }
