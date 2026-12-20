@@ -3321,6 +3321,72 @@ pub fn encode_word(inst: Inst) -> u32 {
                 _ => 0x040b_2000 | (size << 22) | (((pg as u32) & 7) << 10) | (((zn.n as u32) & 31) << 5) | ((zd.n as u32) & 31), // UMINV
             }
         }
+        Inst::Sve2IdxSqd { op, double, index, zd, zn, zm } => {
+            if op < 6 {
+                let base: u32 = match op {
+                    0 => 0x44e0_e000, // SQDMULLB
+                    1 => 0x44e0_e400, // SQDMULLT
+                    2 => 0x44e0_2000, // SQDMLALB
+                    3 => 0x44e0_2400, // SQDMLALT
+                    4 => 0x44e0_3000, // SQDMLSLB
+                    _ => 0x44e0_3400, // SQDMLSLT
+                };
+                base | (((zm.n as u32) & 15) << 16) | (((index as u32) & 1) << 11) | (((zn.n as u32) & 31) << 5) | ((zd.n as u32) & 31)
+            } else {
+                let base_hi: u32 = if double { 0x44e0_0000 } else { 0x44a0_0000 };
+                let base_lo: u32 = match op {
+                    6 => 0xf000, // SQDMULH
+                    7 => 0xf400, // SQRDMULH
+                    8 => 0x1000, // SQRDMLAH
+                    _ => 0x1400, // SQRDMLSH
+                };
+                let idx_zm: u32 = if double {
+                    (((index as u32) & 1) << 20) | (((zm.n as u32) & 15) << 16)
+                } else {
+                    (((index as u32) & 3) << 19) | (((zm.n as u32) & 7) << 16)
+                };
+                base_hi | base_lo | idx_zm | (((zn.n as u32) & 31) << 5) | ((zd.n as u32) & 31)
+            }
+        }
+        Inst::Sve2IdxCmla { is_sqrd, index, rot, zd, zn, zm } => {
+            let base: u32 = if is_sqrd { 0x44e0_7000 } else { 0x44e0_6000 };
+            base | (((index as u32) & 1) << 20) | (((zm.n as u32) & 15) << 16) | (((rot as u32) & 3) << 10) | (((zn.n as u32) & 31) << 5) | ((zd.n as u32) & 31)
+        }
+        Inst::Sve2SraRshr { op, double, shift, pg, zd, zn } => {
+            if op < 4 {
+                let base: u32 = if double { 0x45c0_e000 } else { 0x4540_e000 };
+                let imm: u32 = ((32u32.wrapping_sub(shift as u32)) & 31) << 16;
+                let off: u32 = ((op as u32) & 3) << 10;
+                base | imm | off | (((zn.n as u32) & 31) << 5) | ((zd.n as u32) & 31)
+            } else if op < 6 {
+                let base: u32 = match (op, double) {
+                    (4, false) => 0x044c_8000, // SRSHR.s
+                    (4, true)  => 0x04cc_8000, // SRSHR.d
+                    (_, false) => 0x044d_8000, // URSHR.s
+                    (_, true)  => 0x04cd_8000, // URSHR.d
+                };
+                let imm: u32 = ((32u32.wrapping_sub(shift as u32)) & 31) << 5;
+                base | (((pg as u32) & 7) << 10) | imm | ((zd.n as u32) & 31)
+            } else {
+                let base: u32 = if double { 0x048f_8000 } else { 0x044f_8000 }; // SQSHLU
+                base | (((pg as u32) & 7) << 10) | (((shift as u32) & 31) << 5) | ((zd.n as u32) & 31)
+            }
+        }
+        Inst::Sve2TbxRevShl { op, size, pg, zd, zn, zm } => {
+            match op {
+                0 => 0x0520_2c00 | (((size as u32) & 3) << 22) | (((zm.n as u32) & 31) << 16) | (((zn.n as u32) & 31) << 5) | ((zd.n as u32) & 31), // TBX
+                1 => 0x05e4_8000 | (((pg as u32) & 7) << 10) | (((zn.n as u32) & 31) << 5) | ((zd.n as u32) & 31), // REVB.d
+                2 => 0x05e5_8000 | (((pg as u32) & 7) << 10) | (((zn.n as u32) & 31) << 5) | ((zd.n as u32) & 31), // REVH.d
+                3 => 0x05e6_8000 | (((pg as u32) & 7) << 10) | (((zn.n as u32) & 31) << 5) | ((zd.n as u32) & 31), // REVW.d
+                4 => 0x4580_f800 | (((zm.n as u32) & 31) << 16) | (((zn.n as u32) & 31) << 5) | ((zd.n as u32) & 31), // SABA.s
+                5 => 0x4580_fc00 | (((zm.n as u32) & 31) << 16) | (((zn.n as u32) & 31) << 5) | ((zd.n as u32) & 31), // UABA.s
+                6 => 0x44c8_8000 | (((pg as u32) & 7) << 10) | (((zm.n as u32) & 31) << 5) | ((zd.n as u32) & 31), // SQSHL.d
+                7 => 0x44c9_8000 | (((pg as u32) & 7) << 10) | (((zm.n as u32) & 31) << 5) | ((zd.n as u32) & 31), // UQSHL.d
+                8 => 0x44c2_8000 | (((pg as u32) & 7) << 10) | (((zm.n as u32) & 31) << 5) | ((zd.n as u32) & 31), // SRSHL.d
+                9 => 0x44c3_8000 | (((pg as u32) & 7) << 10) | (((zm.n as u32) & 31) << 5) | ((zd.n as u32) & 31), // URSHL.d
+                _ => 0x44ca_8000 | (((pg as u32) & 7) << 10) | (((zm.n as u32) & 31) << 5) | ((zd.n as u32) & 31), // SQRSHL.d
+            }
+        }
     }
 }
 

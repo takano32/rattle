@@ -1187,6 +1187,14 @@ pub enum Stmt {
     Sve2WshSqdmTest { op: u8, double: bool, dst: Local },
     /// SVE MAD/MSB & horizontal reduction test (`op`: 0..=6; `double`: .s vs .d).
     SveMadRedExtTest { op: u8, double: bool, dst: Local },
+    /// SVE2 indexed SQD mul/mac test (`op`: 0..=9; `double`: .s vs .d; `index`: 0..=1).
+    Sve2IdxSqdTest { op: u8, double: bool, index: u8, dst: Local },
+    /// SVE2 indexed CMLA / SQRDCMLAH test (`is_sqrd`, `index`, `rot`).
+    Sve2IdxCmlaTest { is_sqrd: bool, index: u8, rot: u8, dst: Local },
+    /// SVE2 SSRA/USRA/SRSRA/URSRA/SRSHR/URSHR/SQSHLU test (`op`: 0..=6; `double`: .s vs .d).
+    Sve2SraRshrTest { op: u8, double: bool, dst: Local },
+    /// SVE2 TBX, REVB/H/W.d, SABA/UABA.s, SQSHL..SQRSHL.d test (`op`: 0..=10; `size`: 0..=3).
+    Sve2TbxRevShlTest { op: u8, size: u8, dst: Local },
 }
 
 /// Basic block terminator.

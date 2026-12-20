@@ -765,4 +765,12 @@ pub enum Inst {
     Sve2WshSqdm { op: u8, double: bool, shift: u8, zd: Vreg, zn: Vreg, zm: Vreg },
     /// SVE MAD/MSB & horizontal integer reductions (`op`: 0=MAD, 1=MSB, 2=SADDV.s, 3=SMAXV, 4=UMAXV, 5=SMINV, 6=UMINV; `double`: .s vs .d).
     SveMadRedExt { op: u8, double: bool, pg: u8, zd: Vreg, zn: Vreg, zm: Vreg },
+    /// SVE2 indexed SQDMULLB/T, SQDMLALB/T, SQDMLSLB/T .d<-.s (`op`: 0..=5) & indexed SQDMULH/SQRDMULH/SQRDMLAH/SQRDMLSH (`op`: 6..=9; `double`: .s vs .d).
+    Sve2IdxSqd { op: u8, double: bool, index: u8, zd: Vreg, zn: Vreg, zm: Vreg },
+    /// SVE2 indexed CMLA / SQRDCMLAH `.s` (`is_sqrd`: CMLA vs SQRDCMLAH; `index`: 0..=1; `rot`: 0..=3).
+    Sve2IdxCmla { is_sqrd: bool, index: u8, rot: u8, zd: Vreg, zn: Vreg, zm: Vreg },
+    /// SVE2 shift-accumulate & rounding/sat-unsigned shift imm (`op`: 0=SSRA, 1=USRA, 2=SRSRA, 3=URSRA, 4=SRSHR, 5=URSHR, 6=SQSHLU; `double`: .s vs .d).
+    Sve2SraRshr { op: u8, double: bool, shift: u8, pg: u8, zd: Vreg, zn: Vreg },
+    /// SVE2 TBX (.b/.h/.s/.d), SVE REVB/REVH/REVW .d, SVE2 SABA.s/UABA.s, SQSHL/UQSHL/SRSHL/URSHL/SQRSHL .d (`op`: 0..=10).
+    Sve2TbxRevShl { op: u8, size: u8, pg: u8, zd: Vreg, zn: Vreg, zm: Vreg },
 }
