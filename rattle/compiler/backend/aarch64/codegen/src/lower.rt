@@ -5117,6 +5117,62 @@ fn emit_function(
                     asm.emit(Inst::FmovFromD { rd: X9, rn: v0 });
                     store_local(asm, X9, dst, func.local_count)?;
                 }
+                Stmt::Vec64FixCvt { op, fbits, dst, a } => {
+                    let (v0, v1) = (Vreg { n: 0 }, Vreg { n: 1 });
+                    load_operand(asm, X10, a, func.local_count)?;
+                    asm.emit(Inst::FmovToD { rd: v1, rn: X10 });
+                    asm.emit(Inst::Vec64FixCvt { op, fbits, rd: v0, rn: v1 });
+                    asm.emit(Inst::FmovFromD { rd: X9, rn: v0 });
+                    store_local(asm, X9, dst, func.local_count)?;
+                }
+                Stmt::Vec64FpExt { op, dst, a, b } => {
+                    let (v0, v1, v2) = (Vreg { n: 0 }, Vreg { n: 1 }, Vreg { n: 2 });
+                    load_operand(asm, X10, a, func.local_count)?;
+                    load_operand(asm, X11, b, func.local_count)?;
+                    asm.emit(Inst::FmovToD { rd: v1, rn: X10 });
+                    asm.emit(Inst::FmovToD { rd: v2, rn: X11 });
+                    asm.emit(Inst::Vec64FpExt { op, rd: v0, rn: v1, rm: v2 });
+                    asm.emit(Inst::FmovFromD { rd: X9, rn: v0 });
+                    store_local(asm, X9, dst, func.local_count)?;
+                }
+                Stmt::Vec64SatMul { op, size, dst, acc, a, b } => {
+                    let (v0, v1, v2) = (Vreg { n: 0 }, Vreg { n: 1 }, Vreg { n: 2 });
+                    load_operand(asm, X9, acc, func.local_count)?;
+                    load_operand(asm, X10, a, func.local_count)?;
+                    load_operand(asm, X11, b, func.local_count)?;
+                    asm.emit(Inst::FmovToD { rd: v0, rn: X9 });
+                    asm.emit(Inst::FmovToD { rd: v1, rn: X10 });
+                    asm.emit(Inst::FmovToD { rd: v2, rn: X11 });
+                    asm.emit(Inst::Vec64SatMul { op, size, rd: v0, rn: v1, rm: v2 });
+                    asm.emit(Inst::FmovFromD { rd: X9, rn: v0 });
+                    store_local(asm, X9, dst, func.local_count)?;
+                }
+                Stmt::Vec64Dot { op, index, dst, acc, a, b_lo, b_hi } => {
+                    let (v0, v1, v2) = (Vreg { n: 0 }, Vreg { n: 1 }, Vreg { n: 2 });
+                    load_operand(asm, X9, acc, func.local_count)?;
+                    load_operand(asm, X10, a, func.local_count)?;
+                    load_operand(asm, X11, b_lo, func.local_count)?;
+                    load_operand(asm, X12, b_hi, func.local_count)?;
+                    asm.emit(Inst::FmovToD { rd: v0, rn: X9 });
+                    asm.emit(Inst::FmovToD { rd: v1, rn: X10 });
+                    asm.emit(Inst::FmovToD { rd: v2, rn: X11 });
+                    asm.emit(Inst::VecInsGen { size: 3, lane: 1, rd: v2, rn: X12 });
+                    asm.emit(Inst::Vec64Dot { op, index, rd: v0, rn: v1, rm: v2 });
+                    asm.emit(Inst::FmovFromD { rd: X9, rn: v0 });
+                    store_local(asm, X9, dst, func.local_count)?;
+                }
+                Stmt::Vec64Complex { is_mla, size, rot, dst, acc, a, b } => {
+                    let (v0, v1, v2) = (Vreg { n: 0 }, Vreg { n: 1 }, Vreg { n: 2 });
+                    load_operand(asm, X9, acc, func.local_count)?;
+                    load_operand(asm, X10, a, func.local_count)?;
+                    load_operand(asm, X11, b, func.local_count)?;
+                    asm.emit(Inst::FmovToD { rd: v0, rn: X9 });
+                    asm.emit(Inst::FmovToD { rd: v1, rn: X10 });
+                    asm.emit(Inst::FmovToD { rd: v2, rn: X11 });
+                    asm.emit(Inst::Vec64Complex { is_mla, size, rot, rd: v0, rn: v1, rm: v2 });
+                    asm.emit(Inst::FmovFromD { rd: X9, rn: v0 });
+                    store_local(asm, X9, dst, func.local_count)?;
+                }
             }
             si += 1;
         }

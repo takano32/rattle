@@ -2202,6 +2202,74 @@ pub fn encode_word(inst: Inst) -> u32 {
             };
             base | (((size as u32) & 0x3) << 22) | idx_bits | (rm_field << 16) | (v(rn) << 5) | v(rd)
         }
+        Inst::Vec64FixCvt { op, fbits, rd, rn } => {
+            let imm = (64u32 - (fbits as u32)) & 0x7f;
+            let base: u32 = match op {
+                0 => 0x0F00_E400, // SCVTF .2s #fbits
+                1 => 0x2F00_E400, // UCVTF .2s #fbits
+                2 => 0x0F00_FC00, // FCVTZS .2s #fbits
+                _ => 0x2F00_FC00, // FCVTZU .2s #fbits
+            };
+            base | (imm << 16) | (v(rn) << 5) | v(rd)
+        }
+        Inst::Vec64FpExt { op, rd, rn, rm } => {
+            match op {
+                0 => 0x0E21_A800 | (v(rn) << 5) | v(rd),                  // FCVTNS
+                1 => 0x2E21_A800 | (v(rn) << 5) | v(rd),                  // FCVTNU
+                2 => 0x0E21_B800 | (v(rn) << 5) | v(rd),                  // FCVTMS
+                3 => 0x2E21_B800 | (v(rn) << 5) | v(rd),                  // FCVTMU
+                4 => 0x0E21_C800 | (v(rn) << 5) | v(rd),                  // FCVTAS
+                5 => 0x2E21_C800 | (v(rn) << 5) | v(rd),                  // FCVTAU
+                6 => 0x0EA1_A800 | (v(rn) << 5) | v(rd),                  // FCVTPS
+                7 => 0x2EA1_A800 | (v(rn) << 5) | v(rd),                  // FCVTPU
+                8 => 0x0EA0_D800 | (v(rn) << 5) | v(rd),                  // FCMEQ #0.0
+                9 => 0x2EA0_C800 | (v(rn) << 5) | v(rd),                  // FCMGE #0.0
+                10 => 0x0EA0_C800 | (v(rn) << 5) | v(rd),                 // FCMGT #0.0
+                11 => 0x2EA0_D800 | (v(rn) << 5) | v(rd),                 // FCMLE #0.0
+                12 => 0x0EA0_E800 | (v(rn) << 5) | v(rd),                 // FCMLT #0.0
+                13 => 0x2EA0_D400 | (v(rm) << 16) | (v(rn) << 5) | v(rd), // FABD
+                14 => 0x2E20_EC00 | (v(rm) << 16) | (v(rn) << 5) | v(rd), // FACGE
+                15 => 0x2EA0_EC00 | (v(rm) << 16) | (v(rn) << 5) | v(rd), // FACGT
+                16 => 0x0E20_DC00 | (v(rm) << 16) | (v(rn) << 5) | v(rd), // FMULX
+                17 => 0x0EA1_D800 | (v(rn) << 5) | v(rd),                 // FRECPE
+                18 => 0x2EA1_D800 | (v(rn) << 5) | v(rd),                 // FRSQRTE
+                19 => 0x0E20_FC00 | (v(rm) << 16) | (v(rn) << 5) | v(rd), // FRECPS
+                _ => 0x0EA0_FC00 | (v(rm) << 16) | (v(rn) << 5) | v(rd),  // FRSQRTS
+            }
+        }
+        Inst::Vec64SatMul { op, size, rd, rn, rm } => {
+            let sz = ((size as u32) & 0x3) << 22;
+            let base: u32 = match op {
+                0 => 0x0E20_B400 | sz, // SQDMULH
+                1 => 0x2E20_B400 | sz, // SQRDMULH
+                2 => 0x2E00_8400 | sz, // SQRDMLAH
+                3 => 0x2E00_8C00 | sz, // SQRDMLSH
+                _ => 0x2E20_9C00,      // PMUL .8b
+            };
+            base | (v(rm) << 16) | (v(rn) << 5) | v(rd)
+        }
+        Inst::Vec64Dot { op, index, rd, rn, rm } => {
+            let h = ((index as u32) >> 1) & 1;
+            let l = (index as u32) & 1;
+            match op {
+                0 => 0x0E80_9400 | (v(rm) << 16) | (v(rn) << 5) | v(rd),                         // SDOT .2s
+                1 => 0x2E80_9400 | (v(rm) << 16) | (v(rn) << 5) | v(rd),                         // UDOT .2s
+                2 => 0x0E80_9C00 | (v(rm) << 16) | (v(rn) << 5) | v(rd),                         // USDOT .2s
+                3 => 0x2E40_FC00 | (v(rm) << 16) | (v(rn) << 5) | v(rd),                         // BFDOT .2s
+                4 => 0x0F80_E000 | (l << 21) | ((v(rm) & 0xf) << 16) | (h << 11) | (v(rn) << 5) | v(rd), // SDOT[i]
+                5 => 0x2F80_E000 | (l << 21) | ((v(rm) & 0xf) << 16) | (h << 11) | (v(rn) << 5) | v(rd), // UDOT[i]
+                6 => 0x0F00_F000 | (l << 21) | ((v(rm) & 0xf) << 16) | (h << 11) | (v(rn) << 5) | v(rd), // SUDOT[i]
+                _ => 0x0F80_F000 | (l << 21) | ((v(rm) & 0xf) << 16) | (h << 11) | (v(rn) << 5) | v(rd), // USDOT[i]
+            }
+        }
+        Inst::Vec64Complex { is_mla, size, rot, rd, rn, rm } => {
+            let sz = ((size as u32) & 0x3) << 22;
+            if is_mla {
+                0x2E00_C400 | sz | (v(rm) << 16) | (((rot as u32) & 0x3) << 11) | (v(rn) << 5) | v(rd)
+            } else {
+                0x2E00_E400 | sz | (v(rm) << 16) | (((rot as u32) & 0x1) << 12) | (v(rn) << 5) | v(rd)
+            }
+        }
     }
 }
 

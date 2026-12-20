@@ -1010,6 +1010,16 @@ pub enum Stmt {
     Vec64LdRep { count: u8, size: u8, dst_v0: Local, dst_vlast: Local, ptr: Operand },
     /// 64-bit (`Q=0`) NEON indexed `MUL`/`MLA`/`MLS` (`op`: 0..=2, `size`: 1=.4h/2=.2s), returning 64-bit `D0`.
     Vec64IntElem { op: u8, size: u8, index: u8, dst: Local, acc: Operand, a: Operand, b_lo: Operand, b_hi: Operand },
+    /// 64-bit (`Q=0`) NEON `.2s` fixed-point cvt (`op`: 0..=3, `fbits`: 1..=32), returning 64-bit `D0`.
+    Vec64FixCvt { op: u8, fbits: u8, dst: Local, a: Operand },
+    /// 64-bit (`Q=0`) NEON `.2s` FCVT*/zero-cmp/recip/abd/cmp/mulx (`op`: 0..=20), returning 64-bit `D0`.
+    Vec64FpExt { op: u8, dst: Local, a: Operand, b: Operand },
+    /// 64-bit (`Q=0`) NEON sat mul/RDMA/PMUL (`op`: 0..=4, `size`), returning 64-bit `D0`.
+    Vec64SatMul { op: u8, size: u8, dst: Local, acc: Operand, a: Operand, b: Operand },
+    /// 64-bit (`Q=0`) NEON `.2s` dot product (`op`: 0..=7, `index`), returning 64-bit `D0`.
+    Vec64Dot { op: u8, index: u8, dst: Local, acc: Operand, a: Operand, b_lo: Operand, b_hi: Operand },
+    /// 64-bit (`Q=0`) Armv8.3-A complex `FCADD`/`FCMLA` (`.2s`/`.4h`), returning 64-bit `D0`.
+    Vec64Complex { is_mla: bool, size: u8, rot: u8, dst: Local, acc: Operand, a: Operand, b: Operand },
 }
 
 /// Basic block terminator.

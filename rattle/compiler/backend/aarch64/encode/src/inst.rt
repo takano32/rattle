@@ -601,4 +601,14 @@ pub enum Inst {
     Vec64LdRep { count: u8, size: u8, rt: Vreg, rn: Reg },
     /// 64-bit (`Q=0`) NEON indexed integer `MUL`/`MLA`/`MLS` (`op`: 0=MUL, 1=MLA, 2=MLS; `size`: 1=.4h, 2=.2s).
     Vec64IntElem { op: u8, size: u8, index: u8, rd: Vreg, rn: Vreg, rm: Vreg },
+    /// 64-bit (`Q=0`) NEON `.2s` fixed-point cvt (`op`: 0=SCVTF, 1=UCVTF, 2=FCVTZS, 3=FCVTZU; `fbits`: 1..=32).
+    Vec64FixCvt { op: u8, fbits: u8, rd: Vreg, rn: Vreg },
+    /// 64-bit (`Q=0`) NEON `.2s` FCVT{N,M,A,P}{S,U}, zero-cmp, and recip/abd/cmp/mulx (`op`: 0..=7=FCVT*, 8..=12=FCM*#0, 13=FABD, 14=FACGE, 15=FACGT, 16=FMULX, 17=FRECPE, 18=FRSQRTE, 19=FRECPS, 20=FRSQRTS).
+    Vec64FpExt { op: u8, rd: Vreg, rn: Vreg, rm: Vreg },
+    /// 64-bit (`Q=0`) NEON sat mul/RDMA/PMUL (`op`: 0=SQDMULH, 1=SQRDMULH, 2=SQRDMLAH, 3=SQRDMLSH, 4=PMUL).
+    Vec64SatMul { op: u8, size: u8, rd: Vreg, rn: Vreg, rm: Vreg },
+    /// 64-bit (`Q=0`) NEON `.2s` dot product (`op`: 0=SDOT, 1=UDOT, 2=USDOT, 3=BFDOT, 4=SDOT[i], 5=UDOT[i], 6=SUDOT[i], 7=USDOT[i]).
+    Vec64Dot { op: u8, index: u8, rd: Vreg, rn: Vreg, rm: Vreg },
+    /// 64-bit (`Q=0`) Armv8.3-A complex (`is_mla`: false=FCADD rot 0/1, true=FCMLA rot 0..=3; `size`: 1=.4h, 2=.2s).
+    Vec64Complex { is_mla: bool, size: u8, rot: u8, rd: Vreg, rn: Vreg, rm: Vreg },
 }
