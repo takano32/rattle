@@ -314,6 +314,10 @@ pub enum Stmt {
     SignExtend { dst: Local, from: IntWidth, src: Operand },
     /// Zero-extend `from`-width integer in low bits of `src` to 64-bit.
     ZeroExtend { dst: Local, from: IntWidth, src: Operand },
+    /// 32-bit native (`Width::W32`) overflow-checked arithmetic (`dst_val` zero-extended, `dst_overflow` = 0/1).
+    Checked32 { dst_val: Local, dst_overflow: Local, op: CheckedOp, lhs: Operand, rhs: Operand },
+    /// Branchless 32-bit native (`Width::W32`) saturating arithmetic (result zero-extended to 64-bit).
+    Saturating32 { dst: Local, op: SatOp, lhs: Operand, rhs: Operand },
 }
 
 /// Basic block terminator.

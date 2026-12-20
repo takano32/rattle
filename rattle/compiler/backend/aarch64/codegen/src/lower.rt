@@ -1699,6 +1699,75 @@ fn emit_function(
                     }
                     store_local(asm, X9, dst, func.local_count)?;
                 }
+                Stmt::Checked32 { dst_val, dst_overflow, op, lhs, rhs } => {
+                    load_operand(asm, X9, lhs, func.local_count)?;
+                    load_operand(asm, X10, rhs, func.local_count)?;
+                    asm.emit_imm64(X13, 1);
+                    match op {
+                        CheckedOp::UAdd => {
+                            asm.emit(Inst::AluReg { width: Width::W32, op: AluOp::Adds, rd: X11, rn: X9, rm: X10, shift: ShiftKind::Lsl, amount: 0 });
+                            asm.emit(Inst::Csel { width: Width::W64, rd: X12, rn: X13, rm: XZR, cond: BranchCond::Cs });
+                        }
+                        CheckedOp::SAdd => {
+                            asm.emit(Inst::AluReg { width: Width::W32, op: AluOp::Adds, rd: X11, rn: X9, rm: X10, shift: ShiftKind::Lsl, amount: 0 });
+                            asm.emit(Inst::Csel { width: Width::W64, rd: X12, rn: X13, rm: XZR, cond: BranchCond::Vs });
+                        }
+                        CheckedOp::USub => {
+                            asm.emit(Inst::AluReg { width: Width::W32, op: AluOp::Subs, rd: X11, rn: X9, rm: X10, shift: ShiftKind::Lsl, amount: 0 });
+                            asm.emit(Inst::Csel { width: Width::W64, rd: X12, rn: X13, rm: XZR, cond: BranchCond::Cc });
+                        }
+                        CheckedOp::SSub => {
+                            asm.emit(Inst::AluReg { width: Width::W32, op: AluOp::Subs, rd: X11, rn: X9, rm: X10, shift: ShiftKind::Lsl, amount: 0 });
+                            asm.emit(Inst::Csel { width: Width::W64, rd: X12, rn: X13, rm: XZR, cond: BranchCond::Vs });
+                        }
+                        CheckedOp::UMul => {
+                            asm.emit(Inst::AluReg { width: Width::W32, op: AluOp::Orr, rd: X9, rn: XZR, rm: X9, shift: ShiftKind::Lsl, amount: 0 });
+                            asm.emit(Inst::AluReg { width: Width::W32, op: AluOp::Orr, rd: X10, rn: XZR, rm: X10, shift: ShiftKind::Lsl, amount: 0 });
+                            asm.emit(Inst::Madd { width: Width::W64, rd: X14, rn: X9, rm: X10, ra: XZR });
+                            asm.emit(Inst::AluReg { width: Width::W32, op: AluOp::Orr, rd: X11, rn: XZR, rm: X14, shift: ShiftKind::Lsl, amount: 0 });
+                            asm.emit(Inst::AluReg { width: Width::W64, op: AluOp::Orr, rd: X12, rn: XZR, rm: X14, shift: ShiftKind::Lsr, amount: 32 });
+                            asm.emit(Inst::AluReg { width: Width::W64, op: AluOp::Subs, rd: XZR, rn: X12, rm: XZR, shift: ShiftKind::Lsl, amount: 0 });
+                            asm.emit(Inst::Csel { width: Width::W64, rd: X12, rn: X13, rm: XZR, cond: BranchCond::Ne });
+                        }
+                        CheckedOp::SMul => {
+                            asm.emit(Inst::AluReg { width: Width::W64, op: AluOp::Orr, rd: X9, rn: XZR, rm: X9, shift: ShiftKind::Lsl, amount: 32 });
+                            asm.emit(Inst::AluReg { width: Width::W64, op: AluOp::Orr, rd: X9, rn: XZR, rm: X9, shift: ShiftKind::Asr, amount: 32 });
+                            asm.emit(Inst::AluReg { width: Width::W64, op: AluOp::Orr, rd: X10, rn: XZR, rm: X10, shift: ShiftKind::Lsl, amount: 32 });
+                            asm.emit(Inst::AluReg { width: Width::W64, op: AluOp::Orr, rd: X10, rn: XZR, rm: X10, shift: ShiftKind::Asr, amount: 32 });
+                            asm.emit(Inst::Madd { width: Width::W64, rd: X14, rn: X9, rm: X10, ra: XZR });
+                            asm.emit(Inst::AluReg { width: Width::W32, op: AluOp::Orr, rd: X11, rn: XZR, rm: X14, shift: ShiftKind::Lsl, amount: 0 });
+                            asm.emit(Inst::AluReg { width: Width::W64, op: AluOp::Orr, rd: X12, rn: XZR, rm: X11, shift: ShiftKind::Lsl, amount: 32 });
+                            asm.emit(Inst::AluReg { width: Width::W64, op: AluOp::Orr, rd: X12, rn: XZR, rm: X12, shift: ShiftKind::Asr, amount: 32 });
+                            asm.emit(Inst::AluReg { width: Width::W64, op: AluOp::Subs, rd: XZR, rn: X14, rm: X12, shift: ShiftKind::Lsl, amount: 0 });
+                            asm.emit(Inst::Csel { width: Width::W64, rd: X12, rn: X13, rm: XZR, cond: BranchCond::Ne });
+                        }
+                    }
+                    store_local(asm, X11, dst_val, func.local_count)?;
+                    store_local(asm, X12, dst_overflow, func.local_count)?;
+                }
+                Stmt::Saturating32 { dst, op, lhs, rhs } => {
+                    load_operand(asm, X9, lhs, func.local_count)?;
+                    load_operand(asm, X10, rhs, func.local_count)?;
+                    match op {
+                        SatOp::UAdd => {
+                            asm.emit(Inst::AluReg { width: Width::W32, op: AluOp::Adds, rd: X11, rn: X9, rm: X10, shift: ShiftKind::Lsl, amount: 0 });
+                            asm.emit_imm64(X12, 0xFFFF_FFFF);
+                            asm.emit(Inst::Csel { width: Width::W32, rd: X11, rn: X12, rm: X11, cond: BranchCond::Cs });
+                        }
+                        SatOp::USub => {
+                            asm.emit(Inst::AluReg { width: Width::W32, op: AluOp::Subs, rd: X11, rn: X9, rm: X10, shift: ShiftKind::Lsl, amount: 0 });
+                            asm.emit(Inst::Csel { width: Width::W32, rd: X11, rn: X11, rm: XZR, cond: BranchCond::Cs });
+                        }
+                        SatOp::SAdd | SatOp::SSub => {
+                            let alu = if op == SatOp::SAdd { AluOp::Adds } else { AluOp::Subs };
+                            asm.emit(Inst::AluReg { width: Width::W32, op: alu, rd: X11, rn: X9, rm: X10, shift: ShiftKind::Lsl, amount: 0 });
+                            asm.emit_imm64(X12, 0x8000_0000);
+                            asm.emit(Inst::AluReg { width: Width::W32, op: AluOp::Eor, rd: X12, rn: X12, rm: X11, shift: ShiftKind::Asr, amount: 31 });
+                            asm.emit(Inst::Csel { width: Width::W32, rd: X11, rn: X12, rm: X11, cond: BranchCond::Vs });
+                        }
+                    }
+                    store_local(asm, X11, dst, func.local_count)?;
+                }
             }
             si += 1;
         }
