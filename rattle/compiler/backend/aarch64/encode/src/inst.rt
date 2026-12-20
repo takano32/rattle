@@ -789,4 +789,12 @@ pub enum Inst {
     SveVecIncDec { op: u8, double: bool, pg: u8, zd: Vreg },
     /// SVE wide element compares `.h` vs `.d` (`op`: 0..=9 = CMPEQ..CMPLS).
     SveCmpWideH { op: u8, pg: u8, pd: u8, zn: Vreg, zm: Vreg },
+    /// SVE wide element compares `.b` vs `.d` (`op`: 0..=9 = CMPEQ..CMPLS).
+    SveCmpWideB { op: u8, pg: u8, pd: u8, zn: Vreg, zm: Vreg },
+    /// SVE wide shifts `.b` vs `.d` (`op`: 0..=2 = ASR/LSR/LSL) & reverse shifts `.b`/`.h` (`op`: 3..=5 = ASRR/LSRR/LSLR.b; 6..=8 = ASRR/LSRR/LSLR.h).
+    SveWideRevShiftBH { op: u8, pg: u8, zd: Vreg, zm: Vreg },
+    /// SVE vector sat inc/dec `.h` (`op`: 0..=3), INCP/DECP `.h` (`op`: 4..=5), SQINCP/UQINCP/SQDECP/UQDECP `.h/.s/.d` (`op`: 6..=9; `size`: 1=.h, 2=.s, 3=.d).
+    SveVecSatIncp { op: u8, size: u8, pg: u8, zd: Vreg },
+    /// SVE pred AND/ORR/EOR/BIC/SUBR/ASRD `.b`/`.h` (`op`: 0..=5) & SVE2 SABA/UABA `.b`/`.h` (`op`: 6..=7).
+    SvePredLogBhAba { op: u8, is_h: bool, pg: u8, shift: u8, zd: Vreg, zn: Vreg, zm: Vreg },
 }

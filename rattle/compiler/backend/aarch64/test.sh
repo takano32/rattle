@@ -3367,6 +3367,63 @@ fn gen_encode_corpus(out_path: &str, expect_path: &str) {
         (Inst::SveCmpWideH { op: 7, pg: 1, pd: 0, zn: Vreg { n: 1 }, zm: Vreg { n: 2 } }, "cmphs\tp0.h, p1/z, z1.h, z2.d"),
         (Inst::SveCmpWideH { op: 8, pg: 1, pd: 0, zn: Vreg { n: 1 }, zm: Vreg { n: 2 } }, "cmplo\tp0.h, p1/z, z1.h, z2.d"),
         (Inst::SveCmpWideH { op: 9, pg: 1, pd: 0, zn: Vreg { n: 1 }, zm: Vreg { n: 2 } }, "cmpls\tp0.h, p1/z, z1.h, z2.d"),
+        // Commit 130 (2,500-inst milestone): SVE wide compares .b vs .d (10)
+        (Inst::SveCmpWideB { op: 0, pg: 1, pd: 0, zn: Vreg { n: 1 }, zm: Vreg { n: 2 } }, "cmpeq\tp0.b, p1/z, z1.b, z2.d"),
+        (Inst::SveCmpWideB { op: 1, pg: 1, pd: 0, zn: Vreg { n: 1 }, zm: Vreg { n: 2 } }, "cmpne\tp0.b, p1/z, z1.b, z2.d"),
+        (Inst::SveCmpWideB { op: 2, pg: 1, pd: 0, zn: Vreg { n: 1 }, zm: Vreg { n: 2 } }, "cmpgt\tp0.b, p1/z, z1.b, z2.d"),
+        (Inst::SveCmpWideB { op: 3, pg: 1, pd: 0, zn: Vreg { n: 1 }, zm: Vreg { n: 2 } }, "cmpge\tp0.b, p1/z, z1.b, z2.d"),
+        (Inst::SveCmpWideB { op: 4, pg: 1, pd: 0, zn: Vreg { n: 1 }, zm: Vreg { n: 2 } }, "cmplt\tp0.b, p1/z, z1.b, z2.d"),
+        (Inst::SveCmpWideB { op: 5, pg: 1, pd: 0, zn: Vreg { n: 1 }, zm: Vreg { n: 2 } }, "cmple\tp0.b, p1/z, z1.b, z2.d"),
+        (Inst::SveCmpWideB { op: 6, pg: 1, pd: 0, zn: Vreg { n: 1 }, zm: Vreg { n: 2 } }, "cmphi\tp0.b, p1/z, z1.b, z2.d"),
+        (Inst::SveCmpWideB { op: 7, pg: 1, pd: 0, zn: Vreg { n: 1 }, zm: Vreg { n: 2 } }, "cmphs\tp0.b, p1/z, z1.b, z2.d"),
+        (Inst::SveCmpWideB { op: 8, pg: 1, pd: 0, zn: Vreg { n: 1 }, zm: Vreg { n: 2 } }, "cmplo\tp0.b, p1/z, z1.b, z2.d"),
+        (Inst::SveCmpWideB { op: 9, pg: 1, pd: 0, zn: Vreg { n: 1 }, zm: Vreg { n: 2 } }, "cmpls\tp0.b, p1/z, z1.b, z2.d"),
+        // Commit 130: SVE wide shifts .b vs .d & reverse shifts .b/.h (9)
+        (Inst::SveWideRevShiftBH { op: 0, pg: 0, zd: Vreg { n: 0 }, zm: Vreg { n: 1 } }, "asr\tz0.b, p0/m, z0.b, z1.d"),
+        (Inst::SveWideRevShiftBH { op: 1, pg: 0, zd: Vreg { n: 0 }, zm: Vreg { n: 1 } }, "lsr\tz0.b, p0/m, z0.b, z1.d"),
+        (Inst::SveWideRevShiftBH { op: 2, pg: 0, zd: Vreg { n: 0 }, zm: Vreg { n: 1 } }, "lsl\tz0.b, p0/m, z0.b, z1.d"),
+        (Inst::SveWideRevShiftBH { op: 3, pg: 0, zd: Vreg { n: 0 }, zm: Vreg { n: 1 } }, "asrr\tz0.b, p0/m, z0.b, z1.b"),
+        (Inst::SveWideRevShiftBH { op: 4, pg: 0, zd: Vreg { n: 0 }, zm: Vreg { n: 1 } }, "lsrr\tz0.b, p0/m, z0.b, z1.b"),
+        (Inst::SveWideRevShiftBH { op: 5, pg: 0, zd: Vreg { n: 0 }, zm: Vreg { n: 1 } }, "lslr\tz0.b, p0/m, z0.b, z1.b"),
+        (Inst::SveWideRevShiftBH { op: 6, pg: 0, zd: Vreg { n: 0 }, zm: Vreg { n: 1 } }, "asrr\tz0.h, p0/m, z0.h, z1.h"),
+        (Inst::SveWideRevShiftBH { op: 7, pg: 0, zd: Vreg { n: 0 }, zm: Vreg { n: 1 } }, "lsrr\tz0.h, p0/m, z0.h, z1.h"),
+        (Inst::SveWideRevShiftBH { op: 8, pg: 0, zd: Vreg { n: 0 }, zm: Vreg { n: 1 } }, "lslr\tz0.h, p0/m, z0.h, z1.h"),
+        // Commit 130: SVE vec sat inc/dec .h, INCP/DECP .h, SQINCP/UQINCP/SQDECP/UQDECP .h/.s/.d (18)
+        (Inst::SveVecSatIncp { op: 0, size: 1, pg: 0, zd: Vreg { n: 0 } }, "sqinch\tz0.h"),
+        (Inst::SveVecSatIncp { op: 1, size: 1, pg: 0, zd: Vreg { n: 0 } }, "uqinch\tz0.h"),
+        (Inst::SveVecSatIncp { op: 2, size: 1, pg: 0, zd: Vreg { n: 0 } }, "sqdech\tz0.h"),
+        (Inst::SveVecSatIncp { op: 3, size: 1, pg: 0, zd: Vreg { n: 0 } }, "uqdech\tz0.h"),
+        (Inst::SveVecSatIncp { op: 4, size: 1, pg: 0, zd: Vreg { n: 0 } }, "incp\tz0.h, p0.h"),
+        (Inst::SveVecSatIncp { op: 5, size: 1, pg: 0, zd: Vreg { n: 0 } }, "decp\tz0.h, p0.h"),
+        (Inst::SveVecSatIncp { op: 6, size: 1, pg: 0, zd: Vreg { n: 0 } }, "sqincp\tz0.h, p0.h"),
+        (Inst::SveVecSatIncp { op: 7, size: 1, pg: 0, zd: Vreg { n: 0 } }, "uqincp\tz0.h, p0.h"),
+        (Inst::SveVecSatIncp { op: 8, size: 1, pg: 0, zd: Vreg { n: 0 } }, "sqdecp\tz0.h, p0.h"),
+        (Inst::SveVecSatIncp { op: 9, size: 1, pg: 0, zd: Vreg { n: 0 } }, "uqdecp\tz0.h, p0.h"),
+        (Inst::SveVecSatIncp { op: 6, size: 2, pg: 0, zd: Vreg { n: 0 } }, "sqincp\tz0.s, p0.s"),
+        (Inst::SveVecSatIncp { op: 7, size: 2, pg: 0, zd: Vreg { n: 0 } }, "uqincp\tz0.s, p0.s"),
+        (Inst::SveVecSatIncp { op: 8, size: 2, pg: 0, zd: Vreg { n: 0 } }, "sqdecp\tz0.s, p0.s"),
+        (Inst::SveVecSatIncp { op: 9, size: 2, pg: 0, zd: Vreg { n: 0 } }, "uqdecp\tz0.s, p0.s"),
+        (Inst::SveVecSatIncp { op: 6, size: 3, pg: 0, zd: Vreg { n: 0 } }, "sqincp\tz0.d, p0.d"),
+        (Inst::SveVecSatIncp { op: 7, size: 3, pg: 0, zd: Vreg { n: 0 } }, "uqincp\tz0.d, p0.d"),
+        (Inst::SveVecSatIncp { op: 8, size: 3, pg: 0, zd: Vreg { n: 0 } }, "sqdecp\tz0.d, p0.d"),
+        (Inst::SveVecSatIncp { op: 9, size: 3, pg: 0, zd: Vreg { n: 0 } }, "uqdecp\tz0.d, p0.d"),
+        // Commit 130: SVE pred logic/SUBR/ASRD .b/.h & SVE2 SABA/UABA .b/.h (16)
+        (Inst::SvePredLogBhAba { op: 0, is_h: false, pg: 0, shift: 2, zd: Vreg { n: 0 }, zn: Vreg { n: 1 }, zm: Vreg { n: 1 } }, "and\tz0.b, p0/m, z0.b, z1.b"),
+        (Inst::SvePredLogBhAba { op: 1, is_h: false, pg: 0, shift: 2, zd: Vreg { n: 0 }, zn: Vreg { n: 1 }, zm: Vreg { n: 1 } }, "orr\tz0.b, p0/m, z0.b, z1.b"),
+        (Inst::SvePredLogBhAba { op: 2, is_h: false, pg: 0, shift: 2, zd: Vreg { n: 0 }, zn: Vreg { n: 1 }, zm: Vreg { n: 1 } }, "eor\tz0.b, p0/m, z0.b, z1.b"),
+        (Inst::SvePredLogBhAba { op: 3, is_h: false, pg: 0, shift: 2, zd: Vreg { n: 0 }, zn: Vreg { n: 1 }, zm: Vreg { n: 1 } }, "bic\tz0.b, p0/m, z0.b, z1.b"),
+        (Inst::SvePredLogBhAba { op: 0, is_h: true, pg: 0, shift: 2, zd: Vreg { n: 0 }, zn: Vreg { n: 1 }, zm: Vreg { n: 1 } }, "and\tz0.h, p0/m, z0.h, z1.h"),
+        (Inst::SvePredLogBhAba { op: 1, is_h: true, pg: 0, shift: 2, zd: Vreg { n: 0 }, zn: Vreg { n: 1 }, zm: Vreg { n: 1 } }, "orr\tz0.h, p0/m, z0.h, z1.h"),
+        (Inst::SvePredLogBhAba { op: 2, is_h: true, pg: 0, shift: 2, zd: Vreg { n: 0 }, zn: Vreg { n: 1 }, zm: Vreg { n: 1 } }, "eor\tz0.h, p0/m, z0.h, z1.h"),
+        (Inst::SvePredLogBhAba { op: 3, is_h: true, pg: 0, shift: 2, zd: Vreg { n: 0 }, zn: Vreg { n: 1 }, zm: Vreg { n: 1 } }, "bic\tz0.h, p0/m, z0.h, z1.h"),
+        (Inst::SvePredLogBhAba { op: 4, is_h: false, pg: 0, shift: 2, zd: Vreg { n: 0 }, zn: Vreg { n: 1 }, zm: Vreg { n: 1 } }, "subr\tz0.b, p0/m, z0.b, z1.b"),
+        (Inst::SvePredLogBhAba { op: 4, is_h: true, pg: 0, shift: 2, zd: Vreg { n: 0 }, zn: Vreg { n: 1 }, zm: Vreg { n: 1 } }, "subr\tz0.h, p0/m, z0.h, z1.h"),
+        (Inst::SvePredLogBhAba { op: 5, is_h: false, pg: 0, shift: 2, zd: Vreg { n: 0 }, zn: Vreg { n: 1 }, zm: Vreg { n: 1 } }, "asrd\tz0.b, p0/m, z0.b, #2"),
+        (Inst::SvePredLogBhAba { op: 5, is_h: true, pg: 0, shift: 2, zd: Vreg { n: 0 }, zn: Vreg { n: 1 }, zm: Vreg { n: 1 } }, "asrd\tz0.h, p0/m, z0.h, #2"),
+        (Inst::SvePredLogBhAba { op: 6, is_h: false, pg: 0, shift: 0, zd: Vreg { n: 0 }, zn: Vreg { n: 1 }, zm: Vreg { n: 2 } }, "saba\tz0.b, z1.b, z2.b"),
+        (Inst::SvePredLogBhAba { op: 7, is_h: false, pg: 0, shift: 0, zd: Vreg { n: 0 }, zn: Vreg { n: 1 }, zm: Vreg { n: 2 } }, "uaba\tz0.b, z1.b, z2.b"),
+        (Inst::SvePredLogBhAba { op: 6, is_h: true, pg: 0, shift: 0, zd: Vreg { n: 0 }, zn: Vreg { n: 1 }, zm: Vreg { n: 2 } }, "saba\tz0.h, z1.h, z2.h"),
+        (Inst::SvePredLogBhAba { op: 7, is_h: true, pg: 0, shift: 0, zd: Vreg { n: 0 }, zn: Vreg { n: 1 }, zm: Vreg { n: 2 } }, "uaba\tz0.h, z1.h, z2.h"),
         (Inst::FloatMadd { double: true, sub: false, rd: Vreg { n: 0 }, rn: Vreg { n: 1 }, rm: Vreg { n: 2 }, ra: Vreg { n: 3 } }, "fmadd\td0, d1, d2, d3"),
         (Inst::FloatMadd { double: true, sub: true, rd: Vreg { n: 0 }, rn: Vreg { n: 1 }, rm: Vreg { n: 2 }, ra: Vreg { n: 3 } }, "fmsub\td0, d1, d2, d3"),
         (Inst::FloatMadd { double: false, sub: false, rd: Vreg { n: 0 }, rn: Vreg { n: 1 }, rm: Vreg { n: 2 }, ra: Vreg { n: 3 } }, "fmadd\ts0, s1, s2, s3"),
@@ -12221,6 +12278,71 @@ fn gen_sve_wshift_inc(out_path: &str) {
     std::fs::write(out_path, elf).expect("write sve_wshift_inc");
 }
 
+fn gen_sve_bh_satinc(out_path: &str) {
+    // 53 VL-agnostic checks for SVE wide .b compares, wide/rev .b/.h shifts, vec sat inc/incp .h/.s/.d, pred logic/SUBR/ASRD & SVE2 SABA/UABA .b/.h
+    let mut stmts: Vec<Stmt> = vec![
+        Stmt::Assign { dst: Local(0), src: Operand::Const(0) },
+    ];
+    let mut total: u64 = 0;
+    let check_eq = |stmts: &mut Vec<Stmt>, total: &mut u64, got: Local, exp: u64| {
+        stmts.push(Stmt::Compare { dst: Local(2), op: CmpOp::Eq, lhs: Operand::Copy(got), rhs: Operand::Const(exp) });
+        stmts.push(Stmt::Binary { dst: Local(0), op: BinOp::Add, lhs: Operand::Copy(Local(0)), rhs: Operand::Copy(Local(2)) });
+        *total += 1;
+    };
+    // 1. SVE wide element compares .b vs .d (10)
+    for (op, exp) in [
+        (0u8, 1u64), (1, 3), (2, 1), (3, 2), (4, 2),
+        (5, 3),      (6, 1), (7, 2), (8, 2), (9, 3),
+    ] {
+        stmts.push(Stmt::SveCmpWideBTest { op, dst: Local(1) });
+        check_eq(&mut stmts, &mut total, Local(1), exp);
+    }
+    // 2. SVE wide shifts .b vs .d & reverse shifts .b/.h (9)
+    for (op, exp) in [
+        (0u8, 0xfcu64), (1, 0x3c),   (2, 0xc0),
+        (3, 0xfc),      (4, 0x3c),   (5, 0xc0),
+        (6, 0xfffc),    (7, 0x3ffc), (8, 0xffc0),
+    ] {
+        stmts.push(Stmt::SveWideRevShiftBHTest { op, dst: Local(1) });
+        check_eq(&mut stmts, &mut total, Local(1), exp);
+    }
+    // 3. SVE vec sat inc/dec .h, INCP/DECP .h, SQINCP/UQINCP/SQDECP/UQDECP .h/.s/.d (18)
+    for (op, sz, exp) in [
+        (0u8, 1u8, 0x7fffu64), (1, 1, 0xffff), (2, 1, 0x8000), (3, 1, 0),
+        (4, 1, 42),            (5, 1, 42),
+        (6, 1, 0x7fff),        (7, 1, 0xffff), (8, 1, 0x8000), (9, 1, 0),
+        (6, 2, 0x7fff_ffff),   (7, 2, 0xffff_ffff), (8, 2, 0x8000_0000), (9, 2, 0),
+        (6, 3, 0x7fff_ffff_ffff_ffff), (7, 3, 0xffff_ffff_ffff_ffff), (8, 3, 0x8000_0000_0000_0000), (9, 3, 0),
+    ] {
+        stmts.push(Stmt::SveVecSatIncpTest { op, size: sz, dst: Local(1) });
+        check_eq(&mut stmts, &mut total, Local(1), exp);
+    }
+    // 4. SVE pred logic/SUBR/ASRD .b/.h & SVE2 SABA/UABA .b/.h (16)
+    for (op, is_h, exp) in [
+        (0u8, false, 42u64), (1, false, 42), (2, false, 42), (3, false, 42),
+        (0, true, 42),       (1, true, 42),  (2, true, 42),  (3, true, 42),
+        (4, false, 42),      (4, true, 42),
+        (5, false, 0xfc),    (5, true, 0xfffc),
+        (6, false, 42),      (7, false, 42), (6, true, 42),  (7, true, 42),
+    ] {
+        stmts.push(Stmt::SvePredLogBhAbaTest { op, is_h, dst: Local(1) });
+        check_eq(&mut stmts, &mut total, Local(1), exp);
+    }
+    stmts.push(Stmt::Compare { dst: Local(2), op: CmpOp::Eq, lhs: Operand::Copy(Local(0)), rhs: Operand::Const(total) });
+    stmts.push(Stmt::Select { dst: Local(3), cond: Operand::Copy(Local(2)), if_nonzero: Operand::Const(42), if_zero: Operand::Copy(Local(0)) });
+    let prog = Program {
+        functions: vec![Function {
+            param_count: 0,
+            local_count: 4,
+            blocks: vec![Block { stmts, term: Term::Return(Operand::Copy(Local(3))) }],
+        }],
+        main: 0,
+        data: vec![],
+    };
+    let elf = compile_program_pie(&prog).expect("compile sve_bh_satinc");
+    std::fs::write(out_path, elf).expect("write sve_bh_satinc");
+}
+
 fn main() {
     let dir = std::env::args().nth(1).unwrap();
     gen_fib10(&format!("{dir}/fib10"));
@@ -12337,6 +12459,7 @@ fn main() {
     gen_sve2_sqd_sra(&format!("{dir}/sve2_sqd_sra"));
     gen_sve2_widen_cmpw(&format!("{dir}/sve2_widen_cmpw"));
     gen_sve_wshift_inc(&format!("{dir}/sve_wshift_inc"));
+    gen_sve_bh_satinc(&format!("{dir}/sve_bh_satinc"));
     gen_runtime_pie(&format!("{dir}/runtime_pie"));
     gen_encode_corpus(&format!("{dir}/encode_corpus.bin"), &format!("{dir}/encode_corpus.expect"));
 }
@@ -12351,7 +12474,7 @@ rustc --edition 2024 -Awarnings -L dependency="$TMP" \
   "$TMP/driver.rs" -o "$TMP/driver"
 
 "$TMP/driver" "$TMP"
-chmod +x "$TMP/fib10" "$TMP/alu_ops" "$TMP/array_loop" "$TMP/globals_fnptr" "$TMP/atomics_llsc" "$TMP/atomics32_f64" "$TMP/float_conv_cmp" "$TMP/signed_f32" "$TMP/switch_fmath" "$TMP/rem_fsqrt" "$TMP/bitops_mulh" "$TMP/args_abi" "$TMP/mem_alloca" "$TMP/memmove_cmp" "$TMP/checked_arith" "$TMP/rot_ok" "$TMP/trap_pie" "$TMP/atomics_8_16" "$TMP/atomic_rmw_fence" "$TMP/int128_arith" "$TMP/int128_shift" "$TMP/int128_cmp" "$TMP/select_popcnt" "$TMP/float_mm_fma" "$TMP/float_round" "$TMP/sat_atomic32" "$TMP/int32_ops" "$TMP/int32_uext" "$TMP/int32_chksat" "$TMP/atomic_rmw_8_16" "$TMP/atomic_minmax" "$TMP/atomic_minmax_8_16" "$TMP/int128_bitops" "$TMP/int128_div" "$TMP/float_copysign" "$TMP/float_conv32" "$TMP/int128_chksat" "$TMP/int128_rotpop" "$TMP/neon_simd" "$TMP/neon_ops" "$TMP/neon_cmp_fma" "$TMP/neon_shuffle_cvt" "$TMP/neon_sat_round" "$TMP/neon_lane_widen" "$TMP/neon_ext_arith" "$TMP/neon_imm_abd" "$TMP/neon_mlal_hadd" "$TMP/lse_atomics" "$TMP/bitfield_crc32" "$TMP/crypto_ext" "$TMP/dot_fcmla_qdmul" "$TMP/sha1_sha3" "$TMP/sha512_i8mm" "$TMP/bf16_fjcvtzs" "$TMP/fp16_simd" "$TMP/fp16_ext_frint" "$TMP/rdma_fhm_ld2" "$TMP/ld34_ld1r_tbx" "$TMP/tbl_sli_sra" "$TMP/fminmaxp_recip" "$TMP/elem_mul_fabd" "$TMP/neon_sat_cmp" "$TMP/cmpz_qrshl_shrn" "$TMP/modimm_hn_w" "$TMP/maxp_addlv_abdl" "$TMP/fixcvt_fcvtr_qshl" "$TMP/shll_shrn_high" "$TMP/neon_high_ops" "$TMP/neon_high_narrow" "$TMP/scalar_cond_bit" "$TMP/scalar_fp_ext" "$TMP/scalar_mul_tbz_qpair" "$TMP/mem_addr_modes" "$TMP/prepost_nt_prfm" "$TMP/barrier_flagm_ext" "$TMP/casp_rcpc_flagm2" "$TMP/sysreg_fp16_bti" "$TMP/fp16_scalar_ext" "$TMP/neon_scalar_sat" "$TMP/neon_scalar_ext" "$TMP/neon_scalar_cmp_cvt" "$TMP/fp16_neon_ext" "$TMP/fp16_elem_complex" "$TMP/neon_elem_indexed" "$TMP/neon_struct_single" "$TMP/lse_bh_poststruct" "$TMP/lse_st_fp_elem" "$TMP/fp_elem_fhm_v64" "$TMP/neon_v64_ext" "$TMP/neon_v64_shift_red" "$TMP/neon_v64_cvt_struct" "$TMP/neon_v64_sat_pair" "$TMP/neon_v64_dot_fp_ext" "$TMP/sm3_sm4_rng_pac" "$TMP/mte_pacld_sb" "$TMP/sve_core" "$TMP/sve_ext" "$TMP/sve2_core" "$TMP/sve2_dot_crypto" "$TMP/sve_mm_bitperm" "$TMP/sve_shift_cvt" "$TMP/sve_fp_perm" "$TMP/sve_alu_pred" "$TMP/sve2_widen_shift" "$TMP/sve2_fp_satmac" "$TMP/sve2_idx_bf16" "$TMP/sve_mem_ext" "$TMP/sve_cmpi_last" "$TMP/sve_imm_adr" "$TMP/sve2_carry_pair" "$TMP/sve2_wmul_sat" "$TMP/sve2_idx_cplx" "$TMP/sve2_sqd_sra" "$TMP/sve2_widen_cmpw" "$TMP/sve_wshift_inc" "$TMP/runtime_pie"
+chmod +x "$TMP/fib10" "$TMP/alu_ops" "$TMP/array_loop" "$TMP/globals_fnptr" "$TMP/atomics_llsc" "$TMP/atomics32_f64" "$TMP/float_conv_cmp" "$TMP/signed_f32" "$TMP/switch_fmath" "$TMP/rem_fsqrt" "$TMP/bitops_mulh" "$TMP/args_abi" "$TMP/mem_alloca" "$TMP/memmove_cmp" "$TMP/checked_arith" "$TMP/rot_ok" "$TMP/trap_pie" "$TMP/atomics_8_16" "$TMP/atomic_rmw_fence" "$TMP/int128_arith" "$TMP/int128_shift" "$TMP/int128_cmp" "$TMP/select_popcnt" "$TMP/float_mm_fma" "$TMP/float_round" "$TMP/sat_atomic32" "$TMP/int32_ops" "$TMP/int32_uext" "$TMP/int32_chksat" "$TMP/atomic_rmw_8_16" "$TMP/atomic_minmax" "$TMP/atomic_minmax_8_16" "$TMP/int128_bitops" "$TMP/int128_div" "$TMP/float_copysign" "$TMP/float_conv32" "$TMP/int128_chksat" "$TMP/int128_rotpop" "$TMP/neon_simd" "$TMP/neon_ops" "$TMP/neon_cmp_fma" "$TMP/neon_shuffle_cvt" "$TMP/neon_sat_round" "$TMP/neon_lane_widen" "$TMP/neon_ext_arith" "$TMP/neon_imm_abd" "$TMP/neon_mlal_hadd" "$TMP/lse_atomics" "$TMP/bitfield_crc32" "$TMP/crypto_ext" "$TMP/dot_fcmla_qdmul" "$TMP/sha1_sha3" "$TMP/sha512_i8mm" "$TMP/bf16_fjcvtzs" "$TMP/fp16_simd" "$TMP/fp16_ext_frint" "$TMP/rdma_fhm_ld2" "$TMP/ld34_ld1r_tbx" "$TMP/tbl_sli_sra" "$TMP/fminmaxp_recip" "$TMP/elem_mul_fabd" "$TMP/neon_sat_cmp" "$TMP/cmpz_qrshl_shrn" "$TMP/modimm_hn_w" "$TMP/maxp_addlv_abdl" "$TMP/fixcvt_fcvtr_qshl" "$TMP/shll_shrn_high" "$TMP/neon_high_ops" "$TMP/neon_high_narrow" "$TMP/scalar_cond_bit" "$TMP/scalar_fp_ext" "$TMP/scalar_mul_tbz_qpair" "$TMP/mem_addr_modes" "$TMP/prepost_nt_prfm" "$TMP/barrier_flagm_ext" "$TMP/casp_rcpc_flagm2" "$TMP/sysreg_fp16_bti" "$TMP/fp16_scalar_ext" "$TMP/neon_scalar_sat" "$TMP/neon_scalar_ext" "$TMP/neon_scalar_cmp_cvt" "$TMP/fp16_neon_ext" "$TMP/fp16_elem_complex" "$TMP/neon_elem_indexed" "$TMP/neon_struct_single" "$TMP/lse_bh_poststruct" "$TMP/lse_st_fp_elem" "$TMP/fp_elem_fhm_v64" "$TMP/neon_v64_ext" "$TMP/neon_v64_shift_red" "$TMP/neon_v64_cvt_struct" "$TMP/neon_v64_sat_pair" "$TMP/neon_v64_dot_fp_ext" "$TMP/sm3_sm4_rng_pac" "$TMP/mte_pacld_sb" "$TMP/sve_core" "$TMP/sve_ext" "$TMP/sve2_core" "$TMP/sve2_dot_crypto" "$TMP/sve_mm_bitperm" "$TMP/sve_shift_cvt" "$TMP/sve_fp_perm" "$TMP/sve_alu_pred" "$TMP/sve2_widen_shift" "$TMP/sve2_fp_satmac" "$TMP/sve2_idx_bf16" "$TMP/sve_mem_ext" "$TMP/sve_cmpi_last" "$TMP/sve_imm_adr" "$TMP/sve2_carry_pair" "$TMP/sve2_wmul_sat" "$TMP/sve2_idx_cplx" "$TMP/sve2_sqd_sra" "$TMP/sve2_widen_cmpw" "$TMP/sve_wshift_inc" "$TMP/sve_bh_satinc" "$TMP/runtime_pie"
 
 set +e
 run_a64 "$TMP/fib10"; rc_fib=$?
@@ -12469,6 +12592,7 @@ run_a64 "$TMP/sve2_idx_cplx"; rc_s2ic=$?
 run_a64 "$TMP/sve2_sqd_sra"; rc_s2ss=$?
 run_a64 "$TMP/sve2_widen_cmpw"; rc_s2wc=$?
 run_a64 "$TMP/sve_wshift_inc"; rc_swsi=$?
+run_a64 "$TMP/sve_bh_satinc"; rc_sbhs=$?
 stderr_rt=$(run_a64 "$TMP/runtime_pie" 2>&1 >/dev/null); rc_rt=$?
 set -e
 
@@ -12587,6 +12711,7 @@ echo "  sve2_idx_cplx  => exit $rc_s2ic (expected 42)"
 echo "  sve2_sqd_sra   => exit $rc_s2ss (expected 42)"
 echo "  sve2_widen_cmpw=> exit $rc_s2wc (expected 42)"
 echo "  sve_wshift_inc => exit $rc_swsi (expected 42)"
+echo "  sve_bh_satinc  => exit $rc_sbhs (expected 42)"
 echo "  runtime_pie    => exit $rc_rt, stderr=\"$stderr_rt\""
 
 test "$rc_fib" -eq 55
@@ -12697,6 +12822,7 @@ test "$rc_s2ic" -eq 42
 test "$rc_s2ss" -eq 42
 test "$rc_s2wc" -eq 42
 test "$rc_swsi" -eq 42
+test "$rc_sbhs" -eq 42
 test "$rc_s2fm" -eq 42
 test "$rc_s2ib" -eq 42
 test "$rc_smex" -eq 42

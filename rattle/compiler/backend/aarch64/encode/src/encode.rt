@@ -3527,6 +3527,81 @@ pub fn encode_word(inst: Inst) -> u32 {
             };
             base | (((zm.n as u32) & 31) << 16) | (((pg as u32) & 7) << 10) | (((zn.n as u32) & 31) << 5) | ((pd as u32) & 15)
         }
+        Inst::SveCmpWideB { op, pg, pd, zn, zm } => {
+            let base: u32 = match op {
+                0 => 0x2400_2000, // CMPEQ.b wide
+                1 => 0x2400_2010, // CMPNE.b wide
+                2 => 0x2400_4010, // CMPGT.b wide
+                3 => 0x2400_4000, // CMPGE.b wide
+                4 => 0x2400_6000, // CMPLT.b wide
+                5 => 0x2400_6010, // CMPLE.b wide
+                6 => 0x2400_c010, // CMPHI.b wide
+                7 => 0x2400_c000, // CMPHS.b wide
+                8 => 0x2400_e000, // CMPLO.b wide
+                _ => 0x2400_e010, // CMPLS.b wide
+            };
+            base | (((zm.n as u32) & 31) << 16) | (((pg as u32) & 7) << 10) | (((zn.n as u32) & 31) << 5) | ((pd as u32) & 15)
+        }
+        Inst::SveWideRevShiftBH { op, pg, zd, zm } => {
+            let base: u32 = match op {
+                0 => 0x0418_8000, // ASR wide .b vs .d
+                1 => 0x0419_8000, // LSR wide .b vs .d
+                2 => 0x041b_8000, // LSL wide .b vs .d
+                3 => 0x0414_8000, // ASRR .b
+                4 => 0x0415_8000, // LSRR .b
+                5 => 0x0417_8000, // LSLR .b
+                6 => 0x0454_8000, // ASRR .h
+                7 => 0x0455_8000, // LSRR .h
+                _ => 0x0457_8000, // LSLR .h
+            };
+            base | (((pg as u32) & 7) << 10) | (((zm.n as u32) & 31) << 5) | ((zd.n as u32) & 31)
+        }
+        Inst::SveVecSatIncp { op, size, pg, zd } => {
+            if op < 4 {
+                let base: u32 = match op {
+                    0 => 0x0460_c3e0, // SQINCH
+                    1 => 0x0460_c7e0, // UQINCH
+                    2 => 0x0460_cbe0, // SQDECH
+                    _ => 0x0460_cfe0, // UQDECH
+                };
+                base | ((zd.n as u32) & 31)
+            } else if op < 6 {
+                let base: u32 = if op == 4 { 0x256c_8000 } else { 0x256d_8000 }; // INCP/DECP .h
+                base | (((pg as u32) & 15) << 5) | ((zd.n as u32) & 31)
+            } else {
+                let sz_bits = ((size as u32) & 3) << 22;
+                let base: u32 = match op {
+                    6 => 0x2528_8000, // SQINCP
+                    7 => 0x2529_8000, // UQINCP
+                    8 => 0x252a_8000, // SQDECP
+                    _ => 0x252b_8000, // UQDECP
+                };
+                (base | sz_bits) | (((pg as u32) & 15) << 5) | ((zd.n as u32) & 31)
+            }
+        }
+        Inst::SvePredLogBhAba { op, is_h, pg, shift, zd, zn, zm } => {
+            let sz_bits: u32 = if is_h { 0x0040_0000 } else { 0 };
+            if op == 5 {
+                let imm5: u32 = if is_h {
+                    16 | ((16u32.wrapping_sub(shift as u32)) & 15)
+                } else {
+                    8 | ((8u32.wrapping_sub(shift as u32)) & 7)
+                };
+                0x0404_8000 | (((pg as u32) & 7) << 10) | (imm5 << 5) | ((zd.n as u32) & 31)
+            } else if op >= 6 {
+                let base: u32 = if op == 6 { 0x4500_f800 } else { 0x4500_fc00 }; // SABA/UABA
+                (base | sz_bits) | (((zm.n as u32) & 31) << 16) | (((zn.n as u32) & 31) << 5) | ((zd.n as u32) & 31)
+            } else {
+                let base: u32 = match op {
+                    0 => 0x041a_0000, // AND pred
+                    1 => 0x0418_0000, // ORR pred
+                    2 => 0x0419_0000, // EOR pred
+                    3 => 0x041b_0000, // BIC pred
+                    _ => 0x0403_0000, // SUBR pred
+                };
+                (base | sz_bits) | (((pg as u32) & 7) << 10) | (((zm.n as u32) & 31) << 5) | ((zd.n as u32) & 31)
+            }
+        }
     }
 }
 

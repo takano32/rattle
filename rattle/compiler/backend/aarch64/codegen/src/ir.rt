@@ -1211,6 +1211,14 @@ pub enum Stmt {
     SveVecIncDecTest { op: u8, double: bool, dst: Local },
     /// SVE wide element compares `.h` vs `.d` test (`op`: 0..=9).
     SveCmpWideHTest { op: u8, dst: Local },
+    /// SVE wide element compares `.b` vs `.d` test (`op`: 0..=9).
+    SveCmpWideBTest { op: u8, dst: Local },
+    /// SVE wide shifts `.b` vs `.d` & reverse shifts `.b`/`.h` test (`op`: 0..=8).
+    SveWideRevShiftBHTest { op: u8, dst: Local },
+    /// SVE vector sat inc/dec `.h`, INCP/DECP `.h`, SQINCP/UQINCP/SQDECP/UQDECP `.h/.s/.d` test (`op`: 0..=9; `size`: 1..=3).
+    SveVecSatIncpTest { op: u8, size: u8, dst: Local },
+    /// SVE pred logic/SUBR/ASRD `.b`/`.h` & SVE2 SABA/UABA `.b`/`.h` test (`op`: 0..=7).
+    SvePredLogBhAbaTest { op: u8, is_h: bool, dst: Local },
 }
 
 /// Basic block terminator.
