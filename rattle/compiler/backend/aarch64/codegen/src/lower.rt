@@ -3,7 +3,7 @@
 
 //! Single-pass AArch64 baseline lowering from [`Program`] to a static PIE ELF64 image.
 
-use crate::ir::{BinOp, CheckedOp, SatOp, IntWidth, CmpOp, FloatCmpOp, FloatOp, FloatRoundMode, Function, Local, Operand, Program, Stmt, Term, UnOp, VecBitOp, VecElemSize, VecFloatCmpOp, VecIntCmpOp, VecPermuteOp, VecSatNarrowKind};
+use crate::ir::{BinOp, CheckedOp, SatOp, IntWidth, CmpOp, FloatCmpOp, FloatOp, FloatRoundMode, Function, Local, Operand, Program, Stmt, Term, UnOp, VecBitOp, VecElemSize, VecFloatCmpOp, VecIntCmpOp, VecPermuteOp, LseAtomicOp, VecSatNarrowKind};
 use aarch64_assembler::{Assembler, FixupError, Label};
 use aarch64_elf::{AArch64Reloc, PAGE_BYTES, RelocError, apply_reloc, build_pie};
 use aarch64_encode::{
@@ -2880,6 +2880,45 @@ fn emit_function(
                     asm.emit(Inst::VecMemImm { load: true, rt: Vreg { n: 1 }, rn: X10, imm12: 0 });
                     asm.emit(Inst::VecHalvingAdd { unsigned, rounding, size: sz, rd: Vreg { n: 0 }, rn: Vreg { n: 0 }, rm: Vreg { n: 1 } });
                     asm.emit(Inst::VecMemImm { load: false, rt: Vreg { n: 0 }, rn: X11, imm12: 0 });
+                }
+                Stmt::LseAtomicRmw { size_log2, op, dst, addr, val } => {
+                    load_operand(asm, X9, addr, func.local_count)?;
+                    load_operand(asm, X10, val, func.local_count)?;
+                    let lse_op: u8 = match op {
+                        LseAtomicOp::Add => 0,
+                        LseAtomicOp::Sub => {
+                            asm.emit(Inst::AluReg {
+                                width: Width::W64, op: AluOp::Sub, rd: X10, rn: XZR, rm: X10,
+                                shift: ShiftKind::Lsl, amount: 0,
+                            });
+                            0
+                        }
+                        LseAtomicOp::And => {
+                            asm.emit(Inst::MovWide { width: Width::W64, kind: 0, rd: X11, imm16: 0, hw: 0 }); // MOVN X11, #0 => -1
+                            asm.emit(Inst::AluReg {
+                                width: Width::W64, op: AluOp::Eor, rd: X10, rn: X10, rm: X11,
+                                shift: ShiftKind::Lsl, amount: 0,
+                            });
+                            1
+                        }
+                        LseAtomicOp::Clr => 1,
+                        LseAtomicOp::Eor => 2,
+                        LseAtomicOp::Set => 3,
+                        LseAtomicOp::SMax => 4,
+                        LseAtomicOp::SMin => 5,
+                        LseAtomicOp::UMax => 6,
+                        LseAtomicOp::UMin => 7,
+                        LseAtomicOp::Swap => 8,
+                    };
+                    asm.emit(Inst::LseAtomic { size_log2, op: lse_op, rs: X10, rt: X0, rn: X9 });
+                    store_local(asm, X0, dst, func.local_count)?;
+                }
+                Stmt::LseAtomicCas { size_log2, dst, addr, expected, new } => {
+                    load_operand(asm, X9, addr, func.local_count)?;
+                    load_operand(asm, X0, expected, func.local_count)?;
+                    load_operand(asm, X10, new, func.local_count)?;
+                    asm.emit(Inst::LseCas { size_log2, rs: X0, rt: X10, rn: X9 });
+                    store_local(asm, X0, dst, func.local_count)?;
                 }
             }
             si += 1;

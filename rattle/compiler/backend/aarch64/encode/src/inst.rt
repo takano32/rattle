@@ -263,4 +263,8 @@ pub enum Inst {
     VecPairAddLong { unsigned: bool, accum: bool, size: u8, rd: Vreg, rn: Vreg },
     /// 128-bit NEON halving / rounding-halving add (`SHADD`/`UHADD`/`SRHADD`/`URHADD`; `size`: 0=16B, 1=8H, 2=4S).
     VecHalvingAdd { unsigned: bool, rounding: bool, size: u8, rd: Vreg, rn: Vreg, rm: Vreg },
+    /// Armv8.1-A LSE acquire-release atomic RMW (`size_log2`: 0=B, 1=H, 2=W, 3=X; `op`: 0=LDADDAL, 1=LDCLRAL, 2=LDEORAL, 3=LDSETAL, 4=LDSMAXAL, 5=LDSMINAL, 6=LDUMAXAL, 7=LDUMINAL, 8=SWPAL).
+    LseAtomic { size_log2: u8, op: u8, rs: Reg, rt: Reg, rn: Reg },
+    /// Armv8.1-A LSE acquire-release compare-and-swap (`CASALB`/`CASALH`/`CASAL W`/`CASAL X`; `rs`=expected/old, `rt`=new, `rn`=addr).
+    LseCas { size_log2: u8, rs: Reg, rt: Reg, rn: Reg },
 }

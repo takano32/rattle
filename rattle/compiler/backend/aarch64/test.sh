@@ -1229,6 +1229,32 @@ fn gen_encode_corpus(out_path: &str, expect_path: &str) {
         (Inst::VecHalvingAdd { unsigned: false, rounding: true, size: 2, rd: Vreg { n: 0 }, rn: Vreg { n: 1 }, rm: Vreg { n: 2 } }, "srhadd\tv0.4s, v1.4s, v2.4s"),
         (Inst::VecHalvingAdd { unsigned: true, rounding: true, size: 0, rd: Vreg { n: 0 }, rn: Vreg { n: 1 }, rm: Vreg { n: 2 } }, "urhadd\tv0.16b, v1.16b, v2.16b"),
         (Inst::VecHalvingAdd { unsigned: true, rounding: true, size: 2, rd: Vreg { n: 0 }, rn: Vreg { n: 1 }, rm: Vreg { n: 2 } }, "urhadd\tv0.4s, v1.4s, v2.4s"),
+        (Inst::LseAtomic { size_log2: 0, op: 0, rs: X1, rt: X0, rn: X2 }, "ldaddalb\tw1, w0, [x2]"),
+        (Inst::LseAtomic { size_log2: 1, op: 0, rs: X1, rt: X0, rn: X2 }, "ldaddalh\tw1, w0, [x2]"),
+        (Inst::LseAtomic { size_log2: 2, op: 0, rs: X1, rt: X0, rn: X2 }, "ldaddal\tw1, w0, [x2]"),
+        (Inst::LseAtomic { size_log2: 3, op: 0, rs: X1, rt: X0, rn: X2 }, "ldaddal\tx1, x0, [x2]"),
+        (Inst::LseAtomic { size_log2: 2, op: 1, rs: X1, rt: X0, rn: X2 }, "ldclral\tw1, w0, [x2]"),
+        (Inst::LseAtomic { size_log2: 3, op: 1, rs: X1, rt: X0, rn: X2 }, "ldclral\tx1, x0, [x2]"),
+        (Inst::LseAtomic { size_log2: 0, op: 2, rs: X1, rt: X0, rn: X2 }, "ldeoralb\tw1, w0, [x2]"),
+        (Inst::LseAtomic { size_log2: 3, op: 2, rs: X1, rt: X0, rn: X2 }, "ldeoral\tx1, x0, [x2]"),
+        (Inst::LseAtomic { size_log2: 1, op: 3, rs: X1, rt: X0, rn: X2 }, "ldsetalh\tw1, w0, [x2]"),
+        (Inst::LseAtomic { size_log2: 3, op: 3, rs: X1, rt: X0, rn: X2 }, "ldsetal\tx1, x0, [x2]"),
+        (Inst::LseAtomic { size_log2: 2, op: 4, rs: X1, rt: X0, rn: X2 }, "ldsmaxal\tw1, w0, [x2]"),
+        (Inst::LseAtomic { size_log2: 3, op: 4, rs: X1, rt: X0, rn: X2 }, "ldsmaxal\tx1, x0, [x2]"),
+        (Inst::LseAtomic { size_log2: 0, op: 5, rs: X1, rt: X0, rn: X2 }, "ldsminalb\tw1, w0, [x2]"),
+        (Inst::LseAtomic { size_log2: 3, op: 5, rs: X1, rt: X0, rn: X2 }, "ldsminal\tx1, x0, [x2]"),
+        (Inst::LseAtomic { size_log2: 1, op: 6, rs: X1, rt: X0, rn: X2 }, "ldumaxalh\tw1, w0, [x2]"),
+        (Inst::LseAtomic { size_log2: 3, op: 6, rs: X1, rt: X0, rn: X2 }, "ldumaxal\tx1, x0, [x2]"),
+        (Inst::LseAtomic { size_log2: 2, op: 7, rs: X1, rt: X0, rn: X2 }, "lduminal\tw1, w0, [x2]"),
+        (Inst::LseAtomic { size_log2: 3, op: 7, rs: X1, rt: X0, rn: X2 }, "lduminal\tx1, x0, [x2]"),
+        (Inst::LseAtomic { size_log2: 0, op: 8, rs: X1, rt: X0, rn: X2 }, "swpalb\tw1, w0, [x2]"),
+        (Inst::LseAtomic { size_log2: 1, op: 8, rs: X1, rt: X0, rn: X2 }, "swpalh\tw1, w0, [x2]"),
+        (Inst::LseAtomic { size_log2: 2, op: 8, rs: X1, rt: X0, rn: X2 }, "swpal\tw1, w0, [x2]"),
+        (Inst::LseAtomic { size_log2: 3, op: 8, rs: X1, rt: X0, rn: X2 }, "swpal\tx1, x0, [x2]"),
+        (Inst::LseCas { size_log2: 0, rs: X0, rt: X1, rn: X2 }, "casalb\tw0, w1, [x2]"),
+        (Inst::LseCas { size_log2: 1, rs: X0, rt: X1, rn: X2 }, "casalh\tw0, w1, [x2]"),
+        (Inst::LseCas { size_log2: 2, rs: X0, rt: X1, rn: X2 }, "casal\tw0, w1, [x2]"),
+        (Inst::LseCas { size_log2: 3, rs: X0, rt: X1, rn: X2 }, "casal\tx0, x1, [x2]"),
         (Inst::FloatMadd { double: true, sub: false, rd: Vreg { n: 0 }, rn: Vreg { n: 1 }, rm: Vreg { n: 2 }, ra: Vreg { n: 3 } }, "fmadd\td0, d1, d2, d3"),
         (Inst::FloatMadd { double: true, sub: true, rd: Vreg { n: 0 }, rn: Vreg { n: 1 }, rm: Vreg { n: 2 }, ra: Vreg { n: 3 } }, "fmsub\td0, d1, d2, d3"),
         (Inst::FloatMadd { double: false, sub: false, rd: Vreg { n: 0 }, rn: Vreg { n: 1 }, rm: Vreg { n: 2 }, ra: Vreg { n: 3 } }, "fmadd\ts0, s1, s2, s3"),
@@ -3206,6 +3232,82 @@ fn gen_neon_mlal_hadd(out_path: &str) {
     std::fs::write(out_path, elf).unwrap();
 }
 
+fn gen_lse_atomics(out_path: &str) {
+    // Local(0)=slot64, Local(1)=ptr, Local(2)=old, Local(3)=cur, Local(4)=pass, Local(5)=cmp, Local(6)=ret
+    let mut stmts = vec![
+        Stmt::Assign { dst: Local(0), src: Operand::Const(100) },
+        Stmt::AddrOf { dst: Local(1), slot: Local(0) },
+        Stmt::Assign { dst: Local(4), src: Operand::Const(0) },
+    ];
+    fn check(stmts: &mut Vec<Stmt>, reg: Local, exp: u64) {
+        stmts.push(Stmt::Compare { dst: Local(5), op: CmpOp::Eq, lhs: Operand::Copy(reg), rhs: Operand::Const(exp) });
+        stmts.push(Stmt::Binary { dst: Local(4), op: BinOp::Add, lhs: Operand::Copy(Local(4)), rhs: Operand::Copy(Local(5)) });
+    }
+
+    // 1. 64-bit Add, Sub, And, Set, Eor, Clr, Swap (10 checks)
+    stmts.push(Stmt::LseAtomicRmw { size_log2: 3, op: LseAtomicOp::Add, dst: Local(2), addr: Operand::Copy(Local(1)), val: Operand::Const(23) });
+    check(&mut stmts, Local(2), 100);
+    stmts.push(Stmt::LseAtomicRmw { size_log2: 3, op: LseAtomicOp::Sub, dst: Local(2), addr: Operand::Copy(Local(1)), val: Operand::Const(3) });
+    check(&mut stmts, Local(2), 123);
+    stmts.push(Stmt::LseAtomicRmw { size_log2: 3, op: LseAtomicOp::Set, dst: Local(2), addr: Operand::Copy(Local(1)), val: Operand::Const(0x0F00) });
+    check(&mut stmts, Local(2), 120);
+    stmts.push(Stmt::LseAtomicRmw { size_log2: 3, op: LseAtomicOp::And, dst: Local(2), addr: Operand::Copy(Local(1)), val: Operand::Const(0x0F0F) });
+    check(&mut stmts, Local(2), 0x0F78);
+    stmts.push(Stmt::LseAtomicRmw { size_log2: 3, op: LseAtomicOp::Eor, dst: Local(2), addr: Operand::Copy(Local(1)), val: Operand::Const(0x00FF) });
+    check(&mut stmts, Local(2), 0x0F08);
+    stmts.push(Stmt::LseAtomicRmw { size_log2: 3, op: LseAtomicOp::Clr, dst: Local(2), addr: Operand::Copy(Local(1)), val: Operand::Const(0x0F00) });
+    check(&mut stmts, Local(2), 0x0FF7);
+    stmts.push(Stmt::LseAtomicRmw { size_log2: 3, op: LseAtomicOp::Swap, dst: Local(2), addr: Operand::Copy(Local(1)), val: Operand::Const((-5i64) as u64) });
+    check(&mut stmts, Local(2), 0x00F7);
+
+    // 2. 64-bit SMax, SMin, UMax, UMin (5 checks)
+    stmts.push(Stmt::LseAtomicRmw { size_log2: 3, op: LseAtomicOp::SMax, dst: Local(2), addr: Operand::Copy(Local(1)), val: Operand::Const(10) });
+    check(&mut stmts, Local(2), (-5i64) as u64);
+    stmts.push(Stmt::LseAtomicRmw { size_log2: 3, op: LseAtomicOp::SMin, dst: Local(2), addr: Operand::Copy(Local(1)), val: Operand::Const((-20i64) as u64) });
+    check(&mut stmts, Local(2), 10);
+    stmts.push(Stmt::LseAtomicRmw { size_log2: 3, op: LseAtomicOp::UMax, dst: Local(2), addr: Operand::Copy(Local(1)), val: Operand::Const(5) });
+    check(&mut stmts, Local(2), (-20i64) as u64); // unsigned -20 > 5, stays -20
+    stmts.push(Stmt::LseAtomicRmw { size_log2: 3, op: LseAtomicOp::UMin, dst: Local(2), addr: Operand::Copy(Local(1)), val: Operand::Const(5) });
+    check(&mut stmts, Local(2), (-20i64) as u64); // becomes 5
+    stmts.push(Stmt::Load64 { dst: Local(3), addr: Operand::Copy(Local(1)) });
+    check(&mut stmts, Local(3), 5);
+
+    // 3. 64-bit CASAL (success + fail) (4 checks)
+    stmts.push(Stmt::LseAtomicCas { size_log2: 3, dst: Local(2), addr: Operand::Copy(Local(1)), expected: Operand::Const(5), new: Operand::Const(99) });
+    check(&mut stmts, Local(2), 5);
+    stmts.push(Stmt::LseAtomicCas { size_log2: 3, dst: Local(2), addr: Operand::Copy(Local(1)), expected: Operand::Const(5), new: Operand::Const(777) });
+    check(&mut stmts, Local(2), 99);
+    stmts.push(Stmt::Load64 { dst: Local(3), addr: Operand::Copy(Local(1)) });
+    check(&mut stmts, Local(3), 99);
+
+    // 4. 8-bit, 16-bit, 32-bit LSE RMW + CASAL (6 checks)
+    stmts.push(Stmt::Store64 { addr: Operand::Copy(Local(1)), val: Operand::Const(0x1122_3344_5566_77FE) });
+    stmts.push(Stmt::LseAtomicRmw { size_log2: 0, op: LseAtomicOp::Add, dst: Local(2), addr: Operand::Copy(Local(1)), val: Operand::Const(5) });
+    check(&mut stmts, Local(2), 0xFE);
+    stmts.push(Stmt::Load8 { dst: Local(3), addr: Operand::Copy(Local(1)) });
+    check(&mut stmts, Local(3), 0x03); // wrapping u8, upper bytes untouched
+    stmts.push(Stmt::LseAtomicCas { size_log2: 1, dst: Local(2), addr: Operand::Copy(Local(1)), expected: Operand::Const(0x7703), new: Operand::Const(0xCAFE) });
+    check(&mut stmts, Local(2), 0x7703);
+    stmts.push(Stmt::Load16 { dst: Local(3), addr: Operand::Copy(Local(1)) });
+    check(&mut stmts, Local(3), 0xCAFE);
+    stmts.push(Stmt::LseAtomicRmw { size_log2: 2, op: LseAtomicOp::Swap, dst: Local(2), addr: Operand::Copy(Local(1)), val: Operand::Const(0xDEAD_BEEF) });
+    check(&mut stmts, Local(2), 0x5566_CAFE);
+    stmts.push(Stmt::Load64 { dst: Local(3), addr: Operand::Copy(Local(1)) });
+    check(&mut stmts, Local(3), 0x1122_3344_DEAD_BEEF);
+
+    // Return 42 if all 21 checks passed, else pass count
+    stmts.push(Stmt::Compare { dst: Local(5), op: CmpOp::Eq, lhs: Operand::Copy(Local(4)), rhs: Operand::Const(21) });
+    stmts.push(Stmt::Select { dst: Local(6), cond: Operand::Copy(Local(5)), if_nonzero: Operand::Const(42), if_zero: Operand::Copy(Local(4)) });
+
+    let main_fn = Function {
+        param_count: 0,
+        local_count: 7,
+        blocks: vec![Block { stmts, term: Term::Return(Operand::Copy(Local(6))) }],
+    };
+    let elf = compile_program_pie(&Program { functions: vec![main_fn], main: 0, data: Vec::new() }).unwrap();
+    std::fs::write(out_path, elf).unwrap();
+}
+
 fn main() {
     let dir = std::env::args().nth(1).unwrap();
     gen_fib10(&format!("{dir}/fib10"));
@@ -3254,6 +3356,7 @@ fn main() {
     gen_neon_ext_arith(&format!("{dir}/neon_ext_arith"));
     gen_neon_imm_abd(&format!("{dir}/neon_imm_abd"));
     gen_neon_mlal_hadd(&format!("{dir}/neon_mlal_hadd"));
+    gen_lse_atomics(&format!("{dir}/lse_atomics"));
     gen_runtime_pie(&format!("{dir}/runtime_pie"));
     gen_encode_corpus(&format!("{dir}/encode_corpus.bin"), &format!("{dir}/encode_corpus.expect"));
 }
@@ -3268,7 +3371,7 @@ rustc --edition 2024 -Awarnings -L dependency="$TMP" \
   "$TMP/driver.rs" -o "$TMP/driver"
 
 "$TMP/driver" "$TMP"
-chmod +x "$TMP/fib10" "$TMP/alu_ops" "$TMP/array_loop" "$TMP/globals_fnptr" "$TMP/atomics_llsc" "$TMP/atomics32_f64" "$TMP/float_conv_cmp" "$TMP/signed_f32" "$TMP/switch_fmath" "$TMP/rem_fsqrt" "$TMP/bitops_mulh" "$TMP/args_abi" "$TMP/mem_alloca" "$TMP/memmove_cmp" "$TMP/checked_arith" "$TMP/rot_ok" "$TMP/trap_pie" "$TMP/atomics_8_16" "$TMP/atomic_rmw_fence" "$TMP/int128_arith" "$TMP/int128_shift" "$TMP/int128_cmp" "$TMP/select_popcnt" "$TMP/float_mm_fma" "$TMP/float_round" "$TMP/sat_atomic32" "$TMP/int32_ops" "$TMP/int32_uext" "$TMP/int32_chksat" "$TMP/atomic_rmw_8_16" "$TMP/atomic_minmax" "$TMP/atomic_minmax_8_16" "$TMP/int128_bitops" "$TMP/int128_div" "$TMP/float_copysign" "$TMP/float_conv32" "$TMP/int128_chksat" "$TMP/int128_rotpop" "$TMP/neon_simd" "$TMP/neon_ops" "$TMP/neon_cmp_fma" "$TMP/neon_shuffle_cvt" "$TMP/neon_sat_round" "$TMP/neon_lane_widen" "$TMP/neon_ext_arith" "$TMP/neon_imm_abd" "$TMP/neon_mlal_hadd" "$TMP/runtime_pie"
+chmod +x "$TMP/fib10" "$TMP/alu_ops" "$TMP/array_loop" "$TMP/globals_fnptr" "$TMP/atomics_llsc" "$TMP/atomics32_f64" "$TMP/float_conv_cmp" "$TMP/signed_f32" "$TMP/switch_fmath" "$TMP/rem_fsqrt" "$TMP/bitops_mulh" "$TMP/args_abi" "$TMP/mem_alloca" "$TMP/memmove_cmp" "$TMP/checked_arith" "$TMP/rot_ok" "$TMP/trap_pie" "$TMP/atomics_8_16" "$TMP/atomic_rmw_fence" "$TMP/int128_arith" "$TMP/int128_shift" "$TMP/int128_cmp" "$TMP/select_popcnt" "$TMP/float_mm_fma" "$TMP/float_round" "$TMP/sat_atomic32" "$TMP/int32_ops" "$TMP/int32_uext" "$TMP/int32_chksat" "$TMP/atomic_rmw_8_16" "$TMP/atomic_minmax" "$TMP/atomic_minmax_8_16" "$TMP/int128_bitops" "$TMP/int128_div" "$TMP/float_copysign" "$TMP/float_conv32" "$TMP/int128_chksat" "$TMP/int128_rotpop" "$TMP/neon_simd" "$TMP/neon_ops" "$TMP/neon_cmp_fma" "$TMP/neon_shuffle_cvt" "$TMP/neon_sat_round" "$TMP/neon_lane_widen" "$TMP/neon_ext_arith" "$TMP/neon_imm_abd" "$TMP/neon_mlal_hadd" "$TMP/lse_atomics" "$TMP/runtime_pie"
 
 set +e
 run_a64 "$TMP/fib10"; rc_fib=$?
@@ -3318,6 +3421,7 @@ run_a64 "$TMP/neon_lane_widen"; rc_neon6=$?
 run_a64 "$TMP/neon_ext_arith"; rc_neon7=$?
 run_a64 "$TMP/neon_imm_abd"; rc_neon8=$?
 run_a64 "$TMP/neon_mlal_hadd"; rc_neon9=$?
+run_a64 "$TMP/lse_atomics"; rc_lse=$?
 stderr_rt=$(run_a64 "$TMP/runtime_pie" 2>&1 >/dev/null); rc_rt=$?
 set -e
 
@@ -3368,6 +3472,7 @@ echo "  neon_lane_wdn  => exit $rc_neon6 (expected 42)"
 echo "  neon_ext_arith => exit $rc_neon7 (expected 42)"
 echo "  neon_imm_abd   => exit $rc_neon8 (expected 42)"
 echo "  neon_mlal_hadd => exit $rc_neon9 (expected 42)"
+echo "  lse_atomics    => exit $rc_lse (expected 42)"
 echo "  runtime_pie    => exit $rc_rt, stderr=\"$stderr_rt\""
 
 test "$rc_fib" -eq 55
@@ -3417,6 +3522,7 @@ test "$rc_neon6" -eq 42
 test "$rc_neon7" -eq 42
 test "$rc_neon8" -eq 42
 test "$rc_neon9" -eq 42
+test "$rc_lse" -eq 42
 test "$rc_rt" -eq 0
 test "$stderr_rt" = "AArch64 PIE OK!"
 echo "ALL AARCH64 BACKEND TESTS PASSED."

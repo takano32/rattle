@@ -634,6 +634,17 @@ pub fn encode_word(inst: Inst) -> u32 {
             };
             base | (((size as u32) & 0b11) << 22) | (v(rm) << 16) | (v(rn) << 5) | v(rd)
         }
+        Inst::LseAtomic { size_log2, op, rs, rt, rn } => {
+            let sz = ((size_log2 as u32) & 0b11) << 30;
+            if op == 8 {
+                sz | 0x38E0_8000 | (r(rs) << 16) | (r(rn) << 5) | r(rt)
+            } else {
+                sz | 0x38E0_0000 | (r(rs) << 16) | (((op as u32) & 0b111) << 12) | (r(rn) << 5) | r(rt)
+            }
+        }
+        Inst::LseCas { size_log2, rs, rt, rn } => {
+            (((size_log2 as u32) & 0b11) << 30) | 0x08E0_FC00 | (r(rs) << 16) | (r(rn) << 5) | r(rt)
+        }
     }
 }
 

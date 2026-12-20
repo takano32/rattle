@@ -155,6 +155,22 @@ pub enum VecSatNarrowKind {
     SignedToUnsigned,
 }
 
+/// Armv8.1-A LSE atomic RMW operation.
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+pub enum LseAtomicOp {
+    Add,
+    Sub,
+    And,
+    Clr,
+    Eor,
+    Set,
+    SMax,
+    SMin,
+    UMax,
+    UMin,
+    Swap,
+}
+
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub enum SatOp {
     UAdd,
@@ -596,6 +612,10 @@ pub enum Stmt {
     VecPairAddLongAccum { src_size: VecElemSize, unsigned: bool, dst_addr: Operand, acc_addr: Operand, src_addr: Operand },
     /// 128-bit NEON overflow-free halving / rounding-halving add (`SHADD`/`UHADD`/`SRHADD`/`URHADD`).
     VecHalvingAdd { size: VecElemSize, unsigned: bool, rounding: bool, dst_addr: Operand, lhs_addr: Operand, rhs_addr: Operand },
+    /// Armv8.1-A LSE acquire-release atomic RMW (`size_log2`: 0=8b, 1=16b, 2=32b, 3=64b; returns old value in `dst`).
+    LseAtomicRmw { size_log2: u8, op: LseAtomicOp, dst: Local, addr: Operand, val: Operand },
+    /// Armv8.1-A LSE acquire-release compare-and-swap (`CASAL*`; returns observed old value in `dst`).
+    LseAtomicCas { size_log2: u8, dst: Local, addr: Operand, expected: Operand, new: Operand },
 }
 
 /// Basic block terminator.

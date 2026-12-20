@@ -8,5 +8,5 @@
 pub mod ir;
 pub mod lower;
 
-pub use ir::{BinOp, Block, CheckedOp, SatOp, IntWidth, CmpOp, FloatCmpOp, FloatOp, FloatRoundMode, Function, Local, Operand, Program, Stmt, Term, UnOp, VecBitOp, VecElemSize, VecFloatCmpOp, VecIntCmpOp, VecPermuteOp, VecSatNarrowKind};
+pub use ir::{BinOp, Block, CheckedOp, SatOp, IntWidth, CmpOp, FloatCmpOp, FloatOp, FloatRoundMode, Function, Local, Operand, Program, Stmt, Term, UnOp, VecBitOp, VecElemSize, VecFloatCmpOp, VecIntCmpOp, VecPermuteOp, LseAtomicOp, VecSatNarrowKind};
 pub use lower::{CodegenError, compile_program_pie};
