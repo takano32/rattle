@@ -4080,6 +4080,56 @@ fn emit_function(
                     asm.emit(Inst::VecPair { load: true, rt: Vreg { n: 0 }, rt2: Vreg { n: 1 }, rn: X9, imm7: 0 });
                     asm.emit(Inst::VecPair { load: false, rt: Vreg { n: 0 }, rt2: Vreg { n: 1 }, rn: X10, imm7: 0 });
                 }
+                Stmt::StoreIndexed { size_log2, base, index, val } => {
+                    load_operand(asm, X9, base, func.local_count)?;
+                    load_operand(asm, X10, index, func.local_count)?;
+                    load_operand(asm, X11, val, func.local_count)?;
+                    asm.emit(Inst::MemReg { size_log2, opc: 0, scale: size_log2 > 0, rt: X11, rn: X9, rm: X10 });
+                }
+                Stmt::LoadIndexed { size_log2, signed, dst, base, index } => {
+                    load_operand(asm, X9, base, func.local_count)?;
+                    load_operand(asm, X10, index, func.local_count)?;
+                    let opc: u8 = if signed { 2 } else { 1 };
+                    asm.emit(Inst::MemReg { size_log2, opc, scale: size_log2 > 0, rt: X9, rn: X9, rm: X10 });
+                    store_local(asm, X9, dst, func.local_count)?;
+                }
+                Stmt::VecStoreIndexed { base, index, src_addr } => {
+                    load_operand(asm, X9, base, func.local_count)?;
+                    load_operand(asm, X10, index, func.local_count)?;
+                    load_operand(asm, X11, src_addr, func.local_count)?;
+                    asm.emit(Inst::VecMemImm { load: true, rt: Vreg { n: 0 }, rn: X11, imm12: 0 });
+                    asm.emit(Inst::VecMemReg { load: false, scale: true, rt: Vreg { n: 0 }, rn: X9, rm: X10 });
+                }
+                Stmt::VecLoadIndexed { dst_addr, base, index } => {
+                    load_operand(asm, X9, base, func.local_count)?;
+                    load_operand(asm, X10, index, func.local_count)?;
+                    load_operand(asm, X11, dst_addr, func.local_count)?;
+                    asm.emit(Inst::VecMemReg { load: true, scale: true, rt: Vreg { n: 0 }, rn: X9, rm: X10 });
+                    asm.emit(Inst::VecMemImm { load: false, rt: Vreg { n: 0 }, rn: X11, imm12: 0 });
+                }
+                Stmt::StoreUnscaled { size_log2, base, offset, val } => {
+                    load_operand(asm, X9, base, func.local_count)?;
+                    load_operand(asm, X10, val, func.local_count)?;
+                    asm.emit(Inst::MemUnscaled { size_log2, opc: 0, rt: X10, rn: X9, imm9: offset });
+                }
+                Stmt::LoadUnscaled { size_log2, signed, dst, base, offset } => {
+                    load_operand(asm, X9, base, func.local_count)?;
+                    let opc: u8 = if signed { 2 } else { 1 };
+                    asm.emit(Inst::MemUnscaled { size_log2, opc, rt: X9, rn: X9, imm9: offset });
+                    store_local(asm, X9, dst, func.local_count)?;
+                }
+                Stmt::VecStoreUnscaled { base, offset, src_addr } => {
+                    load_operand(asm, X9, base, func.local_count)?;
+                    load_operand(asm, X10, src_addr, func.local_count)?;
+                    asm.emit(Inst::VecMemImm { load: true, rt: Vreg { n: 0 }, rn: X10, imm12: 0 });
+                    asm.emit(Inst::VecMemUnscaled { load: false, rt: Vreg { n: 0 }, rn: X9, imm9: offset });
+                }
+                Stmt::VecLoadUnscaled { dst_addr, base, offset } => {
+                    load_operand(asm, X9, base, func.local_count)?;
+                    load_operand(asm, X10, dst_addr, func.local_count)?;
+                    asm.emit(Inst::VecMemUnscaled { load: true, rt: Vreg { n: 0 }, rn: X9, imm9: offset });
+                    asm.emit(Inst::VecMemImm { load: false, rt: Vreg { n: 0 }, rn: X10, imm12: 0 });
+                }
             }
             si += 1;
         }

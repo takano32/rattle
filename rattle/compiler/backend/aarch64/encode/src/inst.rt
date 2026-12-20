@@ -431,4 +431,12 @@ pub enum Inst {
     TestBitBranch { non_zero: bool, bit: u8, imm14: i16, rt: Reg },
     /// 128-bit NEON vector pair load/store (`LDP`/`STP Qt, Qt2, [Xn, #(imm7*16)]`).
     VecPair { load: bool, rt: Vreg, rt2: Vreg, rn: Reg, imm7: i8 },
+    /// Register-indexed load/store (`opc`: 0=STR, 1=LDR, 2=LDRS64; `[Xn, Xm(, LSL #size_log2)]`).
+    MemReg { size_log2: u8, opc: u8, scale: bool, rt: Reg, rn: Reg, rm: Reg },
+    /// 128-bit NEON register-indexed load/store (`LDR`/`STR Qt, [Xn, Xm(, LSL #4)]`).
+    VecMemReg { load: bool, scale: bool, rt: Vreg, rn: Reg, rm: Reg },
+    /// Unscaled signed 9-bit offset load/store (`opc`: 0=STUR, 1=LDUR, 2=LDURS64; `[Xn, #imm9]`).
+    MemUnscaled { size_log2: u8, opc: u8, rt: Reg, rn: Reg, imm9: i16 },
+    /// 128-bit NEON unscaled signed 9-bit offset load/store (`LDUR`/`STUR Qt, [Xn, #imm9]`).
+    VecMemUnscaled { load: bool, rt: Vreg, rn: Reg, imm9: i16 },
 }

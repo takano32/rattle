@@ -814,6 +814,22 @@ pub enum Stmt {
     TestBitSelect { non_zero: bool, bit: u8, dst: Local, val: Operand, when_taken: Operand, when_not_taken: Operand },
     /// 32-byte vector pair copy using `LDP Q0, Q1, [src]` + `STP Q0, Q1, [dst]`.
     VecPairCopy { dst_addr: Operand, src_addr: Operand },
+    /// Register-indexed store (`STRB`/`STRH`/`STR W`/`STR X [base, index, LSL #size_log2]`).
+    StoreIndexed { size_log2: u8, base: Operand, index: Operand, val: Operand },
+    /// Register-indexed load (`LDRB`/`LDRH`/`LDR W`/`LDR X` or signed `LDRSB`/`LDRSH`/`LDRSW`).
+    LoadIndexed { size_log2: u8, signed: bool, dst: Local, base: Operand, index: Operand },
+    /// 128-bit NEON register-indexed store (`STR Q0, [base, index, LSL #4]`).
+    VecStoreIndexed { base: Operand, index: Operand, src_addr: Operand },
+    /// 128-bit NEON register-indexed load (`LDR Q0, [base, index, LSL #4]`).
+    VecLoadIndexed { dst_addr: Operand, base: Operand, index: Operand },
+    /// Unscaled signed 9-bit offset store (`STURB`/`STURH`/`STUR W`/`STUR X [base, #offset]`).
+    StoreUnscaled { size_log2: u8, base: Operand, offset: i16, val: Operand },
+    /// Unscaled signed 9-bit offset load (`LDURB`/`LDURH`/`LDUR W`/`LDUR X` or signed `LDURS*`).
+    LoadUnscaled { size_log2: u8, signed: bool, dst: Local, base: Operand, offset: i16 },
+    /// 128-bit NEON unscaled signed 9-bit offset store (`STUR Q0, [base, #offset]`).
+    VecStoreUnscaled { base: Operand, offset: i16, src_addr: Operand },
+    /// 128-bit NEON unscaled signed 9-bit offset load (`LDUR Q0, [base, #offset]`).
+    VecLoadUnscaled { dst_addr: Operand, base: Operand, offset: i16 },
 }
 
 /// Basic block terminator.

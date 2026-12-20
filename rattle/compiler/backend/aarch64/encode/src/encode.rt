@@ -1275,6 +1275,35 @@ pub fn encode_word(inst: Inst) -> u32 {
             let off: u32 = (imm7 as u32) & 0x7f;
             base | (off << 15) | (v(rt2) << 10) | (r(rn) << 5) | v(rt)
         }
+        Inst::MemReg { size_log2, opc, scale, rt, rn, rm } => {
+            let s_bit: u32 = if scale { 1 } else { 0 };
+            (((size_log2 as u32) & 0b11) << 30)
+                | 0x3820_6800
+                | (((opc as u32) & 0b11) << 22)
+                | (r(rm) << 16)
+                | (s_bit << 12)
+                | (r(rn) << 5)
+                | r(rt)
+        }
+        Inst::VecMemReg { load, scale, rt, rn, rm } => {
+            let base: u32 = if load { 0x3CE0_6800 } else { 0x3CA0_6800 };
+            let s_bit: u32 = if scale { 1 } else { 0 };
+            base | (r(rm) << 16) | (s_bit << 12) | (r(rn) << 5) | v(rt)
+        }
+        Inst::MemUnscaled { size_log2, opc, rt, rn, imm9 } => {
+            let off: u32 = (imm9 as u32) & 0x1ff;
+            (((size_log2 as u32) & 0b11) << 30)
+                | 0x3800_0000
+                | (((opc as u32) & 0b11) << 22)
+                | (off << 12)
+                | (r(rn) << 5)
+                | r(rt)
+        }
+        Inst::VecMemUnscaled { load, rt, rn, imm9 } => {
+            let base: u32 = if load { 0x3CC0_0000 } else { 0x3C80_0000 };
+            let off: u32 = (imm9 as u32) & 0x1ff;
+            base | (off << 12) | (r(rn) << 5) | v(rt)
+        }
     }
 }
 
