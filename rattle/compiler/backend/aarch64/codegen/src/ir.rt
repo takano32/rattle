@@ -39,6 +39,10 @@ pub enum FloatOp {
     Div,
     Max,
     Min,
+    /// IEEE-754-2019 NaN-propagating maximum (`FMAX`, `-0.0 < +0.0`).
+    Maximum,
+    /// IEEE-754-2019 NaN-propagating minimum (`FMIN`, `-0.0 < +0.0`).
+    Minimum,
 }
 
 /// IEEE-754 floating-point rounding mode (`FRINTM`/`FRINTP`/`FRINTZ`/`FRINTA`).
@@ -390,6 +394,10 @@ pub enum Stmt {
         dst_q_lo: Local, dst_q_hi: Local, dst_r_lo: Local, dst_r_hi: Local,
         n_lo: Operand, n_hi: Operand, d_lo: Operand, d_hi: Operand,
     },
+    /// IEEE-754 `f64` copysign (`(mag & 0x7FFF_FFFF_FFFF_FFFF) | (sign & 0x8000_0000_0000_0000)`).
+    FloatCopysign64 { dst: Local, mag: Operand, sign: Operand },
+    /// IEEE-754 `f32` copysign (`(mag & 0x7FFF_FFFF) | (sign & 0x8000_0000)`).
+    FloatCopysign32 { dst: Local, mag: Operand, sign: Operand },
 }
 
 /// Basic block terminator.

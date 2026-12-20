@@ -712,6 +712,8 @@ fn emit_function(
                         FloatOp::Sub => 3,
                         FloatOp::Max => 6,
                         FloatOp::Min => 7,
+                        FloatOp::Maximum => 4,
+                        FloatOp::Minimum => 5,
                     };
                     asm.emit(Inst::FloatBin { double: true, op: fop, rd: Vreg { n: 0 }, rn: Vreg { n: 0 }, rm: Vreg { n: 1 } });
                     asm.emit(Inst::FmovFromD { rd: X9, rn: Vreg { n: 0 } });
@@ -784,6 +786,8 @@ fn emit_function(
                         FloatOp::Sub => 3,
                         FloatOp::Max => 6,
                         FloatOp::Min => 7,
+                        FloatOp::Maximum => 4,
+                        FloatOp::Minimum => 5,
                     };
                     asm.emit(Inst::FloatBin { double: false, op: fop, rd: Vreg { n: 0 }, rn: Vreg { n: 0 }, rm: Vreg { n: 1 } });
                     asm.emit(Inst::FmovFromS { rd: X9, rn: Vreg { n: 0 } });
@@ -2014,6 +2018,26 @@ fn emit_function(
                     store_local(asm, X1, dst_q_hi, func.local_count)?;
                     store_local(asm, X4, dst_r_lo, func.local_count)?;
                     store_local(asm, X5, dst_r_hi, func.local_count)?;
+                }
+                Stmt::FloatCopysign64 { dst, mag, sign } => {
+                    load_operand(asm, X9, mag, func.local_count)?;
+                    load_operand(asm, X10, sign, func.local_count)?;
+                    asm.emit_imm64(X11, 0x8000_0000_0000_0000);
+                    asm.emit_imm64(X12, 0x7FFF_FFFF_FFFF_FFFF);
+                    asm.emit(Inst::AluReg { width: Width::W64, op: AluOp::And, rd: X9, rn: X9, rm: X12, shift: ShiftKind::Lsl, amount: 0 });
+                    asm.emit(Inst::AluReg { width: Width::W64, op: AluOp::And, rd: X10, rn: X10, rm: X11, shift: ShiftKind::Lsl, amount: 0 });
+                    asm.emit(Inst::AluReg { width: Width::W64, op: AluOp::Orr, rd: X9, rn: X9, rm: X10, shift: ShiftKind::Lsl, amount: 0 });
+                    store_local(asm, X9, dst, func.local_count)?;
+                }
+                Stmt::FloatCopysign32 { dst, mag, sign } => {
+                    load_operand(asm, X9, mag, func.local_count)?;
+                    load_operand(asm, X10, sign, func.local_count)?;
+                    asm.emit_imm64(X11, 0x8000_0000);
+                    asm.emit_imm64(X12, 0x7FFF_FFFF);
+                    asm.emit(Inst::AluReg { width: Width::W32, op: AluOp::And, rd: X9, rn: X9, rm: X12, shift: ShiftKind::Lsl, amount: 0 });
+                    asm.emit(Inst::AluReg { width: Width::W32, op: AluOp::And, rd: X10, rn: X10, rm: X11, shift: ShiftKind::Lsl, amount: 0 });
+                    asm.emit(Inst::AluReg { width: Width::W32, op: AluOp::Orr, rd: X9, rn: X9, rm: X10, shift: ShiftKind::Lsl, amount: 0 });
+                    store_local(asm, X9, dst, func.local_count)?;
                 }
             }
             si += 1;

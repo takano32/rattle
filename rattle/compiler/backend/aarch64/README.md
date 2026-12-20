@@ -6,7 +6,7 @@ AArch64 (`aarch64-linux`) backend crates, pure AnTT verified bootstrap backend, 
 
 | Crate | Purpose |
 |---|---|
-| `encode/` | Fixed-width 32-bit A64 instruction AST and bit-exact little-endian encoder (ALU, `ADC`/`ADCS`/`SBC`/`SBCS`, `MADD`/`MSUB`, `UMULH`/`SMULH`, `UDIV`/`SDIV`, `CLZ`/`RBIT`/`REV`, shifts/`RORV`, `CSEL`, branches, `ADRP`/`ADR`, `BRK`, `DMB ISH`, unsigned/signed loads `LDR`/`LDRSB`/`LDRSH`/`LDRSW`, 8/16/32/64-bit `LDAR`/`STLR`/`LDAXR`/`STLXR`, `FMOV`, `FADD`/`FSUB`/`FMUL`/`FDIV`/`FMAXNM`/`FMINNM`, `FMADD`/`FMSUB`, `FNEG`/`FABS`/`FSQRT`/`FRINTM`/`FRINTP`/`FRINTZ`/`FRINTA`, `FCMP`, `SCVTF`/`UCVTF`/`FCVTZS`/`FCVTZU`/`FCVT`) |
+| `encode/` | Fixed-width 32-bit A64 instruction AST and bit-exact little-endian encoder (ALU, `ADC`/`ADCS`/`SBC`/`SBCS`, `MADD`/`MSUB`, `UMULH`/`SMULH`, `UDIV`/`SDIV`, `CLZ`/`RBIT`/`REV`, shifts/`RORV`, `CSEL`, branches, `ADRP`/`ADR`, `BRK`, `DMB ISH`, unsigned/signed loads `LDR`/`LDRSB`/`LDRSH`/`LDRSW`, 8/16/32/64-bit `LDAR`/`STLR`/`LDAXR`/`STLXR`, `FMOV`, `FADD`/`FSUB`/`FMUL`/`FDIV`/`FMAX`/`FMIN`/`FMAXNM`/`FMINNM`, `FMADD`/`FMSUB`, `FNEG`/`FABS`/`FSQRT`/`FRINTM`/`FRINTP`/`FRINTZ`/`FRINTA`, `FCMP`, `SCVTF`/`UCVTF`/`FCVTZS`/`FCVTZU`/`FCVT`) |
 | `assembler/` | Single-pass assembler with affine `Label`/`Unbound`, forward/backward branch & `ADR` fixups, `emit_imm64`, and Linux syscall helpers |
 | `elf/` | AAELF64 relocation patching (`Branch26`, `AdrpPage21`, `AddLo12`, `Abs64`) and static PIE (`ET_DYN`, `DF_1_PIE`) ELF64 writer |
 | `runtime/` | AAPCS64 Linux runtime helpers (`_start`, `report` via `pwritev2` with `-ENOSYS` `writev` fallback, `map_pages`, `unmap_pages`, `remap_pages`, `futex_wait`, `futex_wake`, `sched_yield`, `exit_group`) |
@@ -24,7 +24,7 @@ AArch64 (`aarch64-linux`) backend crates, pure AnTT verified bootstrap backend, 
 
 ## Running the Test Suite
 
-Runs natively on `aarch64` Linux, or automatically via `qemu-aarch64` on `x86_64` Linux (35 Rust PIE + 6 AnTT PIE = 41 AArch64 PIE binaries + 106-instruction `objdump` round-trip encoding corpus):
+Runs natively on `aarch64` Linux, or automatically via `qemu-aarch64` on `x86_64` Linux (36 Rust PIE + 6 AnTT PIE = 42 AArch64 PIE binaries + 110-instruction `objdump` round-trip encoding corpus):
 
 ```bash
 ./rattle/compiler/backend/aarch64/test.sh
