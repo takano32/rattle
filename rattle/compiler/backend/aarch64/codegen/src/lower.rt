@@ -295,6 +295,8 @@ fn emit_function(
                         CmpOp::SGt => BranchCond::Gt,
                         CmpOp::SGe => BranchCond::Ge,
                         CmpOp::ULt => BranchCond::Cc,
+                        CmpOp::ULe => BranchCond::Ls,
+                        CmpOp::UGt => BranchCond::Hi,
                         CmpOp::UGe => BranchCond::Cs,
                     };
                     asm.emit(Inst::Csel {
@@ -1359,6 +1361,47 @@ fn emit_function(
                     asm.emit(Inst::Csel { width: Width::W64, rd: X10, rn: X12, rm: X14, cond: BranchCond::Eq });
                     store_local(asm, X9, dst_lo, func.local_count)?;
                     store_local(asm, X10, dst_hi, func.local_count)?;
+                }
+                Stmt::Cmp128 { dst, op, a_lo, a_hi, b_lo, b_hi } => {
+                    load_operand(asm, X9, a_lo, func.local_count)?;
+                    load_operand(asm, X10, a_hi, func.local_count)?;
+                    load_operand(asm, X11, b_lo, func.local_count)?;
+                    load_operand(asm, X12, b_hi, func.local_count)?;
+                    asm.emit_imm64(X15, 1);
+                    match op {
+                        CmpOp::Eq | CmpOp::Ne => {
+                            asm.emit(Inst::AluReg { width: Width::W64, op: AluOp::Eor, rd: X13, rn: X9, rm: X11, shift: ShiftKind::Lsl, amount: 0 });
+                            asm.emit(Inst::AluReg { width: Width::W64, op: AluOp::Eor, rd: X14, rn: X10, rm: X12, shift: ShiftKind::Lsl, amount: 0 });
+                            asm.emit(Inst::AluReg { width: Width::W64, op: AluOp::Orr, rd: X13, rn: X13, rm: X14, shift: ShiftKind::Lsl, amount: 0 });
+                            asm.emit(Inst::AluReg { width: Width::W64, op: AluOp::Subs, rd: XZR, rn: X13, rm: XZR, shift: ShiftKind::Lsl, amount: 0 });
+                            let cond = if op == CmpOp::Eq { BranchCond::Eq } else { BranchCond::Ne };
+                            asm.emit(Inst::Csel { width: Width::W64, rd: X13, rn: X15, rm: XZR, cond });
+                        }
+                        CmpOp::ULt | CmpOp::UGe | CmpOp::SLt | CmpOp::SGe => {
+                            asm.emit(Inst::AluReg { width: Width::W64, op: AluOp::Subs, rd: XZR, rn: X9, rm: X11, shift: ShiftKind::Lsl, amount: 0 });
+                            asm.emit(Inst::AddSubCarry { width: Width::W64, sub: true, set_flags: true, rd: XZR, rn: X10, rm: X12 });
+                            let cond = match op {
+                                CmpOp::ULt => BranchCond::Cc,
+                                CmpOp::UGe => BranchCond::Cs,
+                                CmpOp::SLt => BranchCond::Lt,
+                                _ => BranchCond::Ge,
+                            };
+                            asm.emit(Inst::Csel { width: Width::W64, rd: X13, rn: X15, rm: XZR, cond });
+                        }
+                        CmpOp::UGt | CmpOp::ULe | CmpOp::SGt | CmpOp::SLe => {
+                            // Swap (b, a) so we never rely on SBCS's Z flag (which only reflects high word).
+                            asm.emit(Inst::AluReg { width: Width::W64, op: AluOp::Subs, rd: XZR, rn: X11, rm: X9, shift: ShiftKind::Lsl, amount: 0 });
+                            asm.emit(Inst::AddSubCarry { width: Width::W64, sub: true, set_flags: true, rd: XZR, rn: X12, rm: X10 });
+                            let cond = match op {
+                                CmpOp::UGt => BranchCond::Cc,
+                                CmpOp::ULe => BranchCond::Cs,
+                                CmpOp::SGt => BranchCond::Lt,
+                                _ => BranchCond::Ge,
+                            };
+                            asm.emit(Inst::Csel { width: Width::W64, rd: X13, rn: X15, rm: XZR, cond });
+                        }
+                    }
+                    store_local(asm, X13, dst, func.local_count)?;
                 }
             }
             si += 1;

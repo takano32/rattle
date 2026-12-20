@@ -987,6 +987,10 @@ fn gen_encode_corpus(out_path: &str, expect_path: &str) {
         (Inst::AddSubCarry { width: Width::W32, sub: false, set_flags: false, rd: X0, rn: X1, rm: X2 }, "adc\tw0, w1, w2"),
         (Inst::AddSubCarry { width: Width::W64, sub: true, set_flags: false, rd: X0, rn: X1, rm: X2 }, "sbc\tx0, x1, x2"),
         (Inst::AddSubCarry { width: Width::W32, sub: true, set_flags: false, rd: X0, rn: X1, rm: X2 }, "sbc\tw0, w1, w2"),
+        (Inst::AddSubCarry { width: Width::W64, sub: false, set_flags: true, rd: X0, rn: X1, rm: X2 }, "adcs\tx0, x1, x2"),
+        (Inst::AddSubCarry { width: Width::W32, sub: false, set_flags: true, rd: X0, rn: X1, rm: X2 }, "adcs\tw0, w1, w2"),
+        (Inst::AddSubCarry { width: Width::W64, sub: true, set_flags: true, rd: X0, rn: X1, rm: X2 }, "sbcs\tx0, x1, x2"),
+        (Inst::AddSubCarry { width: Width::W32, sub: true, set_flags: true, rd: X0, rn: X1, rm: X2 }, "sbcs\tw0, w1, w2"),
     ];
     let mut bytes = Vec::with_capacity(cases.len() * 4);
     let mut expects = String::new();
@@ -1151,6 +1155,76 @@ fn gen_int128_shift(out_path: &str) {
     std::fs::write(out_path, elf).unwrap();
 }
 
+fn gen_int128_cmp(out_path: &str) {
+    // 40 boolean checks + 2 == 42.
+    let mut stmts: Vec<Stmt> = Vec::new();
+    // Local(0) = tmp cmp result, Local(1) = match flag, Local(2) = acc
+    stmts.push(Stmt::Assign { dst: Local(2), src: Operand::Const(2) });
+    let mut add_check128 = |op: CmpOp, a_lo: u64, a_hi: u64, b_lo: u64, b_hi: u64, exp: u64| {
+        stmts.push(Stmt::Cmp128 {
+            dst: Local(0), op,
+            a_lo: Operand::Const(a_lo), a_hi: Operand::Const(a_hi),
+            b_lo: Operand::Const(b_lo), b_hi: Operand::Const(b_hi),
+        });
+        stmts.push(Stmt::Compare { dst: Local(1), op: CmpOp::Eq, lhs: Operand::Copy(Local(0)), rhs: Operand::Const(exp) });
+        stmts.push(Stmt::Binary { dst: Local(2), op: BinOp::Add, lhs: Operand::Copy(Local(2)), rhs: Operand::Copy(Local(1)) });
+    };
+
+    // Case 1: same hi, a_lo > b_lo -> (5, 10) vs (5, 3) (tests SBCS Z-flag trap)
+    for &(op, exp) in &[
+        (CmpOp::Eq, 0), (CmpOp::Ne, 1),
+        (CmpOp::ULt, 0), (CmpOp::ULe, 0), (CmpOp::UGt, 1), (CmpOp::UGe, 1),
+        (CmpOp::SLt, 0), (CmpOp::SLe, 0), (CmpOp::SGt, 1), (CmpOp::SGe, 1),
+    ] {
+        add_check128(op, 10, 5, 3, 5, exp);
+    }
+
+    // Case 2: equal 128-bit values (7, 99) == (7, 99)
+    for &(op, exp) in &[
+        (CmpOp::Eq, 1), (CmpOp::Ne, 0),
+        (CmpOp::ULt, 0), (CmpOp::ULe, 1), (CmpOp::UGt, 0), (CmpOp::UGe, 1),
+        (CmpOp::SLt, 0), (CmpOp::SLe, 1), (CmpOp::SGt, 0), (CmpOp::SGe, 1),
+    ] {
+        add_check128(op, 99, 7, 99, 7, exp);
+    }
+
+    // Case 3: i128::MIN (1<<63, 0) vs +1 (0, 1)
+    for &(op, exp) in &[
+        (CmpOp::SLt, 1), (CmpOp::SLe, 1), (CmpOp::SGt, 0), (CmpOp::SGe, 0),
+        (CmpOp::ULt, 0), (CmpOp::ULe, 0), (CmpOp::UGt, 1), (CmpOp::UGe, 1),
+    ] {
+        add_check128(op, 0, 1u64 << 63, 1, 0, exp);
+    }
+
+    // Case 4: i128::MAX (i64::MAX, u64::MAX) vs i128::MIN (1<<63, 0) (signed overflow in subtraction)
+    for &(op, exp) in &[
+        (CmpOp::SLt, 0), (CmpOp::SLe, 0), (CmpOp::SGt, 1), (CmpOp::SGe, 1),
+        (CmpOp::ULt, 1), (CmpOp::ULe, 1), (CmpOp::UGt, 0), (CmpOp::UGe, 0),
+    ] {
+        add_check128(op, u64::MAX, i64::MAX as u64, 0, 1u64 << 63, exp);
+    }
+
+    // Case 5: 64-bit Compare ULe & UGt (4 checks)
+    for &(op, lhs, rhs, exp) in &[
+        (CmpOp::ULe, 5u64, 5u64, 1u64),
+        (CmpOp::ULe, 5u64, 4u64, 0u64),
+        (CmpOp::UGt, 5u64, 4u64, 1u64),
+        (CmpOp::UGt, 5u64, 5u64, 0u64),
+    ] {
+        stmts.push(Stmt::Compare { dst: Local(0), op, lhs: Operand::Const(lhs), rhs: Operand::Const(rhs) });
+        stmts.push(Stmt::Compare { dst: Local(1), op: CmpOp::Eq, lhs: Operand::Copy(Local(0)), rhs: Operand::Const(exp) });
+        stmts.push(Stmt::Binary { dst: Local(2), op: BinOp::Add, lhs: Operand::Copy(Local(2)), rhs: Operand::Copy(Local(1)) });
+    }
+
+    let main_fn = Function {
+        param_count: 0,
+        local_count: 3,
+        blocks: vec![Block { stmts, term: Term::Return(Operand::Copy(Local(2))) }],
+    };
+    let elf = compile_program_pie(&Program { functions: vec![main_fn], main: 0, data: Vec::new() }).unwrap();
+    std::fs::write(out_path, elf).unwrap();
+}
+
 fn main() {
     let dir = std::env::args().nth(1).unwrap();
     gen_fib10(&format!("{dir}/fib10"));
@@ -1173,6 +1247,7 @@ fn main() {
     gen_atomic_rmw_fence(&format!("{dir}/atomic_rmw_fence"));
     gen_int128_arith(&format!("{dir}/int128_arith"));
     gen_int128_shift(&format!("{dir}/int128_shift"));
+    gen_int128_cmp(&format!("{dir}/int128_cmp"));
     gen_runtime_pie(&format!("{dir}/runtime_pie"));
     gen_encode_corpus(&format!("{dir}/encode_corpus.bin"), &format!("{dir}/encode_corpus.expect"));
 }
@@ -1187,7 +1262,7 @@ rustc --edition 2024 -Awarnings -L dependency="$TMP" \
   "$TMP/driver.rs" -o "$TMP/driver"
 
 "$TMP/driver" "$TMP"
-chmod +x "$TMP/fib10" "$TMP/alu_ops" "$TMP/array_loop" "$TMP/globals_fnptr" "$TMP/atomics_llsc" "$TMP/atomics32_f64" "$TMP/float_conv_cmp" "$TMP/signed_f32" "$TMP/switch_fmath" "$TMP/rem_fsqrt" "$TMP/bitops_mulh" "$TMP/args_abi" "$TMP/mem_alloca" "$TMP/memmove_cmp" "$TMP/checked_arith" "$TMP/rot_ok" "$TMP/trap_pie" "$TMP/atomics_8_16" "$TMP/atomic_rmw_fence" "$TMP/int128_arith" "$TMP/int128_shift" "$TMP/runtime_pie"
+chmod +x "$TMP/fib10" "$TMP/alu_ops" "$TMP/array_loop" "$TMP/globals_fnptr" "$TMP/atomics_llsc" "$TMP/atomics32_f64" "$TMP/float_conv_cmp" "$TMP/signed_f32" "$TMP/switch_fmath" "$TMP/rem_fsqrt" "$TMP/bitops_mulh" "$TMP/args_abi" "$TMP/mem_alloca" "$TMP/memmove_cmp" "$TMP/checked_arith" "$TMP/rot_ok" "$TMP/trap_pie" "$TMP/atomics_8_16" "$TMP/atomic_rmw_fence" "$TMP/int128_arith" "$TMP/int128_shift" "$TMP/int128_cmp" "$TMP/runtime_pie"
 
 set +e
 run_a64 "$TMP/fib10"; rc_fib=$?
@@ -1211,6 +1286,7 @@ run_a64 "$TMP/atomics_8_16"; rc_a816=$?
 run_a64 "$TMP/atomic_rmw_fence"; rc_rmw=$?
 run_a64 "$TMP/int128_arith"; rc_i128=$?
 run_a64 "$TMP/int128_shift"; rc_i128s=$?
+run_a64 "$TMP/int128_cmp"; rc_i128c=$?
 stderr_rt=$(run_a64 "$TMP/runtime_pie" 2>&1 >/dev/null); rc_rt=$?
 set -e
 
@@ -1235,6 +1311,7 @@ echo "  atomics_8_16   => exit $rc_a816 (expected 42)"
 echo "  atomic_rmw_fnc => exit $rc_rmw (expected 42)"
 echo "  int128_arith   => exit $rc_i128 (expected 42)"
 echo "  int128_shift   => exit $rc_i128s (expected 42)"
+echo "  int128_cmp     => exit $rc_i128c (expected 42)"
 echo "  runtime_pie    => exit $rc_rt, stderr=\"$stderr_rt\""
 
 test "$rc_fib" -eq 55
@@ -1258,6 +1335,7 @@ test "$rc_a816" -eq 42
 test "$rc_rmw" -eq 42
 test "$rc_i128" -eq 42
 test "$rc_i128s" -eq 42
+test "$rc_i128c" -eq 42
 test "$rc_rt" -eq 0
 test "$stderr_rt" = "AArch64 PIE OK!"
 echo "ALL AARCH64 BACKEND TESTS PASSED."
