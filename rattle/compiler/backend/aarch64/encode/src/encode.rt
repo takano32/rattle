@@ -2362,6 +2362,57 @@ pub fn encode_word(inst: Inst) -> u32 {
             3 => 0xD503_1000 | r(rt), // WFET
             _ => 0xD503_1020 | r(rt), // WFIT
         },
+        Inst::SveVlAlu { op, imm6, rd, rn } => {
+            let im = ((imm6 as u32) & 0x3f) << 5;
+            match op {
+                0 => 0x04BF_5000 | im | r(rd),                  // RDVL
+                1 => 0x0420_5000 | (r(rn) << 16) | im | r(rd),  // ADDVL
+                _ => 0x0460_5000 | (r(rn) << 16) | im | r(rd),  // ADDPL
+            }
+        }
+        Inst::SveCntIncDec { kind, size, rd } => {
+            let sz = ((size as u32) & 0x3) << 22;
+            let base: u32 = match kind {
+                0 => 0x0420_E3E0, // CNT*
+                1 => 0x0430_E3E0, // INC*
+                _ => 0x0430_E7E0, // DEC*
+            };
+            base | sz | r(rd)
+        }
+        Inst::SvePred { op, size, pd, rn, rm } => {
+            let sz = ((size as u32) & 0x3) << 22;
+            let p = (pd as u32) & 0xf;
+            match op {
+                0 => 0x2518_E3E0 | sz | p,                               // PTRUE
+                1 => 0x2518_E400 | p,                                    // PFALSE
+                _ => 0x2520_1400 | sz | (r(rm) << 16) | (r(rn) << 5) | p, // WHILELT
+            }
+        }
+        Inst::SveVec { op, size, pg, zd, zn, zm, rn, imm5_1, imm5_2 } => {
+            let sz = ((size as u32) & 0x3) << 22;
+            let p = ((pg as u32) & 0x7) << 10;
+            match op {
+                0 => 0x0520_3800 | sz | (r(rn) << 5) | v(zd), // DUP
+                1 => 0x0420_4000 | sz | (((imm5_2 as u32) & 0x1f) << 16) | (((imm5_1 as u32) & 0x1f) << 5) | v(zd), // INDEX
+                2 => 0x0420_0000 | sz | (v(zm) << 16) | (v(zn) << 5) | v(zd), // ADD
+                3 => 0x0420_0400 | sz | (v(zm) << 16) | (v(zn) << 5) | v(zd), // SUB
+                4 => 0x0410_0000 | sz | p | (v(zn) << 5) | v(zd),             // MUL (predicated)
+                5 => 0x0420_3000 | (v(zm) << 16) | (v(zn) << 5) | v(zd),      // AND .d
+                6 => 0x0460_3000 | (v(zm) << 16) | (v(zn) << 5) | v(zd),      // ORR .d
+                7 => 0x04A0_3000 | (v(zm) << 16) | (v(zn) << 5) | v(zd),      // EOR .d
+                _ => 0x0401_2000 | sz | p | (v(zn) << 5) | v(zd),             // UADDV
+            }
+        }
+        Inst::SveMem { store, is_d, pg, zt, rn } => {
+            let p = ((pg as u32) & 0x7) << 10;
+            let base: u32 = match (store, is_d) {
+                (false, false) => 0xA540_A000, // LD1W
+                (true, false) => 0xE540_E000,  // ST1W
+                (false, true) => 0xA5E0_A000,  // LD1D
+                (true, true) => 0xE5E0_E000,   // ST1D
+            };
+            base | p | (r(rn) << 5) | v(zt)
+        },
     }
 }
 

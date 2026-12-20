@@ -1057,6 +1057,14 @@ pub enum Stmt {
     LdrPacTest { key_b: bool, writeback: bool, simm10: i16, dst_val: Local, dst_ptr: Local, base: Operand },
     /// Armv8.5-A speculation/data-gathering barrier (`op`: 0=SB, 1=CSDB, 2=DGH).
     SpecBarrier { op: u8 },
+    /// Armv8.2-A SVE vector-length ALU (`op`: 0=RDVL, 1=ADDVL, 2=ADDPL).
+    SveVlAlu { op: u8, imm6: i8, dst: Local, src: Operand },
+    /// Armv8.2-A SVE element count/inc/dec (`kind`: 0=CNT, 1=INC, 2=DEC; `size`: 0=B, 1=H, 2=W, 3=D).
+    SveCntIncDec { kind: u8, size: u8, dst: Local, src: Operand },
+    /// Armv8.2-A SVE `.s` index/add/sub/mul + `UADDV` reduction test (`mode`: 0=index, 1=add, 2=sub, 3=mul, 4=whilelt, 5=mem_rt).
+    SveReduce32 { mode: u8, scalar: Operand, buf: Operand, dst: Local },
+    /// Armv8.2-A SVE `.d` bitwise/pfalse/mem test (`mode`: 0=and, 1=orr, 2=eor, 3=pfalse, 4=mem_rt).
+    SveReduce64 { mode: u8, a: Operand, b: Operand, buf: Operand, dst: Local },
 }
 
 /// Basic block terminator.

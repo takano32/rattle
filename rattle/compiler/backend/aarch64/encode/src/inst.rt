@@ -627,4 +627,14 @@ pub enum Inst {
     LdrPac { key_b: bool, writeback: bool, simm10: i16, rt: Reg, rn: Reg },
     /// Armv8.5-A/8.7-A speculation barriers & timed wait (`op`: 0=SB, 1=CSDB, 2=DGH, 3=WFET, 4=WFIT).
     SpecBarrierWait { op: u8, rt: Reg },
+    /// Armv8.2-A SVE vector-length ALU (`op`: 0=RDVL, 1=ADDVL, 2=ADDPL).
+    SveVlAlu { op: u8, imm6: i8, rd: Reg, rn: Reg },
+    /// Armv8.2-A SVE element count/inc/dec (`kind`: 0=CNT, 1=INC, 2=DEC; `size`: 0=B, 1=H, 2=W, 3=D).
+    SveCntIncDec { kind: u8, size: u8, rd: Reg },
+    /// Armv8.2-A SVE predicate (`op`: 0=PTRUE, 1=PFALSE, 2=WHILELT; `size`: 0=B, 1=H, 2=W/S, 3=D).
+    SvePred { op: u8, size: u8, pd: u8, rn: Reg, rm: Reg },
+    /// Armv8.2-A SVE vector op (`op`: 0=DUP, 1=INDEX, 2=ADD, 3=SUB, 4=MUL, 5=AND, 6=ORR, 7=EOR, 8=UADDV).
+    SveVec { op: u8, size: u8, pg: u8, zd: Vreg, zn: Vreg, zm: Vreg, rn: Reg, imm5_1: i8, imm5_2: i8 },
+    /// Armv8.2-A SVE contiguous 32/64-bit load/store (`LD1W`/`ST1W`/`LD1D`/`ST1D`).
+    SveMem { store: bool, is_d: bool, pg: u8, zt: Vreg, rn: Reg },
 }
