@@ -2100,6 +2100,38 @@ fn gen_encode_corpus(out_path: &str, expect_path: &str) {
         (Inst::VecDotElem { op: 3, rd: Vreg { n: 0 }, rn: Vreg { n: 1 }, rm: Vreg { n: 2 }, index: 1 }, "bfdot\tv0.4s, v1.8h, v2.2h[1]"),
         (Inst::VecFcmlaElem { size: 2, rot: 0, rd: Vreg { n: 0 }, rn: Vreg { n: 1 }, rm: Vreg { n: 2 }, index: 1 }, "fcmla\tv0.4s, v1.4s, v2.s[1], #0"),
         (Inst::VecFcmlaElem { size: 1, rot: 1, rd: Vreg { n: 0 }, rn: Vreg { n: 1 }, rm: Vreg { n: 2 }, index: 2 }, "fcmla\tv0.8h, v1.8h, v2.h[2], #90"),
+        (Inst::VecDotElem { op: 4, rd: Vreg { n: 0 }, rn: Vreg { n: 1 }, rm: Vreg { n: 2 }, index: 3 }, "usdot\tv0.4s, v1.16b, v2.4b[3]"),
+        (Inst::VecLdSt1Multi { load: true, count: 1, size: 2, rt: Vreg { n: 0 }, rn: X1, post_rm: None }, "ld1\t{v0.4s}, [x1]"),
+        (Inst::VecLdSt1Multi { load: false, count: 1, size: 2, rt: Vreg { n: 0 }, rn: X1, post_rm: None }, "st1\t{v0.4s}, [x1]"),
+        (Inst::VecLdSt1Multi { load: true, count: 2, size: 2, rt: Vreg { n: 0 }, rn: X1, post_rm: None }, "ld1\t{v0.4s, v1.4s}, [x1]"),
+        (Inst::VecLdSt1Multi { load: false, count: 2, size: 2, rt: Vreg { n: 0 }, rn: X1, post_rm: None }, "st1\t{v0.4s, v1.4s}, [x1]"),
+        (Inst::VecLdSt1Multi { load: true, count: 3, size: 2, rt: Vreg { n: 0 }, rn: X1, post_rm: None }, "ld1\t{v0.4s-v2.4s}, [x1]"),
+        (Inst::VecLdSt1Multi { load: false, count: 3, size: 2, rt: Vreg { n: 0 }, rn: X1, post_rm: None }, "st1\t{v0.4s-v2.4s}, [x1]"),
+        (Inst::VecLdSt1Multi { load: true, count: 4, size: 2, rt: Vreg { n: 0 }, rn: X1, post_rm: None }, "ld1\t{v0.4s-v3.4s}, [x1]"),
+        (Inst::VecLdSt1Multi { load: false, count: 4, size: 2, rt: Vreg { n: 0 }, rn: X1, post_rm: None }, "st1\t{v0.4s-v3.4s}, [x1]"),
+        (Inst::VecLdSt1Multi { load: true, count: 1, size: 2, rt: Vreg { n: 0 }, rn: X1, post_rm: Some(Reg { n: 31 }) }, "ld1\t{v0.4s}, [x1], #16"),
+        (Inst::VecLdSt1Multi { load: false, count: 1, size: 2, rt: Vreg { n: 0 }, rn: X1, post_rm: Some(Reg { n: 31 }) }, "st1\t{v0.4s}, [x1], #16"),
+        (Inst::VecLdSt1Multi { load: true, count: 1, size: 2, rt: Vreg { n: 0 }, rn: X1, post_rm: Some(X2) }, "ld1\t{v0.4s}, [x1], x2"),
+        (Inst::VecLdStSingle { load: true, count: 1, size: 0, index: 11, rt: Vreg { n: 0 }, rn: X1, post_rm: None }, "ld1\t{v0.b}[11], [x1]"),
+        (Inst::VecLdStSingle { load: false, count: 1, size: 0, index: 11, rt: Vreg { n: 0 }, rn: X1, post_rm: None }, "st1\t{v0.b}[11], [x1]"),
+        (Inst::VecLdStSingle { load: true, count: 1, size: 1, index: 5, rt: Vreg { n: 0 }, rn: X1, post_rm: None }, "ld1\t{v0.h}[5], [x1]"),
+        (Inst::VecLdStSingle { load: false, count: 1, size: 1, index: 5, rt: Vreg { n: 0 }, rn: X1, post_rm: None }, "st1\t{v0.h}[5], [x1]"),
+        (Inst::VecLdStSingle { load: true, count: 1, size: 2, index: 3, rt: Vreg { n: 0 }, rn: X1, post_rm: None }, "ld1\t{v0.s}[3], [x1]"),
+        (Inst::VecLdStSingle { load: false, count: 1, size: 2, index: 3, rt: Vreg { n: 0 }, rn: X1, post_rm: None }, "st1\t{v0.s}[3], [x1]"),
+        (Inst::VecLdStSingle { load: true, count: 1, size: 3, index: 1, rt: Vreg { n: 0 }, rn: X1, post_rm: None }, "ld1\t{v0.d}[1], [x1]"),
+        (Inst::VecLdStSingle { load: false, count: 1, size: 3, index: 1, rt: Vreg { n: 0 }, rn: X1, post_rm: None }, "st1\t{v0.d}[1], [x1]"),
+        (Inst::VecLdStSingle { load: true, count: 2, size: 2, index: 2, rt: Vreg { n: 0 }, rn: X1, post_rm: None }, "ld2\t{v0.s, v1.s}[2], [x1]"),
+        (Inst::VecLdStSingle { load: false, count: 2, size: 2, index: 2, rt: Vreg { n: 0 }, rn: X1, post_rm: None }, "st2\t{v0.s, v1.s}[2], [x1]"),
+        (Inst::VecLdStSingle { load: true, count: 3, size: 1, index: 3, rt: Vreg { n: 0 }, rn: X1, post_rm: None }, "ld3\t{v0.h-v2.h}[3], [x1]"),
+        (Inst::VecLdStSingle { load: false, count: 3, size: 1, index: 3, rt: Vreg { n: 0 }, rn: X1, post_rm: None }, "st3\t{v0.h-v2.h}[3], [x1]"),
+        (Inst::VecLdStSingle { load: true, count: 4, size: 0, index: 7, rt: Vreg { n: 0 }, rn: X1, post_rm: None }, "ld4\t{v0.b-v3.b}[7], [x1]"),
+        (Inst::VecLdStSingle { load: true, count: 1, size: 2, index: 2, rt: Vreg { n: 0 }, rn: X1, post_rm: Some(Reg { n: 31 }) }, "ld1\t{v0.s}[2], [x1], #4"),
+        (Inst::VecLdRep { count: 2, size: 0, rt: Vreg { n: 0 }, rn: X1, post_rm: None }, "ld2r\t{v0.16b, v1.16b}, [x1]"),
+        (Inst::VecLdRep { count: 2, size: 1, rt: Vreg { n: 0 }, rn: X1, post_rm: None }, "ld2r\t{v0.8h, v1.8h}, [x1]"),
+        (Inst::VecLdRep { count: 2, size: 2, rt: Vreg { n: 0 }, rn: X1, post_rm: Some(Reg { n: 31 }) }, "ld2r\t{v0.4s, v1.4s}, [x1], #8"),
+        (Inst::VecLdRep { count: 3, size: 2, rt: Vreg { n: 0 }, rn: X1, post_rm: None }, "ld3r\t{v0.4s-v2.4s}, [x1]"),
+        (Inst::VecLdRep { count: 4, size: 0, rt: Vreg { n: 0 }, rn: X1, post_rm: None }, "ld4r\t{v0.16b-v3.16b}, [x1]"),
+        (Inst::VecLdRep { count: 4, size: 2, rt: Vreg { n: 0 }, rn: X1, post_rm: None }, "ld4r\t{v0.4s-v3.4s}, [x1]"),
         (Inst::FloatMadd { double: true, sub: false, rd: Vreg { n: 0 }, rn: Vreg { n: 1 }, rm: Vreg { n: 2 }, ra: Vreg { n: 3 } }, "fmadd\td0, d1, d2, d3"),
         (Inst::FloatMadd { double: true, sub: true, rd: Vreg { n: 0 }, rn: Vreg { n: 1 }, rm: Vreg { n: 2 }, ra: Vreg { n: 3 } }, "fmsub\td0, d1, d2, d3"),
         (Inst::FloatMadd { double: false, sub: false, rd: Vreg { n: 0 }, rn: Vreg { n: 1 }, rm: Vreg { n: 2 }, ra: Vreg { n: 3 } }, "fmadd\ts0, s1, s2, s3"),
@@ -7877,6 +7909,172 @@ fn gen_neon_elem_indexed(out_path: &str) {
     std::fs::write(out_path, elf).unwrap();
 }
 
+/// Exercises NEON multi-vector LD1/ST1 (1..4 regs + post-index), single-element LD1..4/ST1..4, LD2R/3R/4R, and indexed USDOT.
+fn gen_neon_struct_single(out_path: &str) {
+    let mut stmts: Vec<Stmt> = Vec::new();
+    stmts.push(Stmt::Assign { dst: Local(0), src: Operand::Const(0) });
+    let mut total: u64 = 0;
+
+    // Local(0)=pass_count, Local(1)=buf, Local(2)=v0_out, Local(3)=vlast_out, Local(4)=ptr_out, Local(5)=tmp, Local(6)=diff
+    let check_eq = |stmts: &mut Vec<Stmt>, total: &mut u64, got: Local, expected: u64| {
+        stmts.push(Stmt::Compare { dst: Local(5), op: CmpOp::Eq, lhs: Operand::Copy(got), rhs: Operand::Const(expected) });
+        stmts.push(Stmt::Binary { dst: Local(0), op: BinOp::Add, lhs: Operand::Copy(Local(0)), rhs: Operand::Copy(Local(5)) });
+        *total += 1;
+    };
+    let check_delta = |stmts: &mut Vec<Stmt>, total: &mut u64, end_ptr: Local, base_ptr: Local, delta: u64| {
+        stmts.push(Stmt::Binary { dst: Local(6), op: BinOp::Sub, lhs: Operand::Copy(end_ptr), rhs: Operand::Copy(base_ptr) });
+        stmts.push(Stmt::Compare { dst: Local(5), op: CmpOp::Eq, lhs: Operand::Copy(Local(6)), rhs: Operand::Const(delta) });
+        stmts.push(Stmt::Binary { dst: Local(0), op: BinOp::Add, lhs: Operand::Copy(Local(0)), rhs: Operand::Copy(Local(5)) });
+        *total += 1;
+    };
+
+    // 1. Indexed USDOT (op=4): unsigned a=[200,1,0,0 | 10,20,0,0] . signed b[3]=[-1,2,0,0]
+    let us_a = (200u64) | (1u64 << 8) | (10u64 << 32) | (20u64 << 40);
+    let us_b_hi = ((0xffu64) | (2u64 << 8)) << 32;
+    stmts.push(Stmt::VecDotElem { op: 4, index: 3, dst: Local(2), acc: Operand::Const(0), a: Operand::Const(us_a), b_lo: Operand::Const(0), b_hi: Operand::Const(us_b_hi) });
+    let exp_usdot = (((-198i32) as u32) as u64) | ((30u64) << 32);
+    check_eq(&mut stmts, &mut total, Local(2), exp_usdot);
+
+    // Allocate 128-byte stack buffer
+    stmts.push(Stmt::Alloca { dst: Local(1), bytes: Operand::Const(128) });
+
+    // 2. Multi-vector ST1 / LD1 (count=1, 2, 4 with post-index)
+    let p0_lo: u64 = 0x0102_0304_0506_0708;
+    let p0_hi: u64 = 0x1112_1314_1516_1718;
+    let p1_lo: u64 = 0x2122_2324_2526_2728;
+    let p1_hi: u64 = 0x3132_3334_3536_3738;
+    stmts.push(Stmt::VecSt1Multi {
+        count: 4, size: 2, post_inc: true, dst_ptr: Local(4), ptr: Operand::Copy(Local(1)),
+        v0_lo: Operand::Const(p0_lo), v0_hi: Operand::Const(p0_hi),
+        v1_lo: Operand::Const(p1_lo), v1_hi: Operand::Const(p1_hi),
+    });
+    check_delta(&mut stmts, &mut total, Local(4), Local(1), 64);
+
+    stmts.push(Stmt::VecLd1Multi {
+        count: 4, size: 2, post_inc: true, dst_v0: Local(2), dst_vlast: Local(3), dst_ptr: Local(4), ptr: Operand::Copy(Local(1)),
+    });
+    check_eq(&mut stmts, &mut total, Local(2), p0_lo);
+    check_eq(&mut stmts, &mut total, Local(3), p1_lo);
+    check_delta(&mut stmts, &mut total, Local(4), Local(1), 64);
+
+    stmts.push(Stmt::VecLd1Multi {
+        count: 2, size: 1, post_inc: true, dst_v0: Local(2), dst_vlast: Local(3), dst_ptr: Local(4), ptr: Operand::Copy(Local(1)),
+    });
+    check_eq(&mut stmts, &mut total, Local(2), p0_lo);
+    check_eq(&mut stmts, &mut total, Local(3), p1_lo);
+    check_delta(&mut stmts, &mut total, Local(4), Local(1), 32);
+
+    stmts.push(Stmt::VecLd1Multi {
+        count: 1, size: 3, post_inc: true, dst_v0: Local(2), dst_vlast: Local(3), dst_ptr: Local(4), ptr: Operand::Copy(Local(1)),
+    });
+    check_eq(&mut stmts, &mut total, Local(2), p0_lo);
+    check_delta(&mut stmts, &mut total, Local(4), Local(1), 16);
+
+    // 3. Single-element LD1 across B[11], H[5], S[3], D[1]
+    stmts.push(Stmt::VecLdSingle {
+        count: 1, size: 0, index: 11, post_inc: true, read_hi: true,
+        dst_v0: Local(2), dst_vlast: Local(3), dst_ptr: Local(4), ptr: Operand::Copy(Local(1)),
+        init_lo: Operand::Const(0), init_hi: Operand::Const(0),
+    });
+    check_eq(&mut stmts, &mut total, Local(2), 0x08u64 << 24);
+    check_delta(&mut stmts, &mut total, Local(4), Local(1), 1);
+
+    stmts.push(Stmt::VecLdSingle {
+        count: 1, size: 1, index: 5, post_inc: true, read_hi: true,
+        dst_v0: Local(2), dst_vlast: Local(3), dst_ptr: Local(4), ptr: Operand::Copy(Local(1)),
+        init_lo: Operand::Const(0), init_hi: Operand::Const(0),
+    });
+    check_eq(&mut stmts, &mut total, Local(2), 0x0708u64 << 16);
+    check_delta(&mut stmts, &mut total, Local(4), Local(1), 2);
+
+    stmts.push(Stmt::VecLdSingle {
+        count: 1, size: 2, index: 3, post_inc: true, read_hi: true,
+        dst_v0: Local(2), dst_vlast: Local(3), dst_ptr: Local(4), ptr: Operand::Copy(Local(1)),
+        init_lo: Operand::Const(0), init_hi: Operand::Const(0),
+    });
+    check_eq(&mut stmts, &mut total, Local(2), 0x0506_0708u64 << 32);
+    check_delta(&mut stmts, &mut total, Local(4), Local(1), 4);
+
+    stmts.push(Stmt::VecLdSingle {
+        count: 1, size: 3, index: 1, post_inc: true, read_hi: true,
+        dst_v0: Local(2), dst_vlast: Local(3), dst_ptr: Local(4), ptr: Operand::Copy(Local(1)),
+        init_lo: Operand::Const(0), init_hi: Operand::Const(0),
+    });
+    check_eq(&mut stmts, &mut total, Local(2), p0_lo);
+    check_delta(&mut stmts, &mut total, Local(4), Local(1), 8);
+
+    // 4. Single-element LD2/ST2 (.s[2]), LD3 (.h[1]), LD4 (.b[7])
+    stmts.push(Stmt::VecLdSingle {
+        count: 2, size: 2, index: 2, post_inc: true, read_hi: true,
+        dst_v0: Local(2), dst_vlast: Local(3), dst_ptr: Local(4), ptr: Operand::Copy(Local(1)),
+        init_lo: Operand::Const(0), init_hi: Operand::Const(0),
+    });
+    check_eq(&mut stmts, &mut total, Local(2), 0x0506_0708u64);
+    check_eq(&mut stmts, &mut total, Local(3), 0x0102_0304u64);
+    check_delta(&mut stmts, &mut total, Local(4), Local(1), 8);
+
+    stmts.push(Stmt::Binary { dst: Local(6), op: BinOp::Add, lhs: Operand::Copy(Local(1)), rhs: Operand::Const(64) });
+    stmts.push(Stmt::VecStSingle {
+        count: 2, size: 2, index: 2, post_inc: true, dst_ptr: Local(4), ptr: Operand::Copy(Local(6)),
+        v0_lo: Operand::Const(0), v0_hi: Operand::Const(0xAAAA_BBBBu64),
+        v1_lo: Operand::Const(0), v1_hi: Operand::Const(0xCCCC_DDDDu64),
+    });
+    stmts.push(Stmt::Load64 { dst: Local(2), addr: Operand::Copy(Local(6)) });
+    check_delta(&mut stmts, &mut total, Local(4), Local(6), 8);
+    check_eq(&mut stmts, &mut total, Local(2), 0xCCCC_DDDD_AAAA_BBBBu64);
+
+    stmts.push(Stmt::VecLdSingle {
+        count: 3, size: 1, index: 1, post_inc: true, read_hi: false,
+        dst_v0: Local(2), dst_vlast: Local(3), dst_ptr: Local(4), ptr: Operand::Copy(Local(1)),
+        init_lo: Operand::Const(0), init_hi: Operand::Const(0),
+    });
+    check_eq(&mut stmts, &mut total, Local(2), 0x0708u64 << 16);
+    check_eq(&mut stmts, &mut total, Local(3), 0x0304u64 << 16);
+    check_delta(&mut stmts, &mut total, Local(4), Local(1), 6);
+
+    stmts.push(Stmt::VecLdSingle {
+        count: 4, size: 0, index: 7, post_inc: true, read_hi: false,
+        dst_v0: Local(2), dst_vlast: Local(3), dst_ptr: Local(4), ptr: Operand::Copy(Local(1)),
+        init_lo: Operand::Const(0), init_hi: Operand::Const(0),
+    });
+    check_eq(&mut stmts, &mut total, Local(2), 0x08u64 << 56);
+    check_eq(&mut stmts, &mut total, Local(3), 0x05u64 << 56);
+    check_delta(&mut stmts, &mut total, Local(4), Local(1), 4);
+
+    // 5. Replicating loads LD2R, LD3R, LD4R with post-index
+    stmts.push(Stmt::VecLdRep {
+        count: 2, size: 2, post_inc: true, dst_v0: Local(2), dst_vlast: Local(3), dst_ptr: Local(4), ptr: Operand::Copy(Local(1)),
+    });
+    check_eq(&mut stmts, &mut total, Local(2), 0x0506_0708_0506_0708u64);
+    check_eq(&mut stmts, &mut total, Local(3), 0x0102_0304_0102_0304u64);
+    check_delta(&mut stmts, &mut total, Local(4), Local(1), 8);
+
+    stmts.push(Stmt::VecLdRep {
+        count: 3, size: 1, post_inc: true, dst_v0: Local(2), dst_vlast: Local(3), dst_ptr: Local(4), ptr: Operand::Copy(Local(1)),
+    });
+    check_eq(&mut stmts, &mut total, Local(2), 0x0708_0708_0708_0708u64);
+    check_eq(&mut stmts, &mut total, Local(3), 0x0304_0304_0304_0304u64);
+    check_delta(&mut stmts, &mut total, Local(4), Local(1), 6);
+
+    stmts.push(Stmt::VecLdRep {
+        count: 4, size: 0, post_inc: true, dst_v0: Local(2), dst_vlast: Local(3), dst_ptr: Local(4), ptr: Operand::Copy(Local(1)),
+    });
+    check_eq(&mut stmts, &mut total, Local(2), 0x0808_0808_0808_0808u64);
+    check_eq(&mut stmts, &mut total, Local(3), 0x0505_0505_0505_0505u64);
+    check_delta(&mut stmts, &mut total, Local(4), Local(1), 4);
+
+    stmts.push(Stmt::Compare { dst: Local(5), op: CmpOp::Eq, lhs: Operand::Copy(Local(0)), rhs: Operand::Const(total) });
+    stmts.push(Stmt::Select { dst: Local(6), cond: Operand::Copy(Local(5)), if_nonzero: Operand::Const(42), if_zero: Operand::Copy(Local(0)) });
+
+    let main_fn = Function {
+        param_count: 0,
+        local_count: 7,
+        blocks: vec![Block { stmts, term: Term::Return(Operand::Copy(Local(6))) }],
+    };
+    let elf = compile_program_pie(&Program { functions: vec![main_fn], main: 0, data: Vec::new() }).unwrap();
+    std::fs::write(out_path, elf).unwrap();
+}
+
 fn main() {
     let dir = std::env::args().nth(1).unwrap();
     gen_fib10(&format!("{dir}/fib10"));
@@ -7962,6 +8160,7 @@ fn main() {
     gen_fp16_neon_ext(&format!("{dir}/fp16_neon_ext"));
     gen_fp16_elem_complex(&format!("{dir}/fp16_elem_complex"));
     gen_neon_elem_indexed(&format!("{dir}/neon_elem_indexed"));
+    gen_neon_struct_single(&format!("{dir}/neon_struct_single"));
     gen_runtime_pie(&format!("{dir}/runtime_pie"));
     gen_encode_corpus(&format!("{dir}/encode_corpus.bin"), &format!("{dir}/encode_corpus.expect"));
 }
@@ -7976,7 +8175,7 @@ rustc --edition 2024 -Awarnings -L dependency="$TMP" \
   "$TMP/driver.rs" -o "$TMP/driver"
 
 "$TMP/driver" "$TMP"
-chmod +x "$TMP/fib10" "$TMP/alu_ops" "$TMP/array_loop" "$TMP/globals_fnptr" "$TMP/atomics_llsc" "$TMP/atomics32_f64" "$TMP/float_conv_cmp" "$TMP/signed_f32" "$TMP/switch_fmath" "$TMP/rem_fsqrt" "$TMP/bitops_mulh" "$TMP/args_abi" "$TMP/mem_alloca" "$TMP/memmove_cmp" "$TMP/checked_arith" "$TMP/rot_ok" "$TMP/trap_pie" "$TMP/atomics_8_16" "$TMP/atomic_rmw_fence" "$TMP/int128_arith" "$TMP/int128_shift" "$TMP/int128_cmp" "$TMP/select_popcnt" "$TMP/float_mm_fma" "$TMP/float_round" "$TMP/sat_atomic32" "$TMP/int32_ops" "$TMP/int32_uext" "$TMP/int32_chksat" "$TMP/atomic_rmw_8_16" "$TMP/atomic_minmax" "$TMP/atomic_minmax_8_16" "$TMP/int128_bitops" "$TMP/int128_div" "$TMP/float_copysign" "$TMP/float_conv32" "$TMP/int128_chksat" "$TMP/int128_rotpop" "$TMP/neon_simd" "$TMP/neon_ops" "$TMP/neon_cmp_fma" "$TMP/neon_shuffle_cvt" "$TMP/neon_sat_round" "$TMP/neon_lane_widen" "$TMP/neon_ext_arith" "$TMP/neon_imm_abd" "$TMP/neon_mlal_hadd" "$TMP/lse_atomics" "$TMP/bitfield_crc32" "$TMP/crypto_ext" "$TMP/dot_fcmla_qdmul" "$TMP/sha1_sha3" "$TMP/sha512_i8mm" "$TMP/bf16_fjcvtzs" "$TMP/fp16_simd" "$TMP/fp16_ext_frint" "$TMP/rdma_fhm_ld2" "$TMP/ld34_ld1r_tbx" "$TMP/tbl_sli_sra" "$TMP/fminmaxp_recip" "$TMP/elem_mul_fabd" "$TMP/neon_sat_cmp" "$TMP/cmpz_qrshl_shrn" "$TMP/modimm_hn_w" "$TMP/maxp_addlv_abdl" "$TMP/fixcvt_fcvtr_qshl" "$TMP/shll_shrn_high" "$TMP/neon_high_ops" "$TMP/neon_high_narrow" "$TMP/scalar_cond_bit" "$TMP/scalar_fp_ext" "$TMP/scalar_mul_tbz_qpair" "$TMP/mem_addr_modes" "$TMP/prepost_nt_prfm" "$TMP/barrier_flagm_ext" "$TMP/casp_rcpc_flagm2" "$TMP/sysreg_fp16_bti" "$TMP/fp16_scalar_ext" "$TMP/neon_scalar_sat" "$TMP/neon_scalar_ext" "$TMP/neon_scalar_cmp_cvt" "$TMP/fp16_neon_ext" "$TMP/fp16_elem_complex" "$TMP/neon_elem_indexed" "$TMP/runtime_pie"
+chmod +x "$TMP/fib10" "$TMP/alu_ops" "$TMP/array_loop" "$TMP/globals_fnptr" "$TMP/atomics_llsc" "$TMP/atomics32_f64" "$TMP/float_conv_cmp" "$TMP/signed_f32" "$TMP/switch_fmath" "$TMP/rem_fsqrt" "$TMP/bitops_mulh" "$TMP/args_abi" "$TMP/mem_alloca" "$TMP/memmove_cmp" "$TMP/checked_arith" "$TMP/rot_ok" "$TMP/trap_pie" "$TMP/atomics_8_16" "$TMP/atomic_rmw_fence" "$TMP/int128_arith" "$TMP/int128_shift" "$TMP/int128_cmp" "$TMP/select_popcnt" "$TMP/float_mm_fma" "$TMP/float_round" "$TMP/sat_atomic32" "$TMP/int32_ops" "$TMP/int32_uext" "$TMP/int32_chksat" "$TMP/atomic_rmw_8_16" "$TMP/atomic_minmax" "$TMP/atomic_minmax_8_16" "$TMP/int128_bitops" "$TMP/int128_div" "$TMP/float_copysign" "$TMP/float_conv32" "$TMP/int128_chksat" "$TMP/int128_rotpop" "$TMP/neon_simd" "$TMP/neon_ops" "$TMP/neon_cmp_fma" "$TMP/neon_shuffle_cvt" "$TMP/neon_sat_round" "$TMP/neon_lane_widen" "$TMP/neon_ext_arith" "$TMP/neon_imm_abd" "$TMP/neon_mlal_hadd" "$TMP/lse_atomics" "$TMP/bitfield_crc32" "$TMP/crypto_ext" "$TMP/dot_fcmla_qdmul" "$TMP/sha1_sha3" "$TMP/sha512_i8mm" "$TMP/bf16_fjcvtzs" "$TMP/fp16_simd" "$TMP/fp16_ext_frint" "$TMP/rdma_fhm_ld2" "$TMP/ld34_ld1r_tbx" "$TMP/tbl_sli_sra" "$TMP/fminmaxp_recip" "$TMP/elem_mul_fabd" "$TMP/neon_sat_cmp" "$TMP/cmpz_qrshl_shrn" "$TMP/modimm_hn_w" "$TMP/maxp_addlv_abdl" "$TMP/fixcvt_fcvtr_qshl" "$TMP/shll_shrn_high" "$TMP/neon_high_ops" "$TMP/neon_high_narrow" "$TMP/scalar_cond_bit" "$TMP/scalar_fp_ext" "$TMP/scalar_mul_tbz_qpair" "$TMP/mem_addr_modes" "$TMP/prepost_nt_prfm" "$TMP/barrier_flagm_ext" "$TMP/casp_rcpc_flagm2" "$TMP/sysreg_fp16_bti" "$TMP/fp16_scalar_ext" "$TMP/neon_scalar_sat" "$TMP/neon_scalar_ext" "$TMP/neon_scalar_cmp_cvt" "$TMP/fp16_neon_ext" "$TMP/fp16_elem_complex" "$TMP/neon_elem_indexed" "$TMP/neon_struct_single" "$TMP/runtime_pie"
 
 set +e
 run_a64 "$TMP/fib10"; rc_fib=$?
@@ -8063,6 +8262,7 @@ run_a64 "$TMP/neon_scalar_cmp_cvt"; rc_nsc=$?
 run_a64 "$TMP/fp16_neon_ext"; rc_f16n=$?
 run_a64 "$TMP/fp16_elem_complex"; rc_f16c=$?
 run_a64 "$TMP/neon_elem_indexed"; rc_nei=$?
+run_a64 "$TMP/neon_struct_single"; rc_nss2=$?
 stderr_rt=$(run_a64 "$TMP/runtime_pie" 2>&1 >/dev/null); rc_rt=$?
 set -e
 
@@ -8150,6 +8350,7 @@ echo "  neon_scalarcmp => exit $rc_nsc (expected 42)"
 echo "  fp16_neon_ext  => exit $rc_f16n (expected 42)"
 echo "  fp16_elem_cplx => exit $rc_f16c (expected 42)"
 echo "  neon_elem_idx  => exit $rc_nei (expected 42)"
+echo "  neon_struct_s  => exit $rc_nss2 (expected 42)"
 echo "  runtime_pie    => exit $rc_rt, stderr=\"$stderr_rt\""
 
 test "$rc_fib" -eq 55
@@ -8236,6 +8437,7 @@ test "$rc_nsc" -eq 42
 test "$rc_f16n" -eq 42
 test "$rc_f16c" -eq 42
 test "$rc_nei" -eq 42
+test "$rc_nss2" -eq 42
 test "$rc_rt" -eq 0
 test "$stderr_rt" = "AArch64 PIE OK!"
 echo "ALL AARCH64 BACKEND TESTS PASSED."

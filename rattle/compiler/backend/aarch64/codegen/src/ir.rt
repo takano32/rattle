@@ -946,10 +946,20 @@ pub enum Stmt {
     VecIntElem { op: u8, size: u8, index: u8, dst: Local, acc: Operand, a: Operand, b_lo: Operand, b_hi: Operand },
     /// NEON indexed widening mul/mac (`op`: 0..=8, `high`, `size`: 1=H->S, 2=S->D), returning low 64 bits (`D0`).
     VecWideElem { op: u8, high: bool, size: u8, index: u8, dst: Local, acc: Operand, a_lo: Operand, a_hi: Operand, b_lo: Operand, b_hi: Operand },
-    /// Armv8.2/8.6-A indexed dot product (`op`: 0=SDOT, 1=UDOT, 2=SUDOT, 3=BFDOT), returning low 64 bits (`D0`).
+    /// Armv8.2/8.6-A indexed dot product (`op`: 0=SDOT, 1=UDOT, 2=SUDOT, 3=BFDOT, 4=USDOT), returning low 64 bits (`D0`).
     VecDotElem { op: u8, index: u8, dst: Local, acc: Operand, a: Operand, b_lo: Operand, b_hi: Operand },
     /// Armv8.3-A indexed `FCMLA` (`.4s`/`.8h`), returning low 64 bits (`D0`).
     VecFcmlaElem { size: u8, rot: u8, index: u8, dst: Local, acc: Operand, a: Operand, b_lo: Operand, b_hi: Operand },
+    /// NEON multi-vector `LD1` (`count`: 1..=4, `size`: 0..=3, optional immediate post-index), returning `D0`, `D(count-1)`, and updated pointer.
+    VecLd1Multi { count: u8, size: u8, post_inc: bool, dst_v0: Local, dst_vlast: Local, dst_ptr: Local, ptr: Operand },
+    /// NEON multi-vector `ST1` (`count`: 1..=4, `size`: 0..=3, optional immediate post-index), storing `V0..V(count-1)` and returning updated pointer.
+    VecSt1Multi { count: u8, size: u8, post_inc: bool, dst_ptr: Local, ptr: Operand, v0_lo: Operand, v0_hi: Operand, v1_lo: Operand, v1_hi: Operand },
+    /// NEON single-element structure `LD{1..4}` `{v0..}[index]` (`read_hi`: read upper 64 bits instead of lower), returning `V0`, `V(count-1)`, and updated pointer.
+    VecLdSingle { count: u8, size: u8, index: u8, post_inc: bool, read_hi: bool, dst_v0: Local, dst_vlast: Local, dst_ptr: Local, ptr: Operand, init_lo: Operand, init_hi: Operand },
+    /// NEON single-element structure `ST{1..4}` `{v0..}[index]`, returning updated pointer.
+    VecStSingle { count: u8, size: u8, index: u8, post_inc: bool, dst_ptr: Local, ptr: Operand, v0_lo: Operand, v0_hi: Operand, v1_lo: Operand, v1_hi: Operand },
+    /// NEON replicating structure load `LD{1..4}R` (`count`: 1..=4, `size`: 0..=3, optional immediate post-index), returning `D0`, `D(count-1)`, and updated pointer.
+    VecLdRep { count: u8, size: u8, post_inc: bool, dst_v0: Local, dst_vlast: Local, dst_ptr: Local, ptr: Operand },
 }
 
 /// Basic block terminator.

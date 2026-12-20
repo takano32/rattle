@@ -1814,7 +1814,8 @@ pub fn encode_word(inst: Inst) -> u32 {
                 0 => 0x4F80_E000, // SDOT .4s, .16b, .4b[i]
                 1 => 0x6F80_E000, // UDOT .4s, .16b, .4b[i]
                 2 => 0x4F00_F000, // SUDOT .4s, .16b, .4b[i]
-                _ => 0x4F40_F000, // BFDOT .4s, .8h, .2h[i]
+                3 => 0x4F40_F000, // BFDOT .4s, .8h, .2h[i]
+                _ => 0x4F80_F000, // USDOT .4s, .16b, .4b[i]
             };
             base | (l << 21) | ((v(rm) & 0xf) << 16) | (h << 11) | (v(rn) << 5) | v(rd)
         }
@@ -1834,6 +1835,62 @@ pub fn encode_word(inst: Inst) -> u32 {
                 | (((rot as u32) & 0x3) << 13)
                 | (v(rn) << 5)
                 | v(rd)
+        }
+        Inst::VecLdSt1Multi { load, count, size, rt, rn, post_rm } => {
+            let base: u32 = if load { 0x4C40_0000 } else { 0x4C00_0000 };
+            let opcode: u32 = match count {
+                1 => 0x7,
+                2 => 0xA,
+                3 => 0x6,
+                _ => 0x2,
+            };
+            let post: u32 = match post_rm {
+                None => 0,
+                Some(rm) => (1 << 23) | (r(rm) << 16),
+            };
+            base | post | (opcode << 12) | (((size as u32) & 0x3) << 10) | (r(rn) << 5) | v(rt)
+        }
+        Inst::VecLdStSingle { load, count, size, index, rt, rn, post_rm } => {
+            let l: u32 = if load { 1 } else { 0 };
+            let r_bit: u32 = if count == 2 || count == 4 { 1 } else { 0 };
+            let op0: u32 = if count == 3 || count == 4 { 1 } else { 0 };
+            let idx = index as u32;
+            let (op21, q, s_bit, sz): (u32, u32, u32, u32) = match size {
+                0 => (0, (idx >> 3) & 1, (idx >> 2) & 1, idx & 0x3),
+                1 => (1, (idx >> 2) & 1, (idx >> 1) & 1, (idx & 1) << 1),
+                2 => (2, (idx >> 1) & 1, idx & 1, 0),
+                _ => (2, idx & 1, 0, 1),
+            };
+            let opcode = (op21 << 1) | op0;
+            let post: u32 = match post_rm {
+                None => 0,
+                Some(rm) => (1 << 23) | (r(rm) << 16),
+            };
+            0x0D00_0000
+                | (q << 30)
+                | post
+                | (l << 22)
+                | (r_bit << 21)
+                | (opcode << 13)
+                | (s_bit << 12)
+                | (sz << 10)
+                | (r(rn) << 5)
+                | v(rt)
+        }
+        Inst::VecLdRep { count, size, rt, rn, post_rm } => {
+            let r_bit: u32 = if count == 2 || count == 4 { 1 } else { 0 };
+            let s_bit: u32 = if count == 3 || count == 4 { 1 } else { 0 };
+            let post: u32 = match post_rm {
+                None => 0,
+                Some(rm) => (1 << 23) | (r(rm) << 16),
+            };
+            0x4D40_C000
+                | post
+                | (r_bit << 21)
+                | (s_bit << 13)
+                | (((size as u32) & 0x3) << 10)
+                | (r(rn) << 5)
+                | v(rt)
         }
     }
 }

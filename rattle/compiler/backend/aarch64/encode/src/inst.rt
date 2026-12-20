@@ -547,8 +547,14 @@ pub enum Inst {
     VecIntElem { op: u8, size: u8, rd: Vreg, rn: Vreg, rm: Vreg, index: u8 },
     /// NEON indexed widening mul/mac (`op`: 0=SMULL, 1=UMULL, 2=SMLAL, 3=UMLAL, 4=SMLSL, 5=UMLSL, 6=SQDMULL, 7=SQDMLAL, 8=SQDMLSL; `high`: `2` suffix; `size`: 1=H->S, 2=S->D).
     VecWideElem { op: u8, high: bool, size: u8, rd: Vreg, rn: Vreg, rm: Vreg, index: u8 },
-    /// Armv8.2/8.6-A indexed dot product (`op`: 0=SDOT, 1=UDOT, 2=SUDOT, 3=BFDOT; `index`: 0..=3).
+    /// Armv8.2/8.6-A indexed dot product (`op`: 0=SDOT, 1=UDOT, 2=SUDOT, 3=BFDOT, 4=USDOT; `index`: 0..=3).
     VecDotElem { op: u8, rd: Vreg, rn: Vreg, rm: Vreg, index: u8 },
     /// Armv8.3-A indexed complex multiply-accumulate (`FCMLA` `.4s` / `.8h`; `size`: 1=.8h idx 0..3, 2=.4s idx 0..1; `rot`: 0..=3).
     VecFcmlaElem { size: u8, rot: u8, rd: Vreg, rn: Vreg, rm: Vreg, index: u8 },
+    /// NEON multi-vector `LD1`/`ST1` (`count`: 1..=4 vectors; `size`: 0=.16b, 1=.8h, 2=.4s, 3=.2d; `post_rm`: `None`, `Some(Reg::ZR)`=imm, `Some(xm)`=reg).
+    VecLdSt1Multi { load: bool, count: u8, size: u8, rt: Vreg, rn: Reg, post_rm: Option<Reg> },
+    /// NEON single-element structure `LD{1..4}`/`ST{1..4}` `{vt..}[index]` (`count`: 1..=4; `size`: 0=B, 1=H, 2=S, 3=D; `post_rm`: optional post-index).
+    VecLdStSingle { load: bool, count: u8, size: u8, index: u8, rt: Vreg, rn: Reg, post_rm: Option<Reg> },
+    /// NEON replicating structure load `LD{1..4}R` (`count`: 1..=4; `size`: 0=.16b, 1=.8h, 2=.4s, 3=.2d; `post_rm`: optional post-index).
+    VecLdRep { count: u8, size: u8, rt: Vreg, rn: Reg, post_rm: Option<Reg> },
 }
