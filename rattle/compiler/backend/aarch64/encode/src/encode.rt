@@ -1072,6 +1072,42 @@ pub fn encode_word(inst: Inst) -> u32 {
             };
             base | (imm << 16) | (v(rn) << 5) | v(rd)
         }
+        Inst::VecShll { unsigned, high, full, size, shift, rd, rn } => {
+            if full {
+                let base: u32 = if high { 0x6E21_3800 } else { 0x2E21_3800 };
+                base | (((size as u32) & 0b11) << 22) | (v(rn) << 5) | v(rd)
+            } else {
+                let esize: u32 = 8u32 << (size & 0b11);
+                let imm: u32 = (esize + (shift as u32)) & 0x7f;
+                let q: u32 = if high { 1u32 << 30 } else { 0 };
+                let u: u32 = if unsigned { 1u32 << 29 } else { 0 };
+                0x0F00_A400 | q | u | (imm << 16) | (v(rn) << 5) | v(rd)
+            }
+        }
+        Inst::VecShrn { high, size, shift, rd, rn } => {
+            let esize: u32 = 8u32 << (size & 0b11);
+            let imm: u32 = (2 * esize - (shift as u32)) & 0x7f;
+            let base: u32 = if high { 0x4F00_8400 } else { 0x0F00_8400 };
+            base | (imm << 16) | (v(rn) << 5) | v(rd)
+        }
+        Inst::VecNarrowHigh { kind, size, rd, rn } => {
+            let base: u32 = match kind {
+                0 => 0x4E21_2800, // XTN2
+                1 => 0x4E21_4800, // SQXTN2
+                2 => 0x6E21_4800, // UQXTN2
+                _ => 0x6E21_2800, // SQXTUN2
+            };
+            base | (((size as u32) & 0b11) << 22) | (v(rn) << 5) | v(rd)
+        }
+        Inst::VecMlalHigh { unsigned, sub, size, rd, rn, rm } => {
+            let base: u32 = match (unsigned, sub) {
+                (false, false) => 0x4E20_8000, // SMLAL2
+                (true, false) => 0x6E20_8000,  // UMLAL2
+                (false, true) => 0x4E20_A000,  // SMLSL2
+                (true, true) => 0x6E20_A000,   // UMLSL2
+            };
+            base | (((size as u32) & 0b11) << 22) | (v(rm) << 16) | (v(rn) << 5) | v(rd)
+        }
     }
 }
 

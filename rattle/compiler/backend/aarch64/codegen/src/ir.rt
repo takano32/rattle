@@ -766,6 +766,14 @@ pub enum Stmt {
     VecFloatCvtRound { mode: u8, unsigned: bool, double: bool, dst_addr: Operand, src_addr: Operand },
     /// NEON immediate saturating left shift (`kind`: 0=SQSHL, 1=UQSHL, 2=SQSHLU).
     VecSatShlImm { kind: u8, size: VecElemSize, shift: u8, dst_addr: Operand, src_addr: Operand },
+    /// NEON widening shift left (`SSHLL`/`USHLL`/`SHLL` & `2` variants; `size`: B16->.8h, H8->.4s, S4->.2d).
+    VecShll { unsigned: bool, high: bool, full: bool, size: VecElemSize, shift: u8, dst_addr: Operand, src_addr: Operand },
+    /// NEON narrowing shift right (`SHRN`/`SHRN2`; `size`: B16->.8b, H8->.4h, S4->.2s).
+    VecShrn { high: bool, size: VecElemSize, shift: u8, dst_addr: Operand, acc_addr: Operand, src_addr: Operand },
+    /// NEON upper-half narrowing (`kind`: 0=XTN2, 1=SQXTN2, 2=UQXTN2, 3=SQXTUN2; preserves lower 64 bits of `acc_addr`).
+    VecNarrowHigh { kind: u8, size: VecElemSize, dst_addr: Operand, acc_addr: Operand, src_addr: Operand },
+    /// NEON upper-half multiply-accumulate/subtract long (`SMLAL2`/`UMLAL2`/`SMLSL2`/`UMLSL2`).
+    VecMlalHigh { unsigned: bool, sub: bool, size: VecElemSize, dst_addr: Operand, acc_addr: Operand, lhs_addr: Operand, rhs_addr: Operand },
 }
 
 /// Basic block terminator.

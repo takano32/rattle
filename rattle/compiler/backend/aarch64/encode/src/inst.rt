@@ -383,4 +383,12 @@ pub enum Inst {
     VecFloatCvtRound { mode: u8, unsigned: bool, double: bool, rd: Vreg, rn: Vreg },
     /// NEON immediate saturating left shift (`kind`: 0=SQSHL, 1=UQSHL, 2=SQSHLU; `size`: 0=16B..3=2D).
     VecSatShlImm { kind: u8, size: u8, shift: u8, rd: Vreg, rn: Vreg },
+    /// NEON widening shift left (`SSHLL`/`USHLL`/`SHLL` & `2` variants; `size`: 0=.8b->.8h..2=.2s->.2d).
+    VecShll { unsigned: bool, high: bool, full: bool, size: u8, shift: u8, rd: Vreg, rn: Vreg },
+    /// NEON narrowing shift right (`SHRN`/`SHRN2`; `size`: 0=.8h->.8b..2=.2d->.2s).
+    VecShrn { high: bool, size: u8, shift: u8, rd: Vreg, rn: Vreg },
+    /// NEON upper-half narrowing (`kind`: 0=XTN2, 1=SQXTN2, 2=UQXTN2, 3=SQXTUN2; `size`: 0=.16b..2=.4s).
+    VecNarrowHigh { kind: u8, size: u8, rd: Vreg, rn: Vreg },
+    /// NEON upper-half multiply-accumulate/subtract long (`SMLAL2`/`UMLAL2`/`SMLSL2`/`UMLSL2`; `size`: 0=.16b->.8h..2=.4s->.2d).
+    VecMlalHigh { unsigned: bool, sub: bool, size: u8, rd: Vreg, rn: Vreg, rm: Vreg },
 }
