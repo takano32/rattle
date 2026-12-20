@@ -449,6 +449,47 @@ pub fn encode_word(inst: Inst) -> u32 {
             };
             base | (((size as u32) & 0b11) << 22) | (v(rm) << 16) | (v(rn) << 5) | v(rd)
         }
+        Inst::VecShiftVar { unsigned, size, rd, rn, rm } => {
+            let base: u32 = if unsigned { 0x6E20_4400 } else { 0x4E20_4400 };
+            base | (((size as u32) & 0b11) << 22) | (v(rm) << 16) | (v(rn) << 5) | v(rd)
+        }
+        Inst::VecBitUnary { op, size, rd, rn } => {
+            let base: u32 = match op {
+                0 => 0x4E20_5800, // CNT .16b
+                1 => 0x6E60_5800, // RBIT .16b
+                2 => 0x4E20_0800 | (((size as u32) & 0b11) << 22), // REV64
+                3 => 0x6E20_0800 | (((size as u32) & 0b11) << 22), // REV32
+                _ => 0x4E20_1800, // REV16 .16b
+            };
+            base | (v(rn) << 5) | v(rd)
+        }
+        Inst::VecExt { rd, rn, rm, imm4 } => {
+            0x6E00_0000 | (v(rm) << 16) | (((imm4 as u32) & 0xf) << 11) | (v(rn) << 5) | v(rd)
+        }
+        Inst::VecPermute { op, size, rd, rn, rm } => {
+            0x4E00_0800
+                | (((size as u32) & 0b11) << 22)
+                | (v(rm) << 16)
+                | (((op as u32) & 0b111) << 12)
+                | (v(rn) << 5)
+                | v(rd)
+        }
+        Inst::VecTbl1 { rd, rn, rm } => {
+            0x4E00_0000 | (v(rm) << 16) | (v(rn) << 5) | v(rd)
+        }
+        Inst::VecFloatCvt { double, to_int, unsigned, rd, rn } => {
+            let base: u32 = match (to_int, unsigned, double) {
+                (false, false, false) => 0x4E21_D800, // SCVTF .4s
+                (false, false, true) => 0x4E61_D800,  // SCVTF .2d
+                (false, true, false) => 0x6E21_D800,  // UCVTF .4s
+                (false, true, true) => 0x6E61_D800,   // UCVTF .2d
+                (true, false, false) => 0x4EA1_B800,  // FCVTZS .4s
+                (true, false, true) => 0x4EE1_B800,   // FCVTZS .2d
+                (true, true, false) => 0x6EA1_B800,   // FCVTZU .4s
+                (true, true, true) => 0x6EE1_B800,    // FCVTZU .2d
+            };
+            base | (v(rn) << 5) | v(rd)
+        }
     }
 }
 

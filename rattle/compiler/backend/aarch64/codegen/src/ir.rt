@@ -134,6 +134,17 @@ pub enum VecFloatCmpOp {
     Ge,
 }
 
+/// 128-bit NEON lane permute operation (`UZP1`/`TRN1`/`ZIP1`/`UZP2`/`TRN2`/`ZIP2`).
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+pub enum VecPermuteOp {
+    Uzp1,
+    Trn1,
+    Zip1,
+    Uzp2,
+    Trn2,
+    Zip2,
+}
+
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub enum SatOp {
     UAdd,
@@ -511,6 +522,22 @@ pub enum Stmt {
     VecFloatFma { double: bool, sub: bool, dst_addr: Operand, a_addr: Operand, b_addr: Operand, c_addr: Operand },
     /// 128-bit NEON integer lane-wise min/max (`SMAX`/`SMIN`/`UMAX`/`UMIN`, `.2d` via `CMGT`/`CMHI`+`BSL`).
     VecIntMinMax { size: VecElemSize, unsigned: bool, min: bool, dst_addr: Operand, lhs_addr: Operand, rhs_addr: Operand },
+    /// 128-bit NEON signed/unsigned per-lane variable shift (`SSHL`/`USHL`: positive=left, negative=right).
+    VecShiftVar { size: VecElemSize, unsigned: bool, dst_addr: Operand, lhs_addr: Operand, shift_addr: Operand },
+    /// 128-bit NEON per-byte population count (`CNT V0.16B, V0.16B`).
+    VecPopcntBytes { dst_addr: Operand, src_addr: Operand },
+    /// 128-bit NEON per-byte bit reversal (`RBIT V0.16B, V0.16B`).
+    VecBitRevBytes { dst_addr: Operand, src_addr: Operand },
+    /// 128-bit NEON per-lane byte swap (`REV16`/`REV32`/`REV64 .16B`; `B16` copies unchanged).
+    VecByteSwap { size: VecElemSize, dst_addr: Operand, src_addr: Operand },
+    /// 128-bit NEON byte extract (`EXT V0.16B, V0.16B, V1.16B, #imm4`).
+    VecExt { imm4: u8, dst_addr: Operand, lhs_addr: Operand, rhs_addr: Operand },
+    /// 128-bit NEON lane permute (`UZP1`/`TRN1`/`ZIP1`/`UZP2`/`TRN2`/`ZIP2`).
+    VecPermute { size: VecElemSize, op: VecPermuteOp, dst_addr: Operand, lhs_addr: Operand, rhs_addr: Operand },
+    /// 128-bit NEON 16-byte table lookup (`TBL V0.16B, {V0.16B}, V1.16B`).
+    VecTbl1 { dst_addr: Operand, table_addr: Operand, idx_addr: Operand },
+    /// 128-bit NEON int<->FP vector conversion (`SCVTF`/`UCVTF`/`FCVTZS`/`FCVTZU` on `.4s`/`.2d`).
+    VecFloatCvt { double: bool, to_int: bool, unsigned: bool, dst_addr: Operand, src_addr: Operand },
 }
 
 /// Basic block terminator.

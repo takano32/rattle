@@ -217,4 +217,16 @@ pub enum Inst {
     VecFloatFma { double: bool, sub: bool, rd: Vreg, rn: Vreg, rm: Vreg },
     /// 128-bit NEON integer lane-wise min/max (`SMAX`/`SMIN`/`UMAX`/`UMIN`; `size`: 0=16B, 1=8H, 2=4S).
     VecIntMinMax { unsigned: bool, min: bool, size: u8, rd: Vreg, rn: Vreg, rm: Vreg },
+    /// 128-bit NEON signed/unsigned variable shift (`SSHL`/`USHL`; `size`: 0=16B..3=2D).
+    VecShiftVar { unsigned: bool, size: u8, rd: Vreg, rn: Vreg, rm: Vreg },
+    /// 128-bit NEON bit/byte unary (`op`: 0=CNT.16B, 1=RBIT.16B, 2=REV64, 3=REV32, 4=REV16.16B).
+    VecBitUnary { op: u8, size: u8, rd: Vreg, rn: Vreg },
+    /// 128-bit NEON byte extract (`EXT Vd.16B, Vn.16B, Vm.16B, #imm4`).
+    VecExt { rd: Vreg, rn: Vreg, rm: Vreg, imm4: u8 },
+    /// 128-bit NEON lane permute (`op`: 1=UZP1, 2=TRN1, 3=ZIP1, 5=UZP2, 6=TRN2, 7=ZIP2; `size`: 0=16B..3=2D).
+    VecPermute { op: u8, size: u8, rd: Vreg, rn: Vreg, rm: Vreg },
+    /// 128-bit NEON 1-register table lookup (`TBL Vd.16B, {Vn.16B}, Vm.16B`).
+    VecTbl1 { rd: Vreg, rn: Vreg, rm: Vreg },
+    /// 128-bit NEON int<->FP conversion (`SCVTF`/`UCVTF`/`FCVTZS`/`FCVTZU` on `.4s`/`.2d`).
+    VecFloatCvt { double: bool, to_int: bool, unsigned: bool, rd: Vreg, rn: Vreg },
 }
