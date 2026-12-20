@@ -1139,6 +1139,14 @@ pub enum Stmt {
     SveWhileExtCount { op: u8, double: bool, a: Operand, b: Operand, dst: Local },
     /// SVE/SVE2 TBL, HISTSEG, SLI/SRI, SABA.d/UABA.d lane 0 (`op`: 0..=7; `double`, `shift`).
     Sve2TblShiftLane0 { op: u8, double: bool, shift: u8, acc: Operand, a: Operand, b: Operand, dst: Local },
+    /// SVE extending load / truncating store test on `buf` (`op`: 0..=14; `val` for stores).
+    SveMemExtTest { op: u8, buf: Operand, val: Operand, dst: Local },
+    /// SVE replicating load `LD1R*` / `LD1RQW` lane 0 from `buf` (`op`: 0..=9).
+    SveMemRepTest { op: u8, buf: Operand, dst: Local },
+    /// SVE non-temporal (`mode`: 0..=3) & first/non-faulting (`mode`: 4..=7) test on `buf`.
+    SveMemNtFfTest { mode: u8, buf: Operand, val: Operand, dst: Local },
+    /// SVE spill/fill LDR/STR Z/P & PRFW/PRFD test (`mode`: 0=Z spill/fill, 1=P spill/fill, 2=PRFW+PRFD).
+    SveSpillPrfTest { mode: u8, buf: Operand, val: Operand, dst: Local },
 }
 
 /// Basic block terminator.

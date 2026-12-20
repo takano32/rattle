@@ -717,4 +717,12 @@ pub enum Inst {
     SveWhileExt { op: u8, double: bool, pd: u8, rn: Reg, rm: Reg },
     /// SVE/SVE2 table lookup, HISTSEG, SLI/SRI, SABA.d/UABA.d (`op`: 0=TBL.s, 1=TBL.d, 2=TBL2.b, 3=HISTSEG.b, 4=SLI, 5=SRI, 6=SABA.d, 7=UABA.d; `double` & `shift` for SLI/SRI).
     Sve2TblShift { op: u8, double: bool, shift: u8, zd: Vreg, zn: Vreg, zm: Vreg },
+    /// SVE extending loads & truncating stores (`op`: 0..=9 = LD1SB/SH/B/H .s, LD1SB/SH/SW/B/H/W .d; 10..=14 = ST1B/H .s, ST1B/H/W .d).
+    SveMemExt { op: u8, pg: u8, zt: Vreg, rn: Reg },
+    /// SVE replicating/broadcast loads (`op`: 0=LD1RB.b, 1=LD1RH.h, 2=LD1RW.s, 3=LD1RD.d, 4=LD1RSB.s, 5=LD1RSH.s, 6=LD1RSB.d, 7=LD1RSH.d, 8=LD1RSW.d, 9=LD1RQW.s).
+    SveMemRep { op: u8, pg: u8, zt: Vreg, rn: Reg },
+    /// SVE non-temporal & first/non-faulting loads/stores (`op`: 0..=3 = LDNT1 B/H/W/D, 4..=7 = STNT1 B/H/W/D, 8=LDFF1W, 9=LDFF1D, 10=LDNF1W, 11=LDNF1D).
+    SveMemNtFf { op: u8, pg: u8, zt: Vreg, rn: Reg },
+    /// SVE spill/fill LDR/STR Z/P & prefetch (`op`: 0=LDR Z, 1=STR Z, 2=LDR P, 3=STR P, 4=PRFW, 5=PRFD; `imm9` for LDR/STR).
+    SveSpillPrf { op: u8, pg: u8, rt: u8, rn: Reg, imm9: i16 },
 }

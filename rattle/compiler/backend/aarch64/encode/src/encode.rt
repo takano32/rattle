@@ -2983,6 +2983,70 @@ pub fn encode_word(inst: Inst) -> u32 {
                 _ => 0x45c0_fc00 | ((zm.n as u32 & 31) << 16) | ((zn.n as u32 & 31) << 5) | (zd.n as u32 & 31), // UABA.d
             }
         }
+        Inst::SveMemExt { op, pg, zt, rn } => {
+            let base: u32 = match op {
+                0 => 0xa5a0_a000,  // LD1SB.s
+                1 => 0xa520_a000,  // LD1SH.s
+                2 => 0xa440_a000,  // LD1B.s
+                3 => 0xa4c0_a000,  // LD1H.s
+                4 => 0xa580_a000,  // LD1SB.d
+                5 => 0xa500_a000,  // LD1SH.d
+                6 => 0xa480_a000,  // LD1SW.d
+                7 => 0xa460_a000,  // LD1B.d
+                8 => 0xa4e0_a000,  // LD1H.d
+                9 => 0xa560_a000,  // LD1W.d
+                10 => 0xe440_e000, // ST1B.s
+                11 => 0xe4c0_e000, // ST1H.s
+                12 => 0xe460_e000, // ST1B.d
+                13 => 0xe4e0_e000, // ST1H.d
+                _ => 0xe560_e000,  // ST1W.d
+            };
+            base | (((pg as u32) & 7) << 10) | ((rn.n as u32 & 31) << 5) | (zt.n as u32 & 31)
+        }
+        Inst::SveMemRep { op, pg, zt, rn } => {
+            let base: u32 = match op {
+                0 => 0x8440_8000, // LD1RB.b
+                1 => 0x84c0_a000, // LD1RH.h
+                2 => 0x8540_c000, // LD1RW.s
+                3 => 0x85c0_e000, // LD1RD.d
+                4 => 0x85c0_a000, // LD1RSB.s
+                5 => 0x8540_a000, // LD1RSH.s
+                6 => 0x85c0_8000, // LD1RSB.d
+                7 => 0x8540_8000, // LD1RSH.d
+                8 => 0x84c0_8000, // LD1RSW.d
+                _ => 0xa500_2000, // LD1RQW.s
+            };
+            base | (((pg as u32) & 7) << 10) | ((rn.n as u32 & 31) << 5) | (zt.n as u32 & 31)
+        }
+        Inst::SveMemNtFf { op, pg, zt, rn } => {
+            let base: u32 = match op {
+                0 => 0xa400_e000,  // LDNT1B
+                1 => 0xa480_e000,  // LDNT1H
+                2 => 0xa500_e000,  // LDNT1W
+                3 => 0xa580_e000,  // LDNT1D
+                4 => 0xe410_e000,  // STNT1B
+                5 => 0xe490_e000,  // STNT1H
+                6 => 0xe510_e000,  // STNT1W
+                7 => 0xe590_e000,  // STNT1D
+                8 => 0xa55f_6000,  // LDFF1W
+                9 => 0xa5ff_6000,  // LDFF1D
+                10 => 0xa550_a000, // LDNF1W
+                _ => 0xa5f0_a000,  // LDNF1D
+            };
+            base | (((pg as u32) & 7) << 10) | ((rn.n as u32 & 31) << 5) | (zt.n as u32 & 31)
+        }
+        Inst::SveSpillPrf { op, pg, rt, rn, imm9 } => {
+            let u9 = (imm9 as u32) & 0x1ff;
+            let imm_bits = ((u9 >> 3) << 16) | ((u9 & 7) << 10);
+            match op {
+                0 => 0x8580_4000 | imm_bits | ((rn.n as u32 & 31) << 5) | ((rt as u32) & 31),       // LDR Z
+                1 => 0xe580_4000 | imm_bits | ((rn.n as u32 & 31) << 5) | ((rt as u32) & 31),       // STR Z
+                2 => 0x8580_0000 | imm_bits | ((rn.n as u32 & 31) << 5) | ((rt as u32) & 15),       // LDR P
+                3 => 0xe580_0000 | imm_bits | ((rn.n as u32 & 31) << 5) | ((rt as u32) & 15),       // STR P
+                4 => 0x85c0_4000 | (((pg as u32) & 7) << 10) | ((rn.n as u32 & 31) << 5) | ((rt as u32) & 15), // PRFW
+                _ => 0x85c0_6000 | (((pg as u32) & 7) << 10) | ((rn.n as u32 & 31) << 5) | ((rt as u32) & 15), // PRFD
+            }
+        }
     }
 }
 
