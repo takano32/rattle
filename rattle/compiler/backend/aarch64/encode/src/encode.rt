@@ -1666,6 +1666,45 @@ pub fn encode_word(inst: Inst) -> u32 {
             };
             base | ((imm7 & 0x7f) << 16) | (v(rn) << 5) | v(rd)
         }
+        Inst::VecFp16BinExt { op, rd, rn, rm } => {
+            let base: u32 = match op {
+                0 => 0x4E40_3400,  // FMAX .8h
+                1 => 0x4EC0_3400,  // FMIN .8h
+                2 => 0x6E40_1400,  // FADDP .8h
+                3 => 0x6E40_3400,  // FMAXP .8h
+                4 => 0x6EC0_3400,  // FMINP .8h
+                5 => 0x6E40_0400,  // FMAXNMP .8h
+                6 => 0x6EC0_0400,  // FMINNMP .8h
+                7 => 0x6EC0_1400,  // FABD .8h
+                8 => 0x6E40_2C00,  // FACGE .8h
+                9 => 0x6EC0_2C00,  // FACGT .8h
+                10 => 0x4E40_1C00, // FMULX .8h
+                11 => 0x4E40_3C00, // FRECPS .8h
+                _ => 0x4EC0_3C00,  // FRSQRTS .8h
+            };
+            base | (v(rm) << 16) | (v(rn) << 5) | v(rd)
+        }
+        Inst::VecFp16UnaryExt { op, rd, rn } => {
+            let base: u32 = match op {
+                0 => 0x4E79_8800,  // FRINTN .8h
+                1 => 0x6EF9_9800,  // FRINTI .8h
+                2 => 0x4EF9_D800,  // FRECPE .8h
+                3 => 0x6EF9_D800,  // FRSQRTE .8h
+                4 => 0x4E79_A800,  // FCVTNS .8h
+                5 => 0x6E79_A800,  // FCVTNU .8h
+                6 => 0x4E79_B800,  // FCVTMS .8h
+                7 => 0x6E79_B800,  // FCVTMU .8h
+                8 => 0x4E79_C800,  // FCVTAS .8h
+                9 => 0x6E79_C800,  // FCVTAU .8h
+                10 => 0x4EF9_A800, // FCVTPS .8h
+                11 => 0x6EF9_A800, // FCVTPU .8h
+                12 => 0x4E30_F800, // FMAXV h, v.8h
+                13 => 0x4EB0_F800, // FMINV h, v.8h
+                14 => 0x4E30_C800, // FMAXNMV h, v.8h
+                _ => 0x4EB0_C800,  // FMINNMV h, v.8h
+            };
+            base | (v(rn) << 5) | v(rd)
+        }
     }
 }
 

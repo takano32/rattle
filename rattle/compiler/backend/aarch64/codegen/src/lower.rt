@@ -4619,6 +4619,30 @@ fn emit_function(
                     asm.emit(Inst::FmovFromD { rd: X9, rn: v0 });
                     store_local(asm, X9, dst, func.local_count)?;
                 }
+                Stmt::VecFp16BinExt { op, dst, a_lo, a_hi, b_lo, b_hi } => {
+                    let (v0, v1, v2) = (Vreg { n: 0 }, Vreg { n: 1 }, Vreg { n: 2 });
+                    load_operand(asm, X9, a_lo, func.local_count)?;
+                    load_operand(asm, X10, a_hi, func.local_count)?;
+                    load_operand(asm, X11, b_lo, func.local_count)?;
+                    load_operand(asm, X12, b_hi, func.local_count)?;
+                    asm.emit(Inst::FmovToD { rd: v1, rn: X9 });
+                    asm.emit(Inst::VecInsGen { size: 3, lane: 1, rd: v1, rn: X10 });
+                    asm.emit(Inst::FmovToD { rd: v2, rn: X11 });
+                    asm.emit(Inst::VecInsGen { size: 3, lane: 1, rd: v2, rn: X12 });
+                    asm.emit(Inst::VecFp16BinExt { op, rd: v0, rn: v1, rm: v2 });
+                    asm.emit(Inst::FmovFromD { rd: X9, rn: v0 });
+                    store_local(asm, X9, dst, func.local_count)?;
+                }
+                Stmt::VecFp16UnaryExt { op, dst, a_lo, a_hi } => {
+                    let (v0, v1) = (Vreg { n: 0 }, Vreg { n: 1 });
+                    load_operand(asm, X9, a_lo, func.local_count)?;
+                    load_operand(asm, X10, a_hi, func.local_count)?;
+                    asm.emit(Inst::FmovToD { rd: v1, rn: X9 });
+                    asm.emit(Inst::VecInsGen { size: 3, lane: 1, rd: v1, rn: X10 });
+                    asm.emit(Inst::VecFp16UnaryExt { op, rd: v0, rn: v1 });
+                    asm.emit(Inst::FmovFromD { rd: X9, rn: v0 });
+                    store_local(asm, X9, dst, func.local_count)?;
+                }
             }
             si += 1;
         }
