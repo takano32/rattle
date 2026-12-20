@@ -782,6 +782,12 @@ pub enum Stmt {
     VecAddSubHnHigh { sub: bool, rounding: bool, size: VecElemSize, dst_addr: Operand, acc_addr: Operand, lhs_addr: Operand, rhs_addr: Operand },
     /// NEON upper-half saturating doubling multiply-long (`op`: 0=SQDMULL2, 1=SQDMLAL2, 2=SQDMLSL2).
     VecQdmullHigh { op: u8, size: VecElemSize, dst_addr: Operand, acc_addr: Operand, lhs_addr: Operand, rhs_addr: Operand },
+    /// NEON upper-half rounding/saturating narrowing shift right (`kind`: 0=SQSHRN2..5=SQRSHRUN2, 6=RSHRN2; preserves lower 64 bits of `acc_addr`).
+    VecSatShiftNarrowHigh { kind: u8, size: VecElemSize, shift: u8, dst_addr: Operand, acc_addr: Operand, src_addr: Operand },
+    /// NEON upper-half sign/zero extend long (`SXTL2`/`UXTL2`).
+    VecWidenHigh { unsigned: bool, size: VecElemSize, dst_addr: Operand, src_addr: Operand },
+    /// NEON FP upper-half / round-to-odd widen/narrow (`kind`: 0=FCVTL2, 1=FCVTN2, 2=FCVTXN, 3=FCVTXN2).
+    VecFloatWidenNarrowExt { kind: u8, dst_addr: Operand, acc_addr: Operand, src_addr: Operand },
 }
 
 /// Basic block terminator.

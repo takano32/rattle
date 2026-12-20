@@ -3882,6 +3882,41 @@ fn emit_function(
                     asm.emit(Inst::VecQdmullHigh { op, size: sz, rd: Vreg { n: 0 }, rn: Vreg { n: 1 }, rm: Vreg { n: 2 } });
                     asm.emit(Inst::VecMemImm { load: false, rt: Vreg { n: 0 }, rn: X12, imm12: 0 });
                 }
+                Stmt::VecSatShiftNarrowHigh { kind, size, shift, dst_addr, acc_addr, src_addr } => {
+                    let sz: u8 = match size {
+                        VecElemSize::B16 => 0,
+                        VecElemSize::H8 => 1,
+                        VecElemSize::S4 | VecElemSize::D2 => 2,
+                    };
+                    load_operand(asm, X9, acc_addr, func.local_count)?;
+                    load_operand(asm, X10, src_addr, func.local_count)?;
+                    load_operand(asm, X11, dst_addr, func.local_count)?;
+                    asm.emit(Inst::VecMemImm { load: true, rt: Vreg { n: 0 }, rn: X9, imm12: 0 });
+                    asm.emit(Inst::VecMemImm { load: true, rt: Vreg { n: 1 }, rn: X10, imm12: 0 });
+                    asm.emit(Inst::VecSatShiftNarrowHigh { kind, size: sz, shift, rd: Vreg { n: 0 }, rn: Vreg { n: 1 } });
+                    asm.emit(Inst::VecMemImm { load: false, rt: Vreg { n: 0 }, rn: X11, imm12: 0 });
+                }
+                Stmt::VecWidenHigh { unsigned, size, dst_addr, src_addr } => {
+                    let sz: u8 = match size {
+                        VecElemSize::B16 => 0,
+                        VecElemSize::H8 => 1,
+                        VecElemSize::S4 | VecElemSize::D2 => 2,
+                    };
+                    load_operand(asm, X9, src_addr, func.local_count)?;
+                    load_operand(asm, X10, dst_addr, func.local_count)?;
+                    asm.emit(Inst::VecMemImm { load: true, rt: Vreg { n: 1 }, rn: X9, imm12: 0 });
+                    asm.emit(Inst::VecWidenHigh { unsigned, size: sz, rd: Vreg { n: 0 }, rn: Vreg { n: 1 } });
+                    asm.emit(Inst::VecMemImm { load: false, rt: Vreg { n: 0 }, rn: X10, imm12: 0 });
+                }
+                Stmt::VecFloatWidenNarrowExt { kind, dst_addr, acc_addr, src_addr } => {
+                    load_operand(asm, X9, acc_addr, func.local_count)?;
+                    load_operand(asm, X10, src_addr, func.local_count)?;
+                    load_operand(asm, X11, dst_addr, func.local_count)?;
+                    asm.emit(Inst::VecMemImm { load: true, rt: Vreg { n: 0 }, rn: X9, imm12: 0 });
+                    asm.emit(Inst::VecMemImm { load: true, rt: Vreg { n: 1 }, rn: X10, imm12: 0 });
+                    asm.emit(Inst::VecFloatWidenNarrowExt { kind, rd: Vreg { n: 0 }, rn: Vreg { n: 1 } });
+                    asm.emit(Inst::VecMemImm { load: false, rt: Vreg { n: 0 }, rn: X11, imm12: 0 });
+                }
             }
             si += 1;
         }

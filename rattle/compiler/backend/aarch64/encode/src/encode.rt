@@ -1145,6 +1145,34 @@ pub fn encode_word(inst: Inst) -> u32 {
             };
             base | (((size as u32) & 0b11) << 22) | (v(rm) << 16) | (v(rn) << 5) | v(rd)
         }
+        Inst::VecSatShiftNarrowHigh { kind, size, shift, rd, rn } => {
+            let esize: u32 = 8u32 << (size & 0b11);
+            let imm: u32 = (2 * esize - (shift as u32)) & 0x7f;
+            let base: u32 = match kind {
+                0 => 0x4F00_9400, // SQSHRN2
+                1 => 0x6F00_9400, // UQSHRN2
+                2 => 0x6F00_8400, // SQSHRUN2
+                3 => 0x4F00_9C00, // SQRSHRN2
+                4 => 0x6F00_9C00, // UQRSHRN2
+                5 => 0x6F00_8C00, // SQRSHRUN2
+                _ => 0x4F00_8C00, // RSHRN2
+            };
+            base | (imm << 16) | (v(rn) << 5) | v(rd)
+        }
+        Inst::VecWidenHigh { unsigned, size, rd, rn } => {
+            let esize: u32 = 8u32 << (size & 0b11);
+            let base: u32 = if unsigned { 0x6F00_A400 } else { 0x4F00_A400 };
+            base | (esize << 16) | (v(rn) << 5) | v(rd)
+        }
+        Inst::VecFloatWidenNarrowExt { kind, rd, rn } => {
+            let base: u32 = match kind {
+                0 => 0x4E61_7800, // FCVTL2
+                1 => 0x4E61_6800, // FCVTN2
+                2 => 0x2E61_6800, // FCVTXN
+                _ => 0x6E61_6800, // FCVTXN2
+            };
+            base | (v(rn) << 5) | v(rd)
+        }
     }
 }
 

@@ -399,4 +399,10 @@ pub enum Inst {
     VecAddSubHnHigh { sub: bool, rounding: bool, size: u8, rd: Vreg, rn: Vreg, rm: Vreg },
     /// NEON upper-half saturating doubling multiply-long (`op`: 0=SQDMULL2, 1=SQDMLAL2, 2=SQDMLSL2; `size`: 1=.4s<-.8h, 2=.2d<-.4s).
     VecQdmullHigh { op: u8, size: u8, rd: Vreg, rn: Vreg, rm: Vreg },
+    /// NEON upper-half rounding/saturating narrowing shift right (`kind`: 0=SQSHRN2, 1=UQSHRN2, 2=SQSHRUN2, 3=SQRSHRN2, 4=UQRSHRN2, 5=SQRSHRUN2, 6=RSHRN2).
+    VecSatShiftNarrowHigh { kind: u8, size: u8, shift: u8, rd: Vreg, rn: Vreg },
+    /// NEON upper-half sign/zero extend long (`SXTL2`/`UXTL2`; `size`: 0=.16b->.8h..2=.4s->.2d).
+    VecWidenHigh { unsigned: bool, size: u8, rd: Vreg, rn: Vreg },
+    /// NEON FP upper-half / round-to-odd widen/narrow (`kind`: 0=FCVTL2, 1=FCVTN2, 2=FCVTXN, 3=FCVTXN2).
+    VecFloatWidenNarrowExt { kind: u8, rd: Vreg, rn: Vreg },
 }
