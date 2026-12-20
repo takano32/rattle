@@ -1551,6 +1551,79 @@ fn emit_function(
                     }
                     store_local(asm, X11, dst, func.local_count)?;
                 }
+                Stmt::Binary32 { dst, op, lhs, rhs } => {
+                    load_operand(asm, X9, lhs, func.local_count)?;
+                    load_operand(asm, X10, rhs, func.local_count)?;
+                    match op {
+                        BinOp::URem => {
+                            asm.emit(Inst::Div { width: Width::W32, signed: false, rd: X11, rn: X9, rm: X10 });
+                            asm.emit(Inst::Msub { width: Width::W32, rd: X9, rn: X11, rm: X10, ra: X9 });
+                        }
+                        BinOp::SRem => {
+                            asm.emit(Inst::Div { width: Width::W32, signed: true, rd: X11, rn: X9, rm: X10 });
+                            asm.emit(Inst::Msub { width: Width::W32, rd: X9, rn: X11, rm: X10, ra: X9 });
+                        }
+                        BinOp::RotL => {
+                            asm.emit(Inst::AluReg { width: Width::W32, op: AluOp::Sub, rd: X10, rn: XZR, rm: X10, shift: ShiftKind::Lsl, amount: 0 });
+                            asm.emit(Inst::RorVar { width: Width::W32, rd: X9, rn: X9, rm: X10 });
+                        }
+                        BinOp::UMulH => {
+                            // Zero-extend W9/W10 -> X9/X10, 64-bit multiply, extract high 32 bits.
+                            asm.emit(Inst::AluReg { width: Width::W32, op: AluOp::Orr, rd: X9, rn: XZR, rm: X9, shift: ShiftKind::Lsl, amount: 0 });
+                            asm.emit(Inst::AluReg { width: Width::W32, op: AluOp::Orr, rd: X10, rn: XZR, rm: X10, shift: ShiftKind::Lsl, amount: 0 });
+                            asm.emit(Inst::Madd { width: Width::W64, rd: X9, rn: X9, rm: X10, ra: XZR });
+                            asm.emit(Inst::AluReg { width: Width::W64, op: AluOp::Orr, rd: X9, rn: XZR, rm: X9, shift: ShiftKind::Lsr, amount: 32 });
+                        }
+                        BinOp::SMulH => {
+                            // Sign-extend W9/W10 -> X9/X10, 64-bit multiply, extract high 32 bits (zero-extended).
+                            asm.emit(Inst::AluReg { width: Width::W64, op: AluOp::Orr, rd: X9, rn: XZR, rm: X9, shift: ShiftKind::Lsl, amount: 32 });
+                            asm.emit(Inst::AluReg { width: Width::W64, op: AluOp::Orr, rd: X9, rn: XZR, rm: X9, shift: ShiftKind::Asr, amount: 32 });
+                            asm.emit(Inst::AluReg { width: Width::W64, op: AluOp::Orr, rd: X10, rn: XZR, rm: X10, shift: ShiftKind::Lsl, amount: 32 });
+                            asm.emit(Inst::AluReg { width: Width::W64, op: AluOp::Orr, rd: X10, rn: XZR, rm: X10, shift: ShiftKind::Asr, amount: 32 });
+                            asm.emit(Inst::Madd { width: Width::W64, rd: X9, rn: X9, rm: X10, ra: XZR });
+                            asm.emit(Inst::AluReg { width: Width::W64, op: AluOp::Orr, rd: X9, rn: XZR, rm: X9, shift: ShiftKind::Lsr, amount: 32 });
+                        }
+                        _ => {
+                            let inst = match op {
+                                BinOp::Add => Inst::AluReg { width: Width::W32, op: AluOp::Add, rd: X9, rn: X9, rm: X10, shift: ShiftKind::Lsl, amount: 0 },
+                                BinOp::Sub => Inst::AluReg { width: Width::W32, op: AluOp::Sub, rd: X9, rn: X9, rm: X10, shift: ShiftKind::Lsl, amount: 0 },
+                                BinOp::And => Inst::AluReg { width: Width::W32, op: AluOp::And, rd: X9, rn: X9, rm: X10, shift: ShiftKind::Lsl, amount: 0 },
+                                BinOp::Or => Inst::AluReg { width: Width::W32, op: AluOp::Orr, rd: X9, rn: X9, rm: X10, shift: ShiftKind::Lsl, amount: 0 },
+                                BinOp::Xor => Inst::AluReg { width: Width::W32, op: AluOp::Eor, rd: X9, rn: X9, rm: X10, shift: ShiftKind::Lsl, amount: 0 },
+                                BinOp::Mul => Inst::Madd { width: Width::W32, rd: X9, rn: X9, rm: X10, ra: XZR },
+                                BinOp::UDiv => Inst::Div { width: Width::W32, signed: false, rd: X9, rn: X9, rm: X10 },
+                                BinOp::SDiv => Inst::Div { width: Width::W32, signed: true, rd: X9, rn: X9, rm: X10 },
+                                BinOp::Shl => Inst::ShiftVar { width: Width::W32, kind: ShiftKind::Lsl, rd: X9, rn: X9, rm: X10 },
+                                BinOp::LShr => Inst::ShiftVar { width: Width::W32, kind: ShiftKind::Lsr, rd: X9, rn: X9, rm: X10 },
+                                BinOp::AShr => Inst::ShiftVar { width: Width::W32, kind: ShiftKind::Asr, rd: X9, rn: X9, rm: X10 },
+                                BinOp::RotR => Inst::RorVar { width: Width::W32, rd: X9, rn: X9, rm: X10 },
+                                BinOp::URem | BinOp::SRem | BinOp::RotL | BinOp::UMulH | BinOp::SMulH => unreachable!(),
+                            };
+                            asm.emit(inst);
+                        }
+                    }
+                    store_local(asm, X9, dst, func.local_count)?;
+                }
+                Stmt::Compare32 { dst, op, lhs, rhs } => {
+                    load_operand(asm, X9, lhs, func.local_count)?;
+                    load_operand(asm, X10, rhs, func.local_count)?;
+                    asm.emit(Inst::AluReg { width: Width::W32, op: AluOp::Subs, rd: XZR, rn: X9, rm: X10, shift: ShiftKind::Lsl, amount: 0 });
+                    asm.emit_imm64(X11, 1);
+                    let cond = match op {
+                        CmpOp::Eq => BranchCond::Eq,
+                        CmpOp::Ne => BranchCond::Ne,
+                        CmpOp::SLt => BranchCond::Lt,
+                        CmpOp::SLe => BranchCond::Le,
+                        CmpOp::SGt => BranchCond::Gt,
+                        CmpOp::SGe => BranchCond::Ge,
+                        CmpOp::ULt => BranchCond::Cc,
+                        CmpOp::ULe => BranchCond::Ls,
+                        CmpOp::UGt => BranchCond::Hi,
+                        CmpOp::UGe => BranchCond::Cs,
+                    };
+                    asm.emit(Inst::Csel { width: Width::W64, rd: X9, rn: X11, rm: XZR, cond });
+                    store_local(asm, X9, dst, func.local_count)?;
+                }
             }
             si += 1;
         }

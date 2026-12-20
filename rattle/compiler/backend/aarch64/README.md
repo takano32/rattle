@@ -10,7 +10,7 @@ AArch64 (`aarch64-linux`) backend crates, pure AnTT verified bootstrap backend, 
 | `assembler/` | Single-pass assembler with affine `Label`/`Unbound`, forward/backward branch & `ADR` fixups, `emit_imm64`, and Linux syscall helpers |
 | `elf/` | AAELF64 relocation patching (`Branch26`, `AdrpPage21`, `AddLo12`, `Abs64`) and static PIE (`ET_DYN`, `DF_1_PIE`) ELF64 writer |
 | `runtime/` | AAPCS64 Linux runtime helpers (`_start`, `report` via `pwritev2` with `-ENOSYS` `writev` fallback, `map_pages`, `unmap_pages`, `remap_pages`, `futex_wait`, `futex_wake`, `sched_yield`, `exit_group`) |
-| `codegen/` | Baseline single-pass CFG IR → AArch64 static PIE compiler (`compile_program_pie`): integer ALU/unary/rem/bitops/popcnt/select/mulh/rot/checked & saturating overflow/128-bit (`Add128`/`Sub128`/`Mul128`/`Shl128`/`LShr128`/`AShr128`/`Cmp128`), `Term::Switch`/`Unreachable`/`Trap`, 8/16/32/64-bit unsigned & signed loads/stores, stack `AddrOf` + dynamic `Alloca`, `MemSet`/`MemCopy`/`MemMove`/`MemCmp`, static `.data` + `DataAddr`/`FuncAddr` (`ADRP`+`ADD` relocs), direct/indirect AAPCS64 calls (`x0`..`x7` + stack args), 8/16/32/64-bit LL/SC atomics + `Fence` + bitwise RMW, and IEEE-754 `f64`/`f32` arithmetic/min/max/FMA/round/sqrt/unary/comparison/conversion |
+| `codegen/` | Baseline single-pass CFG IR → AArch64 static PIE compiler (`compile_program_pie`): 64/32-bit integer ALU/cmp/unary/rem/bitops/popcnt/select/mulh/rot/checked & saturating overflow/128-bit (`Add128`/`Sub128`/`Mul128`/`Shl128`/`LShr128`/`AShr128`/`Cmp128`), `Term::Switch`/`Unreachable`/`Trap`, 8/16/32/64-bit unsigned & signed loads/stores, stack `AddrOf` + dynamic `Alloca`, `MemSet`/`MemCopy`/`MemMove`/`MemCmp`, static `.data` + `DataAddr`/`FuncAddr` (`ADRP`+`ADD` relocs), direct/indirect AAPCS64 calls (`x0`..`x7` + stack args), 8/16/32/64-bit LL/SC atomics + `Fence` + bitwise RMW, and IEEE-754 `f64`/`f32` arithmetic/min/max/FMA/round/sqrt/unary/comparison/conversion |
 
 ## Pure AnTT Bootstrap Backend
 
@@ -24,7 +24,7 @@ AArch64 (`aarch64-linux`) backend crates, pure AnTT verified bootstrap backend, 
 
 ## Running the Test Suite
 
-Runs natively on `aarch64` Linux, or automatically via `qemu-aarch64` on `x86_64` Linux (27 Rust PIE + 6 AnTT PIE = 33 AArch64 PIE binaries + 106-instruction `objdump` round-trip encoding corpus):
+Runs natively on `aarch64` Linux, or automatically via `qemu-aarch64` on `x86_64` Linux (28 Rust PIE + 6 AnTT PIE = 34 AArch64 PIE binaries + 106-instruction `objdump` round-trip encoding corpus):
 
 ```bash
 ./rattle/compiler/backend/aarch64/test.sh

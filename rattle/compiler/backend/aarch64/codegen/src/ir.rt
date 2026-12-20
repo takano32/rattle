@@ -296,6 +296,10 @@ pub enum Stmt {
     AtomicFetchXor32 { dst: Local, addr: Operand, mask: Operand },
     /// Branchless 64-bit saturating arithmetic (`dst = lhs.saturating_<op>(rhs)`).
     Saturating { dst: Local, op: SatOp, lhs: Operand, rhs: Operand },
+    /// 32-bit native (`Width::W32`) binary arithmetic/bitwise/shift/rotate (result zero-extended to 64-bit).
+    Binary32 { dst: Local, op: BinOp, lhs: Operand, rhs: Operand },
+    /// 32-bit native (`Width::W32`) comparison (yields 0 or 1; ignores upper 32 bits).
+    Compare32 { dst: Local, op: CmpOp, lhs: Operand, rhs: Operand },
 }
 
 /// Basic block terminator.
