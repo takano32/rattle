@@ -869,4 +869,12 @@ pub enum Inst {
     SvePredBrk { op: u8, size: u8, pd: u8, pg: u8, pn: u8, pm: u8 },
     /// SVE scalar count (`0`=CNT*, `1`=CNTP), inc/dec (`2`=INC*, `3`=DEC*, `4..=7`=SQ/UQ INC/DEC), RDVL (`8`), ADDVL (`9`), ADDPL (`10`).
     SveCntIncVl { op: u8, size: u8, rd: Reg, rn_pg: u8, pm: u8 },
+    /// SVE contiguous extending loads scalar+scalar (`op`: 0..=15) & `.h` imm (`16`=LD1B, `17`=LD1SB).
+    SveLd1Idx { op: u8, pg: u8, zt: Vreg, rn: Reg, rm: Reg },
+    /// SVE contiguous narrowing stores scalar+scalar (`op`: 0..=9) & `.h` imm (`10`=ST1B).
+    SveSt1Idx { op: u8, pg: u8, zt: Vreg, rn: Reg, rm: Reg },
+    /// SVE remaining LD1R* (`0..=6`), LD1RQ* imm (`7..=9`) & idx (`10..=13`), LDNT1* idx (`14..=17`), STNT1* idx (`18..=21`).
+    SveLdRepNtIdx { op: u8, pg: u8, zt: Vreg, rn: Reg, rm: Reg },
+    /// SVE first-fault contiguous extending loads scalar+scalar (`op`: 0..=15).
+    SveLdff1Idx { op: u8, pg: u8, zt: Vreg, rn: Reg, rm: Reg },
 }

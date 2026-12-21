@@ -4305,6 +4305,122 @@ pub fn encode_word(inst: Inst) -> u32 {
                 _  => 0x0460_5020 | (((rn_pg as u32) & 31) << 16) | d5, // ADDPL rd, rn, #1
             }
         }
+        Inst::SveLd1Idx { op, pg, zt, rn, rm } => {
+            let p3 = ((pg as u32) & 7) << 10;
+            let n5 = ((rn.n as u32) & 31) << 5;
+            let m5 = ((rm.n as u32) & 31) << 16;
+            let t5 = (zt.n as u32) & 31;
+            if op == 16 {
+                0xa420_a000 | p3 | n5 | t5 // LD1B {zt.h}, pg/z, [rn]
+            } else if op == 17 {
+                0xa5c0_a000 | p3 | n5 | t5 // LD1SB {zt.h}, pg/z, [rn]
+            } else {
+                let base: u32 = match op {
+                    0  => 0xa400_4000, // LD1B .b
+                    1  => 0xa420_4000, // LD1B .h
+                    2  => 0xa440_4000, // LD1B .s
+                    3  => 0xa460_4000, // LD1B .d
+                    4  => 0xa5c0_4000, // LD1SB .h
+                    5  => 0xa5a0_4000, // LD1SB .s
+                    6  => 0xa580_4000, // LD1SB .d
+                    7  => 0xa4a0_4000, // LD1H .h
+                    8  => 0xa4c0_4000, // LD1H .s
+                    9  => 0xa4e0_4000, // LD1H .d
+                    10 => 0xa520_4000, // LD1SH .s
+                    11 => 0xa500_4000, // LD1SH .d
+                    12 => 0xa540_4000, // LD1W .s
+                    13 => 0xa560_4000, // LD1W .d
+                    14 => 0xa480_4000, // LD1SW .d
+                    _  => 0xa5e0_4000, // LD1D .d
+                };
+                base | m5 | p3 | n5 | t5
+            }
+        }
+        Inst::SveSt1Idx { op, pg, zt, rn, rm } => {
+            let p3 = ((pg as u32) & 7) << 10;
+            let n5 = ((rn.n as u32) & 31) << 5;
+            let m5 = ((rm.n as u32) & 31) << 16;
+            let t5 = (zt.n as u32) & 31;
+            if op == 10 {
+                0xe420_e000 | p3 | n5 | t5 // ST1B {zt.h}, pg, [rn]
+            } else {
+                let base: u32 = match op {
+                    0 => 0xe400_4000, // ST1B .b
+                    1 => 0xe420_4000, // ST1B .h
+                    2 => 0xe440_4000, // ST1B .s
+                    3 => 0xe460_4000, // ST1B .d
+                    4 => 0xe4a0_4000, // ST1H .h
+                    5 => 0xe4c0_4000, // ST1H .s
+                    6 => 0xe4e0_4000, // ST1H .d
+                    7 => 0xe540_4000, // ST1W .s
+                    8 => 0xe560_4000, // ST1W .d
+                    _ => 0xe5e0_4000, // ST1D .d
+                };
+                base | m5 | p3 | n5 | t5
+            }
+        }
+        Inst::SveLdRepNtIdx { op, pg, zt, rn, rm } => {
+            let p3 = ((pg as u32) & 7) << 10;
+            let n5 = ((rn.n as u32) & 31) << 5;
+            let m5 = ((rm.n as u32) & 31) << 16;
+            let t5 = (zt.n as u32) & 31;
+            if op < 10 {
+                let base: u32 = match op {
+                    0 => 0x8440_a000, // LD1RB .h
+                    1 => 0x8440_c000, // LD1RB .s
+                    2 => 0x8440_e000, // LD1RB .d
+                    3 => 0x85c0_c000, // LD1RSB .h
+                    4 => 0x84c0_c000, // LD1RH .s
+                    5 => 0x84c0_e000, // LD1RH .d
+                    6 => 0x8540_e000, // LD1RW .d
+                    7 => 0xa400_2000, // LD1RQB .b
+                    8 => 0xa480_2000, // LD1RQH .h
+                    _ => 0xa580_2000, // LD1RQD .d
+                };
+                base | p3 | n5 | t5
+            } else {
+                let base: u32 = match op {
+                    10 => 0xa400_0000, // LD1RQB idx
+                    11 => 0xa480_0000, // LD1RQH idx
+                    12 => 0xa500_0000, // LD1RQW idx
+                    13 => 0xa580_0000, // LD1RQD idx
+                    14 => 0xa400_c000, // LDNT1B idx
+                    15 => 0xa480_c000, // LDNT1H idx
+                    16 => 0xa500_c000, // LDNT1W idx
+                    17 => 0xa580_c000, // LDNT1D idx
+                    18 => 0xe400_6000, // STNT1B idx
+                    19 => 0xe480_6000, // STNT1H idx
+                    20 => 0xe500_6000, // STNT1W idx
+                    _  => 0xe580_6000, // STNT1D idx
+                };
+                base | m5 | p3 | n5 | t5
+            }
+        }
+        Inst::SveLdff1Idx { op, pg, zt, rn, rm } => {
+            let p3 = ((pg as u32) & 7) << 10;
+            let n5 = ((rn.n as u32) & 31) << 5;
+            let m5 = ((rm.n as u32) & 31) << 16;
+            let t5 = (zt.n as u32) & 31;
+            let base: u32 = match op {
+                0  => 0xa400_6000, // LDFF1B .b
+                1  => 0xa420_6000, // LDFF1B .h
+                2  => 0xa440_6000, // LDFF1B .s
+                3  => 0xa460_6000, // LDFF1B .d
+                4  => 0xa5c0_6000, // LDFF1SB .h
+                5  => 0xa5a0_6000, // LDFF1SB .s
+                6  => 0xa580_6000, // LDFF1SB .d
+                7  => 0xa4a0_6000, // LDFF1H .h
+                8  => 0xa4c0_6000, // LDFF1H .s
+                9  => 0xa4e0_6000, // LDFF1H .d
+                10 => 0xa520_6000, // LDFF1SH .s
+                11 => 0xa500_6000, // LDFF1SH .d
+                12 => 0xa540_6000, // LDFF1W .s
+                13 => 0xa560_6000, // LDFF1W .d
+                14 => 0xa480_6000, // LDFF1SW .d
+                _  => 0xa5e0_6000, // LDFF1D .d
+            };
+            base | m5 | p3 | n5 | t5
+        }
     }
 }
 

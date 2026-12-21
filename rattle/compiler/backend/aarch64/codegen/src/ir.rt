@@ -1291,6 +1291,14 @@ pub enum Stmt {
     SvePredBrkTest { op: u8, size: u8, dst: Local },
     /// SVE scalar count, inc/dec, RDVL/ADDVL/ADDPL test (`op`: 0..=10, `size`: 0..=3).
     SveCntIncVlTest { op: u8, size: u8, dst: Local },
+    /// SVE contiguous extending loads scalar+scalar & `.h` imm test (`op`: 0..=17).
+    SveLd1IdxTest { op: u8, dst: Local },
+    /// SVE contiguous narrowing stores scalar+scalar & `.h` imm test (`op`: 0..=10).
+    SveSt1IdxTest { op: u8, dst: Local },
+    /// SVE remaining LD1R*, LD1RQ* imm/idx, LDNT1*/STNT1* idx test (`op`: 0..=21).
+    SveLdRepNtIdxTest { op: u8, dst: Local },
+    /// SVE first-fault contiguous extending loads scalar+scalar test (`op`: 0..=15).
+    SveLdff1IdxTest { op: u8, dst: Local },
 }
 
 /// Basic block terminator.
