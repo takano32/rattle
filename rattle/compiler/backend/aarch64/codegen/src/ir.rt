@@ -1323,6 +1323,10 @@ pub enum Stmt {
     Sve2CplxAllTest { op: u8, dst: Local },
     Sve2NarShiftAllTest { op: u8, dst: Local },
     Sve2PmullCdotExtTest { op: u8, dst: Local },
+    SveFpCplxExtTest { op: u8, dst: Local },
+    SveFpIdxWideSTest { op: u8, dst: Local },
+    Sve2MiscExtTest { op: u8, dst: Local },
+    Sve2MatchFcmpSTest { op: u8, dst: Local },
 }
 
 /// Basic block terminator.

@@ -925,4 +925,12 @@ pub enum Inst {
     Sve2NarShiftAll { op: u8, zd: Vreg, zn: Vreg },
     /// SVE2 PMULLB/T `.d<-.s` (`0..=1`) & CDOT vec/indexed `.s<-.b`/`.d<-.h` (`2..=13`).
     Sve2PmullCdotExt { op: u8, zd: Vreg, zn: Vreg, zm: Vreg },
+    /// SVE FP complex FCADD `.h #270` & FCMLA vec/indexed `#0/#90/#180/#270` across `.h`/`.s`/`.d` (`op`: 0..=15).
+    SveFpCplxExt { op: u8, pg: u8, zd: Vreg, zn: Vreg, zm: Vreg },
+    /// SVE/SVE2 FP indexed FMUL/FMLA/FMLS `.h`/`.s`, FMLALB/T/SLB/T `.s<-.h`, pred `.s` FMULX/FADD/FSUB/FSUBR/FMUL & FTMAD (`op`: 0..=19).
+    SveFpIdxWideS { op: u8, pg: u8, zd: Vreg, zn: Vreg, zm: Vreg },
+    /// SVE2 SQABS/SQNEG `.b`/`.h`/`.d`, SSRA/USRA `#1` & 2-reg TBL `.h`/`.s`/`.d` (`op`: 0..=16).
+    Sve2MiscExt { op: u8, pg: u8, zd: Vreg, zn: Vreg, zm: Vreg },
+    /// SVE2 MATCH/NMATCH `.b`/`.h` (`0..=3`) & SVE FP32 `.s` vector/`#0.0` compares (`4..=15`).
+    Sve2MatchFcmpS { op: u8, pd: u8, pg: u8, zn: Vreg, zm: Vreg },
 }
