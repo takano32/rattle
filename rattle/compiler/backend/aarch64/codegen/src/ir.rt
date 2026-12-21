@@ -1257,6 +1257,14 @@ pub enum Stmt {
     SveRedBhTest { op: u8, is_h: bool, dst: Local },
     /// SVE `.h<-.b` unpack, `.b`/`.h` LASTA/B, CLASTA/B, MAD/MSB test (`op`: 0..=9; `is_h`).
     SveUnpkLastMadBhTest { op: u8, is_h: bool, dst: Local },
+    /// SVE FP16 immediate ops test (`op`: 0..=7).
+    SveFp16ImmTest { op: u8, dst: Local },
+    /// SVE/SVE2 FP16 div/mad/logb/pairwise test (`op`: 0..=11).
+    SveFp16DivPairTest { op: u8, dst: Local },
+    /// SVE FP16 rounding, reductions, recip & scale test (`op`: 0..=15).
+    SveFp16RndRedTest { op: u8, dst: Local },
+    /// SVE FP16 compares, FABD, FNMLA/S, FCADD/FCMLA, FEXPA test (`op`: 0..=17).
+    SveFp16CmpExtTest { op: u8, dst: Local },
 }
 
 /// Basic block terminator.

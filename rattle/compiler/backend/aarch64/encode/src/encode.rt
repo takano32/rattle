@@ -3927,6 +3927,102 @@ pub fn encode_word(inst: Inst) -> u32 {
                 (base | sz_bits) | (((zn.n as u32) & 31) << 16) | (((pg as u32) & 7) << 10) | (((zm.n as u32) & 31) << 5) | ((rd_zd as u32) & 31)
             }
         }
+        Inst::SveFp16Imm { op, pg, zd } => {
+            let base: u32 = match op {
+                0 => 0x6558_8020, // FADD #1.0
+                1 => 0x6559_8020, // FSUB #1.0
+                2 => 0x655b_8020, // FSUBR #1.0
+                3 => 0x655a_8020, // FMUL #2.0
+                4 => 0x655e_8020, // FMAX #1.0
+                5 => 0x655f_8020, // FMIN #1.0
+                6 => 0x655c_8020, // FMAXNM #1.0
+                _ => 0x655d_8020, // FMINNM #1.0
+            };
+            base | (((pg as u32) & 7) << 10) | ((zd.n as u32) & 31)
+        }
+        Inst::SveFp16DivPair { op, pg, zd, zn, zm } => {
+            if (2..=5).contains(&op) {
+                let base: u32 = match op {
+                    2 => 0x6560_8000, // FMAD
+                    3 => 0x6560_a000, // FMSB
+                    4 => 0x6560_c000, // FNMAD
+                    _ => 0x6560_e000, // FNMSB
+                };
+                base | (((zm.n as u32) & 31) << 16) | (((pg as u32) & 7) << 10) | (((zn.n as u32) & 31) << 5) | ((zd.n as u32) & 31)
+            } else if op == 6 {
+                0x651a_a000 | (((pg as u32) & 7) << 10) | (((zn.n as u32) & 31) << 5) | ((zd.n as u32) & 31)
+            } else {
+                let base: u32 = match op {
+                    0 => 0x654d_8000,  // FDIV
+                    1 => 0x654c_8000,  // FDIVR
+                    7 => 0x6450_8000,  // FADDP
+                    8 => 0x6456_8000,  // FMAXP
+                    9 => 0x6457_8000,  // FMINP
+                    10 => 0x6454_8000, // FMAXNMP
+                    _ => 0x6455_8000,  // FMINNMP
+                };
+                base | (((pg as u32) & 7) << 10) | (((zm.n as u32) & 31) << 5) | ((zd.n as u32) & 31)
+            }
+        }
+        Inst::SveFp16RndRed { op, pg, zd, zn } => {
+            if op == 12 || op == 13 {
+                let base: u32 = if op == 12 { 0x654e_3000 } else { 0x654f_3000 }; // FRECPE / FRSQRTE
+                base | (((zn.n as u32) & 31) << 5) | ((zd.n as u32) & 31)
+            } else {
+                let base: u32 = match op {
+                    0 => 0x6540_a000,  // FRINTN
+                    1 => 0x6541_a000,  // FRINTP
+                    2 => 0x6542_a000,  // FRINTM
+                    3 => 0x6543_a000,  // FRINTZ
+                    4 => 0x6544_a000,  // FRINTA
+                    5 => 0x6547_a000,  // FRINTI
+                    6 => 0x6546_a000,  // FRINTX
+                    7 => 0x6540_2000,  // FADDV
+                    8 => 0x6546_2000,  // FMAXV
+                    9 => 0x6547_2000,  // FMINV
+                    10 => 0x6544_2000, // FMAXNMV
+                    11 => 0x6545_2000, // FMINNMV
+                    14 => 0x654c_a000, // FRECPX
+                    _ => 0x6549_8000,  // FSCALE
+                };
+                base | (((pg as u32) & 7) << 10) | (((zn.n as u32) & 31) << 5) | ((zd.n as u32) & 31)
+            }
+        }
+        Inst::SveFp16CmpExt { op, pg, rd_pd, zn, zm } => {
+            if op < 6 {
+                let base: u32 = match op {
+                    0 => 0x6540_6000, // FCMEQ
+                    1 => 0x6540_6010, // FCMNE
+                    2 => 0x6540_4010, // FCMGT
+                    3 => 0x6540_4000, // FCMGE
+                    4 => 0x6540_c010, // FACGE
+                    _ => 0x6540_e010, // FACGT
+                };
+                base | (((zm.n as u32) & 31) << 16) | (((pg as u32) & 7) << 10) | (((zn.n as u32) & 31) << 5) | ((rd_pd as u32) & 15)
+            } else if op < 12 {
+                let base: u32 = match op {
+                    6 => 0x6552_2000,  // FCMEQ #0.0
+                    7 => 0x6553_2000,  // FCMNE #0.0
+                    8 => 0x6550_2010,  // FCMGT #0.0
+                    9 => 0x6550_2000,  // FCMGE #0.0
+                    10 => 0x6551_2000, // FCMLT #0.0
+                    _ => 0x6551_2010,  // FCMLE #0.0
+                };
+                base | (((pg as u32) & 7) << 10) | (((zn.n as u32) & 31) << 5) | ((rd_pd as u32) & 15)
+            } else if op == 12 || op == 15 {
+                let base: u32 = if op == 12 { 0x6548_8000 } else { 0x6440_8000 }; // FABD / FCADD #90
+                base | (((pg as u32) & 7) << 10) | (((zm.n as u32) & 31) << 5) | ((rd_pd as u32) & 31)
+            } else if op == 17 {
+                0x0460_b800 | (((zn.n as u32) & 31) << 5) | ((rd_pd as u32) & 31) // FEXPA
+            } else {
+                let base: u32 = match op {
+                    13 => 0x6560_4000, // FNMLA
+                    14 => 0x6560_6000, // FNMLS
+                    _ => 0x6440_0000,  // FCMLA #0
+                };
+                base | (((zm.n as u32) & 31) << 16) | (((pg as u32) & 7) << 10) | (((zn.n as u32) & 31) << 5) | ((rd_pd as u32) & 31)
+            }
+        }
     }
 }
 
