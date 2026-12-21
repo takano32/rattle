@@ -933,4 +933,12 @@ pub enum Inst {
     Sve2MiscExt { op: u8, pg: u8, zd: Vreg, zn: Vreg, zm: Vreg },
     /// SVE2 MATCH/NMATCH `.b`/`.h` (`0..=3`) & SVE FP32 `.s` vector/`#0.0` compares (`4..=15`).
     Sve2MatchFcmpS { op: u8, pd: u8, pg: u8, zn: Vreg, zm: Vreg },
+    /// SVE immediate integer compares CMPEQ..CMPLS `#5` across `.b`/`.h`/`.s`/`.d` (`op`: 0..=39).
+    SveCmpImmAll { op: u8, pd: u8, pg: u8, zn: Vreg },
+    /// SVE immediate AND/ORR/EOR `#0x3`, MUL `#5`, MOV `#5` (unpred/m/z) & FMOV `#1.0` (unpred/m) (`op`: 0..=31).
+    SveImmAluFmov { op: u8, pg: u8, zd: Vreg },
+    /// SVE SDOT/UDOT idx/vec (`.s<-.b`/`.d<-.h`), USDOT/SUDOT idx & BFDOT/BFMLALB/BFMLALT idx (`op`: 0..=10).
+    SveDotBfIdx { op: u8, zd: Vreg, zn: Vreg, zm: Vreg },
+    /// SVE scalar INCP/DECP/SQINCP/UQINCP/SQDECP/UQDECP across `.b`/`.h`/`.s`/`.d` (`op`: 0..=35).
+    SveIncpDecp { op: u8, rd: Reg, pm: u8 },
 }
