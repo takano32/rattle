@@ -5676,6 +5676,105 @@ pub fn encode_word(inst: Inst) -> u32 {
                  _ => 0x04f0fc20 | (rd_zd as u32) & 31, // uqdecd x0, vl1
             }
         }
+        Inst::SveImmShiftAlu { op, pg, zd } => {
+            match op {
+                 0 => 0x2560e0a0 | (zd.n as u32) & 31, // add z0.h, z0.h, #1280
+                 1 => 0x25a0e0a0 | (zd.n as u32) & 31, // add z0.s, z0.s, #1280
+                 2 => 0x25e0e0a0 | (zd.n as u32) & 31, // add z0.d, z0.d, #1280
+                 3 => 0x2561e0a0 | (zd.n as u32) & 31, // sub z0.h, z0.h, #1280
+                 4 => 0x25a1e0a0 | (zd.n as u32) & 31, // sub z0.s, z0.s, #1280
+                 5 => 0x25e1e0a0 | (zd.n as u32) & 31, // sub z0.d, z0.d, #1280
+                 6 => 0x2563e0a0 | (zd.n as u32) & 31, // subr z0.h, z0.h, #1280
+                 7 => 0x25a3e0a0 | (zd.n as u32) & 31, // subr z0.s, z0.s, #1280
+                 8 => 0x25e3e0a0 | (zd.n as u32) & 31, // subr z0.d, z0.d, #1280
+                 9 => 0x2564e0a0 | (zd.n as u32) & 31, // sqadd z0.h, z0.h, #1280
+                10 => 0x25a4e0a0 | (zd.n as u32) & 31, // sqadd z0.s, z0.s, #1280
+                11 => 0x25e4e0a0 | (zd.n as u32) & 31, // sqadd z0.d, z0.d, #1280
+                12 => 0x2565e0a0 | (zd.n as u32) & 31, // uqadd z0.h, z0.h, #1280
+                13 => 0x25a5e0a0 | (zd.n as u32) & 31, // uqadd z0.s, z0.s, #1280
+                14 => 0x25e5e0a0 | (zd.n as u32) & 31, // uqadd z0.d, z0.d, #1280
+                15 => 0x2566e0a0 | (zd.n as u32) & 31, // sqsub z0.h, z0.h, #1280
+                16 => 0x25a6e0a0 | (zd.n as u32) & 31, // sqsub z0.s, z0.s, #1280
+                17 => 0x25e6e0a0 | (zd.n as u32) & 31, // sqsub z0.d, z0.d, #1280
+                18 => 0x2567e0a0 | (zd.n as u32) & 31, // uqsub z0.h, z0.h, #1280
+                19 => 0x25a7e0a0 | (zd.n as u32) & 31, // uqsub z0.s, z0.s, #1280
+                20 => 0x25e7e0a0 | (zd.n as u32) & 31, // uqsub z0.d, z0.d, #1280
+                21 => 0x2578e0a0 | (zd.n as u32) & 31, // mov z0.h, #1280
+                22 => 0x25b8e0a0 | (zd.n as u32) & 31, // mov z0.s, #1280
+                23 => 0x25f8e0a0 | (zd.n as u32) & 31, // mov z0.d, #1280
+                24 => 0x055060a0 | (((pg as u32) & 7) << 16) | (zd.n as u32) & 31, // mov z0.h, p0/m, #1280
+                25 => 0x059060a0 | (((pg as u32) & 7) << 16) | (zd.n as u32) & 31, // mov z0.s, p0/m, #1280
+                26 => 0x05d060a0 | (((pg as u32) & 7) << 16) | (zd.n as u32) & 31, // mov z0.d, p0/m, #1280
+                27 => 0x055020a0 | (((pg as u32) & 7) << 16) | (zd.n as u32) & 31, // mov z0.h, p0/z, #1280
+                28 => 0x059020a0 | (((pg as u32) & 7) << 16) | (zd.n as u32) & 31, // mov z0.s, p0/z, #1280
+                 _ => 0x05d020a0 | (((pg as u32) & 7) << 16) | (zd.n as u32) & 31, // mov z0.d, p0/z, #1280
+            }
+        }
+        Inst::SveIndexSpliceExt { op, pg, zd, rn_zn, rm } => {
+            match op {
+                 0 => 0x04204820 | (((rm as u32) & 31) << 16) | (zd.n as u32) & 31, // index z0.b, #1, w0
+                 1 => 0x04604820 | (((rm as u32) & 31) << 16) | (zd.n as u32) & 31, // index z0.h, #1, w0
+                 2 => 0x04a04820 | (((rm as u32) & 31) << 16) | (zd.n as u32) & 31, // index z0.s, #1, w0
+                 3 => 0x04e04820 | (((rm as u32) & 31) << 16) | (zd.n as u32) & 31, // index z0.d, #1, x0
+                 4 => 0x04224400 | (((rn_zn as u32) & 31) << 5) | (zd.n as u32) & 31, // index z0.b, w0, #2
+                 5 => 0x04624400 | (((rn_zn as u32) & 31) << 5) | (zd.n as u32) & 31, // index z0.h, w0, #2
+                 6 => 0x04a24400 | (((rn_zn as u32) & 31) << 5) | (zd.n as u32) & 31, // index z0.s, w0, #2
+                 7 => 0x04e24400 | (((rn_zn as u32) & 31) << 5) | (zd.n as u32) & 31, // index z0.d, x0, #2
+                 8 => 0x04204c00 | (((rm as u32) & 31) << 16) | (((rn_zn as u32) & 31) << 5) | (zd.n as u32) & 31, // index z0.b, w0, w1
+                 9 => 0x04604c00 | (((rm as u32) & 31) << 16) | (((rn_zn as u32) & 31) << 5) | (zd.n as u32) & 31, // index z0.h, w0, w1
+                10 => 0x04a04c00 | (((rm as u32) & 31) << 16) | (((rn_zn as u32) & 31) << 5) | (zd.n as u32) & 31, // index z0.s, w0, w1
+                11 => 0x04e04c00 | (((rm as u32) & 31) << 16) | (((rn_zn as u32) & 31) << 5) | (zd.n as u32) & 31, // index z0.d, x0, x1
+                12 => 0x052d8000 | (((pg as u32) & 7) << 10) | (((rn_zn as u32) & 31) << 5) | (zd.n as u32) & 31, // splice z0.b, p0, {z1.b, z2.b}
+                13 => 0x056d8000 | (((pg as u32) & 7) << 10) | (((rn_zn as u32) & 31) << 5) | (zd.n as u32) & 31, // splice z0.h, p0, {z1.h, z2.h}
+                14 => 0x05ad8000 | (((pg as u32) & 7) << 10) | (((rn_zn as u32) & 31) << 5) | (zd.n as u32) & 31, // splice z0.s, p0, {z1.s, z2.s}
+                15 => 0x05ed8000 | (((pg as u32) & 7) << 10) | (((rn_zn as u32) & 31) << 5) | (zd.n as u32) & 31, // splice z0.d, p0, {z1.d, z2.d}
+                 _ => 0x05600400 | (((rn_zn as u32) & 31) << 5) | (zd.n as u32) & 31, // ext z0.b, {z1.b, z2.b}, #1
+            }
+        }
+        Inst::Sve2LdntStnt32 { op, pg, zt, zn, xm } => {
+            match op {
+                 0 => 0x8400a000 | (((xm.n as u32) & 31) << 16) | (((pg as u32) & 7) << 10) | (((zn.n as u32) & 31) << 5) | (zt.n as u32) & 31, // ldnt1b {z0.s}, p0/z, [z1.s, x0]
+                 1 => 0x84008000 | (((xm.n as u32) & 31) << 16) | (((pg as u32) & 7) << 10) | (((zn.n as u32) & 31) << 5) | (zt.n as u32) & 31, // ldnt1sb {z0.s}, p0/z, [z1.s, x0]
+                 2 => 0x8480a000 | (((xm.n as u32) & 31) << 16) | (((pg as u32) & 7) << 10) | (((zn.n as u32) & 31) << 5) | (zt.n as u32) & 31, // ldnt1h {z0.s}, p0/z, [z1.s, x0]
+                 3 => 0x84808000 | (((xm.n as u32) & 31) << 16) | (((pg as u32) & 7) << 10) | (((zn.n as u32) & 31) << 5) | (zt.n as u32) & 31, // ldnt1sh {z0.s}, p0/z, [z1.s, x0]
+                 4 => 0x8500a000 | (((xm.n as u32) & 31) << 16) | (((pg as u32) & 7) << 10) | (((zn.n as u32) & 31) << 5) | (zt.n as u32) & 31, // ldnt1w {z0.s}, p0/z, [z1.s, x0]
+                 5 => 0xe4402000 | (((xm.n as u32) & 31) << 16) | (((pg as u32) & 7) << 10) | (((zn.n as u32) & 31) << 5) | (zt.n as u32) & 31, // stnt1b {z0.s}, p0, [z1.s, x0]
+                 6 => 0xe4c02000 | (((xm.n as u32) & 31) << 16) | (((pg as u32) & 7) << 10) | (((zn.n as u32) & 31) << 5) | (zt.n as u32) & 31, // stnt1h {z0.s}, p0, [z1.s, x0]
+                 _ => 0xe5402000 | (((xm.n as u32) & 31) << 16) | (((pg as u32) & 7) << 10) | (((zn.n as u32) & 31) << 5) | (zt.n as u32) & 31, // stnt1w {z0.s}, p0, [z1.s, x0]
+            }
+        }
+        Inst::SveMovprfxDupPrf { op, pg, rd_zd, rn_zn, rm } => {
+            match op {
+                 0 => 0x04112000 | (((pg as u32) & 7) << 10) | (((rn_zn as u32) & 31) << 5) | (rd_zd as u32) & 31, // movprfx z0.b, p0/m, z1.b
+                 1 => 0x04512000 | (((pg as u32) & 7) << 10) | (((rn_zn as u32) & 31) << 5) | (rd_zd as u32) & 31, // movprfx z0.h, p0/m, z1.h
+                 2 => 0x04912000 | (((pg as u32) & 7) << 10) | (((rn_zn as u32) & 31) << 5) | (rd_zd as u32) & 31, // movprfx z0.s, p0/m, z1.s
+                 3 => 0x04d12000 | (((pg as u32) & 7) << 10) | (((rn_zn as u32) & 31) << 5) | (rd_zd as u32) & 31, // movprfx z0.d, p0/m, z1.d
+                 4 => 0x04102000 | (((pg as u32) & 7) << 10) | (((rn_zn as u32) & 31) << 5) | (rd_zd as u32) & 31, // movprfx z0.b, p0/z, z1.b
+                 5 => 0x04502000 | (((pg as u32) & 7) << 10) | (((rn_zn as u32) & 31) << 5) | (rd_zd as u32) & 31, // movprfx z0.h, p0/z, z1.h
+                 6 => 0x04d02000 | (((pg as u32) & 7) << 10) | (((rn_zn as u32) & 31) << 5) | (rd_zd as u32) & 31, // movprfx z0.d, p0/z, z1.d
+                 7 => 0x05232000 | (((rn_zn as u32) & 31) << 5) | (rd_zd as u32) & 31, // mov z0.b, z1.b[1]
+                 8 => 0x05262000 | (((rn_zn as u32) & 31) << 5) | (rd_zd as u32) & 31, // mov z0.h, z1.h[1]
+                 9 => 0x052c2000 | (((rn_zn as u32) & 31) << 5) | (rd_zd as u32) & 31, // mov z0.s, z1.s[1]
+                10 => 0x05382000 | (((rn_zn as u32) & 31) << 5) | (rd_zd as u32) & 31, // mov z0.d, z1.d[1]
+                11 => 0x05302000 | (((rn_zn as u32) & 31) << 5) | (rd_zd as u32) & 31, // mov z0.q, q1
+                12 => 0x85c00000 | (((pg as u32) & 7) << 10) | (((rn_zn as u32) & 31) << 5), // prfb pldl1keep, p0, [x1]
+                13 => 0x85c02000 | (((pg as u32) & 7) << 10) | (((rn_zn as u32) & 31) << 5), // prfh pldl1keep, p0, [x1]
+                14 => 0x8400c000 | (((rm as u32) & 31) << 16) | (((pg as u32) & 7) << 10) | (((rn_zn as u32) & 31) << 5), // prfb pldl1keep, p0, [x1, x2]
+                15 => 0x8480c000 | (((rm as u32) & 31) << 16) | (((pg as u32) & 7) << 10) | (((rn_zn as u32) & 31) << 5), // prfh pldl1keep, p0, [x1, x2, lsl #1]
+                16 => 0x8500c000 | (((rm as u32) & 31) << 16) | (((pg as u32) & 7) << 10) | (((rn_zn as u32) & 31) << 5), // prfw pldl1keep, p0, [x1, x2, lsl #2]
+                17 => 0x8580c000 | (((rm as u32) & 31) << 16) | (((pg as u32) & 7) << 10) | (((rn_zn as u32) & 31) << 5), // prfd pldl1keep, p0, [x1, x2, lsl #3]
+                18 => 0x8400e000 | (((pg as u32) & 7) << 10) | (((rn_zn as u32) & 31) << 5), // prfb pldl1keep, p0, [z1.s]
+                19 => 0x8480e000 | (((pg as u32) & 7) << 10) | (((rn_zn as u32) & 31) << 5), // prfh pldl1keep, p0, [z1.s]
+                20 => 0x8500e000 | (((pg as u32) & 7) << 10) | (((rn_zn as u32) & 31) << 5), // prfw pldl1keep, p0, [z1.s]
+                21 => 0x8580e000 | (((pg as u32) & 7) << 10) | (((rn_zn as u32) & 31) << 5), // prfd pldl1keep, p0, [z1.s]
+                22 => 0xc400e000 | (((pg as u32) & 7) << 10) | (((rn_zn as u32) & 31) << 5), // prfb pldl1keep, p0, [z1.d]
+                23 => 0xc480e000 | (((pg as u32) & 7) << 10) | (((rn_zn as u32) & 31) << 5), // prfh pldl1keep, p0, [z1.d]
+                24 => 0xc500e000 | (((pg as u32) & 7) << 10) | (((rn_zn as u32) & 31) << 5), // prfw pldl1keep, p0, [z1.d]
+                25 => 0xc580e000 | (((pg as u32) & 7) << 10) | (((rn_zn as u32) & 31) << 5), // prfd pldl1keep, p0, [z1.d]
+                26 => 0x04bf5040 | (rd_zd as u32) & 31, // rdvl x0, #2
+                 _ => 0x04605040 | (((rn_zn as u32) & 31) << 16) | (rd_zd as u32) & 31, // addpl x0, x1, #2
+            }
+        }
     }
 }
 

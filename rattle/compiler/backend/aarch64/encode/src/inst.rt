@@ -957,4 +957,12 @@ pub enum Inst {
     SveCntIncDecPat { op: u8, rd: Reg },
     /// SVE vector (`0..=23`) & scalar saturating (`24..=47`) INC/DEC/SQINC/UQINC/SQDEC/UQDEC with `vl1`/`vl2`.
     SveVecSatIncDecPat { op: u8, rd_zd: u8 },
+    /// SVE shifted-imm (`#1280`) ADD/SUB/SUBR/SQADD/UQADD/SQSUB/UQSUB (`0..=20`) & MOV unpred/m/z (`21..=29`).
+    SveImmShiftAlu { op: u8, pg: u8, zd: Vreg },
+    /// SVE INDEX reg forms (`0..=11`), SVE2 2-reg SPLICE (`12..=15`) & 2-reg EXT (`16`).
+    SveIndexSpliceExt { op: u8, pg: u8, zd: Vreg, rn_zn: u8, rm: u8 },
+    /// SVE2 32-bit gather/scatter LDNT1B/SB/H/SH/W & STNT1B/H/W `[z1.s, x0]` (`op`: 0..=7).
+    Sve2LdntStnt32 { op: u8, pg: u8, zt: Vreg, zn: Vreg, xm: Reg },
+    /// SVE predicated MOVPRFX (`0..=6`), indexed DUP `[1]`/`.q` (`7..=11`), PRF* (`12..=25`), RDVL/ADDPL `#2` (`26..=27`).
+    SveMovprfxDupPrf { op: u8, pg: u8, rd_zd: u8, rn_zn: u8, rm: u8 },
 }
