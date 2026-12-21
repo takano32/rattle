@@ -965,4 +965,12 @@ pub enum Inst {
     Sve2LdntStnt32 { op: u8, pg: u8, zt: Vreg, zn: Vreg, xm: Reg },
     /// SVE predicated MOVPRFX (`0..=6`), indexed DUP `[1]`/`.q` (`7..=11`), PRF* (`12..=25`), RDVL/ADDPL `#2` (`26..=27`).
     SveMovprfxDupPrf { op: u8, pg: u8, rd_zd: u8, rn_zn: u8, rm: u8 },
+    /// SVE LDNF1* `[x1]` (`0..=13`) & `[x1, #1, mul vl]` (`14..=29`) across all extending/full variants.
+    SveLdnfAll { op: u8, pg: u8, zt: Vreg, rn: Reg },
+    /// SVE LD1* (`0..=15`), ST1* (`16..=25`), LDNT1* (`26..=29`) & STNT1* (`30..=33`) with `[x1, #1, mul vl]`.
+    SveMemMulVl { op: u8, pg: u8, zt: Vreg, rn: Reg },
+    /// SVE LD1R* `[x1, #{1,2,4,8}]` (`0..=15`) & LD1RQ* `[x1, #16]` (`16..=19`).
+    SveLd1rImm { op: u8, pg: u8, zt: Vreg, rn: Reg },
+    /// SVE 64-bit vector+imm `[z1.d, #8]` LD1* (`0..=6`), ST1* (`7..=10`) & LDFF1* (`11..=17`).
+    SveGather64Imm { op: u8, pg: u8, zt: Vreg, zn: Vreg },
 }
