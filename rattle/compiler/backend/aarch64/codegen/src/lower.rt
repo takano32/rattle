@@ -7627,6 +7627,109 @@ fn emit_function(
                     asm.emit(Inst::AluReg { width: Width::W64, op: AluOp::And, rd: X9, rn: X9, rm: X12, shift: ShiftKind::Lsl, amount: 0 });
                     store_local(asm, X9, dst, func.local_count)?;
                 }
+                Stmt::SveIntImmExtTest { op, size, dst } => {
+                    let z0 = Vreg { n: 0 };
+                    let init: u64 = match op {
+                        0 | 1 => 3,  // SMAX/UMAX #5 -> 5
+                        2 | 3 => 42, // SMIN/UMIN #5 -> 5
+                        4 | 5 => 37, // SQADD/UQADD #5 -> 42
+                        _     => 47, // SQSUB/UQSUB #5 -> 42
+                    };
+                    load_operand(asm, X10, Operand::Const(init), func.local_count)?;
+                    asm.emit(Inst::SveVec { op: 0, size, pg: 0, zd: z0, zn: z0, zm: z0, rn: X10, imm5_1: 0, imm5_2: 0 });
+                    asm.emit(Inst::SveIntImmExt { op, size, zd: z0, imm: 5 });
+                    if size == 3 {
+                        asm.emit(Inst::FmovFromD { rd: X9, rn: z0 });
+                    } else {
+                        asm.emit(Inst::FmovFromS { rd: X9, rn: z0 });
+                        let mask: u64 = if size == 1 { 0xffff } else { 0xff };
+                        load_operand(asm, X12, Operand::Const(mask), func.local_count)?;
+                        asm.emit(Inst::AluReg { width: Width::W64, op: AluOp::And, rd: X9, rn: X9, rm: X12, shift: ShiftKind::Lsl, amount: 0 });
+                    }
+                    store_local(asm, X9, dst, func.local_count)?;
+                }
+                Stmt::SveCmpImmDTest { op, dst } => {
+                    let z0 = Vreg { n: 0 };
+                    let z1 = Vreg { n: 1 };
+                    load_operand(asm, X10, Operand::Const(0), func.local_count)?;
+                    load_operand(asm, X11, Operand::Const(2), func.local_count)?;
+                    asm.emit(Inst::SvePred { op: 2, size: 3, pd: 1, rn: X10, rm: X11 });
+                    asm.emit(Inst::SveVec { op: 1, size: 3, pg: 0, zd: z1, zn: z1, zm: z1, rn: XZR, imm5_1: 4, imm5_2: 1 });
+                    asm.emit(Inst::SveCmpImmD { op, pd: 0, pg: 1, zn: z1, imm: 5 });
+                    asm.emit(Inst::SvePerm { op: 4, double: true, pg: 1, pn: 0, rd: X9, zd: z0, zn: z0, zm: z0 });
+                    store_local(asm, X9, dst, func.local_count)?;
+                }
+                Stmt::SveRedBhTest { op, is_h, dst } => {
+                    let z0 = Vreg { n: 0 };
+                    let z1 = Vreg { n: 1 };
+                    let sz: u8 = if is_h { 1 } else { 0 };
+                    load_operand(asm, X10, Operand::Const(0), func.local_count)?;
+                    load_operand(asm, X11, Operand::Const(4), func.local_count)?;
+                    asm.emit(Inst::SvePred { op: 2, size: sz, pd: 0, rn: X10, rm: X11 });
+                    asm.emit(Inst::SveVec { op: 1, size: sz, pg: 0, zd: z1, zn: z1, zm: z1, rn: XZR, imm5_1: 9, imm5_2: 1 });
+                    asm.emit(Inst::SveRedBh { op, is_h, pg: 0, vd: z0, zn: z1 });
+                    if op == 0 {
+                        asm.emit(Inst::FmovFromD { rd: X9, rn: z0 });
+                    } else {
+                        asm.emit(Inst::FmovFromS { rd: X9, rn: z0 });
+                        let mask: u64 = if is_h { 0xffff } else { 0xff };
+                        load_operand(asm, X12, Operand::Const(mask), func.local_count)?;
+                        asm.emit(Inst::AluReg { width: Width::W64, op: AluOp::And, rd: X9, rn: X9, rm: X12, shift: ShiftKind::Lsl, amount: 0 });
+                    }
+                    store_local(asm, X9, dst, func.local_count)?;
+                }
+                Stmt::SveUnpkLastMadBhTest { op, is_h, dst } => {
+                    let z0 = Vreg { n: 0 };
+                    let z1 = Vreg { n: 1 };
+                    let z2 = Vreg { n: 2 };
+                    let sz: u8 = if is_h { 1 } else { 0 };
+                    if op < 4 {
+                        load_operand(asm, X10, Operand::Const(0xfe), func.local_count)?;
+                        asm.emit(Inst::SveVec { op: 0, size: 0, pg: 0, zd: z1, zn: z1, zm: z1, rn: X10, imm5_1: 0, imm5_2: 0 });
+                        asm.emit(Inst::SveUnpkLastMadBh { op, is_h: false, pg: 0, rd_zd: 0, zn: z1, zm: z0 });
+                        asm.emit(Inst::FmovFromS { rd: X9, rn: z0 });
+                        load_operand(asm, X12, Operand::Const(0xffff), func.local_count)?;
+                        asm.emit(Inst::AluReg { width: Width::W64, op: AluOp::And, rd: X9, rn: X9, rm: X12, shift: ShiftKind::Lsl, amount: 0 });
+                    } else if op < 8 {
+                        load_operand(asm, X10, Operand::Const(0), func.local_count)?;
+                        load_operand(asm, X11, Operand::Const(2), func.local_count)?;
+                        asm.emit(Inst::SvePred { op: 2, size: sz, pd: 0, rn: X10, rm: X11 });
+                        // z1 = [40, 41, 42, ...] for A (op=4,6) or [41, 42, ...] for B (op=5,7)
+                        let base_v: u64 = if op == 4 || op == 6 { 40 } else { 41 };
+                        load_operand(asm, X12, Operand::Const(base_v), func.local_count)?;
+                        asm.emit(Inst::SveVec { op: 1, size: sz, pg: 0, zd: z1, zn: z1, zm: z1, rn: XZR, imm5_1: 0, imm5_2: 1 });
+                        asm.emit(Inst::SveVec { op: 0, size: sz, pg: 0, zd: z2, zn: z2, zm: z2, rn: X12, imm5_1: 0, imm5_2: 0 });
+                        // z1 += z2 via unpred ADD? Simpler: load INDEX(0,1) + ADD z1, z1, #base_v!
+                        asm.emit(Inst::SveIntImmBh { op: 0, is_h, zd: z1, imm: base_v as u8 });
+                        if op < 6 {
+                            // LASTA/LASTB -> writes directly to W9!
+                            asm.emit(Inst::SveUnpkLastMadBh { op, is_h, pg: 0, rd_zd: 9, zn: z1, zm: z0 });
+                        } else {
+                            load_operand(asm, X13, Operand::Const(99), func.local_count)?;
+                            asm.emit(Inst::SveVec { op: 0, size: sz, pg: 0, zd: z0, zn: z0, zm: z0, rn: X13, imm5_1: 0, imm5_2: 0 });
+                            asm.emit(Inst::SveUnpkLastMadBh { op, is_h, pg: 0, rd_zd: 0, zn: z1, zm: z0 });
+                            asm.emit(Inst::FmovFromS { rd: X9, rn: z0 });
+                            let mask: u64 = if is_h { 0xffff } else { 0xff };
+                            load_operand(asm, X12, Operand::Const(mask), func.local_count)?;
+                            asm.emit(Inst::AluReg { width: Width::W64, op: AluOp::And, rd: X9, rn: X9, rm: X12, shift: ShiftKind::Lsl, amount: 0 });
+                        }
+                    } else {
+                        asm.emit(Inst::SvePred { op: 0, size: sz, pd: 0, rn: XZR, rm: XZR });
+                        let addend: u64 = if op == 8 { 12 } else { 72 };
+                        load_operand(asm, X10, Operand::Const(5), func.local_count)?;
+                        load_operand(asm, X11, Operand::Const(6), func.local_count)?;
+                        load_operand(asm, X12, Operand::Const(addend), func.local_count)?;
+                        asm.emit(Inst::SveVec { op: 0, size: sz, pg: 0, zd: z0, zn: z0, zm: z0, rn: X10, imm5_1: 0, imm5_2: 0 });
+                        asm.emit(Inst::SveVec { op: 0, size: sz, pg: 0, zd: z1, zn: z1, zm: z1, rn: X11, imm5_1: 0, imm5_2: 0 });
+                        asm.emit(Inst::SveVec { op: 0, size: sz, pg: 0, zd: z2, zn: z2, zm: z2, rn: X12, imm5_1: 0, imm5_2: 0 });
+                        asm.emit(Inst::SveUnpkLastMadBh { op, is_h, pg: 0, rd_zd: 0, zn: z1, zm: z2 });
+                        asm.emit(Inst::FmovFromS { rd: X9, rn: z0 });
+                        let mask: u64 = if is_h { 0xffff } else { 0xff };
+                        load_operand(asm, X13, Operand::Const(mask), func.local_count)?;
+                        asm.emit(Inst::AluReg { width: Width::W64, op: AluOp::And, rd: X9, rn: X9, rm: X13, shift: ShiftKind::Lsl, amount: 0 });
+                    }
+                    store_local(asm, X9, dst, func.local_count)?;
+                }
             }
             si += 1;
         }

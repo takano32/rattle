@@ -3860,6 +3860,73 @@ pub fn encode_word(inst: Inst) -> u32 {
             };
             (base | sz_bits) | (((imm as u32) & 0xff) << 5) | ((zd.n as u32) & 31)
         }
+        Inst::SveIntImmExt { op, size, zd, imm } => {
+            let sz_bits = ((size as u32) & 3) << 22;
+            let base: u32 = match op {
+                0 => 0x2528_c000, // SMAX
+                1 => 0x2529_c000, // UMAX
+                2 => 0x252a_c000, // SMIN
+                3 => 0x252b_c000, // UMIN
+                4 => 0x2524_c000, // SQADD
+                5 => 0x2525_c000, // UQADD
+                6 => 0x2526_c000, // SQSUB
+                _ => 0x2527_c000, // UQSUB
+            };
+            (base | sz_bits) | (((imm as u32) & 0xff) << 5) | ((zd.n as u32) & 31)
+        }
+        Inst::SveCmpImmD { op, pd, pg, zn, imm } => {
+            if op < 4 {
+                let base: u32 = match op {
+                    0 => 0x25c0_8010, // CMPNE.d
+                    1 => 0x25c0_0000, // CMPGE.d
+                    2 => 0x25c0_2000, // CMPLT.d
+                    _ => 0x25c0_2010, // CMPLE.d
+                };
+                base | (((imm as u32) & 31) << 16) | (((pg as u32) & 7) << 10) | (((zn.n as u32) & 31) << 5) | ((pd as u32) & 15)
+            } else {
+                let base: u32 = match op {
+                    4 => 0x24e0_0010, // CMPHI.d
+                    5 => 0x24e0_0000, // CMPHS.d
+                    6 => 0x24e0_2000, // CMPLO.d
+                    _ => 0x24e0_2010, // CMPLS.d
+                };
+                base | (((imm as u32) & 127) << 14) | (((pg as u32) & 7) << 10) | (((zn.n as u32) & 31) << 5) | ((pd as u32) & 15)
+            }
+        }
+        Inst::SveRedBh { op, is_h, pg, vd, zn } => {
+            let sz_bits: u32 = if is_h { 0x0040_0000 } else { 0 };
+            let base: u32 = match op {
+                0 => 0x0400_2000, // SADDV
+                1 => 0x0408_2000, // SMAXV
+                2 => 0x0409_2000, // UMAXV
+                3 => 0x040a_2000, // SMINV
+                _ => 0x040b_2000, // UMINV
+            };
+            (base | sz_bits) | (((pg as u32) & 7) << 10) | (((zn.n as u32) & 31) << 5) | ((vd.n as u32) & 31)
+        }
+        Inst::SveUnpkLastMadBh { op, is_h, pg, rd_zd, zn, zm } => {
+            let sz_bits: u32 = if is_h { 0x0040_0000 } else { 0 };
+            if op < 4 {
+                let base: u32 = match op {
+                    0 => 0x0571_3800, // SUNPKHI.h
+                    1 => 0x0570_3800, // SUNPKLO.h
+                    2 => 0x0573_3800, // UUNPKHI.h
+                    _ => 0x0572_3800, // UUNPKLO.h
+                };
+                base | (((zn.n as u32) & 31) << 5) | ((rd_zd as u32) & 31)
+            } else if op < 8 {
+                let base: u32 = match op {
+                    4 => 0x0520_a000, // LASTA
+                    5 => 0x0521_a000, // LASTB
+                    6 => 0x0528_8000, // CLASTA
+                    _ => 0x0529_8000, // CLASTB
+                };
+                (base | sz_bits) | (((pg as u32) & 7) << 10) | (((zn.n as u32) & 31) << 5) | ((rd_zd as u32) & 31)
+            } else {
+                let base: u32 = if op == 8 { 0x0400_c000 } else { 0x0400_e000 }; // MAD / MSB
+                (base | sz_bits) | (((zn.n as u32) & 31) << 16) | (((pg as u32) & 7) << 10) | (((zm.n as u32) & 31) << 5) | ((rd_zd as u32) & 31)
+            }
+        }
     }
 }
 

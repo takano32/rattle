@@ -1249,6 +1249,14 @@ pub enum Stmt {
     SveCmpImmBhTest { op: u8, is_h: bool, dst: Local },
     /// SVE `.b`/`.h` integer immediates test (`op`: 0..=4; `is_h`).
     SveIntImmBhTest { op: u8, is_h: bool, dst: Local },
+    /// SVE `.b`/`.h`/`.d` int immediates test (`op`: 0..=7; `size`: 0=.b, 1=.h, 3=.d).
+    SveIntImmExtTest { op: u8, size: u8, dst: Local },
+    /// SVE `.d` remaining immediate compares test (`op`: 0..=7).
+    SveCmpImmDTest { op: u8, dst: Local },
+    /// SVE `.b`/`.h` horizontal reductions test (`op`: 0..=4; `is_h`).
+    SveRedBhTest { op: u8, is_h: bool, dst: Local },
+    /// SVE `.h<-.b` unpack, `.b`/`.h` LASTA/B, CLASTA/B, MAD/MSB test (`op`: 0..=9; `is_h`).
+    SveUnpkLastMadBhTest { op: u8, is_h: bool, dst: Local },
 }
 
 /// Basic block terminator.

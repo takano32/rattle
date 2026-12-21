@@ -827,4 +827,12 @@ pub enum Inst {
     SveCmpImmBh { op: u8, is_h: bool, pd: u8, pg: u8, zn: Vreg, imm: u8 },
     /// SVE `.b`/`.h` integer immediates (`op`: 0=ADD, 1=SUB, 2=SUBR, 3=MUL, 4=SQADD; `is_h`: .h vs .b).
     SveIntImmBh { op: u8, is_h: bool, zd: Vreg, imm: u8 },
+    /// SVE `.b`/`.h`/`.d` int immediates (`op`: 0..=7 = SMAX, UMAX, SMIN, UMIN, SQADD, UQADD, SQSUB, UQSUB; `size`: 0=.b, 1=.h, 3=.d).
+    SveIntImmExt { op: u8, size: u8, zd: Vreg, imm: u8 },
+    /// SVE `.d` remaining immediate compares (`op`: 0..=7 = CMPNE, CMPGE, CMPLT, CMPLE, CMPHI, CMPHS, CMPLO, CMPLS).
+    SveCmpImmD { op: u8, pd: u8, pg: u8, zn: Vreg, imm: u8 },
+    /// SVE `.b`/`.h` horizontal reductions (`op`: 0=SADDV, 1=SMAXV, 2=UMAXV, 3=SMINV, 4=UMINV; `is_h`: .h vs .b).
+    SveRedBh { op: u8, is_h: bool, pg: u8, vd: Vreg, zn: Vreg },
+    /// SVE `.h<-.b` unpack (`op`: 0..=3 = SUNPKHI/LO, UUNPKHI/LO), `.b`/`.h` LASTA/B (`op`: 4..=5), CLASTA/B (`op`: 6..=7), MAD/MSB (`op`: 8..=9).
+    SveUnpkLastMadBh { op: u8, is_h: bool, pg: u8, rd_zd: u8, zn: Vreg, zm: Vreg },
 }
