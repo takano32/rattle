@@ -4190,6 +4190,60 @@ pub fn encode_word(inst: Inst) -> u32 {
             };
             base | p3 | n5 | d5
         }
+        Inst::SvePermBhd { op, size, pg, zd, zn, zm } => {
+            let sz = ((size as u32) & 3) << 22;
+            let p3 = ((pg as u32) & 7) << 10;
+            let n5 = ((zn.n as u32) & 31) << 5;
+            let m5 = ((zm.n as u32) & 31) << 16;
+            let d5 = (zd.n as u32) & 31;
+            match op {
+                0 => 0x0520_6000 | sz | m5 | n5 | d5, // ZIP1
+                1 => 0x0520_6400 | sz | m5 | n5 | d5, // ZIP2
+                2 => 0x0520_6800 | sz | m5 | n5 | d5, // UZP1
+                3 => 0x0520_6c00 | sz | m5 | n5 | d5, // UZP2
+                4 => 0x0520_7000 | sz | m5 | n5 | d5, // TRN1
+                5 => 0x0520_7400 | sz | m5 | n5 | d5, // TRN2
+                6 => 0x052c_8000 | sz | p3 | n5 | d5, // SPLICE zd.T, pg, zd.T, zn.T
+                _ => 0x05e1_8000 | p3 | n5 | d5,      // COMPACT zd.d, pg, zn.d
+            }
+        }
+        Inst::SveUnaryBhd { op, size, pg, zd, zn } => {
+            let sz = ((size as u32) & 3) << 22;
+            let p3 = ((pg as u32) & 7) << 10;
+            let n5 = ((zn.n as u32) & 31) << 5;
+            let d5 = (zd.n as u32) & 31;
+            let base: u32 = match op {
+                0 => 0x041a_a000, // CNT
+                1 => 0x041b_a000, // CNOT
+                2 => 0x0418_a000, // CLS
+                3 => 0x0419_a000, // CLZ
+                4 => 0x0527_8000, // RBIT
+                5 => 0x0416_a000, // ABS
+                6 => 0x0417_a000, // NEG
+                _ => 0x041e_a000, // NOT
+            };
+            base | sz | p3 | n5 | d5
+        }
+        Inst::SveRevExtHd { op, pg, zd, zn } => {
+            let p3 = ((pg as u32) & 7) << 10;
+            let n5 = ((zn.n as u32) & 31) << 5;
+            let d5 = (zd.n as u32) & 31;
+            let base: u32 = match op {
+                0  => 0x0564_8000, // REVB .h
+                1  => 0x05e4_8000, // REVB .d
+                2  => 0x05e5_8000, // REVH .d
+                3  => 0x05e6_8000, // REVW .d
+                4  => 0x0450_a000, // SXTB .h
+                5  => 0x0451_a000, // UXTB .h
+                6  => 0x04d0_a000, // SXTB .d
+                7  => 0x04d1_a000, // UXTB .d
+                8  => 0x04d2_a000, // SXTH .d
+                9  => 0x04d3_a000, // UXTH .d
+                10 => 0x04d4_a000, // SXTW .d
+                _  => 0x04d5_a000, // UXTW .d
+            };
+            base | p3 | n5 | d5
+        }
     }
 }
 

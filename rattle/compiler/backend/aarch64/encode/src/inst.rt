@@ -857,4 +857,10 @@ pub enum Inst {
     SveFpCvt { op: u8, pg: u8, zd: Vreg, zn: Vreg },
     /// SVE integer <-> FP conversions across `.h`/`.s`/`.d` (`op`: 0..=11 SCVTF/UCVTF, 12..=23 FCVTZS/FCVTZU).
     SveIntFpCvt { op: u8, pg: u8, zd: Vreg, zn: Vreg },
+    /// SVE `.b`/`.h`/`.d` permutes (`op`: 0..=5 ZIP1/2, UZP1/2, TRN1/2; 6 SPLICE; 7 COMPACT `.d`).
+    SvePermBhd { op: u8, size: u8, pg: u8, zd: Vreg, zn: Vreg, zm: Vreg },
+    /// SVE `.b`/`.h`/`.d` unary bitops (`op`: 0=CNT, 1=CNOT, 2=CLS, 3=CLZ, 4=RBIT, 5=ABS, 6=NEG, 7=NOT).
+    SveUnaryBhd { op: u8, size: u8, pg: u8, zd: Vreg, zn: Vreg },
+    /// SVE `.h`/`.d` byte/half/word reverse (`op`: 0..=3) & sign/zero extend (`op`: 4..=11).
+    SveRevExtHd { op: u8, pg: u8, zd: Vreg, zn: Vreg },
 }

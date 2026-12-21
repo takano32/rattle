@@ -1279,6 +1279,12 @@ pub enum Stmt {
     SveFpCvtTest { op: u8, dst: Local },
     /// SVE integer <-> FP conversions across `.h`/`.s`/`.d` test (`op`: 0..=23).
     SveIntFpCvtTest { op: u8, dst: Local },
+    /// SVE `.b`/`.h`/`.d` permutes test (`op`: 0..=7, `size`: 0/1/3).
+    SvePermBhdTest { op: u8, size: u8, dst: Local },
+    /// SVE `.b`/`.h`/`.d` unary bitops test (`op`: 0..=7, `size`: 0/1/3).
+    SveUnaryBhdTest { op: u8, size: u8, dst: Local },
+    /// SVE `.h`/`.d` reverse & sign/zero extend test (`op`: 0..=11).
+    SveRevExtHdTest { op: u8, dst: Local },
 }
 
 /// Basic block terminator.
