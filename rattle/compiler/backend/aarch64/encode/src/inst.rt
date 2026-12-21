@@ -863,4 +863,10 @@ pub enum Inst {
     SveUnaryBhd { op: u8, size: u8, pg: u8, zd: Vreg, zn: Vreg },
     /// SVE `.h`/`.d` byte/half/word reverse (`op`: 0..=3) & sign/zero extend (`op`: 4..=11).
     SveRevExtHd { op: u8, pg: u8, zd: Vreg, zn: Vreg },
+    /// SVE predicate logical & flag-setting (`op`: 0..=14 = AND/S, BIC/S, EOR/S, ORR/S, ORN/S, NOR/S, NAND/S, SEL).
+    SvePredLogicExt { op: u8, pd: u8, pg: u8, pn: u8, pm: u8 },
+    /// SVE predicate break (`op`: 0..=11 = BRKA/S/m, BRKB/S/m, BRKPA/S, BRKPB/S, BRKN/S), PTRUES (`12`), PNEXT (`13`), PFIRST (`14`).
+    SvePredBrk { op: u8, size: u8, pd: u8, pg: u8, pn: u8, pm: u8 },
+    /// SVE scalar count (`0`=CNT*, `1`=CNTP), inc/dec (`2`=INC*, `3`=DEC*, `4..=7`=SQ/UQ INC/DEC), RDVL (`8`), ADDVL (`9`), ADDPL (`10`).
+    SveCntIncVl { op: u8, size: u8, rd: Reg, rn_pg: u8, pm: u8 },
 }

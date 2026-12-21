@@ -8062,6 +8062,95 @@ fn emit_function(
                     }
                     store_local(asm, X9, dst, func.local_count)?;
                 }
+                Stmt::SvePredLogicExtTest { op, dst } => {
+                    load_operand(asm, X10, Operand::Const(0), func.local_count)?;
+                    load_operand(asm, X11, Operand::Const(4), func.local_count)?;
+                    asm.emit(Inst::SvePred { op: 2, size: 0, pd: 1, rn: X10, rm: X11 }); // p1 = 4 lanes
+                    load_operand(asm, X11, Operand::Const(2), func.local_count)?;
+                    asm.emit(Inst::SvePred { op: 2, size: 0, pd: 2, rn: X10, rm: X11 }); // p2 = 2 lanes
+                    load_operand(asm, X11, Operand::Const(3), func.local_count)?;
+                    asm.emit(Inst::SvePred { op: 2, size: 0, pd: 3, rn: X10, rm: X11 }); // p3 = 3 lanes
+                    asm.emit(Inst::SvePredLogicExt { op, pd: 0, pg: 1, pn: 2, pm: 3 });
+                    asm.emit(Inst::SveCntIncVl { op: 1, size: 0, rd: X9, rn_pg: 1, pm: 0 });
+                    store_local(asm, X9, dst, func.local_count)?;
+                }
+                Stmt::SvePredBrkTest { op, size, dst } => {
+                    load_operand(asm, X10, Operand::Const(0), func.local_count)?;
+                    if op == 12 {
+                        load_operand(asm, X11, Operand::Const(2), func.local_count)?;
+                        asm.emit(Inst::SvePred { op: 2, size, pd: 1, rn: X10, rm: X11 });
+                        asm.emit(Inst::SvePredBrk { op: 12, size, pd: 0, pg: 1, pn: 0, pm: 0 });
+                        asm.emit(Inst::SveCntIncVl { op: 1, size, rd: X9, rn_pg: 1, pm: 0 });
+                    } else if op == 13 || op == 14 {
+                        let sz = if op == 14 { 0 } else { size };
+                        load_operand(asm, X11, Operand::Const(2), func.local_count)?;
+                        asm.emit(Inst::SvePred { op: 2, size: sz, pd: 1, rn: X10, rm: X11 });
+                        asm.emit(Inst::SvePred { op: 2, size: sz, pd: 0, rn: X10, rm: X10 }); // p0 = empty
+                        asm.emit(Inst::SvePredBrk { op, size: sz, pd: 0, pg: 1, pn: 0, pm: 0 });
+                        asm.emit(Inst::SveCntIncVl { op: 1, size: sz, rd: X9, rn_pg: 1, pm: 0 });
+                    } else if op == 10 || op == 11 {
+                        load_operand(asm, X11, Operand::Const(4), func.local_count)?;
+                        asm.emit(Inst::SvePred { op: 2, size: 0, pd: 1, rn: X10, rm: X11 }); // p1 = 4 lanes
+                        asm.emit(Inst::SvePred { op: 2, size: 0, pd: 2, rn: X10, rm: X11 }); // p2 = 4 lanes (last active = 1)
+                        load_operand(asm, X11, Operand::Const(2), func.local_count)?;
+                        asm.emit(Inst::SvePred { op: 2, size: 0, pd: 0, rn: X10, rm: X11 }); // p0 = 2 lanes
+                        asm.emit(Inst::SvePredBrk { op, size: 0, pd: 0, pg: 1, pn: 2, pm: 0 });
+                        asm.emit(Inst::SveCntIncVl { op: 1, size: 0, rd: X9, rn_pg: 1, pm: 0 });
+                    } else {
+                        load_operand(asm, X11, Operand::Const(4), func.local_count)?;
+                        asm.emit(Inst::SvePred { op: 2, size: 0, pd: 1, rn: X10, rm: X11 });
+                        load_operand(asm, X11, Operand::Const(2), func.local_count)?;
+                        asm.emit(Inst::SvePred { op: 2, size: 0, pd: 2, rn: X10, rm: X11 });
+                        load_operand(asm, X11, Operand::Const(3), func.local_count)?;
+                        asm.emit(Inst::SvePred { op: 2, size: 0, pd: 3, rn: X10, rm: X11 });
+                        asm.emit(Inst::SvePred { op: 2, size: 0, pd: 0, rn: X10, rm: X10 }); // p0 = empty
+                        asm.emit(Inst::SvePredBrk { op, size: 0, pd: 0, pg: 1, pn: 2, pm: 3 });
+                        asm.emit(Inst::SveCntIncVl { op: 1, size: 0, rd: X9, rn_pg: 1, pm: 0 });
+                    }
+                    store_local(asm, X9, dst, func.local_count)?;
+                }
+                Stmt::SveCntIncVlTest { op, size, dst } => {
+                    if op == 0 {
+                        asm.emit(Inst::SveCntIncVl { op: 0, size, rd: X9, rn_pg: 0, pm: 0 });
+                        asm.emit(Inst::SveCntIncVl { op: 8, size: 0, rd: X10, rn_pg: 0, pm: 0 }); // RDVL
+                        if size > 0 {
+                            load_operand(asm, X11, Operand::Const(size as u64), func.local_count)?;
+                            asm.emit(Inst::ShiftVar { width: Width::W64, kind: ShiftKind::Lsr, rd: X10, rn: X10, rm: X11 });
+                        }
+                        asm.emit(Inst::AluReg { width: Width::W64, op: AluOp::Sub, rd: X9, rn: X9, rm: X10, shift: ShiftKind::Lsl, amount: 0 });
+                    } else if op == 1 {
+                        load_operand(asm, X10, Operand::Const(0), func.local_count)?;
+                        load_operand(asm, X11, Operand::Const(2), func.local_count)?;
+                        asm.emit(Inst::SvePred { op: 2, size, pd: 1, rn: X10, rm: X11 });
+                        asm.emit(Inst::SvePred { op: 2, size, pd: 2, rn: X10, rm: X11 });
+                        asm.emit(Inst::SveCntIncVl { op: 1, size, rd: X9, rn_pg: 1, pm: 2 });
+                    } else if op == 2 || op == 4 || op == 5 {
+                        load_operand(asm, X9, Operand::Const(100), func.local_count)?;
+                        asm.emit(Inst::SveCntIncVl { op, size, rd: X9, rn_pg: 0, pm: 0 });
+                        asm.emit(Inst::SveCntIncVl { op: 0, size, rd: X10, rn_pg: 0, pm: 0 });
+                        asm.emit(Inst::AluReg { width: Width::W64, op: AluOp::Sub, rd: X9, rn: X9, rm: X10, shift: ShiftKind::Lsl, amount: 0 });
+                    } else if op == 3 || op == 6 || op == 7 {
+                        load_operand(asm, X9, Operand::Const(1000), func.local_count)?;
+                        asm.emit(Inst::SveCntIncVl { op, size, rd: X9, rn_pg: 0, pm: 0 });
+                        asm.emit(Inst::SveCntIncVl { op: 0, size, rd: X10, rn_pg: 0, pm: 0 });
+                        asm.emit(Inst::AluReg { width: Width::W64, op: AluOp::Add, rd: X9, rn: X9, rm: X10, shift: ShiftKind::Lsl, amount: 0 });
+                    } else if op == 8 {
+                        asm.emit(Inst::SveCntIncVl { op: 8, size: 0, rd: X9, rn_pg: 0, pm: 0 });
+                        asm.emit(Inst::SveCntIncVl { op: 0, size: 0, rd: X10, rn_pg: 0, pm: 0 });
+                        asm.emit(Inst::AluReg { width: Width::W64, op: AluOp::Sub, rd: X9, rn: X9, rm: X10, shift: ShiftKind::Lsl, amount: 0 });
+                    } else if op == 9 {
+                        load_operand(asm, X11, Operand::Const(100), func.local_count)?;
+                        asm.emit(Inst::SveCntIncVl { op: 9, size: 0, rd: X9, rn_pg: 11, pm: 0 });
+                        asm.emit(Inst::SveCntIncVl { op: 8, size: 0, rd: X10, rn_pg: 0, pm: 0 });
+                        asm.emit(Inst::AluReg { width: Width::W64, op: AluOp::Sub, rd: X9, rn: X9, rm: X10, shift: ShiftKind::Lsl, amount: 0 });
+                    } else {
+                        load_operand(asm, X11, Operand::Const(100), func.local_count)?;
+                        asm.emit(Inst::SveCntIncVl { op: 10, size: 0, rd: X9, rn_pg: 11, pm: 0 });
+                        asm.emit(Inst::SveCntIncVl { op: 0, size: 3, rd: X10, rn_pg: 0, pm: 0 }); // CNTD = VL/8 = PL
+                        asm.emit(Inst::AluReg { width: Width::W64, op: AluOp::Sub, rd: X9, rn: X9, rm: X10, shift: ShiftKind::Lsl, amount: 0 });
+                    }
+                    store_local(asm, X9, dst, func.local_count)?;
+                }
                 Stmt::SveFp64ImmTest { op, dst } => {
                     let z0 = Vreg { n: 0 };
                     asm.emit(Inst::SvePred { op: 0, size: 3, pd: 0, rn: XZR, rm: XZR });

@@ -4244,6 +4244,67 @@ pub fn encode_word(inst: Inst) -> u32 {
             };
             base | p3 | n5 | d5
         }
+        Inst::SvePredLogicExt { op, pd, pg, pn, pm } => {
+            let base: u32 = match op {
+                0  => 0x2500_4000, // AND
+                1  => 0x2540_4000, // ANDS
+                2  => 0x2500_4010, // BIC
+                3  => 0x2540_4010, // BICS
+                4  => 0x2500_4200, // EOR
+                5  => 0x2540_4200, // EORS
+                6  => 0x2580_4000, // ORR
+                7  => 0x25c0_4000, // ORRS
+                8  => 0x2580_4010, // ORN
+                9  => 0x25c0_4010, // ORNS
+                10 => 0x2580_4200, // NOR
+                11 => 0x25c0_4200, // NORS
+                12 => 0x2580_4210, // NAND
+                13 => 0x25c0_4210, // NANDS
+                _  => 0x2500_4210, // SEL
+            };
+            base | (((pm as u32) & 15) << 16) | (((pg as u32) & 15) << 10) | (((pn as u32) & 15) << 5) | ((pd as u32) & 15)
+        }
+        Inst::SvePredBrk { op, size, pd, pg, pn, pm } => {
+            let sz = ((size as u32) & 3) << 22;
+            let p4g = ((pg as u32) & 15) << 10;
+            let p4n = ((pn as u32) & 15) << 5;
+            let p4m = ((pm as u32) & 15) << 16;
+            let p4d = (pd as u32) & 15;
+            match op {
+                0  => 0x2510_4000 | p4g | p4n | p4d, // BRKA /z
+                1  => 0x2550_4000 | p4g | p4n | p4d, // BRKAS /z
+                2  => 0x2510_4010 | p4g | p4n | p4d, // BRKA /m
+                3  => 0x2590_4000 | p4g | p4n | p4d, // BRKB /z
+                4  => 0x25d0_4000 | p4g | p4n | p4d, // BRKBS /z
+                5  => 0x2590_4010 | p4g | p4n | p4d, // BRKB /m
+                6  => 0x2500_c000 | p4m | p4g | p4n | p4d, // BRKPA
+                7  => 0x2540_c000 | p4m | p4g | p4n | p4d, // BRKPAS
+                8  => 0x2500_c010 | p4m | p4g | p4n | p4d, // BRKPB
+                9  => 0x2540_c010 | p4m | p4g | p4n | p4d, // BRKPBS
+                10 => 0x2518_4000 | p4g | p4n | p4d, // BRKN
+                11 => 0x2558_4000 | p4g | p4n | p4d, // BRKNS
+                12 => 0x2519_e3e0 | sz | p4d,        // PTRUES
+                13 => 0x2519_c400 | sz | (((pg as u32) & 15) << 5) | p4d, // PNEXT
+                _  => 0x2558_c000 | (((pg as u32) & 15) << 5) | p4d,      // PFIRST
+            }
+        }
+        Inst::SveCntIncVl { op, size, rd, rn_pg, pm } => {
+            let sz = ((size as u32) & 3) << 22;
+            let d5 = (rd.n as u32) & 31;
+            match op {
+                0  => 0x0420_e3e0 | sz | d5, // CNT{B,H,W,D}
+                1  => 0x2520_8000 | sz | (((rn_pg as u32) & 15) << 10) | (((pm as u32) & 15) << 5) | d5, // CNTP
+                2  => 0x0430_e3e0 | sz | d5, // INC{B,H,W,D}
+                3  => 0x0430_e7e0 | sz | d5, // DEC{B,H,W,D}
+                4  => 0x0430_f3e0 | sz | d5, // SQINC{B,H,W,D}
+                5  => 0x0430_f7e0 | sz | d5, // UQINC{B,H,W,D}
+                6  => 0x0430_fbe0 | sz | d5, // SQDEC{B,H,W,D}
+                7  => 0x0430_ffe0 | sz | d5, // UQDEC{B,H,W,D}
+                8  => 0x04bf_5020 | d5,      // RDVL rd, #1
+                9  => 0x0420_5020 | (((rn_pg as u32) & 31) << 16) | d5, // ADDVL rd, rn, #1
+                _  => 0x0460_5020 | (((rn_pg as u32) & 31) << 16) | d5, // ADDPL rd, rn, #1
+            }
+        }
     }
 }
 

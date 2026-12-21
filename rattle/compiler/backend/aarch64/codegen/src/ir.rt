@@ -1285,6 +1285,12 @@ pub enum Stmt {
     SveUnaryBhdTest { op: u8, size: u8, dst: Local },
     /// SVE `.h`/`.d` reverse & sign/zero extend test (`op`: 0..=11).
     SveRevExtHdTest { op: u8, dst: Local },
+    /// SVE predicate logical & flag-setting test (`op`: 0..=14).
+    SvePredLogicExtTest { op: u8, dst: Local },
+    /// SVE predicate break, PTRUES, PNEXT, PFIRST test (`op`: 0..=14, `size`: 0..=3).
+    SvePredBrkTest { op: u8, size: u8, dst: Local },
+    /// SVE scalar count, inc/dec, RDVL/ADDVL/ADDPL test (`op`: 0..=10, `size`: 0..=3).
+    SveCntIncVlTest { op: u8, size: u8, dst: Local },
 }
 
 /// Basic block terminator.
