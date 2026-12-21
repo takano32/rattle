@@ -4800,6 +4800,149 @@ pub fn encode_word(inst: Inst) -> u32 {
             };
             base | m5 | p3 | n5 | d4
         }
+        Inst::SveSelMovIdx { op, pg, zd, rn, rm } => {
+            let d5 = (zd.n as u32) & 31;
+            match op {
+                 0 => 0x0520c000 | (((rm as u32) & 31) << 16) | (((pg as u32) & 15) << 10) | (((rn as u32) & 31) << 5) | d5, // sel z0.b, p0, z1.b, z2.b
+                 1 => 0x05212000 | (0) | (0) | (((rn as u32) & 31) << 5) | d5, // mov z0.b, b1
+                 2 => 0x05203800 | (0) | (0) | (((rn as u32) & 31) << 5) | d5, // mov z0.b, w1
+                 3 => 0x05243800 | (0) | (0) | (((rn as u32) & 31) << 5) | d5, // insr z0.b, w1
+                 4 => 0x05343800 | (0) | (0) | (((rn as u32) & 31) << 5) | d5, // insr z0.b, b1
+                 5 => 0x0528a000 | (0) | (((pg as u32) & 7) << 10) | (((rn as u32) & 31) << 5) | d5, // mov z0.b, p0/m, w1
+                 6 => 0x05208000 | (0) | (((pg as u32) & 7) << 10) | (((rn as u32) & 31) << 5) | d5, // mov z0.b, p0/m, b1
+                 7 => 0x05383800 | (0) | (0) | (((rn as u32) & 31) << 5) | d5, // rev z0.b, z1.b
+                 8 => 0x05203000 | (((rm as u32) & 31) << 16) | (0) | (((rn as u32) & 31) << 5) | d5, // tbl z0.b, {z1.b}, z2.b
+                 9 => 0x04224020 | (0) | (0) | (0) | d5, // index z0.b, #1, #2
+                10 => 0x04224400 | (0) | (0) | (((rn as u32) & 31) << 5) | d5, // index z0.b, w1, #2
+                11 => 0x04204820 | (((rm as u32) & 31) << 16) | (0) | (0) | d5, // index z0.b, #1, w1
+                12 => 0x04204c00 | (((rm as u32) & 31) << 16) | (0) | (((rn as u32) & 31) << 5) | d5, // index z0.b, w1, w2
+                13 => 0x0560c000 | (((rm as u32) & 31) << 16) | (((pg as u32) & 15) << 10) | (((rn as u32) & 31) << 5) | d5, // sel z0.h, p0, z1.h, z2.h
+                14 => 0x05222000 | (0) | (0) | (((rn as u32) & 31) << 5) | d5, // mov z0.h, h1
+                15 => 0x05603800 | (0) | (0) | (((rn as u32) & 31) << 5) | d5, // mov z0.h, w1
+                16 => 0x05643800 | (0) | (0) | (((rn as u32) & 31) << 5) | d5, // insr z0.h, w1
+                17 => 0x05743800 | (0) | (0) | (((rn as u32) & 31) << 5) | d5, // insr z0.h, h1
+                18 => 0x0568a000 | (0) | (((pg as u32) & 7) << 10) | (((rn as u32) & 31) << 5) | d5, // mov z0.h, p0/m, w1
+                19 => 0x05608000 | (0) | (((pg as u32) & 7) << 10) | (((rn as u32) & 31) << 5) | d5, // mov z0.h, p0/m, h1
+                20 => 0x05783800 | (0) | (0) | (((rn as u32) & 31) << 5) | d5, // rev z0.h, z1.h
+                21 => 0x05603000 | (((rm as u32) & 31) << 16) | (0) | (((rn as u32) & 31) << 5) | d5, // tbl z0.h, {z1.h}, z2.h
+                22 => 0x04624020 | (0) | (0) | (0) | d5, // index z0.h, #1, #2
+                23 => 0x04624400 | (0) | (0) | (((rn as u32) & 31) << 5) | d5, // index z0.h, w1, #2
+                24 => 0x04604820 | (((rm as u32) & 31) << 16) | (0) | (0) | d5, // index z0.h, #1, w1
+                25 => 0x04604c00 | (((rm as u32) & 31) << 16) | (0) | (((rn as u32) & 31) << 5) | d5, // index z0.h, w1, w2
+                26 => 0x05242000 | (0) | (0) | (((rn as u32) & 31) << 5) | d5, // mov z0.s, s1
+                27 => 0x05b43800 | (0) | (0) | (((rn as u32) & 31) << 5) | d5, // insr z0.s, s1
+                28 => 0x05a08000 | (0) | (((pg as u32) & 7) << 10) | (((rn as u32) & 31) << 5) | d5, // mov z0.s, p0/m, s1
+                29 => 0x04a04820 | (((rm as u32) & 31) << 16) | (0) | (0) | d5, // index z0.s, #1, w1
+                30 => 0x05e0c000 | (((rm as u32) & 31) << 16) | (((pg as u32) & 15) << 10) | (((rn as u32) & 31) << 5) | d5, // sel z0.d, p0, z1.d, z2.d
+                31 => 0x05282000 | (0) | (0) | (((rn as u32) & 31) << 5) | d5, // mov z0.d, d1
+                32 => 0x05f43800 | (0) | (0) | (((rn as u32) & 31) << 5) | d5, // insr z0.d, d1
+                33 => 0x05e08000 | (0) | (((pg as u32) & 7) << 10) | (((rn as u32) & 31) << 5) | d5, // mov z0.d, p0/m, d1
+                34 => 0x05f83800 | (0) | (0) | (((rn as u32) & 31) << 5) | d5, // rev z0.d, z1.d
+                35 => 0x04e24020 | (0) | (0) | (0) | d5, // index z0.d, #1, #2
+                36 => 0x04e24400 | (0) | (0) | (((rn as u32) & 31) << 5) | d5, // index z0.d, x1, #2
+                _  => 0x04e04820 | (((rm as u32) & 31) << 16) | (0) | (0) | d5, // index z0.d, #1, x1
+            }
+        }
+        Inst::SveLastRedExt { op, pg, rd_zd, zn } => {
+            let p3 = ((pg as u32) & 7) << 10;
+            let n5 = ((zn.n as u32) & 31) << 5;
+            let d5 = (rd_zd as u32) & 31;
+            let base: u32 = match op {
+                 0 => 0x052a8000, // clasta b0, p0, b0, z1.b
+                 1 => 0x0530a000, // clasta w0, p0, w0, z1.b
+                 2 => 0x052b8000, // clastb b0, p0, b0, z1.b
+                 3 => 0x0531a000, // clastb w0, p0, w0, z1.b
+                 4 => 0x05228000, // lasta b0, p0, z1.b
+                 5 => 0x05238000, // lastb b0, p0, z1.b
+                 6 => 0x056a8000, // clasta h0, p0, h0, z1.h
+                 7 => 0x0570a000, // clasta w0, p0, w0, z1.h
+                 8 => 0x056b8000, // clastb h0, p0, h0, z1.h
+                 9 => 0x0571a000, // clastb w0, p0, w0, z1.h
+                10 => 0x05628000, // lasta h0, p0, z1.h
+                11 => 0x05638000, // lastb h0, p0, z1.h
+                12 => 0x05aa8000, // clasta s0, p0, s0, z1.s
+                13 => 0x05ab8000, // clastb s0, p0, s0, z1.s
+                14 => 0x05a28000, // lasta s0, p0, z1.s
+                15 => 0x05a38000, // lastb s0, p0, z1.s
+                16 => 0x05ea8000, // clasta d0, p0, d0, z1.d
+                17 => 0x05eb8000, // clastb d0, p0, d0, z1.d
+                18 => 0x05e28000, // lasta d0, p0, z1.d
+                19 => 0x05e38000, // lastb d0, p0, z1.d
+                20 => 0x04012000, // uaddv d0, p0, z1.b
+                21 => 0x041a2000, // andv b0, p0, z1.b
+                22 => 0x04182000, // orv b0, p0, z1.b
+                23 => 0x04192000, // eorv b0, p0, z1.b
+                24 => 0x04412000, // uaddv d0, p0, z1.h
+                25 => 0x045a2000, // andv h0, p0, z1.h
+                26 => 0x04582000, // orv h0, p0, z1.h
+                _  => 0x04592000, // eorv h0, p0, z1.h
+            };
+            base | p3 | n5 | d5
+        }
+        Inst::SvePredPermExt { op, pd, pn, pm } => {
+            let m4 = if op == 6 || op == 13 { 0 } else { ((pm as u32) & 15) << 16 };
+            let n4 = ((pn as u32) & 15) << 5;
+            let d4 = (pd as u32) & 15;
+            let base: u32 = match op {
+                 0 => 0x05204000, // zip1 p0.b, p1.b, p2.b
+                 1 => 0x05204400, // zip2 p0.b, p1.b, p2.b
+                 2 => 0x05204800, // uzp1 p0.b, p1.b, p2.b
+                 3 => 0x05204c00, // uzp2 p0.b, p1.b, p2.b
+                 4 => 0x05205000, // trn1 p0.b, p1.b, p2.b
+                 5 => 0x05205400, // trn2 p0.b, p1.b, p2.b
+                 6 => 0x05344000, // rev p0.b, p1.b
+                 7 => 0x05604000, // zip1 p0.h, p1.h, p2.h
+                 8 => 0x05604400, // zip2 p0.h, p1.h, p2.h
+                 9 => 0x05604800, // uzp1 p0.h, p1.h, p2.h
+                10 => 0x05604c00, // uzp2 p0.h, p1.h, p2.h
+                11 => 0x05605000, // trn1 p0.h, p1.h, p2.h
+                12 => 0x05605400, // trn2 p0.h, p1.h, p2.h
+                13 => 0x05744000, // rev p0.h, p1.h
+                14 => 0x05a04400, // zip2 p0.s, p1.s, p2.s
+                15 => 0x05a04c00, // uzp2 p0.s, p1.s, p2.s
+                16 => 0x05e04000, // zip1 p0.d, p1.d, p2.d
+                17 => 0x05e04400, // zip2 p0.d, p1.d, p2.d
+                18 => 0x05e04800, // uzp1 p0.d, p1.d, p2.d
+                19 => 0x05e04c00, // uzp2 p0.d, p1.d, p2.d
+                20 => 0x05e05000, // trn1 p0.d, p1.d, p2.d
+                _  => 0x05e05400, // trn2 p0.d, p1.d, p2.d
+            };
+            base | m4 | n4 | d4
+        }
+        Inst::SveWhileAll { op, pd, rn, rm } => {
+            let m5 = ((rm.n as u32) & 31) << 16;
+            let n5 = ((rn.n as u32) & 31) << 5;
+            let d4 = (pd as u32) & 15;
+            let base: u32 = match op {
+                 0 => 0x25201400, // whilelt p0.b, x1, x2
+                 1 => 0x25200400, // whilelt p0.b, w1, w2
+                 2 => 0x25201410, // whilele p0.b, x1, x2
+                 3 => 0x25200410, // whilele p0.b, w1, w2
+                 4 => 0x25201c00, // whilelo p0.b, x1, x2
+                 5 => 0x25200c00, // whilelo p0.b, w1, w2
+                 6 => 0x25201c10, // whilels p0.b, x1, x2
+                 7 => 0x25200c10, // whilels p0.b, w1, w2
+                 8 => 0x25601400, // whilelt p0.h, x1, x2
+                 9 => 0x25600400, // whilelt p0.h, w1, w2
+                10 => 0x25601410, // whilele p0.h, x1, x2
+                11 => 0x25600410, // whilele p0.h, w1, w2
+                12 => 0x25601c00, // whilelo p0.h, x1, x2
+                13 => 0x25600c00, // whilelo p0.h, w1, w2
+                14 => 0x25601c10, // whilels p0.h, x1, x2
+                15 => 0x25600c10, // whilels p0.h, w1, w2
+                16 => 0x25a01400, // whilelt p0.s, x1, x2
+                17 => 0x25a00400, // whilelt p0.s, w1, w2
+                18 => 0x25a00410, // whilele p0.s, w1, w2
+                19 => 0x25a00c00, // whilelo p0.s, w1, w2
+                20 => 0x25a00c10, // whilels p0.s, w1, w2
+                21 => 0x25e01400, // whilelt p0.d, x1, x2
+                22 => 0x25e00400, // whilelt p0.d, w1, w2
+                23 => 0x25e00410, // whilele p0.d, w1, w2
+                24 => 0x25e00c00, // whilelo p0.d, w1, w2
+                _  => 0x25e00c10, // whilels p0.d, w1, w2
+            };
+            base | m5 | n5 | d4
+        }
     }
 }
 

@@ -1311,6 +1311,10 @@ pub enum Stmt {
     SveShiftExtTest { op: u8, dst: Local },
     SveUnpredAluBhdTest { op: u8, dst: Local },
     SveCmpVecAllTest { op: u8, dst: Local },
+    SveSelMovIdxTest { op: u8, dst: Local },
+    SveLastRedExtTest { op: u8, dst: Local },
+    SvePredPermExtTest { op: u8, dst: Local },
+    SveWhileAllTest { op: u8, dst: Local },
 }
 
 /// Basic block terminator.

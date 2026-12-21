@@ -901,4 +901,12 @@ pub enum Inst {
     SveUnpredAluBhd { op: u8, pg: u8, zd: Vreg, zn: Vreg, zm: Vreg },
     /// SVE vector integer compares CMPEQ/CMPNE/CMPGT/CMPGE/CMPHI/CMPHS across `.b`/`.h`/`.s`/`.d` (`op`: 0..=23).
     SveCmpVecAll { op: u8, pd: u8, pg: u8, zn: Vreg, zm: Vreg },
+    /// SVE SEL/MOV/INSR/REV/TBL/INDEX remaining widths across `.b`/`.h`/`.s`/`.d` (`op`: 0..=37).
+    SveSelMovIdx { op: u8, pg: u8, zd: Vreg, rn: u8, rm: u8 },
+    /// SVE CLASTA/CLASTB/LASTA/LASTB (`0..=19`) & UADDV/ANDV/ORV/EORV `.b`/`.h` (`20..=27`).
+    SveLastRedExt { op: u8, pg: u8, rd_zd: u8, zn: Vreg },
+    /// SVE predicate permutes ZIP1/2, UZP1/2, TRN1/2, REV across `.b`/`.h`/`.s`/`.d` (`op`: 0..=21).
+    SvePredPermExt { op: u8, pd: u8, pn: u8, pm: u8 },
+    /// SVE WHILELT/WHILELE/WHILELO/WHILELS across `.b`/`.h`/`.s`/`.d` X & W (`op`: 0..=25).
+    SveWhileAll { op: u8, pd: u8, rn: Reg, rm: Reg },
 }
