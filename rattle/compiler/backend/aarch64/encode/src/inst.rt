@@ -941,4 +941,12 @@ pub enum Inst {
     SveDotBfIdx { op: u8, zd: Vreg, zn: Vreg, zm: Vreg },
     /// SVE scalar INCP/DECP/SQINCP/UQINCP/SQDECP/UQDECP across `.b`/`.h`/`.s`/`.d` (`op`: 0..=35).
     SveIncpDecp { op: u8, rd: Reg, pm: u8 },
+    /// SVE FP16 (`.h`) & FP64 (`.d`) vector & `#0.0` compares (`op`: 0..=23).
+    SveFcmpHd { op: u8, pd: u8, pg: u8, zn: Vreg, zm: Vreg },
+    /// SVE FP16/FP32/FP64 remaining imm/bin/FMLS/trig/recip/unary/FADDA ops (`op`: 0..=20).
+    SveFpGapExt { op: u8, pg: u8, zd: Vreg, zn: Vreg, zm: Vreg },
+    /// SVE2 WHILEGE/WHILEGT/WHILEHI/WHILEHS (X & W) & WHILERW/WHILEWR across `.b`/`.h`/`.s`/`.d` (`op`: 0..=39).
+    Sve2WhileAll { op: u8, pd: u8, rn: Reg, rm: Reg },
+    /// SVE2 BitPerm `.b`/`.h` (`0..=5`), F64MM `.q` permutes (`6..=11`) & SVE ADR gaps (`12..=19`).
+    Sve2BitPermF64Adr { op: u8, zd: Vreg, zn: Vreg, zm: Vreg },
 }
