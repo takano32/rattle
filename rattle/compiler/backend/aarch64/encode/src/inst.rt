@@ -893,4 +893,12 @@ pub enum Inst {
     SveVecImmMem64 { op: u8, pg: u8, zt: Vreg, zn: Vreg },
     /// SVE multi-vector structure LD2/3/4 & ST2/3/4 (`op`: 0..=17 imm, 18..=25 scalar+scalar).
     SveStructMulti { op: u8, pg: u8, zt: Vreg, rn: Reg, rm: Reg },
+    /// SVE predicated binary integer ALU across `.b`/`.h`/`.s`/`.d` (`op`: 0..=32).
+    SvePredAluExt { op: u8, pg: u8, zd: Vreg, zm: Vreg },
+    /// SVE shifts (`op`: 0..=5 pred vec `.b`/`.h`, 6..=21 pred imm `#1`, 22..=33 unpred imm `#1`).
+    SveShiftExt { op: u8, pg: u8, zd: Vreg, zn: Vreg },
+    /// SVE unpredicated `.b`/`.h`/`.d` ADD/SUB/SQADD/UQADD/SQSUB/UQSUB (`0..=17`) & pred MLA/MLS `.b`/`.h` (`18..=21`).
+    SveUnpredAluBhd { op: u8, pg: u8, zd: Vreg, zn: Vreg, zm: Vreg },
+    /// SVE vector integer compares CMPEQ/CMPNE/CMPGT/CMPGE/CMPHI/CMPHS across `.b`/`.h`/`.s`/`.d` (`op`: 0..=23).
+    SveCmpVecAll { op: u8, pd: u8, pg: u8, zn: Vreg, zm: Vreg },
 }
