@@ -819,4 +819,12 @@ pub enum Inst {
     Sve2PairBh { op: u8, is_h: bool, pg: u8, zd: Vreg, zm: Vreg },
     /// SVE2 `.b`/`.h` complex int & sat-doubling mulh (`op`: 0=CADD, 1=SQCADD, 2=CMLA, 3=SQRDCMLAH, 4=SQDMULH, 5=SQRDMULH).
     Sve2CplxSqdmBh { op: u8, is_h: bool, rot: u8, zd: Vreg, zn: Vreg, zm: Vreg },
+    /// SVE2 indexed widening mul/mac `.s<-.h` (`op`: 0..=11 = SMULLB/T..UMLSLT).
+    Sve2IdxWmulS { op: u8, index: u8, zd: Vreg, zn: Vreg, zm: Vreg },
+    /// SVE2 indexed SQD `.s<-.h` (`op`: 0..=5), `.h` SQDMULH/SQRDMULH/SQRDMLAH/SQRDMLSH (`op`: 6..=9), indexed CMLA/SQRDCMLAH `.h` (`op`: 10..=11).
+    Sve2IdxSqdCmlaH { op: u8, index: u8, rot: u8, zd: Vreg, zn: Vreg, zm: Vreg },
+    /// SVE `.b`/`.h` immediate compares (`op`: 0..=9 = CMPEQ..CMPLS; `is_h`: .h vs .b).
+    SveCmpImmBh { op: u8, is_h: bool, pd: u8, pg: u8, zn: Vreg, imm: u8 },
+    /// SVE `.b`/`.h` integer immediates (`op`: 0=ADD, 1=SUB, 2=SUBR, 3=MUL, 4=SQADD; `is_h`: .h vs .b).
+    SveIntImmBh { op: u8, is_h: bool, zd: Vreg, imm: u8 },
 }

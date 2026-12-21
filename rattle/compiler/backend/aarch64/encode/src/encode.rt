@@ -3792,6 +3792,74 @@ pub fn encode_word(inst: Inst) -> u32 {
                 (base | sz_bits) | (((zm.n as u32) & 31) << 16) | (((zn.n as u32) & 31) << 5) | ((zd.n as u32) & 31)
             }
         }
+        Inst::Sve2IdxWmulS { op, index, zd, zn, zm } => {
+            let base: u32 = match op {
+                0 => 0x44a0_c000,  // SMULLB.s
+                1 => 0x44a0_c400,  // SMULLT.s
+                2 => 0x44a0_d000,  // UMULLB.s
+                3 => 0x44a0_d400,  // UMULLT.s
+                4 => 0x44a0_8000,  // SMLALB.s
+                5 => 0x44a0_8400,  // SMLALT.s
+                6 => 0x44a0_9000,  // UMLALB.s
+                7 => 0x44a0_9400,  // UMLALT.s
+                8 => 0x44a0_a000,  // SMLSLB.s
+                9 => 0x44a0_a400,  // SMLSLT.s
+                10 => 0x44a0_b000, // UMLSLB.s
+                _ => 0x44a0_b400,  // UMLSLT.s
+            };
+            base | (((index as u32) & 3) << 19) | (((zm.n as u32) & 7) << 16) | (((zn.n as u32) & 31) << 5) | ((zd.n as u32) & 31)
+        }
+        Inst::Sve2IdxSqdCmlaH { op, index, rot, zd, zn, zm } => {
+            let base: u32 = match op {
+                0 => 0x44a0_e000,  // SQDMULLB.s
+                1 => 0x44a0_e400,  // SQDMULLT.s
+                2 => 0x44a0_2000,  // SQDMLALB.s
+                3 => 0x44a0_2400,  // SQDMLALT.s
+                4 => 0x44a0_3000,  // SQDMLSLB.s
+                5 => 0x44a0_3400,  // SQDMLSLT.s
+                6 => 0x4420_f000,  // SQDMULH.h
+                7 => 0x4420_f400,  // SQRDMULH.h
+                8 => 0x4420_1000,  // SQRDMLAH.h
+                9 => 0x4420_1400,  // SQRDMLSH.h
+                10 => 0x44a0_6000, // CMLA.h indexed
+                _ => 0x44a0_7000,  // SQRDCMLAH.h indexed
+            };
+            let rot_bits = if op >= 10 { ((rot as u32) & 3) << 10 } else { 0 };
+            base | (((index as u32) & 3) << 19) | (((zm.n as u32) & 7) << 16) | rot_bits | (((zn.n as u32) & 31) << 5) | ((zd.n as u32) & 31)
+        }
+        Inst::SveCmpImmBh { op, is_h, pd, pg, zn, imm } => {
+            let sz_bits: u32 = if is_h { 0x0040_0000 } else { 0 };
+            if op < 6 {
+                let base: u32 = match op {
+                    0 => 0x2500_8000, // CMPEQ
+                    1 => 0x2500_8010, // CMPNE
+                    2 => 0x2500_0010, // CMPGT
+                    3 => 0x2500_0000, // CMPGE
+                    4 => 0x2500_2000, // CMPLT
+                    _ => 0x2500_2010, // CMPLE
+                };
+                (base | sz_bits) | (((imm as u32) & 31) << 16) | (((pg as u32) & 7) << 10) | (((zn.n as u32) & 31) << 5) | ((pd as u32) & 15)
+            } else {
+                let base: u32 = match op {
+                    6 => 0x2420_0010, // CMPHI
+                    7 => 0x2420_0000, // CMPHS
+                    8 => 0x2420_2000, // CMPLO
+                    _ => 0x2420_2010, // CMPLS
+                };
+                (base | sz_bits) | (((imm as u32) & 127) << 14) | (((pg as u32) & 7) << 10) | (((zn.n as u32) & 31) << 5) | ((pd as u32) & 15)
+            }
+        }
+        Inst::SveIntImmBh { op, is_h, zd, imm } => {
+            let sz_bits: u32 = if is_h { 0x0040_0000 } else { 0 };
+            let base: u32 = match op {
+                0 => 0x2520_c000, // ADD
+                1 => 0x2521_c000, // SUB
+                2 => 0x2523_c000, // SUBR
+                3 => 0x2530_c000, // MUL
+                _ => 0x2524_c000, // SQADD
+            };
+            (base | sz_bits) | (((imm as u32) & 0xff) << 5) | ((zd.n as u32) & 31)
+        }
     }
 }
 

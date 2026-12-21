@@ -1241,6 +1241,14 @@ pub enum Stmt {
     Sve2PairBhTest { op: u8, is_h: bool, dst: Local },
     /// SVE2 `.b`/`.h` complex int & sat-doubling mulh test (`op`: 0..=5; `is_h`).
     Sve2CplxSqdmBhTest { op: u8, is_h: bool, dst: Local },
+    /// SVE2 indexed widening mul/mac `.s<-.h` test (`op`: 0..=11).
+    Sve2IdxWmulSTest { op: u8, dst: Local },
+    /// SVE2 indexed SQD `.s<-.h` / `.h` & indexed CMLA/SQRDCMLAH `.h` test (`op`: 0..=11).
+    Sve2IdxSqdCmlaHTest { op: u8, dst: Local },
+    /// SVE `.b`/`.h` immediate compares test (`op`: 0..=9; `is_h`).
+    SveCmpImmBhTest { op: u8, is_h: bool, dst: Local },
+    /// SVE `.b`/`.h` integer immediates test (`op`: 0..=4; `is_h`).
+    SveIntImmBhTest { op: u8, is_h: bool, dst: Local },
 }
 
 /// Basic block terminator.
