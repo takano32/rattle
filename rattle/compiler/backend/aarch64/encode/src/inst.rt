@@ -843,4 +843,12 @@ pub enum Inst {
     SveFp16RndRed { op: u8, pg: u8, zd: Vreg, zn: Vreg },
     /// SVE FP16 compares (`op`: 0..=5 vec, 6..=11 #0.0), FABD/FNMLA/FNMLS/FCADD/FCMLA/FEXPA (`op`: 12..=17).
     SveFp16CmpExt { op: u8, pg: u8, rd_pd: u8, zn: Vreg, zm: Vreg },
+    /// SVE FP64 immediate ops (`op`: 0=FADD, 1=FSUB, 2=FSUBR, 3=FMUL #2.0, 4=FMAX, 5=FMIN, 6=FMAXNM, 7=FMINNM).
+    SveFp64Imm { op: u8, pg: u8, zd: Vreg },
+    /// SVE/SVE2 FP64 div/mad/logb/pairwise (`op`: 0=FDIV, 1=FDIVR, 2..=5=FMAD/FMSB/FNMAD/FNMSB, 6=FLOGB, 7..=11=FADDP/FMAXP/FMINP/FMAXNMP/FMINNMP).
+    SveFp64DivPair { op: u8, pg: u8, zd: Vreg, zn: Vreg, zm: Vreg },
+    /// SVE FP64 rounding (`op`: 0..=6 = FRINT{N,P,M,Z,A,I,X}), reductions (`op`: 7..=11 = FADDV..FMINNMV), FRECPE/FRSQRTE/FRECPX/FSCALE (`op`: 12..=15).
+    SveFp64RndRed { op: u8, pg: u8, zd: Vreg, zn: Vreg },
+    /// SVE FP64 compares (`op`: 0..=5 vec, 6..=11 #0.0), FABD/FNMLA/FNMLS/FCADD/FCMLA/FEXPA (`op`: 12..=17), FADD/FSUB/FMUL/FSQRT (`op`: 18..=21).
+    SveFp64CmpExt { op: u8, pg: u8, rd_pd: u8, zn: Vreg, zm: Vreg },
 }

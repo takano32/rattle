@@ -7855,6 +7855,127 @@ fn emit_function(
                     }
                     store_local(asm, X9, dst, func.local_count)?;
                 }
+                Stmt::SveFp64ImmTest { op, dst } => {
+                    let z0 = Vreg { n: 0 };
+                    asm.emit(Inst::SvePred { op: 0, size: 3, pd: 0, rn: XZR, rm: XZR });
+                    let init: u64 = match op {
+                        0 => 0x4008_0000_0000_0000, // 3.0 + 1.0 = 4.0 (0x4010...)
+                        1 => 0x4014_0000_0000_0000, // 5.0 - 1.0 = 4.0
+                        2 => 0xc008_0000_0000_0000, // 1.0 - (-3.0) = 4.0
+                        3 => 0x4000_0000_0000_0000, // 2.0 * 2.0 = 4.0
+                        _ => 0x4010_0000_0000_0000, // max/min(4.0, 1.0)
+                    };
+                    load_operand(asm, X10, Operand::Const(init), func.local_count)?;
+                    asm.emit(Inst::SveVec { op: 0, size: 3, pg: 0, zd: z0, zn: z0, zm: z0, rn: X10, imm5_1: 0, imm5_2: 0 });
+                    asm.emit(Inst::SveFp64Imm { op, pg: 0, zd: z0 });
+                    asm.emit(Inst::FmovFromD { rd: X9, rn: z0 });
+                    store_local(asm, X9, dst, func.local_count)?;
+                }
+                Stmt::SveFp64DivPairTest { op, dst } => {
+                    let z0 = Vreg { n: 0 };
+                    let z1 = Vreg { n: 1 };
+                    let z2 = Vreg { n: 2 };
+                    asm.emit(Inst::SvePred { op: 0, size: 3, pd: 0, rn: XZR, rm: XZR });
+                    let (a, b, c): (u64, u64, u64) = match op {
+                        0 => (0x4020_0000_0000_0000, 0x4000_0000_0000_0000, 0), // 8.0 / 2.0 = 4.0
+                        1 => (0x4000_0000_0000_0000, 0x4020_0000_0000_0000, 0), // 8.0 / 2.0 = 4.0 (FDIVR)
+                        2 => (0x4000_0000_0000_0000, 0x4008_0000_0000_0000, 0x4010_0000_0000_0000), // 2*3+4 = 10.0
+                        3 => (0x4000_0000_0000_0000, 0x4008_0000_0000_0000, 0x4024_0000_0000_0000), // 10 - 2*3 = 4.0
+                        4 => (0x4000_0000_0000_0000, 0x4008_0000_0000_0000, 0x4010_0000_0000_0000), // -(2*3+4) = -10.0
+                        5 => (0x4000_0000_0000_0000, 0x4008_0000_0000_0000, 0x4000_0000_0000_0000), // 2*3 - 2 = 4.0
+                        6 => (0, 0x4020_0000_0000_0000, 0), // FLOGB(8.0) = 3
+                        7 => (0x4000_0000_0000_0000, 0x4000_0000_0000_0000, 0), // FADDP(2.0, 2.0) = 4.0
+                        _ => (0x4010_0000_0000_0000, 0x4010_0000_0000_0000, 0), // FMAXP/FMINP(4.0, 4.0) = 4.0
+                    };
+                    load_operand(asm, X10, Operand::Const(a), func.local_count)?;
+                    load_operand(asm, X11, Operand::Const(b), func.local_count)?;
+                    load_operand(asm, X12, Operand::Const(c), func.local_count)?;
+                    asm.emit(Inst::SveVec { op: 0, size: 3, pg: 0, zd: z0, zn: z0, zm: z0, rn: X10, imm5_1: 0, imm5_2: 0 });
+                    asm.emit(Inst::SveVec { op: 0, size: 3, pg: 0, zd: z1, zn: z1, zm: z1, rn: X11, imm5_1: 0, imm5_2: 0 });
+                    asm.emit(Inst::SveVec { op: 0, size: 3, pg: 0, zd: z2, zn: z2, zm: z2, rn: X12, imm5_1: 0, imm5_2: 0 });
+                    if (2..=5).contains(&op) {
+                        asm.emit(Inst::SveFp64DivPair { op, pg: 0, zd: z0, zn: z1, zm: z2 });
+                    } else if op == 6 {
+                        asm.emit(Inst::SveFp64DivPair { op, pg: 0, zd: z0, zn: z1, zm: z1 });
+                    } else {
+                        asm.emit(Inst::SveFp64DivPair { op, pg: 0, zd: z0, zn: z0, zm: z1 });
+                    }
+                    asm.emit(Inst::FmovFromD { rd: X9, rn: z0 });
+                    store_local(asm, X9, dst, func.local_count)?;
+                }
+                Stmt::SveFp64RndRedTest { op, dst } => {
+                    let z0 = Vreg { n: 0 };
+                    let z1 = Vreg { n: 1 };
+                    if (7..=11).contains(&op) {
+                        load_operand(asm, X10, Operand::Const(0), func.local_count)?;
+                        load_operand(asm, X11, Operand::Const(2), func.local_count)?;
+                        asm.emit(Inst::SvePred { op: 2, size: 3, pd: 0, rn: X10, rm: X11 });
+                        load_operand(asm, X12, Operand::Const(0x4000_0000_0000_0000), func.local_count)?;
+                        asm.emit(Inst::SveVec { op: 0, size: 3, pg: 0, zd: z1, zn: z1, zm: z1, rn: X12, imm5_1: 0, imm5_2: 0 });
+                    } else if op == 15 {
+                        asm.emit(Inst::SvePred { op: 0, size: 3, pd: 0, rn: XZR, rm: XZR });
+                        load_operand(asm, X10, Operand::Const(0x3ff0_0000_0000_0000), func.local_count)?;
+                        load_operand(asm, X11, Operand::Const(2), func.local_count)?;
+                        asm.emit(Inst::SveVec { op: 0, size: 3, pg: 0, zd: z0, zn: z0, zm: z0, rn: X10, imm5_1: 0, imm5_2: 0 });
+                        asm.emit(Inst::SveVec { op: 0, size: 3, pg: 0, zd: z1, zn: z1, zm: z1, rn: X11, imm5_1: 0, imm5_2: 0 });
+                    } else {
+                        asm.emit(Inst::SvePred { op: 0, size: 3, pd: 0, rn: XZR, rm: XZR });
+                        let v: u64 = if op < 7 { 0x4004_0000_0000_0000 } else { 0x3ff0_0000_0000_0000 };
+                        load_operand(asm, X10, Operand::Const(v), func.local_count)?;
+                        asm.emit(Inst::SveVec { op: 0, size: 3, pg: 0, zd: z1, zn: z1, zm: z1, rn: X10, imm5_1: 0, imm5_2: 0 });
+                    }
+                    asm.emit(Inst::SveFp64RndRed { op, pg: 0, zd: z0, zn: z1 });
+                    asm.emit(Inst::FmovFromD { rd: X9, rn: z0 });
+                    store_local(asm, X9, dst, func.local_count)?;
+                }
+                Stmt::SveFp64CmpExtTest { op, dst } => {
+                    let z0 = Vreg { n: 0 };
+                    let z1 = Vreg { n: 1 };
+                    let z2 = Vreg { n: 2 };
+                    if op < 12 {
+                        load_operand(asm, X10, Operand::Const(0), func.local_count)?;
+                        load_operand(asm, X11, Operand::Const(2), func.local_count)?;
+                        asm.emit(Inst::SvePred { op: 2, size: 3, pd: 1, rn: X10, rm: X11 });
+                        load_operand(asm, X12, Operand::Const(0x4010_0000_0000_0000), func.local_count)?;
+                        load_operand(asm, X13, Operand::Const(0x4000_0000_0000_0000), func.local_count)?;
+                        asm.emit(Inst::SveVec { op: 0, size: 3, pg: 0, zd: z1, zn: z1, zm: z1, rn: X12, imm5_1: 0, imm5_2: 0 });
+                        asm.emit(Inst::SveVec { op: 0, size: 3, pg: 0, zd: z2, zn: z2, zm: z2, rn: X13, imm5_1: 0, imm5_2: 0 });
+                        asm.emit(Inst::SveFp64CmpExt { op, pg: 1, rd_pd: 0, zn: z1, zm: z2 });
+                        load_operand(asm, X12, Operand::Const(1), func.local_count)?;
+                        asm.emit(Inst::SveVec { op: 0, size: 3, pg: 0, zd: z0, zn: z0, zm: z0, rn: X12, imm5_1: 0, imm5_2: 0 });
+                        asm.emit(Inst::SveVec { op: 8, size: 3, pg: 0, zd: z0, zn: z0, zm: z0, rn: XZR, imm5_1: 0, imm5_2: 0 });
+                        asm.emit(Inst::FmovFromD { rd: X9, rn: z0 });
+                    } else {
+                        asm.emit(Inst::SvePred { op: 0, size: 3, pd: 0, rn: XZR, rm: XZR });
+                        let (a, b, c): (u64, u64, u64) = match op {
+                            12 => (0x4000_0000_0000_0000, 0x4018_0000_0000_0000, 0), // |2.0 - 6.0| = 4.0
+                            13 => (0x4010_0000_0000_0000, 0x4000_0000_0000_0000, 0x4008_0000_0000_0000), // -(4+2*3) = -10.0
+                            14 => (0x4024_0000_0000_0000, 0x4000_0000_0000_0000, 0x4008_0000_0000_0000), // -(10-2*3) = -4.0
+                            15 => (0x4018_0000_0000_0000, 0x4000_0000_0000_0000, 0), // FCADD #90: 6-2 = 4.0
+                            16 => (0x4010_0000_0000_0000, 0x4000_0000_0000_0000, 0x4008_0000_0000_0000), // FCMLA #0: 4+2*3 = 10.0
+                            17 => (0, 0xffc0, 0), // FEXPA(1023<<6) = 1.0
+                            18 => (0, 0x4000_0000_0000_0000, 0x4008_0000_0000_0000), // FADD: 2+3 = 5.0
+                            19 => (0, 0x4018_0000_0000_0000, 0x4000_0000_0000_0000), // FSUB: 6-2 = 4.0
+                            20 => (0, 0x4000_0000_0000_0000, 0x4008_0000_0000_0000), // FMUL: 2*3 = 6.0
+                            _  => (0, 0x4010_0000_0000_0000, 0), // FSQRT(4.0) = 2.0
+                        };
+                        load_operand(asm, X10, Operand::Const(a), func.local_count)?;
+                        load_operand(asm, X11, Operand::Const(b), func.local_count)?;
+                        load_operand(asm, X12, Operand::Const(c), func.local_count)?;
+                        asm.emit(Inst::SveVec { op: 0, size: 3, pg: 0, zd: z0, zn: z0, zm: z0, rn: X10, imm5_1: 0, imm5_2: 0 });
+                        asm.emit(Inst::SveVec { op: 0, size: 3, pg: 0, zd: z1, zn: z1, zm: z1, rn: X11, imm5_1: 0, imm5_2: 0 });
+                        asm.emit(Inst::SveVec { op: 0, size: 3, pg: 0, zd: z2, zn: z2, zm: z2, rn: X12, imm5_1: 0, imm5_2: 0 });
+                        if op == 12 || op == 15 {
+                            asm.emit(Inst::SveFp64CmpExt { op, pg: 0, rd_pd: 0, zn: z0, zm: z1 });
+                        } else if op == 17 || op == 21 {
+                            asm.emit(Inst::SveFp64CmpExt { op, pg: 0, rd_pd: 0, zn: z1, zm: z0 });
+                        } else {
+                            asm.emit(Inst::SveFp64CmpExt { op, pg: 0, rd_pd: 0, zn: z1, zm: z2 });
+                        }
+                        asm.emit(Inst::FmovFromD { rd: X9, rn: z0 });
+                    }
+                    store_local(asm, X9, dst, func.local_count)?;
+                }
             }
             si += 1;
         }

@@ -1265,6 +1265,14 @@ pub enum Stmt {
     SveFp16RndRedTest { op: u8, dst: Local },
     /// SVE FP16 compares, FABD, FNMLA/S, FCADD/FCMLA, FEXPA test (`op`: 0..=17).
     SveFp16CmpExtTest { op: u8, dst: Local },
+    /// SVE FP64 immediate ops test (`op`: 0..=7).
+    SveFp64ImmTest { op: u8, dst: Local },
+    /// SVE/SVE2 FP64 div, mad, logb & pairwise test (`op`: 0..=11).
+    SveFp64DivPairTest { op: u8, dst: Local },
+    /// SVE FP64 rounding, reductions, recip & scale test (`op`: 0..=15).
+    SveFp64RndRedTest { op: u8, dst: Local },
+    /// SVE FP64 compares, FABD, FNMLA/S, FCADD/FCMLA, FEXPA, FADD/FSUB/FMUL/FSQRT test (`op`: 0..=21).
+    SveFp64CmpExtTest { op: u8, dst: Local },
 }
 
 /// Basic block terminator.

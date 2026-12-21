@@ -4023,6 +4023,93 @@ pub fn encode_word(inst: Inst) -> u32 {
                 base | (((zm.n as u32) & 31) << 16) | (((pg as u32) & 7) << 10) | (((zn.n as u32) & 31) << 5) | ((rd_pd as u32) & 31)
             }
         }
+        Inst::SveFp64Imm { op, pg, zd } => {
+            let base: u32 = match op {
+                0 => 0x65d8_8020, // FADD zd.d, pg/m, zd.d, #1.0
+                1 => 0x65d9_8020, // FSUB zd.d, pg/m, zd.d, #1.0
+                2 => 0x65db_8020, // FSUBR zd.d, pg/m, zd.d, #1.0
+                3 => 0x65da_8020, // FMUL zd.d, pg/m, zd.d, #2.0
+                4 => 0x65de_8020, // FMAX zd.d, pg/m, zd.d, #1.0
+                5 => 0x65df_8020, // FMIN zd.d, pg/m, zd.d, #1.0
+                6 => 0x65dc_8020, // FMAXNM zd.d, pg/m, zd.d, #1.0
+                _ => 0x65dd_8020, // FMINNM zd.d, pg/m, zd.d, #1.0
+            };
+            base | (((pg as u32) & 7) << 10) | ((zd.n as u32) & 31)
+        }
+        Inst::SveFp64DivPair { op, pg, zd, zn, zm } => {
+            let p3 = ((pg as u32) & 7) << 10;
+            let n5 = ((zn.n as u32) & 31) << 5;
+            let m5 = ((zm.n as u32) & 31) << 16;
+            let d5 = (zd.n as u32) & 31;
+            match op {
+                0  => 0x65cd_8000 | p3 | (((zm.n as u32) & 31) << 5) | d5, // FDIV
+                1  => 0x65cc_8000 | p3 | (((zm.n as u32) & 31) << 5) | d5, // FDIVR
+                2  => 0x65e0_8000 | m5 | p3 | n5 | d5,                     // FMAD
+                3  => 0x65e0_a000 | m5 | p3 | n5 | d5,                     // FMSB
+                4  => 0x65e0_c000 | m5 | p3 | n5 | d5,                     // FNMAD
+                5  => 0x65e0_e000 | m5 | p3 | n5 | d5,                     // FNMSB
+                6  => 0x651e_a000 | p3 | n5 | d5,                          // FLOGB
+                7  => 0x64d0_8000 | p3 | (((zm.n as u32) & 31) << 5) | d5, // FADDP
+                8  => 0x64d6_8000 | p3 | (((zm.n as u32) & 31) << 5) | d5, // FMAXP
+                9  => 0x64d7_8000 | p3 | (((zm.n as u32) & 31) << 5) | d5, // FMINP
+                10 => 0x64d4_8000 | p3 | (((zm.n as u32) & 31) << 5) | d5, // FMAXNMP
+                _  => 0x64d5_8000 | p3 | (((zm.n as u32) & 31) << 5) | d5, // FMINNMP
+            }
+        }
+        Inst::SveFp64RndRed { op, pg, zd, zn } => {
+            let p3 = ((pg as u32) & 7) << 10;
+            let n5 = ((zn.n as u32) & 31) << 5;
+            let d5 = (zd.n as u32) & 31;
+            match op {
+                0  => 0x65c0_a000 | p3 | n5 | d5, // FRINTN
+                1  => 0x65c1_a000 | p3 | n5 | d5, // FRINTP
+                2  => 0x65c2_a000 | p3 | n5 | d5, // FRINTM
+                3  => 0x65c3_a000 | p3 | n5 | d5, // FRINTZ
+                4  => 0x65c4_a000 | p3 | n5 | d5, // FRINTA
+                5  => 0x65c7_a000 | p3 | n5 | d5, // FRINTI
+                6  => 0x65c6_a000 | p3 | n5 | d5, // FRINTX
+                7  => 0x65c0_2000 | p3 | n5 | d5, // FADDV
+                8  => 0x65c6_2000 | p3 | n5 | d5, // FMAXV
+                9  => 0x65c7_2000 | p3 | n5 | d5, // FMINV
+                10 => 0x65c4_2000 | p3 | n5 | d5, // FMAXNMV
+                11 => 0x65c5_2000 | p3 | n5 | d5, // FMINNMV
+                12 => 0x65ce_3000 | n5 | d5,      // FRECPE
+                13 => 0x65cf_3000 | n5 | d5,      // FRSQRTE
+                14 => 0x65cc_a000 | p3 | n5 | d5, // FRECPX
+                _  => 0x65c9_8000 | p3 | n5 | d5, // FSCALE
+            }
+        }
+        Inst::SveFp64CmpExt { op, pg, rd_pd, zn, zm } => {
+            let p3 = ((pg as u32) & 7) << 10;
+            let n5 = ((zn.n as u32) & 31) << 5;
+            let m5 = ((zm.n as u32) & 31) << 16;
+            let d4 = (rd_pd as u32) & 15;
+            let d5 = (rd_pd as u32) & 31;
+            match op {
+                0  => 0x65c0_6000 | m5 | p3 | n5 | d4, // FCMEQ vec
+                1  => 0x65c0_6010 | m5 | p3 | n5 | d4, // FCMNE vec
+                2  => 0x65c0_4010 | m5 | p3 | n5 | d4, // FCMGT vec
+                3  => 0x65c0_4000 | m5 | p3 | n5 | d4, // FCMGE vec
+                4  => 0x65c0_c010 | m5 | p3 | n5 | d4, // FACGE vec
+                5  => 0x65c0_e010 | m5 | p3 | n5 | d4, // FACGT vec
+                6  => 0x65d2_2000 | p3 | n5 | d4,      // FCMEQ #0.0
+                7  => 0x65d3_2000 | p3 | n5 | d4,      // FCMNE #0.0
+                8  => 0x65d0_2010 | p3 | n5 | d4,      // FCMGT #0.0
+                9  => 0x65d0_2000 | p3 | n5 | d4,      // FCMGE #0.0
+                10 => 0x65d1_2000 | p3 | n5 | d4,      // FCMLT #0.0
+                11 => 0x65d1_2010 | p3 | n5 | d4,      // FCMLE #0.0
+                12 => 0x65c8_8000 | p3 | (((zm.n as u32) & 31) << 5) | d5, // FABD
+                13 => 0x65e0_4000 | m5 | p3 | n5 | d5, // FNMLA
+                14 => 0x65e0_6000 | m5 | p3 | n5 | d5, // FNMLS
+                15 => 0x64c0_8000 | p3 | (((zm.n as u32) & 31) << 5) | d5, // FCADD #90
+                16 => 0x64c0_0000 | m5 | p3 | n5 | d5, // FCMLA #0
+                17 => 0x04e0_b800 | n5 | d5,           // FEXPA
+                18 => 0x65c0_0000 | m5 | n5 | d5,      // FADD
+                19 => 0x65c0_0400 | m5 | n5 | d5,      // FSUB
+                20 => 0x65c0_0800 | m5 | n5 | d5,      // FMUL
+                _  => 0x65cd_a000 | p3 | n5 | d5,      // FSQRT
+            }
+        }
     }
 }
 
