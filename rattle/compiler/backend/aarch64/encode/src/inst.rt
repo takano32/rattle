@@ -909,4 +909,12 @@ pub enum Inst {
     SvePredPermExt { op: u8, pd: u8, pn: u8, pm: u8 },
     /// SVE WHILELT/WHILELE/WHILELO/WHILELS across `.b`/`.h`/`.s`/`.d` X & W (`op`: 0..=25).
     SveWhileAll { op: u8, pd: u8, rn: Reg, rm: Reg },
+    /// SVE2 widening sub-wide (`0..=3`), SABAL/UABAL (`4..=15`), SADDLBT/SSUBLBT/SSUBLTB (`16..=24`).
+    Sve2WidenMix { op: u8, zd: Vreg, zn: Vreg, zm: Vreg },
+    /// SVE2 XAR `#1` (`0..=3`) & EORBT/EORTB `.b`/`.h` (`4..=7`).
+    Sve2BitXar { op: u8, zd: Vreg, zn: Vreg, zm: Vreg },
+    /// SVE2 predicated immediate shifts SQSHL/UQSHL/SQSHLU/SRSHR/URSHR `#1` across `.b`/`.h`/`.s`/`.d` (`op`: 0..=19).
+    Sve2PredImmShift { op: u8, pg: u8, zd: Vreg },
+    /// SVE2 unpredicated accumulate/insert shifts SRSRA/URSRA/SLI/SRI `#1` across `.b`/`.h`/`.s`/`.d` (`op`: 0..=15).
+    Sve2AccInsShift { op: u8, zd: Vreg, zn: Vreg },
 }

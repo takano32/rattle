@@ -1315,6 +1315,10 @@ pub enum Stmt {
     SveLastRedExtTest { op: u8, dst: Local },
     SvePredPermExtTest { op: u8, dst: Local },
     SveWhileAllTest { op: u8, dst: Local },
+    Sve2WidenMixTest { op: u8, dst: Local },
+    Sve2BitXarTest { op: u8, dst: Local },
+    Sve2PredImmShiftTest { op: u8, dst: Local },
+    Sve2AccInsShiftTest { op: u8, dst: Local },
 }
 
 /// Basic block terminator.
