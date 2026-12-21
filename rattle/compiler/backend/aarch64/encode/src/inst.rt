@@ -811,4 +811,12 @@ pub enum Inst {
     Sve2WshSraBh { op: u8, is_h: bool, shift: u8, pg: u8, zd: Vreg, zn: Vreg },
     /// SVE2 `.b`/`.h` sat/round shifts (`op`: 0..=5 = SQSHL..UQRSHL) & reverse shifts (`op`: 6..=11 = SQSHLR..UQRSHLR).
     Sve2ShlRevBh { op: u8, is_h: bool, pg: u8, zd: Vreg, zm: Vreg },
+    /// SVE2 `.b`/`.h` predicated saturating add/sub (`op`: 0..=7 = SQADD, UQADD, SQSUB, UQSUB, SUQADD, USQADD, SQSUBR, UQSUBR).
+    Sve2PredSatBh { op: u8, is_h: bool, pg: u8, zd: Vreg, zm: Vreg },
+    /// SVE2 `.b`/`.h` halving add/sub (`op`: 0..=7 = SHADD, UHADD, SRHADD, URHADD, SHSUB, UHSUB, SHSUBR, UHSUBR).
+    Sve2HalvBh { op: u8, is_h: bool, pg: u8, zd: Vreg, zm: Vreg },
+    /// SVE2 `.b`/`.h` pairwise ops (`op`: 0=ADDP, 1=SMAXP, 2=UMAXP, 3=SMINP, 4=UMINP).
+    Sve2PairBh { op: u8, is_h: bool, pg: u8, zd: Vreg, zm: Vreg },
+    /// SVE2 `.b`/`.h` complex int & sat-doubling mulh (`op`: 0=CADD, 1=SQCADD, 2=CMLA, 3=SQRDCMLAH, 4=SQDMULH, 5=SQRDMULH).
+    Sve2CplxSqdmBh { op: u8, is_h: bool, rot: u8, zd: Vreg, zn: Vreg, zm: Vreg },
 }

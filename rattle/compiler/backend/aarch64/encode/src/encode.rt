@@ -3749,6 +3749,49 @@ pub fn encode_word(inst: Inst) -> u32 {
             };
             (base | sz_bits) | (((pg as u32) & 7) << 10) | (((zm.n as u32) & 31) << 5) | ((zd.n as u32) & 31)
         }
+        Inst::Sve2PredSatBh { op, is_h, pg, zd, zm } => {
+            let sz_bits: u32 = if is_h { 0x0040_0000 } else { 0 };
+            let base: u32 = 0x4418_8000 | (((op as u32) & 7) << 16);
+            (base | sz_bits) | (((pg as u32) & 7) << 10) | (((zm.n as u32) & 31) << 5) | ((zd.n as u32) & 31)
+        }
+        Inst::Sve2HalvBh { op, is_h, pg, zd, zm } => {
+            let sz_bits: u32 = if is_h { 0x0040_0000 } else { 0 };
+            let base: u32 = match op {
+                0 => 0x4410_8000, // SHADD
+                1 => 0x4411_8000, // UHADD
+                2 => 0x4414_8000, // SRHADD
+                3 => 0x4415_8000, // URHADD
+                4 => 0x4412_8000, // SHSUB
+                5 => 0x4413_8000, // UHSUB
+                6 => 0x4416_8000, // SHSUBR
+                _ => 0x4417_8000, // UHSUBR
+            };
+            (base | sz_bits) | (((pg as u32) & 7) << 10) | (((zm.n as u32) & 31) << 5) | ((zd.n as u32) & 31)
+        }
+        Inst::Sve2PairBh { op, is_h, pg, zd, zm } => {
+            let sz_bits: u32 = if is_h { 0x0040_0000 } else { 0 };
+            let base: u32 = match op {
+                0 => 0x4411_a000, // ADDP
+                1 => 0x4414_a000, // SMAXP
+                2 => 0x4415_a000, // UMAXP
+                3 => 0x4416_a000, // SMINP
+                _ => 0x4417_a000, // UMINP
+            };
+            (base | sz_bits) | (((pg as u32) & 7) << 10) | (((zm.n as u32) & 31) << 5) | ((zd.n as u32) & 31)
+        }
+        Inst::Sve2CplxSqdmBh { op, is_h, rot, zd, zn, zm } => {
+            let sz_bits: u32 = if is_h { 0x0040_0000 } else { 0 };
+            if op < 2 {
+                let base: u32 = if op == 0 { 0x4500_d800 } else { 0x4501_d800 }; // CADD / SQCADD
+                (base | sz_bits) | (((rot as u32) & 1) << 10) | (((zn.n as u32) & 31) << 5) | ((zd.n as u32) & 31)
+            } else if op < 4 {
+                let base: u32 = if op == 2 { 0x4400_2000 } else { 0x4400_3000 }; // CMLA / SQRDCMLAH
+                (base | sz_bits) | (((zm.n as u32) & 31) << 16) | (((rot as u32) & 3) << 10) | (((zn.n as u32) & 31) << 5) | ((zd.n as u32) & 31)
+            } else {
+                let base: u32 = if op == 4 { 0x0420_7000 } else { 0x0420_7400 }; // SQDMULH / SQRDMULH
+                (base | sz_bits) | (((zm.n as u32) & 31) << 16) | (((zn.n as u32) & 31) << 5) | ((zd.n as u32) & 31)
+            }
+        }
     }
 }
 

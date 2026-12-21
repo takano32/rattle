@@ -1233,6 +1233,14 @@ pub enum Stmt {
     Sve2WshSraBhTest { op: u8, is_h: bool, dst: Local },
     /// SVE2 `.b`/`.h` sat/round shifts & reverse shifts test (`op`: 0..=11; `is_h`).
     Sve2ShlRevBhTest { op: u8, is_h: bool, dst: Local },
+    /// SVE2 `.b`/`.h` predicated saturating add/sub test (`op`: 0..=7; `is_h`).
+    Sve2PredSatBhTest { op: u8, is_h: bool, dst: Local },
+    /// SVE2 `.b`/`.h` halving add/sub test (`op`: 0..=7; `is_h`).
+    Sve2HalvBhTest { op: u8, is_h: bool, dst: Local },
+    /// SVE2 `.b`/`.h` pairwise ops test (`op`: 0..=4; `is_h`).
+    Sve2PairBhTest { op: u8, is_h: bool, dst: Local },
+    /// SVE2 `.b`/`.h` complex int & sat-doubling mulh test (`op`: 0..=5; `is_h`).
+    Sve2CplxSqdmBhTest { op: u8, is_h: bool, dst: Local },
 }
 
 /// Basic block terminator.
