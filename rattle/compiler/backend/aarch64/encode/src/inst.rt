@@ -991,4 +991,12 @@ pub enum Inst {
     SveLd1rqRoNeg { op: u8, pg: u8, zt: Vreg, rn: Reg },
     /// SVE CNTB/CNTH/CNTW/CNTD with `vl3`/`vl5`/`vl6`/`vl7`/`mul3`/`mul4` (`op`: 0..=23).
     SveCntPatExt { op: u8, rd: Reg },
+    /// SVE PTRUE & PTRUES across `.b`/`.h`/`.s`/`.d` with `vl3`/`vl5`/`vl6`/`vl7`/`mul3`/`mul4` (`op`: 0..=47).
+    SvePtruePatExt { op: u8, pd: u8 },
+    /// SVE scalar INCB/H/W/D & DECB/H/W/D with `vl3`/`vl5`/`vl6`/`vl7` (`op`: 0..=31).
+    SveIncDecPatExt { op: u8, rd: Reg },
+    /// SVE PRFB/PRFH/PRFW/PRFD with `[x1, #-1, mul vl]` (`0..=3`) & `[z1.d, #8]` (`4..=7`).
+    SvePrfNegImm { op: u8, pg: u8, rn_zn: u8 },
+    /// SVE gather PRFB/PRFH/PRFW/PRFD `[x1, z2.{d,s}, uxtw/sxtw (#1/#2/#3)]` (`0..=15`) & `[x1, z2.d, lsl]` (`16..=19`).
+    SvePrfGatherExt { op: u8, pg: u8, rn: Reg, zm: Vreg },
 }
