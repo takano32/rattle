@@ -5042,6 +5042,172 @@ pub fn encode_word(inst: Inst) -> u32 {
             };
             base | n5 | d5
         }
+        Inst::Sve2WmulSatExt { op, zd, zn, zm } => {
+            let m5 = ((zm.n as u32) & 31) << 16;
+            let n5 = ((zn.n as u32) & 31) << 5;
+            let d5 = (zd.n as u32) & 31;
+            let base: u32 = match op {
+                 0 => 0x45406000, // sqdmullb z0.h, z1.b, z2.b
+                 1 => 0x45406400, // sqdmullt z0.h, z1.b, z2.b
+                 2 => 0x44406000, // sqdmlalb z0.h, z1.b, z2.b
+                 3 => 0x44406400, // sqdmlalt z0.h, z1.b, z2.b
+                 4 => 0x44406800, // sqdmlslb z0.h, z1.b, z2.b
+                 5 => 0x44406c00, // sqdmlslt z0.h, z1.b, z2.b
+                 6 => 0x44400800, // sqdmlalbt z0.h, z1.b, z2.b
+                 7 => 0x44400c00, // sqdmlslbt z0.h, z1.b, z2.b
+                 8 => 0x44805000, // smlslb z0.s, z1.h, z2.h
+                 9 => 0x44805400, // smlslt z0.s, z1.h, z2.h
+                10 => 0x44805800, // umlslb z0.s, z1.h, z2.h
+                11 => 0x44805c00, // umlslt z0.s, z1.h, z2.h
+                12 => 0x45c06000, // sqdmullb z0.d, z1.s, z2.s
+                13 => 0x45c06400, // sqdmullt z0.d, z1.s, z2.s
+                14 => 0x44c06000, // sqdmlalb z0.d, z1.s, z2.s
+                15 => 0x44c06400, // sqdmlalt z0.d, z1.s, z2.s
+                16 => 0x44c06800, // sqdmlslb z0.d, z1.s, z2.s
+                17 => 0x44c06c00, // sqdmlslt z0.d, z1.s, z2.s
+                18 => 0x44c00800, // sqdmlalbt z0.d, z1.s, z2.s
+                19 => 0x44c00c00, // sqdmlslbt z0.d, z1.s, z2.s
+                20 => 0x44e0c400, // smullt z0.d, z1.s, z2.s[0]
+                21 => 0x44e0d400, // umullt z0.d, z1.s, z2.s[0]
+                22 => 0x44e08400, // smlalt z0.d, z1.s, z2.s[0]
+                23 => 0x44e09400, // umlalt z0.d, z1.s, z2.s[0]
+                24 => 0x44e0a400, // smlslt z0.d, z1.s, z2.s[0]
+                25 => 0x44e0b400, // umlslt z0.d, z1.s, z2.s[0]
+                26 => 0x44e0e400, // sqdmullt z0.d, z1.s, z2.s[0]
+                27 => 0x44e02400, // sqdmlalt z0.d, z1.s, z2.s[0]
+                28 => 0x44e03400, // sqdmlslt z0.d, z1.s, z2.s[0]
+                29 => 0x44007000, // sqrdmlah z0.b, z1.b, z2.b
+                30 => 0x44007400, // sqrdmlsh z0.b, z1.b, z2.b
+                31 => 0x44407000, // sqrdmlah z0.h, z1.h, z2.h
+                32 => 0x44407400, // sqrdmlsh z0.h, z1.h, z2.h
+                33 => 0x44a0f400, // sqrdmulh z0.s, z1.s, z2.s[0]
+                34 => 0x44a01400, // sqrdmlsh z0.s, z1.s, z2.s[0]
+                35 => 0x44e0f400, // sqrdmulh z0.d, z1.d, z2.d[0]
+                _  => 0x44e01400, // sqrdmlsh z0.d, z1.d, z2.d[0]
+            };
+            base | m5 | n5 | d5
+        }
+        Inst::Sve2CplxAll { op, zd, zn, zm } => {
+            let m5 = if op == 0 || op == 1 || op == 8 || op == 9 { 0 } else { ((zm.n as u32) & 31) << 16 };
+            let n5 = ((zn.n as u32) & 31) << 5;
+            let d5 = (zd.n as u32) & 31;
+            let base: u32 = match op {
+                 0 => 0x4500dc00, // cadd z0.b, z0.b, z1.b, #270
+                 1 => 0x4501dc00, // sqcadd z0.b, z0.b, z1.b, #270
+                 2 => 0x44002400, // cmla z0.b, z1.b, z2.b, #90
+                 3 => 0x44003400, // sqrdcmlah z0.b, z1.b, z2.b, #90
+                 4 => 0x44002800, // cmla z0.b, z1.b, z2.b, #180
+                 5 => 0x44003800, // sqrdcmlah z0.b, z1.b, z2.b, #180
+                 6 => 0x44002c00, // cmla z0.b, z1.b, z2.b, #270
+                 7 => 0x44003c00, // sqrdcmlah z0.b, z1.b, z2.b, #270
+                 8 => 0x4540dc00, // cadd z0.h, z0.h, z1.h, #270
+                 9 => 0x4541dc00, // sqcadd z0.h, z0.h, z1.h, #270
+                10 => 0x44402400, // cmla z0.h, z1.h, z2.h, #90
+                11 => 0x44403400, // sqrdcmlah z0.h, z1.h, z2.h, #90
+                12 => 0x44a06400, // cmla z0.h, z1.h, z2.h[0], #90
+                13 => 0x44a07400, // sqrdcmlah z0.h, z1.h, z2.h[0], #90
+                14 => 0x44402800, // cmla z0.h, z1.h, z2.h, #180
+                15 => 0x44403800, // sqrdcmlah z0.h, z1.h, z2.h, #180
+                16 => 0x44a06800, // cmla z0.h, z1.h, z2.h[0], #180
+                17 => 0x44a07800, // sqrdcmlah z0.h, z1.h, z2.h[0], #180
+                18 => 0x44402c00, // cmla z0.h, z1.h, z2.h, #270
+                19 => 0x44403c00, // sqrdcmlah z0.h, z1.h, z2.h, #270
+                20 => 0x44a06c00, // cmla z0.h, z1.h, z2.h[0], #270
+                21 => 0x44a07c00, // sqrdcmlah z0.h, z1.h, z2.h[0], #270
+                22 => 0x44803400, // sqrdcmlah z0.s, z1.s, z2.s, #90
+                23 => 0x44e06400, // cmla z0.s, z1.s, z2.s[0], #90
+                24 => 0x44e07400, // sqrdcmlah z0.s, z1.s, z2.s[0], #90
+                25 => 0x44802800, // cmla z0.s, z1.s, z2.s, #180
+                26 => 0x44803800, // sqrdcmlah z0.s, z1.s, z2.s, #180
+                27 => 0x44802c00, // cmla z0.s, z1.s, z2.s, #270
+                28 => 0x44803c00, // sqrdcmlah z0.s, z1.s, z2.s, #270
+                29 => 0x44e06c00, // cmla z0.s, z1.s, z2.s[0], #270
+                30 => 0x44e07c00, // sqrdcmlah z0.s, z1.s, z2.s[0], #270
+                31 => 0x44c03000, // sqrdcmlah z0.d, z1.d, z2.d, #0
+                32 => 0x44c02800, // cmla z0.d, z1.d, z2.d, #180
+                33 => 0x44c03800, // sqrdcmlah z0.d, z1.d, z2.d, #180
+                34 => 0x44c02c00, // cmla z0.d, z1.d, z2.d, #270
+                _  => 0x44c03c00, // sqrdcmlah z0.d, z1.d, z2.d, #270
+            };
+            base | m5 | n5 | d5
+        }
+        Inst::Sve2NarShiftAll { op, zd, zn } => {
+            let n5 = ((zn.n as u32) & 31) << 5;
+            let d5 = (zd.n as u32) & 31;
+            let base: u32 = match op {
+                 0 => 0x452f1000, // shrnb z0.b, z1.h, #1
+                 1 => 0x452f1400, // shrnt z0.b, z1.h, #1
+                 2 => 0x452f1800, // rshrnb z0.b, z1.h, #1
+                 3 => 0x452f1c00, // rshrnt z0.b, z1.h, #1
+                 4 => 0x452f2000, // sqshrnb z0.b, z1.h, #1
+                 5 => 0x452f2400, // sqshrnt z0.b, z1.h, #1
+                 6 => 0x452f2800, // sqrshrnb z0.b, z1.h, #1
+                 7 => 0x452f2c00, // sqrshrnt z0.b, z1.h, #1
+                 8 => 0x452f3000, // uqshrnb z0.b, z1.h, #1
+                 9 => 0x452f3400, // uqshrnt z0.b, z1.h, #1
+                10 => 0x452f3800, // uqrshrnb z0.b, z1.h, #1
+                11 => 0x452f3c00, // uqrshrnt z0.b, z1.h, #1
+                12 => 0x452f0000, // sqshrunb z0.b, z1.h, #1
+                13 => 0x452f0400, // sqshrunt z0.b, z1.h, #1
+                14 => 0x452f0800, // sqrshrunb z0.b, z1.h, #1
+                15 => 0x452f0c00, // sqrshrunt z0.b, z1.h, #1
+                16 => 0x453f1000, // shrnb z0.h, z1.s, #1
+                17 => 0x453f1400, // shrnt z0.h, z1.s, #1
+                18 => 0x453f1800, // rshrnb z0.h, z1.s, #1
+                19 => 0x453f1c00, // rshrnt z0.h, z1.s, #1
+                20 => 0x453f2000, // sqshrnb z0.h, z1.s, #1
+                21 => 0x453f2400, // sqshrnt z0.h, z1.s, #1
+                22 => 0x453f2800, // sqrshrnb z0.h, z1.s, #1
+                23 => 0x453f2c00, // sqrshrnt z0.h, z1.s, #1
+                24 => 0x453f3000, // uqshrnb z0.h, z1.s, #1
+                25 => 0x453f3400, // uqshrnt z0.h, z1.s, #1
+                26 => 0x453f3800, // uqrshrnb z0.h, z1.s, #1
+                27 => 0x453f3c00, // uqrshrnt z0.h, z1.s, #1
+                28 => 0x453f0000, // sqshrunb z0.h, z1.s, #1
+                29 => 0x453f0400, // sqshrunt z0.h, z1.s, #1
+                30 => 0x453f0800, // sqrshrunb z0.h, z1.s, #1
+                31 => 0x453f0c00, // sqrshrunt z0.h, z1.s, #1
+                32 => 0x457f1000, // shrnb z0.s, z1.d, #1
+                33 => 0x457f1400, // shrnt z0.s, z1.d, #1
+                34 => 0x457f1800, // rshrnb z0.s, z1.d, #1
+                35 => 0x457f1c00, // rshrnt z0.s, z1.d, #1
+                36 => 0x457f2000, // sqshrnb z0.s, z1.d, #1
+                37 => 0x457f2400, // sqshrnt z0.s, z1.d, #1
+                38 => 0x457f2800, // sqrshrnb z0.s, z1.d, #1
+                39 => 0x457f2c00, // sqrshrnt z0.s, z1.d, #1
+                40 => 0x457f3000, // uqshrnb z0.s, z1.d, #1
+                41 => 0x457f3400, // uqshrnt z0.s, z1.d, #1
+                42 => 0x457f3800, // uqrshrnb z0.s, z1.d, #1
+                43 => 0x457f3c00, // uqrshrnt z0.s, z1.d, #1
+                44 => 0x457f0000, // sqshrunb z0.s, z1.d, #1
+                45 => 0x457f0400, // sqshrunt z0.s, z1.d, #1
+                46 => 0x457f0800, // sqrshrunb z0.s, z1.d, #1
+                _  => 0x457f0c00, // sqrshrunt z0.s, z1.d, #1
+            };
+            base | n5 | d5
+        }
+        Inst::Sve2PmullCdotExt { op, zd, zn, zm } => {
+            let m5 = ((zm.n as u32) & 31) << 16;
+            let n5 = ((zn.n as u32) & 31) << 5;
+            let d5 = (zd.n as u32) & 31;
+            let base: u32 = match op {
+                 0 => 0x45c06800, // pmullb z0.d, z1.s, z2.s
+                 1 => 0x45c06c00, // pmullt z0.d, z1.s, z2.s
+                 2 => 0x44a04000, // cdot z0.s, z1.b, z2.b[0], #0
+                 3 => 0x44a04400, // cdot z0.s, z1.b, z2.b[0], #90
+                 4 => 0x44a04800, // cdot z0.s, z1.b, z2.b[0], #180
+                 5 => 0x44a04c00, // cdot z0.s, z1.b, z2.b[0], #270
+                 6 => 0x44c01000, // cdot z0.d, z1.h, z2.h, #0
+                 7 => 0x44e04000, // cdot z0.d, z1.h, z2.h[0], #0
+                 8 => 0x44c01400, // cdot z0.d, z1.h, z2.h, #90
+                 9 => 0x44e04400, // cdot z0.d, z1.h, z2.h[0], #90
+                10 => 0x44c01800, // cdot z0.d, z1.h, z2.h, #180
+                11 => 0x44e04800, // cdot z0.d, z1.h, z2.h[0], #180
+                12 => 0x44c01c00, // cdot z0.d, z1.h, z2.h, #270
+                _  => 0x44e04c00, // cdot z0.d, z1.h, z2.h[0], #270
+            };
+            base | m5 | n5 | d5
+        }
     }
 }
 

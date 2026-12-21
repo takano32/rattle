@@ -917,4 +917,12 @@ pub enum Inst {
     Sve2PredImmShift { op: u8, pg: u8, zd: Vreg },
     /// SVE2 unpredicated accumulate/insert shifts SRSRA/URSRA/SLI/SRI `#1` across `.b`/`.h`/`.s`/`.d` (`op`: 0..=15).
     Sve2AccInsShift { op: u8, zd: Vreg, zn: Vreg },
+    /// SVE2 remaining widening/saturating/indexed mul & mac (`op`: 0..=36).
+    Sve2WmulSatExt { op: u8, zd: Vreg, zn: Vreg, zm: Vreg },
+    /// SVE2 remaining complex CADD/SQCADD `#270` & CMLA/SQRDCMLAH `#0/#90/#180/#270` (`op`: 0..=35).
+    Sve2CplxAll { op: u8, zd: Vreg, zn: Vreg, zm: Vreg },
+    /// SVE2 all 16 narrowing right-shift `#1` variants across `.b`/`.h`/`.s` (`op`: 0..=47).
+    Sve2NarShiftAll { op: u8, zd: Vreg, zn: Vreg },
+    /// SVE2 PMULLB/T `.d<-.s` (`0..=1`) & CDOT vec/indexed `.s<-.b`/`.d<-.h` (`2..=13`).
+    Sve2PmullCdotExt { op: u8, zd: Vreg, zn: Vreg, zm: Vreg },
 }

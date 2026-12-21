@@ -8910,6 +8910,121 @@ fn emit_function(
                     }
                     store_local(asm, X9, dst, func.local_count)?;
                 }
+                Stmt::Sve2WmulSatExtTest { op, dst } => {
+                    let z0 = Vreg { n: 0 };
+                    let z1 = Vreg { n: 1 };
+                    let z2 = Vreg { n: 2 };
+                    let dszs: [u8; 37] = [1, 1, 1, 1, 1, 1, 1, 1, 2, 2, 2, 2, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 0, 0, 1, 1, 2, 2, 3, 3];
+                    let sszs: [u8; 37] = [0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 0, 0, 1, 1, 2, 2, 3, 3];
+                    let idx = (op as usize).min(36);
+                    let dsz = dszs[idx];
+                    let ssz = sszs[idx];
+                    let dup_d: u8 = match dsz { 0 => 1, 1 => 14, 2 => 26, _ => 31 };
+                    let dup_s: u8 = match ssz { 0 => 1, 1 => 14, 2 => 26, _ => 31 };
+                    load_operand(asm, X10, Operand::Const(50), func.local_count)?;
+                    asm.emit(Inst::FmovToD { rd: z0, rn: X10 });
+                    asm.emit(Inst::SveSelMovIdx { op: dup_d, pg: 0, zd: z0, rn: 0, rm: 0 });
+                    load_operand(asm, X10, Operand::Const(4), func.local_count)?;
+                    asm.emit(Inst::FmovToD { rd: z1, rn: X10 });
+                    asm.emit(Inst::SveSelMovIdx { op: dup_s, pg: 0, zd: z1, rn: 1, rm: 0 });
+                    load_operand(asm, X10, Operand::Const(3), func.local_count)?;
+                    asm.emit(Inst::FmovToD { rd: z2, rn: X10 });
+                    asm.emit(Inst::SveSelMovIdx { op: dup_s, pg: 0, zd: z2, rn: 2, rm: 0 });
+                    asm.emit(Inst::Sve2WmulSatExt { op, zd: z0, zn: z1, zm: z2 });
+                    if dsz == 3 {
+                        asm.emit(Inst::FmovFromD { rd: X9, rn: z0 });
+                    } else if dsz == 2 {
+                        asm.emit(Inst::FmovFromS { rd: X9, rn: z0 });
+                    } else {
+                        asm.emit(Inst::FmovFromS { rd: X9, rn: z0 });
+                        let mask: u64 = if dsz == 0 { 0xff } else { 0xffff };
+                        load_operand(asm, X13, Operand::Const(mask), func.local_count)?;
+                        asm.emit(Inst::AluReg { width: Width::W64, op: AluOp::And, rd: X9, rn: X9, rm: X13, shift: ShiftKind::Lsl, amount: 0 });
+                    }
+                    store_local(asm, X9, dst, func.local_count)?;
+                }
+                Stmt::Sve2CplxAllTest { op, dst } => {
+                    let z0 = Vreg { n: 0 };
+                    let z1 = Vreg { n: 1 };
+                    let z2 = Vreg { n: 2 };
+                    let dszs: [u8; 36] = [0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2, 2, 2, 2, 2, 2, 2, 2, 2, 3, 3, 3, 3, 3];
+                    let dsz = dszs[(op as usize).min(35)];
+                    let dup_d: u8 = match dsz { 0 => 1, 1 => 14, 2 => 26, _ => 31 };
+                    load_operand(asm, X10, Operand::Const(50), func.local_count)?;
+                    asm.emit(Inst::FmovToD { rd: z0, rn: X10 });
+                    asm.emit(Inst::SveSelMovIdx { op: dup_d, pg: 0, zd: z0, rn: 0, rm: 0 });
+                    load_operand(asm, X10, Operand::Const(4), func.local_count)?;
+                    asm.emit(Inst::FmovToD { rd: z1, rn: X10 });
+                    asm.emit(Inst::SveSelMovIdx { op: dup_d, pg: 0, zd: z1, rn: 1, rm: 0 });
+                    load_operand(asm, X10, Operand::Const(3), func.local_count)?;
+                    asm.emit(Inst::FmovToD { rd: z2, rn: X10 });
+                    asm.emit(Inst::SveSelMovIdx { op: dup_d, pg: 0, zd: z2, rn: 2, rm: 0 });
+                    asm.emit(Inst::Sve2CplxAll { op, zd: z0, zn: z1, zm: z2 });
+                    if dsz == 3 {
+                        asm.emit(Inst::FmovFromD { rd: X9, rn: z0 });
+                    } else if dsz == 2 {
+                        asm.emit(Inst::FmovFromS { rd: X9, rn: z0 });
+                    } else {
+                        asm.emit(Inst::FmovFromS { rd: X9, rn: z0 });
+                        let mask: u64 = if dsz == 0 { 0xff } else { 0xffff };
+                        load_operand(asm, X13, Operand::Const(mask), func.local_count)?;
+                        asm.emit(Inst::AluReg { width: Width::W64, op: AluOp::And, rd: X9, rn: X9, rm: X13, shift: ShiftKind::Lsl, amount: 0 });
+                    }
+                    store_local(asm, X9, dst, func.local_count)?;
+                }
+                Stmt::Sve2NarShiftAllTest { op, dst } => {
+                    let z0 = Vreg { n: 0 };
+                    let z1 = Vreg { n: 1 };
+                    let dszs: [u8; 48] = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2];
+                    let dsz = dszs[(op as usize).min(47)];
+                    let ssz = dsz + 1;
+                    let dup_d: u8 = match dsz { 0 => 1, 1 => 14, _ => 26 };
+                    let dup_s: u8 = match ssz { 1 => 14, 2 => 26, _ => 31 };
+                    load_operand(asm, X10, Operand::Const(0), func.local_count)?;
+                    asm.emit(Inst::FmovToD { rd: z0, rn: X10 });
+                    asm.emit(Inst::SveSelMovIdx { op: dup_d, pg: 0, zd: z0, rn: 0, rm: 0 });
+                    load_operand(asm, X10, Operand::Const(10), func.local_count)?;
+                    asm.emit(Inst::FmovToD { rd: z1, rn: X10 });
+                    asm.emit(Inst::SveSelMovIdx { op: dup_s, pg: 0, zd: z1, rn: 1, rm: 0 });
+                    asm.emit(Inst::Sve2NarShiftAll { op, zd: z0, zn: z1 });
+                    if dsz == 2 {
+                        asm.emit(Inst::FmovFromS { rd: X9, rn: z0 });
+                    } else {
+                        asm.emit(Inst::FmovFromS { rd: X9, rn: z0 });
+                        let mask: u64 = if dsz == 0 { 0xff } else { 0xffff };
+                        load_operand(asm, X13, Operand::Const(mask), func.local_count)?;
+                        asm.emit(Inst::AluReg { width: Width::W64, op: AluOp::And, rd: X9, rn: X9, rm: X13, shift: ShiftKind::Lsl, amount: 0 });
+                    }
+                    store_local(asm, X9, dst, func.local_count)?;
+                }
+                Stmt::Sve2PmullCdotExtTest { op, dst } => {
+                    let z0 = Vreg { n: 0 };
+                    let z1 = Vreg { n: 1 };
+                    let z2 = Vreg { n: 2 };
+                    let dszs: [u8; 14] = [3, 3, 2, 2, 2, 2, 3, 3, 3, 3, 3, 3, 3, 3];
+                    let sszs: [u8; 14] = [2, 2, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1];
+                    let idx = (op as usize).min(13);
+                    let dsz = dszs[idx];
+                    let ssz = sszs[idx];
+                    let dup_d: u8 = match dsz { 2 => 26, _ => 31 };
+                    let dup_s: u8 = match ssz { 0 => 1, 1 => 14, _ => 26 };
+                    load_operand(asm, X10, Operand::Const(100), func.local_count)?;
+                    asm.emit(Inst::FmovToD { rd: z0, rn: X10 });
+                    asm.emit(Inst::SveSelMovIdx { op: dup_d, pg: 0, zd: z0, rn: 0, rm: 0 });
+                    load_operand(asm, X10, Operand::Const(4), func.local_count)?;
+                    asm.emit(Inst::FmovToD { rd: z1, rn: X10 });
+                    asm.emit(Inst::SveSelMovIdx { op: dup_s, pg: 0, zd: z1, rn: 1, rm: 0 });
+                    load_operand(asm, X10, Operand::Const(3), func.local_count)?;
+                    asm.emit(Inst::FmovToD { rd: z2, rn: X10 });
+                    asm.emit(Inst::SveSelMovIdx { op: dup_s, pg: 0, zd: z2, rn: 2, rm: 0 });
+                    asm.emit(Inst::Sve2PmullCdotExt { op, zd: z0, zn: z1, zm: z2 });
+                    if dsz == 3 {
+                        asm.emit(Inst::FmovFromD { rd: X9, rn: z0 });
+                    } else {
+                        asm.emit(Inst::FmovFromS { rd: X9, rn: z0 });
+                    }
+                    store_local(asm, X9, dst, func.local_count)?;
+                }
                 Stmt::SveFp64ImmTest { op, dst } => {
                     let z0 = Vreg { n: 0 };
                     asm.emit(Inst::SvePred { op: 0, size: 3, pd: 0, rn: XZR, rm: XZR });
