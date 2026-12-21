@@ -981,4 +981,14 @@ pub enum Inst {
     SveSpillNeg1 { op: u8, rt: u8, rn: Reg },
     /// SVE 64-bit gather/scatter `[x1, z2.d, uxtw/sxtw (#1/#2/#3)]` LD1/ST1 (`0..=22`) & LDFF1 (`23..=32`).
     SveGather64ExtGap { op: u8, pg: u8, zt: Vreg, rn: Reg, zm: Vreg },
+    /// SVE2 64-bit gather/scatter LDNT1B/SB/H/SH/W/SW/D (`0..=6`) & STNT1B/H/W/D (`7..=10`) `[z1.d, x2]`.
+    Sve2LdntStnt64 { op: u8, pg: u8, zt: Vreg, zn: Vreg, xm: Reg },
+    /// SVE LD1* (`0..=15`), ST1* (`16..=25`), LDNT1* (`26..=29`) & STNT1* (`30..=33`) with `[x1, #-1, mul vl]`.
+    SveMemNegMulVl { op: u8, pg: u8, zt: Vreg, rn: Reg },
+    /// SVE LDNF1* `[x1, #-1, mul vl]` across all extending/full variants (`op`: 0..=15).
+    SveLdnfNegMulVl { op: u8, pg: u8, zt: Vreg, rn: Reg },
+    /// SVE LD1RQ* `[x1, #-16]` (`0..=3`) & F64MM LD1RO* `[x1, #-32]` (`4..=7`).
+    SveLd1rqRoNeg { op: u8, pg: u8, zt: Vreg, rn: Reg },
+    /// SVE CNTB/CNTH/CNTW/CNTD with `vl3`/`vl5`/`vl6`/`vl7`/`mul3`/`mul4` (`op`: 0..=23).
+    SveCntPatExt { op: u8, rd: Reg },
 }

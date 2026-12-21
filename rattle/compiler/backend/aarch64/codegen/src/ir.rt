@@ -1351,6 +1351,11 @@ pub enum Stmt {
     SveStructMulVlNegTest { op: u8, dst: Local },
     SveSpillNeg1Test { op: u8, dst: Local },
     SveGather64ExtGapTest { op: u8, dst: Local },
+    Sve2LdntStnt64Test { op: u8, dst: Local },
+    SveMemNegMulVlTest { op: u8, dst: Local },
+    SveLdnfNegMulVlTest { op: u8, dst: Local },
+    SveLd1rqRoNegTest { op: u8, dst: Local },
+    SveCntPatExtTest { op: u8, dst: Local },
 }
 
 /// Basic block terminator.
