@@ -949,4 +949,12 @@ pub enum Inst {
     Sve2WhileAll { op: u8, pd: u8, rn: Reg, rm: Reg },
     /// SVE2 BitPerm `.b`/`.h` (`0..=5`), F64MM `.q` permutes (`6..=11`) & SVE ADR gaps (`12..=19`).
     Sve2BitPermF64Adr { op: u8, zd: Vreg, zn: Vreg, zm: Vreg },
+    /// SVE F64MM LD1ROB/LD1ROH/LD1ROW/LD1ROD imm (`0..=7`) & scalar+scalar (`8..=11`).
+    SveLd1ro { op: u8, pg: u8, zt: Vreg, rn: Reg, rm: Reg },
+    /// SVE PTRUE (`0..=15`) & PTRUES (`16..=19`) named patterns (`vl1`/`vl2`/`vl4`/`vl8`/`pow2`).
+    SvePtruePat { op: u8, pd: u8 },
+    /// SVE CNTB/H/W/D (`0..=14`) & INCB/H/W/D / DECB/H/W/D (`15..=30`) with named patterns.
+    SveCntIncDecPat { op: u8, rd: Reg },
+    /// SVE vector (`0..=23`) & scalar saturating (`24..=47`) INC/DEC/SQINC/UQINC/SQDEC/UQDEC with `vl1`/`vl2`.
+    SveVecSatIncDecPat { op: u8, rd_zd: u8 },
 }

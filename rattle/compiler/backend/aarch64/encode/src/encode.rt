@@ -5549,6 +5549,133 @@ pub fn encode_word(inst: Inst) -> u32 {
                  _ => 0x0460ac00 | (((zm.n as u32) & 31) << 16) | (((zn.n as u32) & 31) << 5) | (zd.n as u32) & 31, // adr z0.d, [z1.d, z2.d, uxtw #3]
             }
         }
+        Inst::SveLd1ro { op, pg, zt, rn, rm } => {
+            match op {
+                 0 => 0xa4202000 | (((pg as u32) & 7) << 10) | (((rn.n as u32) & 31) << 5) | (zt.n as u32) & 31, // ld1rob {z0.b}, p0/z, [x1]
+                 1 => 0xa4a02000 | (((pg as u32) & 7) << 10) | (((rn.n as u32) & 31) << 5) | (zt.n as u32) & 31, // ld1roh {z0.h}, p0/z, [x1]
+                 2 => 0xa5202000 | (((pg as u32) & 7) << 10) | (((rn.n as u32) & 31) << 5) | (zt.n as u32) & 31, // ld1row {z0.s}, p0/z, [x1]
+                 3 => 0xa5a02000 | (((pg as u32) & 7) << 10) | (((rn.n as u32) & 31) << 5) | (zt.n as u32) & 31, // ld1rod {z0.d}, p0/z, [x1]
+                 4 => 0xa4212000 | (((pg as u32) & 7) << 10) | (((rn.n as u32) & 31) << 5) | (zt.n as u32) & 31, // ld1rob {z0.b}, p0/z, [x1, #32]
+                 5 => 0xa4a12000 | (((pg as u32) & 7) << 10) | (((rn.n as u32) & 31) << 5) | (zt.n as u32) & 31, // ld1roh {z0.h}, p0/z, [x1, #32]
+                 6 => 0xa5212000 | (((pg as u32) & 7) << 10) | (((rn.n as u32) & 31) << 5) | (zt.n as u32) & 31, // ld1row {z0.s}, p0/z, [x1, #32]
+                 7 => 0xa5a12000 | (((pg as u32) & 7) << 10) | (((rn.n as u32) & 31) << 5) | (zt.n as u32) & 31, // ld1rod {z0.d}, p0/z, [x1, #32]
+                 8 => 0xa4200000 | (((rm.n as u32) & 31) << 16) | (((pg as u32) & 7) << 10) | (((rn.n as u32) & 31) << 5) | (zt.n as u32) & 31, // ld1rob {z0.b}, p0/z, [x1, x2]
+                 9 => 0xa4a00000 | (((rm.n as u32) & 31) << 16) | (((pg as u32) & 7) << 10) | (((rn.n as u32) & 31) << 5) | (zt.n as u32) & 31, // ld1roh {z0.h}, p0/z, [x1, x2, lsl #1]
+                10 => 0xa5200000 | (((rm.n as u32) & 31) << 16) | (((pg as u32) & 7) << 10) | (((rn.n as u32) & 31) << 5) | (zt.n as u32) & 31, // ld1row {z0.s}, p0/z, [x1, x2, lsl #2]
+                 _ => 0xa5a00000 | (((rm.n as u32) & 31) << 16) | (((pg as u32) & 7) << 10) | (((rn.n as u32) & 31) << 5) | (zt.n as u32) & 31, // ld1rod {z0.d}, p0/z, [x1, x2, lsl #3]
+            }
+        }
+        Inst::SvePtruePat { op, pd } => {
+            match op {
+                 0 => 0x2518e020 | (pd as u32) & 15, // ptrue p0.b, vl1
+                 1 => 0x2518e040 | (pd as u32) & 15, // ptrue p0.b, vl2
+                 2 => 0x2518e080 | (pd as u32) & 15, // ptrue p0.b, vl4
+                 3 => 0x2518e100 | (pd as u32) & 15, // ptrue p0.b, vl8
+                 4 => 0x2518e000 | (pd as u32) & 15, // ptrue p0.b, pow2
+                 5 => 0x2558e020 | (pd as u32) & 15, // ptrue p0.h, vl1
+                 6 => 0x2558e040 | (pd as u32) & 15, // ptrue p0.h, vl2
+                 7 => 0x2558e080 | (pd as u32) & 15, // ptrue p0.h, vl4
+                 8 => 0x2558e000 | (pd as u32) & 15, // ptrue p0.h, pow2
+                 9 => 0x2598e020 | (pd as u32) & 15, // ptrue p0.s, vl1
+                10 => 0x2598e040 | (pd as u32) & 15, // ptrue p0.s, vl2
+                11 => 0x2598e080 | (pd as u32) & 15, // ptrue p0.s, vl4
+                12 => 0x2598e000 | (pd as u32) & 15, // ptrue p0.s, pow2
+                13 => 0x25d8e020 | (pd as u32) & 15, // ptrue p0.d, vl1
+                14 => 0x25d8e040 | (pd as u32) & 15, // ptrue p0.d, vl2
+                15 => 0x25d8e000 | (pd as u32) & 15, // ptrue p0.d, pow2
+                16 => 0x2519e020 | (pd as u32) & 15, // ptrues p0.b, vl1
+                17 => 0x2559e020 | (pd as u32) & 15, // ptrues p0.h, vl1
+                18 => 0x2599e020 | (pd as u32) & 15, // ptrues p0.s, vl1
+                 _ => 0x25d9e020 | (pd as u32) & 15, // ptrues p0.d, vl1
+            }
+        }
+        Inst::SveCntIncDecPat { op, rd } => {
+            match op {
+                 0 => 0x0420e020 | (rd.n as u32) & 31, // cntb x0, vl1
+                 1 => 0x0420e040 | (rd.n as u32) & 31, // cntb x0, vl2
+                 2 => 0x0420e080 | (rd.n as u32) & 31, // cntb x0, vl4
+                 3 => 0x0420e000 | (rd.n as u32) & 31, // cntb x0, pow2
+                 4 => 0x0460e020 | (rd.n as u32) & 31, // cnth x0, vl1
+                 5 => 0x0460e040 | (rd.n as u32) & 31, // cnth x0, vl2
+                 6 => 0x0460e080 | (rd.n as u32) & 31, // cnth x0, vl4
+                 7 => 0x0460e000 | (rd.n as u32) & 31, // cnth x0, pow2
+                 8 => 0x04a0e020 | (rd.n as u32) & 31, // cntw x0, vl1
+                 9 => 0x04a0e040 | (rd.n as u32) & 31, // cntw x0, vl2
+                10 => 0x04a0e080 | (rd.n as u32) & 31, // cntw x0, vl4
+                11 => 0x04a0e000 | (rd.n as u32) & 31, // cntw x0, pow2
+                12 => 0x04e0e020 | (rd.n as u32) & 31, // cntd x0, vl1
+                13 => 0x04e0e040 | (rd.n as u32) & 31, // cntd x0, vl2
+                14 => 0x04e0e000 | (rd.n as u32) & 31, // cntd x0, pow2
+                15 => 0x0430e020 | (rd.n as u32) & 31, // incb x0, vl1
+                16 => 0x0430e040 | (rd.n as u32) & 31, // incb x0, vl2
+                17 => 0x0470e020 | (rd.n as u32) & 31, // inch x0, vl1
+                18 => 0x0470e040 | (rd.n as u32) & 31, // inch x0, vl2
+                19 => 0x04b0e020 | (rd.n as u32) & 31, // incw x0, vl1
+                20 => 0x04b0e040 | (rd.n as u32) & 31, // incw x0, vl2
+                21 => 0x04f0e020 | (rd.n as u32) & 31, // incd x0, vl1
+                22 => 0x04f0e040 | (rd.n as u32) & 31, // incd x0, vl2
+                23 => 0x0430e420 | (rd.n as u32) & 31, // decb x0, vl1
+                24 => 0x0430e440 | (rd.n as u32) & 31, // decb x0, vl2
+                25 => 0x0470e420 | (rd.n as u32) & 31, // dech x0, vl1
+                26 => 0x0470e440 | (rd.n as u32) & 31, // dech x0, vl2
+                27 => 0x04b0e420 | (rd.n as u32) & 31, // decw x0, vl1
+                28 => 0x04b0e440 | (rd.n as u32) & 31, // decw x0, vl2
+                29 => 0x04f0e420 | (rd.n as u32) & 31, // decd x0, vl1
+                 _ => 0x04f0e440 | (rd.n as u32) & 31, // decd x0, vl2
+            }
+        }
+        Inst::SveVecSatIncDecPat { op, rd_zd } => {
+            match op {
+                 0 => 0x0470c020 | (rd_zd as u32) & 31, // inch z0.h, vl1
+                 1 => 0x0470c040 | (rd_zd as u32) & 31, // inch z0.h, vl2
+                 2 => 0x04b0c020 | (rd_zd as u32) & 31, // incw z0.s, vl1
+                 3 => 0x04b0c040 | (rd_zd as u32) & 31, // incw z0.s, vl2
+                 4 => 0x04f0c020 | (rd_zd as u32) & 31, // incd z0.d, vl1
+                 5 => 0x04f0c040 | (rd_zd as u32) & 31, // incd z0.d, vl2
+                 6 => 0x0470c420 | (rd_zd as u32) & 31, // dech z0.h, vl1
+                 7 => 0x0470c440 | (rd_zd as u32) & 31, // dech z0.h, vl2
+                 8 => 0x04b0c420 | (rd_zd as u32) & 31, // decw z0.s, vl1
+                 9 => 0x04b0c440 | (rd_zd as u32) & 31, // decw z0.s, vl2
+                10 => 0x04f0c420 | (rd_zd as u32) & 31, // decd z0.d, vl1
+                11 => 0x04f0c440 | (rd_zd as u32) & 31, // decd z0.d, vl2
+                12 => 0x0460c020 | (rd_zd as u32) & 31, // sqinch z0.h, vl1
+                13 => 0x04a0c020 | (rd_zd as u32) & 31, // sqincw z0.s, vl1
+                14 => 0x04e0c020 | (rd_zd as u32) & 31, // sqincd z0.d, vl1
+                15 => 0x0460c420 | (rd_zd as u32) & 31, // uqinch z0.h, vl1
+                16 => 0x04a0c420 | (rd_zd as u32) & 31, // uqincw z0.s, vl1
+                17 => 0x04e0c420 | (rd_zd as u32) & 31, // uqincd z0.d, vl1
+                18 => 0x0460c820 | (rd_zd as u32) & 31, // sqdech z0.h, vl1
+                19 => 0x04a0c820 | (rd_zd as u32) & 31, // sqdecw z0.s, vl1
+                20 => 0x04e0c820 | (rd_zd as u32) & 31, // sqdecd z0.d, vl1
+                21 => 0x0460cc20 | (rd_zd as u32) & 31, // uqdech z0.h, vl1
+                22 => 0x04a0cc20 | (rd_zd as u32) & 31, // uqdecw z0.s, vl1
+                23 => 0x04e0cc20 | (rd_zd as u32) & 31, // uqdecd z0.d, vl1
+                24 => 0x0430f020 | (rd_zd as u32) & 31, // sqincb x0, vl1
+                25 => 0x0470f020 | (rd_zd as u32) & 31, // sqinch x0, vl1
+                26 => 0x04b0f020 | (rd_zd as u32) & 31, // sqincw x0, vl1
+                27 => 0x04f0f020 | (rd_zd as u32) & 31, // sqincd x0, vl1
+                28 => 0x0420f420 | (rd_zd as u32) & 31, // uqincb w0, vl1
+                29 => 0x0460f420 | (rd_zd as u32) & 31, // uqinch w0, vl1
+                30 => 0x04a0f420 | (rd_zd as u32) & 31, // uqincw w0, vl1
+                31 => 0x04e0f420 | (rd_zd as u32) & 31, // uqincd w0, vl1
+                32 => 0x0430f420 | (rd_zd as u32) & 31, // uqincb x0, vl1
+                33 => 0x0470f420 | (rd_zd as u32) & 31, // uqinch x0, vl1
+                34 => 0x04b0f420 | (rd_zd as u32) & 31, // uqincw x0, vl1
+                35 => 0x04f0f420 | (rd_zd as u32) & 31, // uqincd x0, vl1
+                36 => 0x0430f820 | (rd_zd as u32) & 31, // sqdecb x0, vl1
+                37 => 0x0470f820 | (rd_zd as u32) & 31, // sqdech x0, vl1
+                38 => 0x04b0f820 | (rd_zd as u32) & 31, // sqdecw x0, vl1
+                39 => 0x04f0f820 | (rd_zd as u32) & 31, // sqdecd x0, vl1
+                40 => 0x0420fc20 | (rd_zd as u32) & 31, // uqdecb w0, vl1
+                41 => 0x0460fc20 | (rd_zd as u32) & 31, // uqdech w0, vl1
+                42 => 0x04a0fc20 | (rd_zd as u32) & 31, // uqdecw w0, vl1
+                43 => 0x04e0fc20 | (rd_zd as u32) & 31, // uqdecd w0, vl1
+                44 => 0x0430fc20 | (rd_zd as u32) & 31, // uqdecb x0, vl1
+                45 => 0x0470fc20 | (rd_zd as u32) & 31, // uqdech x0, vl1
+                46 => 0x04b0fc20 | (rd_zd as u32) & 31, // uqdecw x0, vl1
+                 _ => 0x04f0fc20 | (rd_zd as u32) & 31, // uqdecd x0, vl1
+            }
+        }
     }
 }
 
