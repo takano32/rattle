@@ -4110,6 +4110,86 @@ pub fn encode_word(inst: Inst) -> u32 {
                 _  => 0x65cd_a000 | p3 | n5 | d5,      // FSQRT
             }
         }
+        Inst::SveFp64Rem { op, pg, zd, zn, zm } => {
+            let p3 = ((pg as u32) & 7) << 10;
+            let n5 = ((zn.n as u32) & 31) << 5;
+            let m5 = ((zm.n as u32) & 31) << 16;
+            let d5 = (zd.n as u32) & 31;
+            match op {
+                0  => 0x65e0_0000 | m5 | p3 | n5 | d5, // FMLA zd.d, pg/m, zn.d, zm.d
+                1  => 0x65e0_2000 | m5 | p3 | n5 | d5, // FMLS
+                2  => 0x04dd_a000 | p3 | n5 | d5,      // FNEG
+                3  => 0x04dc_a000 | p3 | n5 | d5,      // FABS
+                4  => 0x65c0_1800 | m5 | n5 | d5,      // FRECPS
+                5  => 0x65c0_1c00 | m5 | n5 | d5,      // FRSQRTS
+                6  => 0x64e0_2000 | m5 | n5 | d5,      // FMUL zd.d, zn.d, zm.d[0]
+                7  => 0x64e0_0000 | m5 | n5 | d5,      // FMLA zd.d, zn.d, zm.d[0]
+                8  => 0x64e0_0400 | m5 | n5 | d5,      // FMLS zd.d, zn.d, zm.d[0]
+                9  => 0x65d8_2000 | p3 | n5 | d5,      // FADDA dd, pg, dd, zn.d
+                10 => 0x65c6_8000 | p3 | (((zm.n as u32) & 31) << 5) | d5, // FMAX
+                11 => 0x65c7_8000 | p3 | (((zm.n as u32) & 31) << 5) | d5, // FMIN
+                12 => 0x65c4_8000 | p3 | (((zm.n as u32) & 31) << 5) | d5, // FMAXNM
+                13 => 0x65c5_8000 | p3 | (((zm.n as u32) & 31) << 5) | d5, // FMINNM
+                14 => 0x65ca_8000 | p3 | (((zm.n as u32) & 31) << 5) | d5, // FMULX
+                15 => 0x65c0_0c00 | m5 | n5 | d5,      // FTSMUL
+                16 => 0x04e0_b000 | m5 | n5 | d5,      // FTSSEL
+                _  => 0x65d0_8000 | (((zm.n as u32) & 31) << 5) | d5, // FTMAD zd.d, zd.d, zm.d, #0
+            }
+        }
+        Inst::SveFpCvt { op, pg, zd, zn } => {
+            let p3 = ((pg as u32) & 7) << 10;
+            let n5 = ((zn.n as u32) & 31) << 5;
+            let d5 = (zd.n as u32) & 31;
+            let base: u32 = match op {
+                0  => 0x65ca_a000, // FCVT .s <- .d
+                1  => 0x65cb_a000, // FCVT .d <- .s
+                2  => 0x65c8_a000, // FCVT .h <- .d
+                3  => 0x65c9_a000, // FCVT .d <- .h
+                4  => 0x6588_a000, // FCVT .h <- .s
+                5  => 0x6589_a000, // FCVT .s <- .h
+                6  => 0x6489_a000, // FCVTLT .s <- .h
+                7  => 0x64cb_a000, // FCVTLT .d <- .s
+                8  => 0x6488_a000, // FCVTNT .h <- .s
+                9  => 0x64ca_a000, // FCVTNT .s <- .d
+                10 => 0x650a_a000, // FCVTX .s <- .d
+                11 => 0x640a_a000, // FCVTXNT .s <- .d
+                12 => 0x65c1_8000, // FSUB .d pred
+                _  => 0x65c3_8000, // FSUBR .d pred
+            };
+            base | p3 | n5 | d5
+        }
+        Inst::SveIntFpCvt { op, pg, zd, zn } => {
+            let p3 = ((pg as u32) & 7) << 10;
+            let n5 = ((zn.n as u32) & 31) << 5;
+            let d5 = (zd.n as u32) & 31;
+            let base: u32 = match op {
+                0  => 0x65d6_a000, // SCVTF .d <- .d
+                1  => 0x65d7_a000, // UCVTF .d <- .d
+                2  => 0x65d0_a000, // SCVTF .d <- .s
+                3  => 0x65d1_a000, // UCVTF .d <- .s
+                4  => 0x65d4_a000, // SCVTF .s <- .d
+                5  => 0x65d5_a000, // UCVTF .s <- .d
+                6  => 0x6552_a000, // SCVTF .h <- .h
+                7  => 0x6553_a000, // UCVTF .h <- .h
+                8  => 0x6554_a000, // SCVTF .h <- .s
+                9  => 0x6555_a000, // UCVTF .h <- .s
+                10 => 0x6556_a000, // SCVTF .h <- .d
+                11 => 0x6557_a000, // UCVTF .h <- .d
+                12 => 0x65de_a000, // FCVTZS .d <- .d
+                13 => 0x65df_a000, // FCVTZU .d <- .d
+                14 => 0x65d8_a000, // FCVTZS .s <- .d
+                15 => 0x65d9_a000, // FCVTZU .s <- .d
+                16 => 0x65dc_a000, // FCVTZS .d <- .s
+                17 => 0x65dd_a000, // FCVTZU .d <- .s
+                18 => 0x655a_a000, // FCVTZS .h <- .h
+                19 => 0x655b_a000, // FCVTZU .h <- .h
+                20 => 0x655c_a000, // FCVTZS .s <- .h
+                21 => 0x655d_a000, // FCVTZU .s <- .h
+                22 => 0x655e_a000, // FCVTZS .d <- .h
+                _  => 0x655f_a000, // FCVTZU .d <- .h
+            };
+            base | p3 | n5 | d5
+        }
     }
 }
 

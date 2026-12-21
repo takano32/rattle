@@ -851,4 +851,10 @@ pub enum Inst {
     SveFp64RndRed { op: u8, pg: u8, zd: Vreg, zn: Vreg },
     /// SVE FP64 compares (`op`: 0..=5 vec, 6..=11 #0.0), FABD/FNMLA/FNMLS/FCADD/FCMLA/FEXPA (`op`: 12..=17), FADD/FSUB/FMUL/FSQRT (`op`: 18..=21).
     SveFp64CmpExt { op: u8, pg: u8, rd_pd: u8, zn: Vreg, zm: Vreg },
+    /// SVE FP64 remaining arith/trig/indexed/fadda/fmax/fmin/fmulx (`op`: 0..=17).
+    SveFp64Rem { op: u8, pg: u8, zd: Vreg, zn: Vreg, zm: Vreg },
+    /// SVE/SVE2 cross-precision FP conversions (`op`: 0..=11) & predicated FSUB/FSUBR `.d` (`op`: 12..=13).
+    SveFpCvt { op: u8, pg: u8, zd: Vreg, zn: Vreg },
+    /// SVE integer <-> FP conversions across `.h`/`.s`/`.d` (`op`: 0..=11 SCVTF/UCVTF, 12..=23 FCVTZS/FCVTZU).
+    SveIntFpCvt { op: u8, pg: u8, zd: Vreg, zn: Vreg },
 }

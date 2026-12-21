@@ -1273,6 +1273,12 @@ pub enum Stmt {
     SveFp64RndRedTest { op: u8, dst: Local },
     /// SVE FP64 compares, FABD, FNMLA/S, FCADD/FCMLA, FEXPA, FADD/FSUB/FMUL/FSQRT test (`op`: 0..=21).
     SveFp64CmpExtTest { op: u8, dst: Local },
+    /// SVE FP64 remaining arith/trig/indexed/fadda/fmax/fmin/fmulx test (`op`: 0..=17).
+    SveFp64RemTest { op: u8, dst: Local },
+    /// SVE/SVE2 cross-precision FP conversions & FSUB/FSUBR `.d` test (`op`: 0..=13).
+    SveFpCvtTest { op: u8, dst: Local },
+    /// SVE integer <-> FP conversions across `.h`/`.s`/`.d` test (`op`: 0..=23).
+    SveIntFpCvtTest { op: u8, dst: Local },
 }
 
 /// Basic block terminator.
