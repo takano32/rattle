@@ -885,4 +885,12 @@ pub enum Inst {
     SveScatter { op: u8, pg: u8, zt: Vreg, rn: Reg, zm: Vreg },
     /// SVE2 non-temporal vector+scalar gather/scatter (`op`: 0..=11 LDNT1*, 12..=18 STNT1*).
     SveNtGatherScatter { op: u8, pg: u8, zt: Vreg, zm: Vreg, rm: Reg },
+    /// SVE 32-bit scalar+vector first-fault gather loads (`op`: 0..=15, LDFF1{B,SB,H,SH,W} .s).
+    SveLdffGather32 { op: u8, pg: u8, zt: Vreg, rn: Reg, zm: Vreg },
+    /// SVE 64-bit scalar+vector first-fault gather loads (`op`: 0..=25, LDFF1{B,SB,H,SH,W,SW,D} .d).
+    SveLdffGather64 { op: u8, pg: u8, zt: Vreg, rn: Reg, zm: Vreg },
+    /// SVE 64-bit vector+imm gather/scatter/first-fault (`op`: 0..=6 LD1*, 7..=10 ST1*, 11..=17 LDFF1*).
+    SveVecImmMem64 { op: u8, pg: u8, zt: Vreg, zn: Vreg },
+    /// SVE multi-vector structure LD2/3/4 & ST2/3/4 (`op`: 0..=17 imm, 18..=25 scalar+scalar).
+    SveStructMulti { op: u8, pg: u8, zt: Vreg, rn: Reg, rm: Reg },
 }

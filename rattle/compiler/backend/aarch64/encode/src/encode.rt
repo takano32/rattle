@@ -4532,6 +4532,127 @@ pub fn encode_word(inst: Inst) -> u32 {
             };
             base | m5 | p3 | n5 | t5
         }
+        Inst::SveLdffGather32 { op, pg, zt, rn, zm } => {
+            let m5 = ((zm.n as u32) & 31) << 16;
+            let p3 = ((pg as u32) & 7) << 10;
+            let n5 = ((rn.n as u32) & 31) << 5;
+            let t5 = (zt.n as u32) & 31;
+            let base: u32 = match op {
+                0  => 0x8400_6000, // ldff1b {z.s}, uxtw
+                1  => 0x8440_6000, // ldff1b {z.s}, sxtw
+                2  => 0x8400_2000, // ldff1sb {z.s}, uxtw
+                3  => 0x8440_2000, // ldff1sb {z.s}, sxtw
+                4  => 0x8480_6000, // ldff1h {z.s}, uxtw
+                5  => 0x84c0_6000, // ldff1h {z.s}, sxtw
+                6  => 0x84a0_6000, // ldff1h {z.s}, uxtw #1
+                7  => 0x84e0_6000, // ldff1h {z.s}, sxtw #1
+                8  => 0x8480_2000, // ldff1sh {z.s}, uxtw
+                9  => 0x84c0_2000, // ldff1sh {z.s}, sxtw
+                10 => 0x84a0_2000, // ldff1sh {z.s}, uxtw #1
+                11 => 0x84e0_2000, // ldff1sh {z.s}, sxtw #1
+                12 => 0x8500_6000, // ldff1w {z.s}, uxtw
+                13 => 0x8540_6000, // ldff1w {z.s}, sxtw
+                14 => 0x8520_6000, // ldff1w {z.s}, uxtw #2
+                _  => 0x8560_6000, // ldff1w {z.s}, sxtw #2
+            };
+            base | m5 | p3 | n5 | t5
+        }
+        Inst::SveLdffGather64 { op, pg, zt, rn, zm } => {
+            let m5 = ((zm.n as u32) & 31) << 16;
+            let p3 = ((pg as u32) & 7) << 10;
+            let n5 = ((rn.n as u32) & 31) << 5;
+            let t5 = (zt.n as u32) & 31;
+            let base: u32 = match op {
+                0  => 0xc440_e000, // ldff1b {z.d}, [x, z.d]
+                1  => 0xc400_6000, // ldff1b {z.d}, uxtw
+                2  => 0xc440_6000, // ldff1b {z.d}, sxtw
+                3  => 0xc440_a000, // ldff1sb {z.d}, [x, z.d]
+                4  => 0xc400_2000, // ldff1sb {z.d}, uxtw
+                5  => 0xc440_2000, // ldff1sb {z.d}, sxtw
+                6  => 0xc4c0_e000, // ldff1h {z.d}, [x, z.d]
+                7  => 0xc4e0_e000, // ldff1h {z.d}, lsl #1
+                8  => 0xc480_6000, // ldff1h {z.d}, uxtw
+                9  => 0xc4c0_6000, // ldff1h {z.d}, sxtw
+                10 => 0xc4a0_6000, // ldff1h {z.d}, uxtw #1
+                11 => 0xc4e0_6000, // ldff1h {z.d}, sxtw #1
+                12 => 0xc4c0_a000, // ldff1sh {z.d}, [x, z.d]
+                13 => 0xc4e0_a000, // ldff1sh {z.d}, lsl #1
+                14 => 0xc4a0_2000, // ldff1sh {z.d}, uxtw #1
+                15 => 0xc4e0_2000, // ldff1sh {z.d}, sxtw #1
+                16 => 0xc540_e000, // ldff1w {z.d}, [x, z.d]
+                17 => 0xc560_e000, // ldff1w {z.d}, lsl #2
+                18 => 0xc520_6000, // ldff1w {z.d}, uxtw #2
+                19 => 0xc560_6000, // ldff1w {z.d}, sxtw #2
+                20 => 0xc540_a000, // ldff1sw {z.d}, [x, z.d]
+                21 => 0xc560_a000, // ldff1sw {z.d}, lsl #2
+                22 => 0xc5c0_e000, // ldff1d {z.d}, [x, z.d]
+                23 => 0xc5e0_e000, // ldff1d {z.d}, lsl #3
+                24 => 0xc5a0_6000, // ldff1d {z.d}, uxtw #3
+                _  => 0xc5e0_6000, // ldff1d {z.d}, sxtw #3
+            };
+            base | m5 | p3 | n5 | t5
+        }
+        Inst::SveVecImmMem64 { op, pg, zt, zn } => {
+            let p3 = ((pg as u32) & 7) << 10;
+            let n5 = ((zn.n as u32) & 31) << 5;
+            let t5 = (zt.n as u32) & 31;
+            let base: u32 = match op {
+                0  => 0xc420_c000, // ld1b {z.d}, [z.d]
+                1  => 0xc420_8000, // ld1sb {z.d}, [z.d]
+                2  => 0xc4a0_c000, // ld1h {z.d}, [z.d]
+                3  => 0xc4a0_8000, // ld1sh {z.d}, [z.d]
+                4  => 0xc520_c000, // ld1w {z.d}, [z.d]
+                5  => 0xc520_8000, // ld1sw {z.d}, [z.d]
+                6  => 0xc5a0_c000, // ld1d {z.d}, [z.d]
+                7  => 0xe440_a000, // st1b {z.d}, [z.d]
+                8  => 0xe4c0_a000, // st1h {z.d}, [z.d]
+                9  => 0xe540_a000, // st1w {z.d}, [z.d]
+                10 => 0xe5c0_a000, // st1d {z.d}, [z.d]
+                11 => 0xc420_e000, // ldff1b {z.d}, [z.d]
+                12 => 0xc420_a000, // ldff1sb {z.d}, [z.d]
+                13 => 0xc4a0_e000, // ldff1h {z.d}, [z.d]
+                14 => 0xc4a0_a000, // ldff1sh {z.d}, [z.d]
+                15 => 0xc520_e000, // ldff1w {z.d}, [z.d]
+                16 => 0xc520_a000, // ldff1sw {z.d}, [z.d]
+                _  => 0xc5a0_e000, // ldff1d {z.d}, [z.d]
+            };
+            base | p3 | n5 | t5
+        }
+        Inst::SveStructMulti { op, pg, zt, rn, rm } => {
+            let m5 = if op >= 18 { ((rm.n as u32) & 31) << 16 } else { 0 };
+            let p3 = ((pg as u32) & 7) << 10;
+            let n5 = ((rn.n as u32) & 31) << 5;
+            let t5 = (zt.n as u32) & 31;
+            let base: u32 = match op {
+                0  => 0xa420_e000, // ld2b imm
+                1  => 0xa440_e000, // ld3b imm
+                2  => 0xa460_e000, // ld4b imm
+                3  => 0xa4a0_e000, // ld2h imm
+                4  => 0xa4c0_e000, // ld3h imm
+                5  => 0xa4e0_e000, // ld4h imm
+                6  => 0xa5a0_e000, // ld2d imm
+                7  => 0xa5c0_e000, // ld3d imm
+                8  => 0xa5e0_e000, // ld4d imm
+                9  => 0xe430_e000, // st2b imm
+                10 => 0xe450_e000, // st3b imm
+                11 => 0xe470_e000, // st4b imm
+                12 => 0xe4b0_e000, // st2h imm
+                13 => 0xe4d0_e000, // st3h imm
+                14 => 0xe4f0_e000, // st4h imm
+                15 => 0xe5b0_e000, // st2d imm
+                16 => 0xe5d0_e000, // st3d imm
+                17 => 0xe5f0_e000, // st4d imm
+                18 => 0xa420_c000, // ld2b idx
+                19 => 0xa4c0_c000, // ld3h idx
+                20 => 0xa560_c000, // ld4w idx
+                21 => 0xa5a0_c000, // ld2d idx
+                22 => 0xe420_6000, // st2b idx
+                23 => 0xe4c0_6000, // st3h idx
+                24 => 0xe560_6000, // st4w idx
+                _  => 0xe5a0_6000, // st2d idx
+            };
+            base | m5 | p3 | n5 | t5
+        }
     }
 }
 
