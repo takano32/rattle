@@ -1227,6 +1227,12 @@ pub enum Stmt {
     Sve2SatShrnBTest { op: u8, dst: Local },
     /// SVE2 widening add/sub wide `.h<-.b` & `.d<-.s` test (`op`: 0..=7; `is_d`).
     Sve2WidenWTest { op: u8, is_d: bool, dst: Local },
+    /// SVE2 widening mul/mac `.h<-.b` test (`op`: 0..=11).
+    Sve2WmulHTest { op: u8, dst: Local },
+    /// SVE2 `.h<-.b` SSHLLB/T/USHLLB/T & `.b`/`.h` SRA/RSHR/SQSHLU test (`op`: 0..=10; `is_h`).
+    Sve2WshSraBhTest { op: u8, is_h: bool, dst: Local },
+    /// SVE2 `.b`/`.h` sat/round shifts & reverse shifts test (`op`: 0..=11; `is_h`).
+    Sve2ShlRevBhTest { op: u8, is_h: bool, dst: Local },
 }
 
 /// Basic block terminator.
