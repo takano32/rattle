@@ -4421,6 +4421,117 @@ pub fn encode_word(inst: Inst) -> u32 {
             };
             base | m5 | p3 | n5 | t5
         }
+        Inst::SveGather32 { op, pg, zt, rn, zm } => {
+            let m5 = ((zm.n as u32) & 31) << 16;
+            let p3 = ((pg as u32) & 7) << 10;
+            let n5 = ((rn.n as u32) & 31) << 5;
+            let t5 = (zt.n as u32) & 31;
+            let base: u32 = match op {
+                0  => 0x8400_4000, // ld1b {z.s}, uxtw
+                1  => 0x8440_4000, // ld1b {z.s}, sxtw
+                2  => 0x8400_0000, // ld1sb {z.s}, uxtw
+                3  => 0x8440_0000, // ld1sb {z.s}, sxtw
+                4  => 0x8480_4000, // ld1h {z.s}, uxtw
+                5  => 0x84c0_4000, // ld1h {z.s}, sxtw
+                6  => 0x84a0_4000, // ld1h {z.s}, uxtw #1
+                7  => 0x84e0_4000, // ld1h {z.s}, sxtw #1
+                8  => 0x8480_0000, // ld1sh {z.s}, uxtw
+                9  => 0x84c0_0000, // ld1sh {z.s}, sxtw
+                10 => 0x84a0_0000, // ld1sh {z.s}, uxtw #1
+                11 => 0x84e0_0000, // ld1sh {z.s}, sxtw #1
+                12 => 0x8500_4000, // ld1w {z.s}, uxtw
+                13 => 0x8540_4000, // ld1w {z.s}, sxtw
+                _  => 0x8560_4000, // ld1w {z.s}, sxtw #2
+            };
+            base | m5 | p3 | n5 | t5
+        }
+        Inst::SveGather64 { op, pg, zt, rn, zm } => {
+            let m5 = ((zm.n as u32) & 31) << 16;
+            let p3 = ((pg as u32) & 7) << 10;
+            let n5 = ((rn.n as u32) & 31) << 5;
+            let t5 = (zt.n as u32) & 31;
+            let base: u32 = match op {
+                0  => 0xc440_c000, // ld1b {z.d}, [x, z.d]
+                1  => 0xc400_4000, // ld1b {z.d}, uxtw
+                2  => 0xc440_4000, // ld1b {z.d}, sxtw
+                3  => 0xc440_8000, // ld1sb {z.d}, [x, z.d]
+                4  => 0xc400_0000, // ld1sb {z.d}, uxtw
+                5  => 0xc440_0000, // ld1sb {z.d}, sxtw
+                6  => 0xc4c0_c000, // ld1h {z.d}, [x, z.d]
+                7  => 0xc4e0_c000, // ld1h {z.d}, lsl #1
+                8  => 0xc480_4000, // ld1h {z.d}, uxtw
+                9  => 0xc4c0_4000, // ld1h {z.d}, sxtw
+                10 => 0xc4a0_4000, // ld1h {z.d}, uxtw #1
+                11 => 0xc4e0_4000, // ld1h {z.d}, sxtw #1
+                12 => 0xc4c0_8000, // ld1sh {z.d}, [x, z.d]
+                13 => 0xc4e0_8000, // ld1sh {z.d}, lsl #1
+                14 => 0xc4a0_0000, // ld1sh {z.d}, uxtw #1
+                15 => 0xc4e0_0000, // ld1sh {z.d}, sxtw #1
+                16 => 0xc540_c000, // ld1w {z.d}, [x, z.d]
+                17 => 0xc560_c000, // ld1w {z.d}, lsl #2
+                18 => 0xc520_4000, // ld1w {z.d}, uxtw #2
+                19 => 0xc560_4000, // ld1w {z.d}, sxtw #2
+                20 => 0xc540_8000, // ld1sw {z.d}, [x, z.d]
+                21 => 0xc560_8000, // ld1sw {z.d}, lsl #2
+                22 => 0xc5c0_c000, // ld1d {z.d}, [x, z.d]
+                23 => 0xc5a0_4000, // ld1d {z.d}, uxtw #3
+                _  => 0xc5e0_4000, // ld1d {z.d}, sxtw #3
+            };
+            base | m5 | p3 | n5 | t5
+        }
+        Inst::SveScatter { op, pg, zt, rn, zm } => {
+            let m5 = ((zm.n as u32) & 31) << 16;
+            let p3 = ((pg as u32) & 7) << 10;
+            let n5 = ((rn.n as u32) & 31) << 5;
+            let t5 = (zt.n as u32) & 31;
+            let base: u32 = match op {
+                0  => 0xe440_8000, // st1b {z.s}, uxtw
+                1  => 0xe440_c000, // st1b {z.s}, sxtw
+                2  => 0xe4c0_8000, // st1h {z.s}, uxtw
+                3  => 0xe4c0_c000, // st1h {z.s}, sxtw
+                4  => 0xe4e0_8000, // st1h {z.s}, uxtw #1
+                5  => 0xe4e0_c000, // st1h {z.s}, sxtw #1
+                6  => 0xe540_8000, // st1w {z.s}, uxtw
+                7  => 0xe540_c000, // st1w {z.s}, sxtw
+                8  => 0xe560_c000, // st1w {z.s}, sxtw #2
+                9  => 0xe400_a000, // st1b {z.d}, [x, z.d]
+                10 => 0xe400_8000, // st1b {z.d}, uxtw
+                11 => 0xe480_a000, // st1h {z.d}, [x, z.d]
+                12 => 0xe4a0_a000, // st1h {z.d}, lsl #1
+                13 => 0xe500_a000, // st1w {z.d}, [x, z.d]
+                14 => 0xe520_a000, // st1w {z.d}, lsl #2
+                _  => 0xe580_a000, // st1d {z.d}, [x, z.d]
+            };
+            base | m5 | p3 | n5 | t5
+        }
+        Inst::SveNtGatherScatter { op, pg, zt, zm, rm } => {
+            let m5 = ((rm.n as u32) & 31) << 16;
+            let p3 = ((pg as u32) & 7) << 10;
+            let n5 = ((zm.n as u32) & 31) << 5;
+            let t5 = (zt.n as u32) & 31;
+            let base: u32 = match op {
+                0  => 0x8400_a000, // ldnt1b {z.s}
+                1  => 0x8400_8000, // ldnt1sb {z.s}
+                2  => 0x8480_a000, // ldnt1h {z.s}
+                3  => 0x8480_8000, // ldnt1sh {z.s}
+                4  => 0x8500_a000, // ldnt1w {z.s}
+                5  => 0xc400_c000, // ldnt1b {z.d}
+                6  => 0xc400_8000, // ldnt1sb {z.d}
+                7  => 0xc480_c000, // ldnt1h {z.d}
+                8  => 0xc480_8000, // ldnt1sh {z.d}
+                9  => 0xc500_c000, // ldnt1w {z.d}
+                10 => 0xc500_8000, // ldnt1sw {z.d}
+                11 => 0xc580_c000, // ldnt1d {z.d}
+                12 => 0xe440_2000, // stnt1b {z.s}
+                13 => 0xe4c0_2000, // stnt1h {z.s}
+                14 => 0xe540_2000, // stnt1w {z.s}
+                15 => 0xe400_2000, // stnt1b {z.d}
+                16 => 0xe480_2000, // stnt1h {z.d}
+                17 => 0xe500_2000, // stnt1w {z.d}
+                _  => 0xe580_2000, // stnt1d {z.d}
+            };
+            base | m5 | p3 | n5 | t5
+        }
     }
 }
 

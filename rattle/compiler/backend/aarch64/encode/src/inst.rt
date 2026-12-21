@@ -877,4 +877,12 @@ pub enum Inst {
     SveLdRepNtIdx { op: u8, pg: u8, zt: Vreg, rn: Reg, rm: Reg },
     /// SVE first-fault contiguous extending loads scalar+scalar (`op`: 0..=15).
     SveLdff1Idx { op: u8, pg: u8, zt: Vreg, rn: Reg, rm: Reg },
+    /// SVE 32-bit scalar+vector gather loads (`op`: 0..=14, LD1{B,SB,H,SH,W} .s).
+    SveGather32 { op: u8, pg: u8, zt: Vreg, rn: Reg, zm: Vreg },
+    /// SVE 64-bit scalar+vector gather loads (`op`: 0..=24, LD1{B,SB,H,SH,W,SW,D} .d).
+    SveGather64 { op: u8, pg: u8, zt: Vreg, rn: Reg, zm: Vreg },
+    /// SVE 32/64-bit scalar+vector scatter stores (`op`: 0..=15, ST1{B,H,W,D}).
+    SveScatter { op: u8, pg: u8, zt: Vreg, rn: Reg, zm: Vreg },
+    /// SVE2 non-temporal vector+scalar gather/scatter (`op`: 0..=11 LDNT1*, 12..=18 STNT1*).
+    SveNtGatherScatter { op: u8, pg: u8, zt: Vreg, zm: Vreg, rm: Reg },
 }

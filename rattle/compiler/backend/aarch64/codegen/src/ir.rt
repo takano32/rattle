@@ -1299,6 +1299,10 @@ pub enum Stmt {
     SveLdRepNtIdxTest { op: u8, dst: Local },
     /// SVE first-fault contiguous extending loads scalar+scalar test (`op`: 0..=15).
     SveLdff1IdxTest { op: u8, dst: Local },
+    SveGather32Test { op: u8, dst: Local },
+    SveGather64Test { op: u8, dst: Local },
+    SveScatterTest { op: u8, dst: Local },
+    SveNtGatherScatterTest { op: u8, dst: Local },
 }
 
 /// Basic block terminator.
