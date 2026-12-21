@@ -973,4 +973,12 @@ pub enum Inst {
     SveLd1rImm { op: u8, pg: u8, zt: Vreg, rn: Reg },
     /// SVE 64-bit vector+imm `[z1.d, #8]` LD1* (`0..=6`), ST1* (`7..=10`) & LDFF1* (`11..=17`).
     SveGather64Imm { op: u8, pg: u8, zt: Vreg, zn: Vreg },
+    /// SVE multi-vector LD2/3/4 (`0..=11`) & ST2/3/4 (`12..=23`) with `[x1, #+2/#+3/#+4, mul vl]`.
+    SveStructMulVlPos { op: u8, pg: u8, zt: Vreg, rn: Reg },
+    /// SVE multi-vector LD2/3/4 (`0..=11`) & ST2/3/4 (`12..=23`) with `[x1, #-2/#-3/#-4, mul vl]`.
+    SveStructMulVlNeg { op: u8, pg: u8, zt: Vreg, rn: Reg },
+    /// SVE spill/fill LDR/STR `z0` & `p0` with `[x1, #-1, mul vl]` (`op`: 0..=3).
+    SveSpillNeg1 { op: u8, rt: u8, rn: Reg },
+    /// SVE 64-bit gather/scatter `[x1, z2.d, uxtw/sxtw (#1/#2/#3)]` LD1/ST1 (`0..=22`) & LDFF1 (`23..=32`).
+    SveGather64ExtGap { op: u8, pg: u8, zt: Vreg, rn: Reg, zm: Vreg },
 }

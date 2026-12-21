@@ -5893,6 +5893,107 @@ pub fn encode_word(inst: Inst) -> u32 {
                  _ => 0xc5a1e000 | (((pg as u32) & 7) << 10) | (((zn.n as u32) & 31) << 5) | (zt.n as u32) & 31, // ldff1d {z0.d}, p0/z, [z1.d, #8]
             }
         }
+        Inst::SveStructMulVlPos { op, pg, zt, rn } => {
+            match op {
+                 0 => 0xa421e000 | (((pg as u32) & 7) << 10) | (((rn.n as u32) & 31) << 5) | (zt.n as u32) & 31, // ld2b {z0.b, z1.b}, p0/z, [x1, #2, mul vl]
+                 1 => 0xa4a1e000 | (((pg as u32) & 7) << 10) | (((rn.n as u32) & 31) << 5) | (zt.n as u32) & 31, // ld2h {z0.h, z1.h}, p0/z, [x1, #2, mul vl]
+                 2 => 0xa521e000 | (((pg as u32) & 7) << 10) | (((rn.n as u32) & 31) << 5) | (zt.n as u32) & 31, // ld2w {z0.s, z1.s}, p0/z, [x1, #2, mul vl]
+                 3 => 0xa5a1e000 | (((pg as u32) & 7) << 10) | (((rn.n as u32) & 31) << 5) | (zt.n as u32) & 31, // ld2d {z0.d, z1.d}, p0/z, [x1, #2, mul vl]
+                 4 => 0xa441e000 | (((pg as u32) & 7) << 10) | (((rn.n as u32) & 31) << 5) | (zt.n as u32) & 31, // ld3b {z0.b-z2.b}, p0/z, [x1, #3, mul vl]
+                 5 => 0xa4c1e000 | (((pg as u32) & 7) << 10) | (((rn.n as u32) & 31) << 5) | (zt.n as u32) & 31, // ld3h {z0.h-z2.h}, p0/z, [x1, #3, mul vl]
+                 6 => 0xa541e000 | (((pg as u32) & 7) << 10) | (((rn.n as u32) & 31) << 5) | (zt.n as u32) & 31, // ld3w {z0.s-z2.s}, p0/z, [x1, #3, mul vl]
+                 7 => 0xa5c1e000 | (((pg as u32) & 7) << 10) | (((rn.n as u32) & 31) << 5) | (zt.n as u32) & 31, // ld3d {z0.d-z2.d}, p0/z, [x1, #3, mul vl]
+                 8 => 0xa461e000 | (((pg as u32) & 7) << 10) | (((rn.n as u32) & 31) << 5) | (zt.n as u32) & 31, // ld4b {z0.b-z3.b}, p0/z, [x1, #4, mul vl]
+                 9 => 0xa4e1e000 | (((pg as u32) & 7) << 10) | (((rn.n as u32) & 31) << 5) | (zt.n as u32) & 31, // ld4h {z0.h-z3.h}, p0/z, [x1, #4, mul vl]
+                10 => 0xa561e000 | (((pg as u32) & 7) << 10) | (((rn.n as u32) & 31) << 5) | (zt.n as u32) & 31, // ld4w {z0.s-z3.s}, p0/z, [x1, #4, mul vl]
+                11 => 0xa5e1e000 | (((pg as u32) & 7) << 10) | (((rn.n as u32) & 31) << 5) | (zt.n as u32) & 31, // ld4d {z0.d-z3.d}, p0/z, [x1, #4, mul vl]
+                12 => 0xe431e000 | (((pg as u32) & 7) << 10) | (((rn.n as u32) & 31) << 5) | (zt.n as u32) & 31, // st2b {z0.b, z1.b}, p0, [x1, #2, mul vl]
+                13 => 0xe4b1e000 | (((pg as u32) & 7) << 10) | (((rn.n as u32) & 31) << 5) | (zt.n as u32) & 31, // st2h {z0.h, z1.h}, p0, [x1, #2, mul vl]
+                14 => 0xe531e000 | (((pg as u32) & 7) << 10) | (((rn.n as u32) & 31) << 5) | (zt.n as u32) & 31, // st2w {z0.s, z1.s}, p0, [x1, #2, mul vl]
+                15 => 0xe5b1e000 | (((pg as u32) & 7) << 10) | (((rn.n as u32) & 31) << 5) | (zt.n as u32) & 31, // st2d {z0.d, z1.d}, p0, [x1, #2, mul vl]
+                16 => 0xe451e000 | (((pg as u32) & 7) << 10) | (((rn.n as u32) & 31) << 5) | (zt.n as u32) & 31, // st3b {z0.b-z2.b}, p0, [x1, #3, mul vl]
+                17 => 0xe4d1e000 | (((pg as u32) & 7) << 10) | (((rn.n as u32) & 31) << 5) | (zt.n as u32) & 31, // st3h {z0.h-z2.h}, p0, [x1, #3, mul vl]
+                18 => 0xe551e000 | (((pg as u32) & 7) << 10) | (((rn.n as u32) & 31) << 5) | (zt.n as u32) & 31, // st3w {z0.s-z2.s}, p0, [x1, #3, mul vl]
+                19 => 0xe5d1e000 | (((pg as u32) & 7) << 10) | (((rn.n as u32) & 31) << 5) | (zt.n as u32) & 31, // st3d {z0.d-z2.d}, p0, [x1, #3, mul vl]
+                20 => 0xe471e000 | (((pg as u32) & 7) << 10) | (((rn.n as u32) & 31) << 5) | (zt.n as u32) & 31, // st4b {z0.b-z3.b}, p0, [x1, #4, mul vl]
+                21 => 0xe4f1e000 | (((pg as u32) & 7) << 10) | (((rn.n as u32) & 31) << 5) | (zt.n as u32) & 31, // st4h {z0.h-z3.h}, p0, [x1, #4, mul vl]
+                22 => 0xe571e000 | (((pg as u32) & 7) << 10) | (((rn.n as u32) & 31) << 5) | (zt.n as u32) & 31, // st4w {z0.s-z3.s}, p0, [x1, #4, mul vl]
+                _ => 0xe5f1e000 | (((pg as u32) & 7) << 10) | (((rn.n as u32) & 31) << 5) | (zt.n as u32) & 31, // st4d {z0.d-z3.d}, p0, [x1, #4, mul vl]
+            }
+        }
+        Inst::SveStructMulVlNeg { op, pg, zt, rn } => {
+            match op {
+                 0 => 0xa42fe000 | (((pg as u32) & 7) << 10) | (((rn.n as u32) & 31) << 5) | (zt.n as u32) & 31, // ld2b {z0.b, z1.b}, p0/z, [x1, #-2, mul vl]
+                 1 => 0xa4afe000 | (((pg as u32) & 7) << 10) | (((rn.n as u32) & 31) << 5) | (zt.n as u32) & 31, // ld2h {z0.h, z1.h}, p0/z, [x1, #-2, mul vl]
+                 2 => 0xa52fe000 | (((pg as u32) & 7) << 10) | (((rn.n as u32) & 31) << 5) | (zt.n as u32) & 31, // ld2w {z0.s, z1.s}, p0/z, [x1, #-2, mul vl]
+                 3 => 0xa5afe000 | (((pg as u32) & 7) << 10) | (((rn.n as u32) & 31) << 5) | (zt.n as u32) & 31, // ld2d {z0.d, z1.d}, p0/z, [x1, #-2, mul vl]
+                 4 => 0xa44fe000 | (((pg as u32) & 7) << 10) | (((rn.n as u32) & 31) << 5) | (zt.n as u32) & 31, // ld3b {z0.b-z2.b}, p0/z, [x1, #-3, mul vl]
+                 5 => 0xa4cfe000 | (((pg as u32) & 7) << 10) | (((rn.n as u32) & 31) << 5) | (zt.n as u32) & 31, // ld3h {z0.h-z2.h}, p0/z, [x1, #-3, mul vl]
+                 6 => 0xa54fe000 | (((pg as u32) & 7) << 10) | (((rn.n as u32) & 31) << 5) | (zt.n as u32) & 31, // ld3w {z0.s-z2.s}, p0/z, [x1, #-3, mul vl]
+                 7 => 0xa5cfe000 | (((pg as u32) & 7) << 10) | (((rn.n as u32) & 31) << 5) | (zt.n as u32) & 31, // ld3d {z0.d-z2.d}, p0/z, [x1, #-3, mul vl]
+                 8 => 0xa46fe000 | (((pg as u32) & 7) << 10) | (((rn.n as u32) & 31) << 5) | (zt.n as u32) & 31, // ld4b {z0.b-z3.b}, p0/z, [x1, #-4, mul vl]
+                 9 => 0xa4efe000 | (((pg as u32) & 7) << 10) | (((rn.n as u32) & 31) << 5) | (zt.n as u32) & 31, // ld4h {z0.h-z3.h}, p0/z, [x1, #-4, mul vl]
+                10 => 0xa56fe000 | (((pg as u32) & 7) << 10) | (((rn.n as u32) & 31) << 5) | (zt.n as u32) & 31, // ld4w {z0.s-z3.s}, p0/z, [x1, #-4, mul vl]
+                11 => 0xa5efe000 | (((pg as u32) & 7) << 10) | (((rn.n as u32) & 31) << 5) | (zt.n as u32) & 31, // ld4d {z0.d-z3.d}, p0/z, [x1, #-4, mul vl]
+                12 => 0xe43fe000 | (((pg as u32) & 7) << 10) | (((rn.n as u32) & 31) << 5) | (zt.n as u32) & 31, // st2b {z0.b, z1.b}, p0, [x1, #-2, mul vl]
+                13 => 0xe4bfe000 | (((pg as u32) & 7) << 10) | (((rn.n as u32) & 31) << 5) | (zt.n as u32) & 31, // st2h {z0.h, z1.h}, p0, [x1, #-2, mul vl]
+                14 => 0xe53fe000 | (((pg as u32) & 7) << 10) | (((rn.n as u32) & 31) << 5) | (zt.n as u32) & 31, // st2w {z0.s, z1.s}, p0, [x1, #-2, mul vl]
+                15 => 0xe5bfe000 | (((pg as u32) & 7) << 10) | (((rn.n as u32) & 31) << 5) | (zt.n as u32) & 31, // st2d {z0.d, z1.d}, p0, [x1, #-2, mul vl]
+                16 => 0xe45fe000 | (((pg as u32) & 7) << 10) | (((rn.n as u32) & 31) << 5) | (zt.n as u32) & 31, // st3b {z0.b-z2.b}, p0, [x1, #-3, mul vl]
+                17 => 0xe4dfe000 | (((pg as u32) & 7) << 10) | (((rn.n as u32) & 31) << 5) | (zt.n as u32) & 31, // st3h {z0.h-z2.h}, p0, [x1, #-3, mul vl]
+                18 => 0xe55fe000 | (((pg as u32) & 7) << 10) | (((rn.n as u32) & 31) << 5) | (zt.n as u32) & 31, // st3w {z0.s-z2.s}, p0, [x1, #-3, mul vl]
+                19 => 0xe5dfe000 | (((pg as u32) & 7) << 10) | (((rn.n as u32) & 31) << 5) | (zt.n as u32) & 31, // st3d {z0.d-z2.d}, p0, [x1, #-3, mul vl]
+                20 => 0xe47fe000 | (((pg as u32) & 7) << 10) | (((rn.n as u32) & 31) << 5) | (zt.n as u32) & 31, // st4b {z0.b-z3.b}, p0, [x1, #-4, mul vl]
+                21 => 0xe4ffe000 | (((pg as u32) & 7) << 10) | (((rn.n as u32) & 31) << 5) | (zt.n as u32) & 31, // st4h {z0.h-z3.h}, p0, [x1, #-4, mul vl]
+                22 => 0xe57fe000 | (((pg as u32) & 7) << 10) | (((rn.n as u32) & 31) << 5) | (zt.n as u32) & 31, // st4w {z0.s-z3.s}, p0, [x1, #-4, mul vl]
+                _ => 0xe5ffe000 | (((pg as u32) & 7) << 10) | (((rn.n as u32) & 31) << 5) | (zt.n as u32) & 31, // st4d {z0.d-z3.d}, p0, [x1, #-4, mul vl]
+            }
+        }
+        Inst::SveSpillNeg1 { op, rt, rn } => {
+            match op {
+                 0 => 0x85bf5c00 | (((rn.n as u32) & 31) << 5) | (rt as u32) & 31, // ldr z0, [x1, #-1, mul vl]
+                 1 => 0xe5bf5c00 | (((rn.n as u32) & 31) << 5) | (rt as u32) & 31, // str z0, [x1, #-1, mul vl]
+                 2 => 0x85bf1c00 | (((rn.n as u32) & 31) << 5) | (rt as u32) & 15, // ldr p0, [x1, #-1, mul vl]
+                _ => 0xe5bf1c00 | (((rn.n as u32) & 31) << 5) | (rt as u32) & 15, // str p0, [x1, #-1, mul vl]
+            }
+        }
+        Inst::SveGather64ExtGap { op, pg, zt, rn, zm } => {
+            match op {
+                 0 => 0xc5200000 | (((zm.n as u32) & 31) << 16) | (((pg as u32) & 7) << 10) | (((rn.n as u32) & 31) << 5) | (zt.n as u32) & 31, // ld1sw {z0.d}, p0/z, [x1, z2.d, uxtw #2]
+                 1 => 0xc5600000 | (((zm.n as u32) & 31) << 16) | (((pg as u32) & 7) << 10) | (((rn.n as u32) & 31) << 5) | (zt.n as u32) & 31, // ld1sw {z0.d}, p0/z, [x1, z2.d, sxtw #2]
+                 2 => 0xe4a08000 | (((zm.n as u32) & 31) << 16) | (((pg as u32) & 7) << 10) | (((rn.n as u32) & 31) << 5) | (zt.n as u32) & 31, // st1h {z0.d}, p0, [x1, z2.d, uxtw #1]
+                 3 => 0xe5208000 | (((zm.n as u32) & 31) << 16) | (((pg as u32) & 7) << 10) | (((rn.n as u32) & 31) << 5) | (zt.n as u32) & 31, // st1w {z0.d}, p0, [x1, z2.d, uxtw #2]
+                 4 => 0xe5a08000 | (((zm.n as u32) & 31) << 16) | (((pg as u32) & 7) << 10) | (((rn.n as u32) & 31) << 5) | (zt.n as u32) & 31, // st1d {z0.d}, p0, [x1, z2.d, uxtw #3]
+                 5 => 0xe4a0c000 | (((zm.n as u32) & 31) << 16) | (((pg as u32) & 7) << 10) | (((rn.n as u32) & 31) << 5) | (zt.n as u32) & 31, // st1h {z0.d}, p0, [x1, z2.d, sxtw #1]
+                 6 => 0xe520c000 | (((zm.n as u32) & 31) << 16) | (((pg as u32) & 7) << 10) | (((rn.n as u32) & 31) << 5) | (zt.n as u32) & 31, // st1w {z0.d}, p0, [x1, z2.d, sxtw #2]
+                 7 => 0xe5a0c000 | (((zm.n as u32) & 31) << 16) | (((pg as u32) & 7) << 10) | (((rn.n as u32) & 31) << 5) | (zt.n as u32) & 31, // st1d {z0.d}, p0, [x1, z2.d, sxtw #3]
+                 8 => 0xc4800000 | (((zm.n as u32) & 31) << 16) | (((pg as u32) & 7) << 10) | (((rn.n as u32) & 31) << 5) | (zt.n as u32) & 31, // ld1sh {z0.d}, p0/z, [x1, z2.d, uxtw]
+                 9 => 0xc5004000 | (((zm.n as u32) & 31) << 16) | (((pg as u32) & 7) << 10) | (((rn.n as u32) & 31) << 5) | (zt.n as u32) & 31, // ld1w {z0.d}, p0/z, [x1, z2.d, uxtw]
+                10 => 0xc5000000 | (((zm.n as u32) & 31) << 16) | (((pg as u32) & 7) << 10) | (((rn.n as u32) & 31) << 5) | (zt.n as u32) & 31, // ld1sw {z0.d}, p0/z, [x1, z2.d, uxtw]
+                11 => 0xc5804000 | (((zm.n as u32) & 31) << 16) | (((pg as u32) & 7) << 10) | (((rn.n as u32) & 31) << 5) | (zt.n as u32) & 31, // ld1d {z0.d}, p0/z, [x1, z2.d, uxtw]
+                12 => 0xc4c00000 | (((zm.n as u32) & 31) << 16) | (((pg as u32) & 7) << 10) | (((rn.n as u32) & 31) << 5) | (zt.n as u32) & 31, // ld1sh {z0.d}, p0/z, [x1, z2.d, sxtw]
+                13 => 0xc5404000 | (((zm.n as u32) & 31) << 16) | (((pg as u32) & 7) << 10) | (((rn.n as u32) & 31) << 5) | (zt.n as u32) & 31, // ld1w {z0.d}, p0/z, [x1, z2.d, sxtw]
+                14 => 0xc5400000 | (((zm.n as u32) & 31) << 16) | (((pg as u32) & 7) << 10) | (((rn.n as u32) & 31) << 5) | (zt.n as u32) & 31, // ld1sw {z0.d}, p0/z, [x1, z2.d, sxtw]
+                15 => 0xc5c04000 | (((zm.n as u32) & 31) << 16) | (((pg as u32) & 7) << 10) | (((rn.n as u32) & 31) << 5) | (zt.n as u32) & 31, // ld1d {z0.d}, p0/z, [x1, z2.d, sxtw]
+                16 => 0xe4808000 | (((zm.n as u32) & 31) << 16) | (((pg as u32) & 7) << 10) | (((rn.n as u32) & 31) << 5) | (zt.n as u32) & 31, // st1h {z0.d}, p0, [x1, z2.d, uxtw]
+                17 => 0xe5008000 | (((zm.n as u32) & 31) << 16) | (((pg as u32) & 7) << 10) | (((rn.n as u32) & 31) << 5) | (zt.n as u32) & 31, // st1w {z0.d}, p0, [x1, z2.d, uxtw]
+                18 => 0xe5808000 | (((zm.n as u32) & 31) << 16) | (((pg as u32) & 7) << 10) | (((rn.n as u32) & 31) << 5) | (zt.n as u32) & 31, // st1d {z0.d}, p0, [x1, z2.d, uxtw]
+                19 => 0xe400c000 | (((zm.n as u32) & 31) << 16) | (((pg as u32) & 7) << 10) | (((rn.n as u32) & 31) << 5) | (zt.n as u32) & 31, // st1b {z0.d}, p0, [x1, z2.d, sxtw]
+                20 => 0xe480c000 | (((zm.n as u32) & 31) << 16) | (((pg as u32) & 7) << 10) | (((rn.n as u32) & 31) << 5) | (zt.n as u32) & 31, // st1h {z0.d}, p0, [x1, z2.d, sxtw]
+                21 => 0xe500c000 | (((zm.n as u32) & 31) << 16) | (((pg as u32) & 7) << 10) | (((rn.n as u32) & 31) << 5) | (zt.n as u32) & 31, // st1w {z0.d}, p0, [x1, z2.d, sxtw]
+                22 => 0xe580c000 | (((zm.n as u32) & 31) << 16) | (((pg as u32) & 7) << 10) | (((rn.n as u32) & 31) << 5) | (zt.n as u32) & 31, // st1d {z0.d}, p0, [x1, z2.d, sxtw]
+                23 => 0xc4802000 | (((zm.n as u32) & 31) << 16) | (((pg as u32) & 7) << 10) | (((rn.n as u32) & 31) << 5) | (zt.n as u32) & 31, // ldff1sh {z0.d}, p0/z, [x1, z2.d, uxtw]
+                24 => 0xc5006000 | (((zm.n as u32) & 31) << 16) | (((pg as u32) & 7) << 10) | (((rn.n as u32) & 31) << 5) | (zt.n as u32) & 31, // ldff1w {z0.d}, p0/z, [x1, z2.d, uxtw]
+                25 => 0xc5002000 | (((zm.n as u32) & 31) << 16) | (((pg as u32) & 7) << 10) | (((rn.n as u32) & 31) << 5) | (zt.n as u32) & 31, // ldff1sw {z0.d}, p0/z, [x1, z2.d, uxtw]
+                26 => 0xc5806000 | (((zm.n as u32) & 31) << 16) | (((pg as u32) & 7) << 10) | (((rn.n as u32) & 31) << 5) | (zt.n as u32) & 31, // ldff1d {z0.d}, p0/z, [x1, z2.d, uxtw]
+                27 => 0xc4c02000 | (((zm.n as u32) & 31) << 16) | (((pg as u32) & 7) << 10) | (((rn.n as u32) & 31) << 5) | (zt.n as u32) & 31, // ldff1sh {z0.d}, p0/z, [x1, z2.d, sxtw]
+                28 => 0xc5406000 | (((zm.n as u32) & 31) << 16) | (((pg as u32) & 7) << 10) | (((rn.n as u32) & 31) << 5) | (zt.n as u32) & 31, // ldff1w {z0.d}, p0/z, [x1, z2.d, sxtw]
+                29 => 0xc5402000 | (((zm.n as u32) & 31) << 16) | (((pg as u32) & 7) << 10) | (((rn.n as u32) & 31) << 5) | (zt.n as u32) & 31, // ldff1sw {z0.d}, p0/z, [x1, z2.d, sxtw]
+                30 => 0xc5c06000 | (((zm.n as u32) & 31) << 16) | (((pg as u32) & 7) << 10) | (((rn.n as u32) & 31) << 5) | (zt.n as u32) & 31, // ldff1d {z0.d}, p0/z, [x1, z2.d, sxtw]
+                31 => 0xc5202000 | (((zm.n as u32) & 31) << 16) | (((pg as u32) & 7) << 10) | (((rn.n as u32) & 31) << 5) | (zt.n as u32) & 31, // ldff1sw {z0.d}, p0/z, [x1, z2.d, uxtw #2]
+                _ => 0xc5602000 | (((zm.n as u32) & 31) << 16) | (((pg as u32) & 7) << 10) | (((rn.n as u32) & 31) << 5) | (zt.n as u32) & 31, // ldff1sw {z0.d}, p0/z, [x1, z2.d, sxtw #2]
+            }
+        }
     }
 }
 
