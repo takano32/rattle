@@ -797,4 +797,12 @@ pub enum Inst {
     SveVecSatIncp { op: u8, size: u8, pg: u8, zd: Vreg },
     /// SVE pred AND/ORR/EOR/BIC/SUBR/ASRD `.b`/`.h` (`op`: 0..=5) & SVE2 SABA/UABA `.b`/`.h` (`op`: 6..=7).
     SvePredLogBhAba { op: u8, is_h: bool, pg: u8, shift: u8, zd: Vreg, zn: Vreg, zm: Vreg },
+    /// SVE2 widening add/sub/abd `.h<-.b` (`op`: 0..=11 = SADDLB/T, UADDLB/T, SSUBLB/T, USUBLB/T, SABDLB/T, UABDLB/T).
+    Sve2WidenH { op: u8, zd: Vreg, zn: Vreg, zm: Vreg },
+    /// SVE2 narrowing add/sub high & shift-right narrow `.b<-.h` (`op`: 0..=7 = ADDHNB/T..RSUBHNB/T; 8..=11 = SHRNB/T, RSHRNB/T).
+    Sve2NarrowB { op: u8, shift: u8, zd: Vreg, zn: Vreg, zm: Vreg },
+    /// SVE2 saturating narrowing shift-right `.b<-.h` (`op`: 0..=11 = SQSHRNB/T..SQRSHRUNT).
+    Sve2SatShrnB { op: u8, shift: u8, zd: Vreg, zn: Vreg },
+    /// SVE2 widening add/sub wide `.h<-.b` & `.d<-.s` (`op`: 0..=7 = SADDWB/T, UADDWB/T, SSUBWB/T, USUBWB/T; `is_d`: .d<-.s vs .h<-.b).
+    Sve2WidenW { op: u8, is_d: bool, zd: Vreg, zn: Vreg, zm: Vreg },
 }

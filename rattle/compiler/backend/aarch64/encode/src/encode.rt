@@ -3602,6 +3602,79 @@ pub fn encode_word(inst: Inst) -> u32 {
                 (base | sz_bits) | (((pg as u32) & 7) << 10) | (((zm.n as u32) & 31) << 5) | ((zd.n as u32) & 31)
             }
         }
+        Inst::Sve2WidenH { op, zd, zn, zm } => {
+            let base: u32 = match op {
+                0 => 0x4540_0000,  // SADDLB.h
+                1 => 0x4540_0400,  // SADDLT.h
+                2 => 0x4540_0800,  // UADDLB.h
+                3 => 0x4540_0c00,  // UADDLT.h
+                4 => 0x4540_1000,  // SSUBLB.h
+                5 => 0x4540_1400,  // SSUBLT.h
+                6 => 0x4540_1800,  // USUBLB.h
+                7 => 0x4540_1c00,  // USUBLT.h
+                8 => 0x4540_3000,  // SABDLB.h
+                9 => 0x4540_3400,  // SABDLT.h
+                10 => 0x4540_3800, // UABDLB.h
+                _ => 0x4540_3c00,  // UABDLT.h
+            };
+            base | (((zm.n as u32) & 31) << 16) | (((zn.n as u32) & 31) << 5) | ((zd.n as u32) & 31)
+        }
+        Inst::Sve2NarrowB { op, shift, zd, zn, zm } => {
+            if op < 8 {
+                let base: u32 = match op {
+                    0 => 0x4560_6000, // ADDHNB.b
+                    1 => 0x4560_6400, // ADDHNT.b
+                    2 => 0x4560_6800, // RADDHNB.b
+                    3 => 0x4560_6c00, // RADDHNT.b
+                    4 => 0x4560_7000, // SUBHNB.b
+                    5 => 0x4560_7400, // SUBHNT.b
+                    6 => 0x4560_7800, // RSUBHNB.b
+                    _ => 0x4560_7c00, // RSUBHNT.b
+                };
+                base | (((zm.n as u32) & 31) << 16) | (((zn.n as u32) & 31) << 5) | ((zd.n as u32) & 31)
+            } else {
+                let imm4 = 8u32 | ((8u32.wrapping_sub(shift as u32)) & 7);
+                let base: u32 = match op {
+                    8 => 0x4520_1000,  // SHRNB.b
+                    9 => 0x4520_1400,  // SHRNT.b
+                    10 => 0x4520_1800, // RSHRNB.b
+                    _ => 0x4520_1c00,  // RSHRNT.b
+                };
+                base | (imm4 << 16) | (((zn.n as u32) & 31) << 5) | ((zd.n as u32) & 31)
+            }
+        }
+        Inst::Sve2SatShrnB { op, shift, zd, zn } => {
+            let imm4 = 8u32 | ((8u32.wrapping_sub(shift as u32)) & 7);
+            let base: u32 = match op {
+                0 => 0x4520_2000,  // SQSHRNB.b
+                1 => 0x4520_2400,  // SQSHRNT.b
+                2 => 0x4520_3000,  // UQSHRNB.b
+                3 => 0x4520_3400,  // UQSHRNT.b
+                4 => 0x4520_0000,  // SQSHRUNB.b
+                5 => 0x4520_0400,  // SQSHRUNT.b
+                6 => 0x4520_2800,  // SQRSHRNB.b
+                7 => 0x4520_2c00,  // SQRSHRNT.b
+                8 => 0x4520_3800,  // UQRSHRNB.b
+                9 => 0x4520_3c00,  // UQRSHRNT.b
+                10 => 0x4520_0800, // SQRSHRUNB.b
+                _ => 0x4520_0c00,  // SQRSHRUNT.b
+            };
+            base | (imm4 << 16) | (((zn.n as u32) & 31) << 5) | ((zd.n as u32) & 31)
+        }
+        Inst::Sve2WidenW { op, is_d, zd, zn, zm } => {
+            let sz_bits: u32 = if is_d { 0x00c0_0000 } else { 0x0040_0000 };
+            let base: u32 = match op {
+                0 => 0x4500_4000, // SADDWB
+                1 => 0x4500_4400, // SADDWT
+                2 => 0x4500_4800, // UADDWB
+                3 => 0x4500_4c00, // UADDWT
+                4 => 0x4500_5000, // SSUBWB
+                5 => 0x4500_5400, // SSUBWT
+                6 => 0x4500_5800, // USUBWB
+                _ => 0x4500_5c00, // USUBWT
+            };
+            (base | sz_bits) | (((zm.n as u32) & 31) << 16) | (((zn.n as u32) & 31) << 5) | ((zd.n as u32) & 31)
+        }
     }
 }
 
