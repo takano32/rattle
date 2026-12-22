@@ -1081,4 +1081,8 @@ pub enum Inst {
     SvePrfGather32Ext { op: u8, pg: u8, rn: Reg, zm: Vreg },
     /// SVE 64-bit gather PRFB/H/W/D (`[x1, z2.d(, lsl #s)]` & `[z1.d]`) across all 11 remaining L1/L2/L3 cache hints (`op`: 0..=87).
     SvePrfGather64Ext { op: u8, pg: u8, rn_zn: u8, zm: Vreg },
+    /// SVE 64-bit gather PRFB/H/W/D (`[x1, z2.d, uxtw/sxtw (#1/#2/#3)]`) across all 12 L1/L2/L3 cache hints (`op`: 0..=95).
+    SvePrfGather64UxtwSxtw { op: u8, pg: u8, rn: Reg, zm: Vreg },
+    /// SVE 64-bit gather PRFB/H/W/D (`[z1.d, #imm]`) across all 12 L1/L2/L3 cache hints (`op`: 0..=95).
+    SvePrfGather64Imm { op: u8, pg: u8, zn: Vreg },
 }
