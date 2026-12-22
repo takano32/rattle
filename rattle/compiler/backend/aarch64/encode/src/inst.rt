@@ -1031,4 +1031,12 @@ pub enum Inst {
     SvePtrueHighVl { op: u8, pd: u8 },
     /// SVE CNTB/CNTH/CNTW/CNTD with `vl16`/`vl32`/`vl64`/`vl128`/`vl256` (`op`: 0..=19).
     SveCntHighVl { op: u8, rd: Reg },
+    /// SVE scalar INCB/H/W/D & DECB/H/W/D with `vl16`/`vl32`/`vl64`/`vl128`/`vl256` (`op`: 0..=39).
+    SveIncDecHighVl { op: u8, rd: Reg },
+    /// SVE 64-bit scalar saturating SQINC/UQINC/SQDEC/UQDEC (B/H/W/D) with `vl16`/`vl32` (`op`: 0..=31).
+    SveScalarSatHighVl { op: u8, rd: Reg },
+    /// SVE 32-bit saturating scalar SQINC/SQDEC (`x0, w0`) & UQINC/UQDEC (`w0`) with `vl16`/`vl32` (`op`: 0..=31).
+    SveSat32HighVl { op: u8, rd: Reg },
+    /// SVE vector INC/DEC/SQINC/UQINC/SQDEC/UQDEC (`.h`/`.s`/`.d`) with `vl16`/`vl32` (`op`: 0..=35).
+    SveVecSatHighVl { op: u8, zd: Vreg },
 }
