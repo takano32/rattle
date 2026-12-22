@@ -1131,4 +1131,8 @@ pub enum Inst {
     SvePrfMulVl8 { op: u8, pg: u8, rn: Reg },
     /// SVE `PRF{B,H,W,D}` all 12 cache hints with `mul vl` offsets `#3/#-3/#16/#-16` (`op`: 0..=191).
     SvePrfMulVl3_16 { op: u8, pg: u8, rn: Reg },
+    /// SVE `PRF{B,H,W,D}` all 12 cache hints with 64-bit gather `[z1.d, #imm]` boundary offsets (`op`: 0..=95).
+    SvePrfG64ImmBound { op: u8, pg: u8, zn: Vreg },
+    /// SVE `PRF{B,H,W,D}` all 12 cache hints with `mul vl` offsets `#5/#-5/#6/#-6` (`op`: 0..=191).
+    SvePrfMulVl5_6 { op: u8, pg: u8, rn: Reg },
 }
