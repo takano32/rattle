@@ -1059,4 +1059,10 @@ pub enum Inst {
     SveAddRdVlExt { op: u8, rd: Reg, rn: Reg },
     /// SVE PRFB/PRFH/PRFW/PRFD with `pldl1strm`/`pstl1keep`/`pstl1strm` across imm/mul-vl/reg addressing (`op`: 0..=35).
     SvePrfOpExt { op: u8, pg: u8, rn: Reg, rm: Reg },
+    /// SVE PRFB/PRFH/PRFW/PRFD with L2/L3 cache hints (`pldl2*`/`pldl3*`/`pstl2*`/`pstl3*`) across imm/mul-vl/reg addressing (`op`: 0..=95).
+    SvePrfL2L3Ext { op: u8, pg: u8, rn: Reg, rm: Reg },
+    /// SVE CNT/INC/DEC (B/H/W/D) with `all, mul #5/#6/#7/#9` (`op`: 0..=47).
+    SveCntIncMul579 { op: u8, rd: Reg },
+    /// SVE vector INC/DEC/SQINC/UQINC/SQDEC/UQDEC (`.h`/`.s`/`.d`) with `all, mul #5/#7` (`op`: 0..=35).
+    SveVecSatMul57 { op: u8, zd: Vreg },
 }
