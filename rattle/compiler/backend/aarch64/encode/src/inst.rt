@@ -1099,4 +1099,8 @@ pub enum Inst {
     SveStructMulVlExt { op: u8, pg: u8, zt: Vreg, rn: Reg },
     /// SVE LD1RQ* (`#±32/#±48`) & LD1RO* (`#±64/#±96`) extended immediate offsets (`op`: 0..=31).
     SveLd1rqRoImmExt { op: u8, pg: u8, zt: Vreg, rn: Reg },
+    /// SVE LD1*/ST1*/LDNT1*/STNT1* with `[x1, #3/#-3/#4/#-4, mul vl]` (`op`: 0..=135).
+    SveLd1St1MulVl34 { op: u8, pg: u8, zt: Vreg, rn: Reg },
+    /// SVE LDNF1* with `[x1, #3/#-3/#4/#-4, mul vl]` (`op`: 0..=63).
+    SveLdnfMulVl34 { op: u8, pg: u8, zt: Vreg, rn: Reg },
 }
