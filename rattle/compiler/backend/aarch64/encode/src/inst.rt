@@ -1091,4 +1091,12 @@ pub enum Inst {
     SveLdnfMulVl2 { op: u8, pg: u8, zt: Vreg, rn: Reg },
     /// SVE LDR/STR `z0`/`p0` with `[x1, #2/#-2/#3/#-3/#7/#-8, mul vl]` (`op`: 0..=23).
     SveSpillMulVlExt { op: u8, zt_pt: u8, rn: Reg },
+    /// SVE LD1*/ST1*/LDNT1*/STNT1* with boundary `[x1, #7/#-8, mul vl]` (`op`: 0..=67).
+    SveLd1St1MulVlMax { op: u8, pg: u8, zt: Vreg, rn: Reg },
+    /// SVE LDNF1* with boundary `[x1, #7/#-8, mul vl]` (`op`: 0..=31).
+    SveLdnfMulVlMax { op: u8, pg: u8, zt: Vreg, rn: Reg },
+    /// SVE LD2/3/4 & ST2/3/4 with extended `[x1, #±4/#±6/#±8, mul vl]` (`op`: 0..=47).
+    SveStructMulVlExt { op: u8, pg: u8, zt: Vreg, rn: Reg },
+    /// SVE LD1RQ* (`#±32/#±48`) & LD1RO* (`#±64/#±96`) extended immediate offsets (`op`: 0..=31).
+    SveLd1rqRoImmExt { op: u8, pg: u8, zt: Vreg, rn: Reg },
 }

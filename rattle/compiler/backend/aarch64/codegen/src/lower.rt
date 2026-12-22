@@ -10995,6 +10995,135 @@ fn emit_function(
                     asm.emit(Inst::AddSubImm { width: Width::W64, sub: false, set_flags: false, rd: SP, rn: SP, imm12: 1, shift12: true });
                     store_local(asm, X9, dst, func.local_count)?;
                 }
+                Stmt::SveLd1St1MulVlMaxTest { op, dst } => {
+                    let z0 = Vreg { n: 0 };
+                    let sub = op % 34;
+                    let neg_imm: u64 = if op >= 34 { 8 } else { (-7i64) as u64 };
+                    let (esize, msize): (u8, u8) = match sub {
+                        0 | 16 | 26 | 30 => (0, 0),
+                        1 | 4 | 17 => (1, 0),
+                        2 | 5 | 18 => (2, 0),
+                        3 | 6 | 19 => (3, 0),
+                        7 | 20 | 27 | 31 => (1, 1),
+                        8 | 10 | 21 => (2, 1),
+                        9 | 11 | 22 => (3, 1),
+                        12 | 23 | 28 | 32 => (2, 2),
+                        13 | 14 | 24 => (3, 2),
+                        _ => (3, 3),
+                    };
+                    let shift = 1 + (esize - msize);
+                    let is_store = (sub >= 16 && sub <= 25) || sub >= 30;
+                    asm.emit(Inst::AddSubImm { width: Width::W64, sub: true, set_flags: false, rd: SP, rn: SP, imm12: 1, shift12: true });
+                    load_operand(asm, X11, Operand::Const(0), func.local_count)?;
+                    load_operand(asm, X12, Operand::Const(1), func.local_count)?;
+                    asm.emit(Inst::SvePred { op: 2, size: esize, pd: 0, rn: X11, rm: X12 });
+                    asm.emit(Inst::AddSubImm { width: Width::W64, sub: false, set_flags: false, rd: X14, rn: SP, imm12: 2048, shift12: false });
+                    asm.emit(Inst::SveMovprfxDupPrf { op: 26, pg: 0, rd_zd: 12, rn_zn: 0, rm: 0 });
+                    asm.emit(Inst::AluReg { width: Width::W64, op: AluOp::Add, rd: X12, rn: XZR, rm: X12, shift: ShiftKind::Lsr, amount: shift });
+                    load_operand(asm, X11, Operand::Const(neg_imm), func.local_count)?;
+                    asm.emit(Inst::Madd { width: Width::W64, rd: X12, rn: X12, rm: X11, ra: XZR });
+                    asm.emit(Inst::AluReg { width: Width::W64, op: AluOp::Add, rd: X10, rn: X14, rm: X12, shift: ShiftKind::Lsl, amount: 0 });
+                    if !is_store {
+                        load_operand(asm, X11, Operand::Const(42), func.local_count)?;
+                        asm.emit(Inst::MemImm { size_log2: 3, load: false, rt: X11, rn: X14, imm12: 0 });
+                        asm.emit(Inst::SveLd1St1MulVlMax { op, pg: 0, zt: z0, rn: X10 });
+                        asm.emit(Inst::FmovFromD { rd: X9, rn: z0 });
+                    } else {
+                        asm.emit(Inst::MemImm { size_log2: 3, load: false, rt: XZR, rn: X14, imm12: 0 });
+                        load_operand(asm, X11, Operand::Const(42), func.local_count)?;
+                        asm.emit(Inst::FmovToD { rd: z0, rn: X11 });
+                        asm.emit(Inst::SveLd1St1MulVlMax { op, pg: 0, zt: z0, rn: X10 });
+                        asm.emit(Inst::MemImm { size_log2: 3, load: true, rt: X9, rn: X14, imm12: 0 });
+                    }
+                    asm.emit(Inst::AddSubImm { width: Width::W64, sub: false, set_flags: false, rd: SP, rn: SP, imm12: 1, shift12: true });
+                    store_local(asm, X9, dst, func.local_count)?;
+                }
+                Stmt::SveLdnfMulVlMaxTest { op, dst } => {
+                    let z0 = Vreg { n: 0 };
+                    let sub = op % 16;
+                    let neg_imm: u64 = if op >= 16 { 8 } else { (-7i64) as u64 };
+                    let (esize, msize): (u8, u8) = match sub {
+                        0 => (0, 0),
+                        1 | 4 => (1, 0),
+                        2 | 5 => (2, 0),
+                        3 | 6 => (3, 0),
+                        7 => (1, 1),
+                        8 | 10 => (2, 1),
+                        9 | 11 => (3, 1),
+                        12 => (2, 2),
+                        13 | 14 => (3, 2),
+                        _ => (3, 3),
+                    };
+                    let shift = 1 + (esize - msize);
+                    asm.emit(Inst::AddSubImm { width: Width::W64, sub: true, set_flags: false, rd: SP, rn: SP, imm12: 1, shift12: true });
+                    load_operand(asm, X11, Operand::Const(0), func.local_count)?;
+                    load_operand(asm, X12, Operand::Const(1), func.local_count)?;
+                    asm.emit(Inst::SvePred { op: 2, size: esize, pd: 0, rn: X11, rm: X12 });
+                    asm.emit(Inst::AddSubImm { width: Width::W64, sub: false, set_flags: false, rd: X14, rn: SP, imm12: 2048, shift12: false });
+                    asm.emit(Inst::SveMovprfxDupPrf { op: 26, pg: 0, rd_zd: 12, rn_zn: 0, rm: 0 });
+                    asm.emit(Inst::AluReg { width: Width::W64, op: AluOp::Add, rd: X12, rn: XZR, rm: X12, shift: ShiftKind::Lsr, amount: shift });
+                    load_operand(asm, X11, Operand::Const(neg_imm), func.local_count)?;
+                    asm.emit(Inst::Madd { width: Width::W64, rd: X12, rn: X12, rm: X11, ra: XZR });
+                    asm.emit(Inst::AluReg { width: Width::W64, op: AluOp::Add, rd: X10, rn: X14, rm: X12, shift: ShiftKind::Lsl, amount: 0 });
+                    load_operand(asm, X11, Operand::Const(42), func.local_count)?;
+                    asm.emit(Inst::MemImm { size_log2: 3, load: false, rt: X11, rn: X14, imm12: 0 });
+                    asm.emit(Inst::SveLdnfMulVlMax { op, pg: 0, zt: z0, rn: X10 });
+                    asm.emit(Inst::FmovFromD { rd: X9, rn: z0 });
+                    asm.emit(Inst::AddSubImm { width: Width::W64, sub: false, set_flags: false, rd: SP, rn: SP, imm12: 1, shift12: true });
+                    store_local(asm, X9, dst, func.local_count)?;
+                }
+                Stmt::SveStructMulVlExtTest { op, dst } => {
+                    let z0 = Vreg { n: 0 };
+                    let sign: i64 = if op < 24 { 1 } else { -1 };
+                    let sub = op % 24;
+                    let nreg: i64 = 2 + (sub / 8) as i64;
+                    let neg_imm: u64 = (-sign * 2 * nreg) as u64;
+                    let is_store = (sub % 8) >= 4;
+                    let esize = sub % 4;
+                    asm.emit(Inst::AddSubImm { width: Width::W64, sub: true, set_flags: false, rd: SP, rn: SP, imm12: 1, shift12: true });
+                    load_operand(asm, X11, Operand::Const(0), func.local_count)?;
+                    load_operand(asm, X12, Operand::Const(1), func.local_count)?;
+                    asm.emit(Inst::SvePred { op: 2, size: esize, pd: 0, rn: X11, rm: X12 });
+                    asm.emit(Inst::AddSubImm { width: Width::W64, sub: false, set_flags: false, rd: X14, rn: SP, imm12: 2048, shift12: false });
+                    asm.emit(Inst::SveMovprfxDupPrf { op: 26, pg: 0, rd_zd: 12, rn_zn: 0, rm: 0 });
+                    asm.emit(Inst::AluReg { width: Width::W64, op: AluOp::Add, rd: X12, rn: XZR, rm: X12, shift: ShiftKind::Lsr, amount: 1 });
+                    load_operand(asm, X11, Operand::Const(neg_imm), func.local_count)?;
+                    asm.emit(Inst::Madd { width: Width::W64, rd: X12, rn: X12, rm: X11, ra: XZR });
+                    asm.emit(Inst::AluReg { width: Width::W64, op: AluOp::Add, rd: X10, rn: X14, rm: X12, shift: ShiftKind::Lsl, amount: 0 });
+                    if !is_store {
+                        load_operand(asm, X11, Operand::Const(42), func.local_count)?;
+                        asm.emit(Inst::MemImm { size_log2: 3, load: false, rt: X11, rn: X14, imm12: 0 });
+                        asm.emit(Inst::SveStructMulVlExt { op, pg: 0, zt: z0, rn: X10 });
+                        asm.emit(Inst::FmovFromD { rd: X9, rn: z0 });
+                    } else {
+                        asm.emit(Inst::MemImm { size_log2: 3, load: false, rt: XZR, rn: X14, imm12: 0 });
+                        load_operand(asm, X11, Operand::Const(42), func.local_count)?;
+                        asm.emit(Inst::FmovToD { rd: z0, rn: X11 });
+                        asm.emit(Inst::SveStructMulVlExt { op, pg: 0, zt: z0, rn: X10 });
+                        asm.emit(Inst::MemImm { size_log2: 3, load: true, rt: X9, rn: X14, imm12: 0 });
+                    }
+                    asm.emit(Inst::AddSubImm { width: Width::W64, sub: false, set_flags: false, rd: SP, rn: SP, imm12: 1, shift12: true });
+                    store_local(asm, X9, dst, func.local_count)?;
+                }
+                Stmt::SveLd1rqRoImmExtTest { op, dst } => {
+                    let z0 = Vreg { n: 0 };
+                    let imms: [i64; 8] = [32, -32, 48, -48, 64, -64, 96, -96];
+                    let neg_imm = (-imms[(op / 4) as usize]) as u64;
+                    let esize = op % 4;
+                    asm.emit(Inst::AddSubImm { width: Width::W64, sub: true, set_flags: false, rd: SP, rn: SP, imm12: 512, shift12: false });
+                    load_operand(asm, X11, Operand::Const(0), func.local_count)?;
+                    load_operand(asm, X12, Operand::Const(1), func.local_count)?;
+                    asm.emit(Inst::SvePred { op: 2, size: esize, pd: 0, rn: X11, rm: X12 });
+                    asm.emit(Inst::AddSubImm { width: Width::W64, sub: false, set_flags: false, rd: X14, rn: SP, imm12: 256, shift12: false });
+                    load_operand(asm, X11, Operand::Const(neg_imm), func.local_count)?;
+                    asm.emit(Inst::AluReg { width: Width::W64, op: AluOp::Add, rd: X10, rn: X14, rm: X11, shift: ShiftKind::Lsl, amount: 0 });
+                    load_operand(asm, X11, Operand::Const(42), func.local_count)?;
+                    asm.emit(Inst::MemImm { size_log2: 3, load: false, rt: X11, rn: X14, imm12: 0 });
+                    asm.emit(Inst::SveLd1rqRoImmExt { op, pg: 0, zt: z0, rn: X10 });
+                    asm.emit(Inst::FmovFromD { rd: X9, rn: z0 });
+                    asm.emit(Inst::AddSubImm { width: Width::W64, sub: false, set_flags: false, rd: SP, rn: SP, imm12: 512, shift12: false });
+                    store_local(asm, X9, dst, func.local_count)?;
+                }
                 Stmt::SveFp64ImmTest { op, dst } => {
                     let z0 = Vreg { n: 0 };
                     asm.emit(Inst::SvePred { op: 0, size: 3, pd: 0, rn: XZR, rm: XZR });
