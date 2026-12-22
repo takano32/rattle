@@ -1434,6 +1434,8 @@ pub enum Stmt {
     SvePrfMulVl13_14Test { op: u8, dst: Local },
     SvePrfMulVl15_17Test { op: u8, dst: Local },
     SvePrfMulVl18_19Test { op: u8, dst: Local },
+    SvePrfMulVl20_21Test { op: u8, dst: Local },
+    SvePrfMulVl22_23Test { op: u8, dst: Local },
 }
 
 /// Basic block terminator.
