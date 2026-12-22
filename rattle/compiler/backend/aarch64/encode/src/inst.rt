@@ -1011,4 +1011,10 @@ pub enum Inst {
     SveMul2Pat { op: u8, rd: Reg },
     /// SVE vector INC/DEC/SQINC/UQINC/SQDEC/UQDEC (`.h`/`.s`/`.d`) with `vl6` (`op`: 0..=17).
     SveVecSatVl6 { op: u8, zd: Vreg },
+    /// SVE 32-bit saturating scalar SQINC/SQDEC (`x0, w0`) & UQINC/UQDEC (`w0`) with `vl3`/`vl5`/`vl6` (`op`: 0..=47).
+    SveSat32Vl356 { op: u8, rd: Reg },
+    /// SVE vector INC/DEC/SQINC/UQINC/SQDEC/UQDEC (`.h`/`.s`/`.d`) with `vl7`/`vl8` (`op`: 0..=35).
+    SveVecSatVl78 { op: u8, zd: Vreg },
+    /// SVE vector INC/DEC/SQINC/UQINC/SQDEC/UQDEC (`.h`/`.s`/`.d`) with `all, mul #2` (`op`: 0..=17).
+    SveVecMul2 { op: u8, zd: Vreg },
 }
