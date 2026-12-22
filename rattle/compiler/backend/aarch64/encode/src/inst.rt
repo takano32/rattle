@@ -1119,4 +1119,8 @@ pub enum Inst {
     SveSpillMulVl9 { op: u8, zt_pt: u8, rn: Reg },
     /// SVE `ADDVL`/`ADDPL`/`RDVL` remaining 50 signed 6-bit immediates completing `#-32..#31` (`op`: 0..=149).
     SveAddRdVlRem { op: u8, rd: Reg, rn: Reg },
+    /// SVE `LD1R*` all 16 broadcast-load variants with `imm6` in `{2,4,8,16,32,63}` (`op`: 0..=95).
+    SveLd1rImmExt { op: u8, pg: u8, zt: Vreg, rn: Reg },
+    /// SVE `PRF{B,H,W,D}` all 12 cache hints with `mul vl` offsets `#2/#31/#-32` (`op`: 0..=143).
+    SvePrfMulVlExt { op: u8, pg: u8, rn: Reg },
 }
