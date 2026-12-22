@@ -11576,6 +11576,20 @@ fn emit_function(
                     load_operand(asm, X9, Operand::Const(42), func.local_count)?;
                     store_local(asm, X9, dst, func.local_count)?;
                 }
+                Stmt::SvePrfMulVl15_17Test { op, dst } => {
+                    asm.emit(Inst::SvePred { op: 0, size: 0, pd: 0, rn: XZR, rm: XZR });
+                    asm.emit(Inst::AddSubImm { width: Width::W64, sub: false, set_flags: false, rd: X10, rn: SP, imm12: 0, shift12: false });
+                    asm.emit(Inst::SvePrfMulVl15_17 { op, pg: 0, rn: X10 });
+                    load_operand(asm, X9, Operand::Const(42), func.local_count)?;
+                    store_local(asm, X9, dst, func.local_count)?;
+                }
+                Stmt::SvePrfMulVl18_19Test { op, dst } => {
+                    asm.emit(Inst::SvePred { op: 0, size: 0, pd: 0, rn: XZR, rm: XZR });
+                    asm.emit(Inst::AddSubImm { width: Width::W64, sub: false, set_flags: false, rd: X10, rn: SP, imm12: 0, shift12: false });
+                    asm.emit(Inst::SvePrfMulVl18_19 { op, pg: 0, rn: X10 });
+                    load_operand(asm, X9, Operand::Const(42), func.local_count)?;
+                    store_local(asm, X9, dst, func.local_count)?;
+                }
                 Stmt::SveFp64ImmTest { op, dst } => {
                     let z0 = Vreg { n: 0 };
                     asm.emit(Inst::SvePred { op: 0, size: 3, pd: 0, rn: XZR, rm: XZR });

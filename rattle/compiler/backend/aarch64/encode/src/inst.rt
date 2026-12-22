@@ -1143,4 +1143,8 @@ pub enum Inst {
     SvePrfMulVl11_12 { op: u8, pg: u8, rn: Reg },
     /// SVE `PRF{B,H,W,D}` all 12 cache hints with `mul vl` offsets `#13/#-13/#14/#-14` (`op`: 0..=191).
     SvePrfMulVl13_14 { op: u8, pg: u8, rn: Reg },
+    /// SVE `PRF{B,H,W,D}` all 12 cache hints with `mul vl` offsets `#15/#-15/#17/#-17` (`op`: 0..=191).
+    SvePrfMulVl15_17 { op: u8, pg: u8, rn: Reg },
+    /// SVE `PRF{B,H,W,D}` all 12 cache hints with `mul vl` offsets `#18/#-18/#19/#-19` (`op`: 0..=191).
+    SvePrfMulVl18_19 { op: u8, pg: u8, rn: Reg },
 }
