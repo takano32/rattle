@@ -1107,4 +1107,8 @@ pub enum Inst {
     SveLd1St1MulVl567 { op: u8, pg: u8, zt: Vreg, rn: Reg },
     /// SVE LDNF1* with `[x1, #5/#-5/#6/#-6/#-7, mul vl]` (`op`: 0..=79).
     SveLdnfMulVl567 { op: u8, pg: u8, zt: Vreg, rn: Reg },
+    /// SVE LD2/3/4 & ST2/3/4 with `imm4` in `{3,-3,4,-4,5,-5}` `mul vl` (`op`: 0..=143).
+    SveStructMulVl35 { op: u8, pg: u8, zt: Vreg, rn: Reg },
+    /// SVE LD2/3/4 & ST2/3/4 with `imm4` in `{6,-6,7,-7,-8}` `mul vl` (`op`: 0..=119).
+    SveStructMulVl68 { op: u8, pg: u8, zt: Vreg, rn: Reg },
 }
