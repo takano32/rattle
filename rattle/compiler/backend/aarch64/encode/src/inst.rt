@@ -999,4 +999,10 @@ pub enum Inst {
     SvePrfNegImm { op: u8, pg: u8, rn_zn: u8 },
     /// SVE gather PRFB/PRFH/PRFW/PRFD `[x1, z2.{d,s}, uxtw/sxtw (#1/#2/#3)]` (`0..=15`) & `[x1, z2.d, lsl]` (`16..=19`).
     SvePrfGatherExt { op: u8, pg: u8, rn: Reg, zm: Vreg },
+    /// SVE vector INC/DEC/SQINC/UQINC/SQDEC/UQDEC (`.h`/`.s`/`.d`) with `vl3`/`vl5` (`op`: 0..=35).
+    SveVecSatPatExt { op: u8, zd: Vreg },
+    /// SVE scalar saturating SQINC/UQINC/SQDEC/UQDEC (B/H/W/D) with `vl3`/`vl5`/`vl6` (`op`: 0..=47).
+    SveScalarSatPatExt { op: u8, rd: Reg },
+    /// SVE scalar INCB/H/W/D & DECB/H/W/D with `mul3`/`mul4`/`pow2` (`op`: 0..=23).
+    SveIncDecMulPat { op: u8, rd: Reg },
 }

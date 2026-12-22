@@ -6231,6 +6231,126 @@ pub fn encode_word(inst: Inst) -> u32 {
                 _ => 0xc4608000 | (((zm.n as u32) & 31) << 16) | (((pg as u32) & 7) << 10) | (((rn.n as u32) & 31) << 5), // prfb pldl1keep, p0, [x1, z2.d]
             }
         }
+        Inst::SveVecSatPatExt { op, zd } => {
+            match op {
+                 0 => 0x0470c060 | (zd.n as u32) & 31, // inch z0.h, vl3
+                 1 => 0x04b0c060 | (zd.n as u32) & 31, // incw z0.s, vl3
+                 2 => 0x04f0c060 | (zd.n as u32) & 31, // incd z0.d, vl3
+                 3 => 0x0470c460 | (zd.n as u32) & 31, // dech z0.h, vl3
+                 4 => 0x04b0c460 | (zd.n as u32) & 31, // decw z0.s, vl3
+                 5 => 0x04f0c460 | (zd.n as u32) & 31, // decd z0.d, vl3
+                 6 => 0x0460c060 | (zd.n as u32) & 31, // sqinch z0.h, vl3
+                 7 => 0x04a0c060 | (zd.n as u32) & 31, // sqincw z0.s, vl3
+                 8 => 0x04e0c060 | (zd.n as u32) & 31, // sqincd z0.d, vl3
+                 9 => 0x0460c460 | (zd.n as u32) & 31, // uqinch z0.h, vl3
+                10 => 0x04a0c460 | (zd.n as u32) & 31, // uqincw z0.s, vl3
+                11 => 0x04e0c460 | (zd.n as u32) & 31, // uqincd z0.d, vl3
+                12 => 0x0460c860 | (zd.n as u32) & 31, // sqdech z0.h, vl3
+                13 => 0x04a0c860 | (zd.n as u32) & 31, // sqdecw z0.s, vl3
+                14 => 0x04e0c860 | (zd.n as u32) & 31, // sqdecd z0.d, vl3
+                15 => 0x0460cc60 | (zd.n as u32) & 31, // uqdech z0.h, vl3
+                16 => 0x04a0cc60 | (zd.n as u32) & 31, // uqdecw z0.s, vl3
+                17 => 0x04e0cc60 | (zd.n as u32) & 31, // uqdecd z0.d, vl3
+                18 => 0x0470c0a0 | (zd.n as u32) & 31, // inch z0.h, vl5
+                19 => 0x04b0c0a0 | (zd.n as u32) & 31, // incw z0.s, vl5
+                20 => 0x04f0c0a0 | (zd.n as u32) & 31, // incd z0.d, vl5
+                21 => 0x0470c4a0 | (zd.n as u32) & 31, // dech z0.h, vl5
+                22 => 0x04b0c4a0 | (zd.n as u32) & 31, // decw z0.s, vl5
+                23 => 0x04f0c4a0 | (zd.n as u32) & 31, // decd z0.d, vl5
+                24 => 0x0460c0a0 | (zd.n as u32) & 31, // sqinch z0.h, vl5
+                25 => 0x04a0c0a0 | (zd.n as u32) & 31, // sqincw z0.s, vl5
+                26 => 0x04e0c0a0 | (zd.n as u32) & 31, // sqincd z0.d, vl5
+                27 => 0x0460c4a0 | (zd.n as u32) & 31, // uqinch z0.h, vl5
+                28 => 0x04a0c4a0 | (zd.n as u32) & 31, // uqincw z0.s, vl5
+                29 => 0x04e0c4a0 | (zd.n as u32) & 31, // uqincd z0.d, vl5
+                30 => 0x0460c8a0 | (zd.n as u32) & 31, // sqdech z0.h, vl5
+                31 => 0x04a0c8a0 | (zd.n as u32) & 31, // sqdecw z0.s, vl5
+                32 => 0x04e0c8a0 | (zd.n as u32) & 31, // sqdecd z0.d, vl5
+                33 => 0x0460cca0 | (zd.n as u32) & 31, // uqdech z0.h, vl5
+                34 => 0x04a0cca0 | (zd.n as u32) & 31, // uqdecw z0.s, vl5
+                _ => 0x04e0cca0 | (zd.n as u32) & 31, // uqdecd z0.d, vl5
+            }
+        }
+        Inst::SveScalarSatPatExt { op, rd } => {
+            match op {
+                 0 => 0x0430f060 | (rd.n as u32) & 31, // sqincb x0, vl3
+                 1 => 0x0470f060 | (rd.n as u32) & 31, // sqinch x0, vl3
+                 2 => 0x04b0f060 | (rd.n as u32) & 31, // sqincw x0, vl3
+                 3 => 0x04f0f060 | (rd.n as u32) & 31, // sqincd x0, vl3
+                 4 => 0x0430f460 | (rd.n as u32) & 31, // uqincb x0, vl3
+                 5 => 0x0470f460 | (rd.n as u32) & 31, // uqinch x0, vl3
+                 6 => 0x04b0f460 | (rd.n as u32) & 31, // uqincw x0, vl3
+                 7 => 0x04f0f460 | (rd.n as u32) & 31, // uqincd x0, vl3
+                 8 => 0x0430f860 | (rd.n as u32) & 31, // sqdecb x0, vl3
+                 9 => 0x0470f860 | (rd.n as u32) & 31, // sqdech x0, vl3
+                10 => 0x04b0f860 | (rd.n as u32) & 31, // sqdecw x0, vl3
+                11 => 0x04f0f860 | (rd.n as u32) & 31, // sqdecd x0, vl3
+                12 => 0x0430fc60 | (rd.n as u32) & 31, // uqdecb x0, vl3
+                13 => 0x0470fc60 | (rd.n as u32) & 31, // uqdech x0, vl3
+                14 => 0x04b0fc60 | (rd.n as u32) & 31, // uqdecw x0, vl3
+                15 => 0x04f0fc60 | (rd.n as u32) & 31, // uqdecd x0, vl3
+                16 => 0x0430f0a0 | (rd.n as u32) & 31, // sqincb x0, vl5
+                17 => 0x0470f0a0 | (rd.n as u32) & 31, // sqinch x0, vl5
+                18 => 0x04b0f0a0 | (rd.n as u32) & 31, // sqincw x0, vl5
+                19 => 0x04f0f0a0 | (rd.n as u32) & 31, // sqincd x0, vl5
+                20 => 0x0430f4a0 | (rd.n as u32) & 31, // uqincb x0, vl5
+                21 => 0x0470f4a0 | (rd.n as u32) & 31, // uqinch x0, vl5
+                22 => 0x04b0f4a0 | (rd.n as u32) & 31, // uqincw x0, vl5
+                23 => 0x04f0f4a0 | (rd.n as u32) & 31, // uqincd x0, vl5
+                24 => 0x0430f8a0 | (rd.n as u32) & 31, // sqdecb x0, vl5
+                25 => 0x0470f8a0 | (rd.n as u32) & 31, // sqdech x0, vl5
+                26 => 0x04b0f8a0 | (rd.n as u32) & 31, // sqdecw x0, vl5
+                27 => 0x04f0f8a0 | (rd.n as u32) & 31, // sqdecd x0, vl5
+                28 => 0x0430fca0 | (rd.n as u32) & 31, // uqdecb x0, vl5
+                29 => 0x0470fca0 | (rd.n as u32) & 31, // uqdech x0, vl5
+                30 => 0x04b0fca0 | (rd.n as u32) & 31, // uqdecw x0, vl5
+                31 => 0x04f0fca0 | (rd.n as u32) & 31, // uqdecd x0, vl5
+                32 => 0x0430f0c0 | (rd.n as u32) & 31, // sqincb x0, vl6
+                33 => 0x0470f0c0 | (rd.n as u32) & 31, // sqinch x0, vl6
+                34 => 0x04b0f0c0 | (rd.n as u32) & 31, // sqincw x0, vl6
+                35 => 0x04f0f0c0 | (rd.n as u32) & 31, // sqincd x0, vl6
+                36 => 0x0430f4c0 | (rd.n as u32) & 31, // uqincb x0, vl6
+                37 => 0x0470f4c0 | (rd.n as u32) & 31, // uqinch x0, vl6
+                38 => 0x04b0f4c0 | (rd.n as u32) & 31, // uqincw x0, vl6
+                39 => 0x04f0f4c0 | (rd.n as u32) & 31, // uqincd x0, vl6
+                40 => 0x0430f8c0 | (rd.n as u32) & 31, // sqdecb x0, vl6
+                41 => 0x0470f8c0 | (rd.n as u32) & 31, // sqdech x0, vl6
+                42 => 0x04b0f8c0 | (rd.n as u32) & 31, // sqdecw x0, vl6
+                43 => 0x04f0f8c0 | (rd.n as u32) & 31, // sqdecd x0, vl6
+                44 => 0x0430fcc0 | (rd.n as u32) & 31, // uqdecb x0, vl6
+                45 => 0x0470fcc0 | (rd.n as u32) & 31, // uqdech x0, vl6
+                46 => 0x04b0fcc0 | (rd.n as u32) & 31, // uqdecw x0, vl6
+                _ => 0x04f0fcc0 | (rd.n as u32) & 31, // uqdecd x0, vl6
+            }
+        }
+        Inst::SveIncDecMulPat { op, rd } => {
+            match op {
+                 0 => 0x0430e3c0 | (rd.n as u32) & 31, // incb x0, mul3
+                 1 => 0x0470e3c0 | (rd.n as u32) & 31, // inch x0, mul3
+                 2 => 0x04b0e3c0 | (rd.n as u32) & 31, // incw x0, mul3
+                 3 => 0x04f0e3c0 | (rd.n as u32) & 31, // incd x0, mul3
+                 4 => 0x0430e7c0 | (rd.n as u32) & 31, // decb x0, mul3
+                 5 => 0x0470e7c0 | (rd.n as u32) & 31, // dech x0, mul3
+                 6 => 0x04b0e7c0 | (rd.n as u32) & 31, // decw x0, mul3
+                 7 => 0x04f0e7c0 | (rd.n as u32) & 31, // decd x0, mul3
+                 8 => 0x0430e3a0 | (rd.n as u32) & 31, // incb x0, mul4
+                 9 => 0x0470e3a0 | (rd.n as u32) & 31, // inch x0, mul4
+                10 => 0x04b0e3a0 | (rd.n as u32) & 31, // incw x0, mul4
+                11 => 0x04f0e3a0 | (rd.n as u32) & 31, // incd x0, mul4
+                12 => 0x0430e7a0 | (rd.n as u32) & 31, // decb x0, mul4
+                13 => 0x0470e7a0 | (rd.n as u32) & 31, // dech x0, mul4
+                14 => 0x04b0e7a0 | (rd.n as u32) & 31, // decw x0, mul4
+                15 => 0x04f0e7a0 | (rd.n as u32) & 31, // decd x0, mul4
+                16 => 0x0430e000 | (rd.n as u32) & 31, // incb x0, pow2
+                17 => 0x0470e000 | (rd.n as u32) & 31, // inch x0, pow2
+                18 => 0x04b0e000 | (rd.n as u32) & 31, // incw x0, pow2
+                19 => 0x04f0e000 | (rd.n as u32) & 31, // incd x0, pow2
+                20 => 0x0430e400 | (rd.n as u32) & 31, // decb x0, pow2
+                21 => 0x0470e400 | (rd.n as u32) & 31, // dech x0, pow2
+                22 => 0x04b0e400 | (rd.n as u32) & 31, // decw x0, pow2
+                _ => 0x04f0e400 | (rd.n as u32) & 31, // decd x0, pow2
+            }
+        }
     }
 }
 
