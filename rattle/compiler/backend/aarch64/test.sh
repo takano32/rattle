@@ -7361,6 +7361,150 @@ fn gen_encode_corpus(out_path: &str, expect_path: &str) {
         (Inst::SveSat32MulRem { op: 93, rd: X0 }, "uqdech\tw0, all, mul #15"),
         (Inst::SveSat32MulRem { op: 94, rd: X0 }, "uqdecw\tw0, all, mul #15"),
         (Inst::SveSat32MulRem { op: 95, rd: X0 }, "uqdecd\tw0, all, mul #15"),
+        (Inst::SveVecSatMulRem { op: 0, zd: Vreg { n: 0 } }, "inch\tz0.h, all, mul #6"),
+        (Inst::SveVecSatMulRem { op: 1, zd: Vreg { n: 0 } }, "incw\tz0.s, all, mul #6"),
+        (Inst::SveVecSatMulRem { op: 2, zd: Vreg { n: 0 } }, "incd\tz0.d, all, mul #6"),
+        (Inst::SveVecSatMulRem { op: 3, zd: Vreg { n: 0 } }, "dech\tz0.h, all, mul #6"),
+        (Inst::SveVecSatMulRem { op: 4, zd: Vreg { n: 0 } }, "decw\tz0.s, all, mul #6"),
+        (Inst::SveVecSatMulRem { op: 5, zd: Vreg { n: 0 } }, "decd\tz0.d, all, mul #6"),
+        (Inst::SveVecSatMulRem { op: 6, zd: Vreg { n: 0 } }, "sqinch\tz0.h, all, mul #6"),
+        (Inst::SveVecSatMulRem { op: 7, zd: Vreg { n: 0 } }, "sqincw\tz0.s, all, mul #6"),
+        (Inst::SveVecSatMulRem { op: 8, zd: Vreg { n: 0 } }, "sqincd\tz0.d, all, mul #6"),
+        (Inst::SveVecSatMulRem { op: 9, zd: Vreg { n: 0 } }, "uqinch\tz0.h, all, mul #6"),
+        (Inst::SveVecSatMulRem { op: 10, zd: Vreg { n: 0 } }, "uqincw\tz0.s, all, mul #6"),
+        (Inst::SveVecSatMulRem { op: 11, zd: Vreg { n: 0 } }, "uqincd\tz0.d, all, mul #6"),
+        (Inst::SveVecSatMulRem { op: 12, zd: Vreg { n: 0 } }, "sqdech\tz0.h, all, mul #6"),
+        (Inst::SveVecSatMulRem { op: 13, zd: Vreg { n: 0 } }, "sqdecw\tz0.s, all, mul #6"),
+        (Inst::SveVecSatMulRem { op: 14, zd: Vreg { n: 0 } }, "sqdecd\tz0.d, all, mul #6"),
+        (Inst::SveVecSatMulRem { op: 15, zd: Vreg { n: 0 } }, "uqdech\tz0.h, all, mul #6"),
+        (Inst::SveVecSatMulRem { op: 16, zd: Vreg { n: 0 } }, "uqdecw\tz0.s, all, mul #6"),
+        (Inst::SveVecSatMulRem { op: 17, zd: Vreg { n: 0 } }, "uqdecd\tz0.d, all, mul #6"),
+        (Inst::SveVecSatMulRem { op: 18, zd: Vreg { n: 0 } }, "inch\tz0.h, all, mul #9"),
+        (Inst::SveVecSatMulRem { op: 19, zd: Vreg { n: 0 } }, "incw\tz0.s, all, mul #9"),
+        (Inst::SveVecSatMulRem { op: 20, zd: Vreg { n: 0 } }, "incd\tz0.d, all, mul #9"),
+        (Inst::SveVecSatMulRem { op: 21, zd: Vreg { n: 0 } }, "dech\tz0.h, all, mul #9"),
+        (Inst::SveVecSatMulRem { op: 22, zd: Vreg { n: 0 } }, "decw\tz0.s, all, mul #9"),
+        (Inst::SveVecSatMulRem { op: 23, zd: Vreg { n: 0 } }, "decd\tz0.d, all, mul #9"),
+        (Inst::SveVecSatMulRem { op: 24, zd: Vreg { n: 0 } }, "sqinch\tz0.h, all, mul #9"),
+        (Inst::SveVecSatMulRem { op: 25, zd: Vreg { n: 0 } }, "sqincw\tz0.s, all, mul #9"),
+        (Inst::SveVecSatMulRem { op: 26, zd: Vreg { n: 0 } }, "sqincd\tz0.d, all, mul #9"),
+        (Inst::SveVecSatMulRem { op: 27, zd: Vreg { n: 0 } }, "uqinch\tz0.h, all, mul #9"),
+        (Inst::SveVecSatMulRem { op: 28, zd: Vreg { n: 0 } }, "uqincw\tz0.s, all, mul #9"),
+        (Inst::SveVecSatMulRem { op: 29, zd: Vreg { n: 0 } }, "uqincd\tz0.d, all, mul #9"),
+        (Inst::SveVecSatMulRem { op: 30, zd: Vreg { n: 0 } }, "sqdech\tz0.h, all, mul #9"),
+        (Inst::SveVecSatMulRem { op: 31, zd: Vreg { n: 0 } }, "sqdecw\tz0.s, all, mul #9"),
+        (Inst::SveVecSatMulRem { op: 32, zd: Vreg { n: 0 } }, "sqdecd\tz0.d, all, mul #9"),
+        (Inst::SveVecSatMulRem { op: 33, zd: Vreg { n: 0 } }, "uqdech\tz0.h, all, mul #9"),
+        (Inst::SveVecSatMulRem { op: 34, zd: Vreg { n: 0 } }, "uqdecw\tz0.s, all, mul #9"),
+        (Inst::SveVecSatMulRem { op: 35, zd: Vreg { n: 0 } }, "uqdecd\tz0.d, all, mul #9"),
+        (Inst::SveVecSatMulRem { op: 36, zd: Vreg { n: 0 } }, "inch\tz0.h, all, mul #10"),
+        (Inst::SveVecSatMulRem { op: 37, zd: Vreg { n: 0 } }, "incw\tz0.s, all, mul #10"),
+        (Inst::SveVecSatMulRem { op: 38, zd: Vreg { n: 0 } }, "incd\tz0.d, all, mul #10"),
+        (Inst::SveVecSatMulRem { op: 39, zd: Vreg { n: 0 } }, "dech\tz0.h, all, mul #10"),
+        (Inst::SveVecSatMulRem { op: 40, zd: Vreg { n: 0 } }, "decw\tz0.s, all, mul #10"),
+        (Inst::SveVecSatMulRem { op: 41, zd: Vreg { n: 0 } }, "decd\tz0.d, all, mul #10"),
+        (Inst::SveVecSatMulRem { op: 42, zd: Vreg { n: 0 } }, "sqinch\tz0.h, all, mul #10"),
+        (Inst::SveVecSatMulRem { op: 43, zd: Vreg { n: 0 } }, "sqincw\tz0.s, all, mul #10"),
+        (Inst::SveVecSatMulRem { op: 44, zd: Vreg { n: 0 } }, "sqincd\tz0.d, all, mul #10"),
+        (Inst::SveVecSatMulRem { op: 45, zd: Vreg { n: 0 } }, "uqinch\tz0.h, all, mul #10"),
+        (Inst::SveVecSatMulRem { op: 46, zd: Vreg { n: 0 } }, "uqincw\tz0.s, all, mul #10"),
+        (Inst::SveVecSatMulRem { op: 47, zd: Vreg { n: 0 } }, "uqincd\tz0.d, all, mul #10"),
+        (Inst::SveVecSatMulRem { op: 48, zd: Vreg { n: 0 } }, "sqdech\tz0.h, all, mul #10"),
+        (Inst::SveVecSatMulRem { op: 49, zd: Vreg { n: 0 } }, "sqdecw\tz0.s, all, mul #10"),
+        (Inst::SveVecSatMulRem { op: 50, zd: Vreg { n: 0 } }, "sqdecd\tz0.d, all, mul #10"),
+        (Inst::SveVecSatMulRem { op: 51, zd: Vreg { n: 0 } }, "uqdech\tz0.h, all, mul #10"),
+        (Inst::SveVecSatMulRem { op: 52, zd: Vreg { n: 0 } }, "uqdecw\tz0.s, all, mul #10"),
+        (Inst::SveVecSatMulRem { op: 53, zd: Vreg { n: 0 } }, "uqdecd\tz0.d, all, mul #10"),
+        (Inst::SveVecSatMulRem { op: 54, zd: Vreg { n: 0 } }, "inch\tz0.h, all, mul #11"),
+        (Inst::SveVecSatMulRem { op: 55, zd: Vreg { n: 0 } }, "incw\tz0.s, all, mul #11"),
+        (Inst::SveVecSatMulRem { op: 56, zd: Vreg { n: 0 } }, "incd\tz0.d, all, mul #11"),
+        (Inst::SveVecSatMulRem { op: 57, zd: Vreg { n: 0 } }, "dech\tz0.h, all, mul #11"),
+        (Inst::SveVecSatMulRem { op: 58, zd: Vreg { n: 0 } }, "decw\tz0.s, all, mul #11"),
+        (Inst::SveVecSatMulRem { op: 59, zd: Vreg { n: 0 } }, "decd\tz0.d, all, mul #11"),
+        (Inst::SveVecSatMulRem { op: 60, zd: Vreg { n: 0 } }, "sqinch\tz0.h, all, mul #11"),
+        (Inst::SveVecSatMulRem { op: 61, zd: Vreg { n: 0 } }, "sqincw\tz0.s, all, mul #11"),
+        (Inst::SveVecSatMulRem { op: 62, zd: Vreg { n: 0 } }, "sqincd\tz0.d, all, mul #11"),
+        (Inst::SveVecSatMulRem { op: 63, zd: Vreg { n: 0 } }, "uqinch\tz0.h, all, mul #11"),
+        (Inst::SveVecSatMulRem { op: 64, zd: Vreg { n: 0 } }, "uqincw\tz0.s, all, mul #11"),
+        (Inst::SveVecSatMulRem { op: 65, zd: Vreg { n: 0 } }, "uqincd\tz0.d, all, mul #11"),
+        (Inst::SveVecSatMulRem { op: 66, zd: Vreg { n: 0 } }, "sqdech\tz0.h, all, mul #11"),
+        (Inst::SveVecSatMulRem { op: 67, zd: Vreg { n: 0 } }, "sqdecw\tz0.s, all, mul #11"),
+        (Inst::SveVecSatMulRem { op: 68, zd: Vreg { n: 0 } }, "sqdecd\tz0.d, all, mul #11"),
+        (Inst::SveVecSatMulRem { op: 69, zd: Vreg { n: 0 } }, "uqdech\tz0.h, all, mul #11"),
+        (Inst::SveVecSatMulRem { op: 70, zd: Vreg { n: 0 } }, "uqdecw\tz0.s, all, mul #11"),
+        (Inst::SveVecSatMulRem { op: 71, zd: Vreg { n: 0 } }, "uqdecd\tz0.d, all, mul #11"),
+        (Inst::SveVecSatMulRem { op: 72, zd: Vreg { n: 0 } }, "inch\tz0.h, all, mul #12"),
+        (Inst::SveVecSatMulRem { op: 73, zd: Vreg { n: 0 } }, "incw\tz0.s, all, mul #12"),
+        (Inst::SveVecSatMulRem { op: 74, zd: Vreg { n: 0 } }, "incd\tz0.d, all, mul #12"),
+        (Inst::SveVecSatMulRem { op: 75, zd: Vreg { n: 0 } }, "dech\tz0.h, all, mul #12"),
+        (Inst::SveVecSatMulRem { op: 76, zd: Vreg { n: 0 } }, "decw\tz0.s, all, mul #12"),
+        (Inst::SveVecSatMulRem { op: 77, zd: Vreg { n: 0 } }, "decd\tz0.d, all, mul #12"),
+        (Inst::SveVecSatMulRem { op: 78, zd: Vreg { n: 0 } }, "sqinch\tz0.h, all, mul #12"),
+        (Inst::SveVecSatMulRem { op: 79, zd: Vreg { n: 0 } }, "sqincw\tz0.s, all, mul #12"),
+        (Inst::SveVecSatMulRem { op: 80, zd: Vreg { n: 0 } }, "sqincd\tz0.d, all, mul #12"),
+        (Inst::SveVecSatMulRem { op: 81, zd: Vreg { n: 0 } }, "uqinch\tz0.h, all, mul #12"),
+        (Inst::SveVecSatMulRem { op: 82, zd: Vreg { n: 0 } }, "uqincw\tz0.s, all, mul #12"),
+        (Inst::SveVecSatMulRem { op: 83, zd: Vreg { n: 0 } }, "uqincd\tz0.d, all, mul #12"),
+        (Inst::SveVecSatMulRem { op: 84, zd: Vreg { n: 0 } }, "sqdech\tz0.h, all, mul #12"),
+        (Inst::SveVecSatMulRem { op: 85, zd: Vreg { n: 0 } }, "sqdecw\tz0.s, all, mul #12"),
+        (Inst::SveVecSatMulRem { op: 86, zd: Vreg { n: 0 } }, "sqdecd\tz0.d, all, mul #12"),
+        (Inst::SveVecSatMulRem { op: 87, zd: Vreg { n: 0 } }, "uqdech\tz0.h, all, mul #12"),
+        (Inst::SveVecSatMulRem { op: 88, zd: Vreg { n: 0 } }, "uqdecw\tz0.s, all, mul #12"),
+        (Inst::SveVecSatMulRem { op: 89, zd: Vreg { n: 0 } }, "uqdecd\tz0.d, all, mul #12"),
+        (Inst::SveVecSatMulRem { op: 90, zd: Vreg { n: 0 } }, "inch\tz0.h, all, mul #13"),
+        (Inst::SveVecSatMulRem { op: 91, zd: Vreg { n: 0 } }, "incw\tz0.s, all, mul #13"),
+        (Inst::SveVecSatMulRem { op: 92, zd: Vreg { n: 0 } }, "incd\tz0.d, all, mul #13"),
+        (Inst::SveVecSatMulRem { op: 93, zd: Vreg { n: 0 } }, "dech\tz0.h, all, mul #13"),
+        (Inst::SveVecSatMulRem { op: 94, zd: Vreg { n: 0 } }, "decw\tz0.s, all, mul #13"),
+        (Inst::SveVecSatMulRem { op: 95, zd: Vreg { n: 0 } }, "decd\tz0.d, all, mul #13"),
+        (Inst::SveVecSatMulRem { op: 96, zd: Vreg { n: 0 } }, "sqinch\tz0.h, all, mul #13"),
+        (Inst::SveVecSatMulRem { op: 97, zd: Vreg { n: 0 } }, "sqincw\tz0.s, all, mul #13"),
+        (Inst::SveVecSatMulRem { op: 98, zd: Vreg { n: 0 } }, "sqincd\tz0.d, all, mul #13"),
+        (Inst::SveVecSatMulRem { op: 99, zd: Vreg { n: 0 } }, "uqinch\tz0.h, all, mul #13"),
+        (Inst::SveVecSatMulRem { op: 100, zd: Vreg { n: 0 } }, "uqincw\tz0.s, all, mul #13"),
+        (Inst::SveVecSatMulRem { op: 101, zd: Vreg { n: 0 } }, "uqincd\tz0.d, all, mul #13"),
+        (Inst::SveVecSatMulRem { op: 102, zd: Vreg { n: 0 } }, "sqdech\tz0.h, all, mul #13"),
+        (Inst::SveVecSatMulRem { op: 103, zd: Vreg { n: 0 } }, "sqdecw\tz0.s, all, mul #13"),
+        (Inst::SveVecSatMulRem { op: 104, zd: Vreg { n: 0 } }, "sqdecd\tz0.d, all, mul #13"),
+        (Inst::SveVecSatMulRem { op: 105, zd: Vreg { n: 0 } }, "uqdech\tz0.h, all, mul #13"),
+        (Inst::SveVecSatMulRem { op: 106, zd: Vreg { n: 0 } }, "uqdecw\tz0.s, all, mul #13"),
+        (Inst::SveVecSatMulRem { op: 107, zd: Vreg { n: 0 } }, "uqdecd\tz0.d, all, mul #13"),
+        (Inst::SveVecSatMulRem { op: 108, zd: Vreg { n: 0 } }, "inch\tz0.h, all, mul #14"),
+        (Inst::SveVecSatMulRem { op: 109, zd: Vreg { n: 0 } }, "incw\tz0.s, all, mul #14"),
+        (Inst::SveVecSatMulRem { op: 110, zd: Vreg { n: 0 } }, "incd\tz0.d, all, mul #14"),
+        (Inst::SveVecSatMulRem { op: 111, zd: Vreg { n: 0 } }, "dech\tz0.h, all, mul #14"),
+        (Inst::SveVecSatMulRem { op: 112, zd: Vreg { n: 0 } }, "decw\tz0.s, all, mul #14"),
+        (Inst::SveVecSatMulRem { op: 113, zd: Vreg { n: 0 } }, "decd\tz0.d, all, mul #14"),
+        (Inst::SveVecSatMulRem { op: 114, zd: Vreg { n: 0 } }, "sqinch\tz0.h, all, mul #14"),
+        (Inst::SveVecSatMulRem { op: 115, zd: Vreg { n: 0 } }, "sqincw\tz0.s, all, mul #14"),
+        (Inst::SveVecSatMulRem { op: 116, zd: Vreg { n: 0 } }, "sqincd\tz0.d, all, mul #14"),
+        (Inst::SveVecSatMulRem { op: 117, zd: Vreg { n: 0 } }, "uqinch\tz0.h, all, mul #14"),
+        (Inst::SveVecSatMulRem { op: 118, zd: Vreg { n: 0 } }, "uqincw\tz0.s, all, mul #14"),
+        (Inst::SveVecSatMulRem { op: 119, zd: Vreg { n: 0 } }, "uqincd\tz0.d, all, mul #14"),
+        (Inst::SveVecSatMulRem { op: 120, zd: Vreg { n: 0 } }, "sqdech\tz0.h, all, mul #14"),
+        (Inst::SveVecSatMulRem { op: 121, zd: Vreg { n: 0 } }, "sqdecw\tz0.s, all, mul #14"),
+        (Inst::SveVecSatMulRem { op: 122, zd: Vreg { n: 0 } }, "sqdecd\tz0.d, all, mul #14"),
+        (Inst::SveVecSatMulRem { op: 123, zd: Vreg { n: 0 } }, "uqdech\tz0.h, all, mul #14"),
+        (Inst::SveVecSatMulRem { op: 124, zd: Vreg { n: 0 } }, "uqdecw\tz0.s, all, mul #14"),
+        (Inst::SveVecSatMulRem { op: 125, zd: Vreg { n: 0 } }, "uqdecd\tz0.d, all, mul #14"),
+        (Inst::SveVecSatMulRem { op: 126, zd: Vreg { n: 0 } }, "inch\tz0.h, all, mul #15"),
+        (Inst::SveVecSatMulRem { op: 127, zd: Vreg { n: 0 } }, "incw\tz0.s, all, mul #15"),
+        (Inst::SveVecSatMulRem { op: 128, zd: Vreg { n: 0 } }, "incd\tz0.d, all, mul #15"),
+        (Inst::SveVecSatMulRem { op: 129, zd: Vreg { n: 0 } }, "dech\tz0.h, all, mul #15"),
+        (Inst::SveVecSatMulRem { op: 130, zd: Vreg { n: 0 } }, "decw\tz0.s, all, mul #15"),
+        (Inst::SveVecSatMulRem { op: 131, zd: Vreg { n: 0 } }, "decd\tz0.d, all, mul #15"),
+        (Inst::SveVecSatMulRem { op: 132, zd: Vreg { n: 0 } }, "sqinch\tz0.h, all, mul #15"),
+        (Inst::SveVecSatMulRem { op: 133, zd: Vreg { n: 0 } }, "sqincw\tz0.s, all, mul #15"),
+        (Inst::SveVecSatMulRem { op: 134, zd: Vreg { n: 0 } }, "sqincd\tz0.d, all, mul #15"),
+        (Inst::SveVecSatMulRem { op: 135, zd: Vreg { n: 0 } }, "uqinch\tz0.h, all, mul #15"),
+        (Inst::SveVecSatMulRem { op: 136, zd: Vreg { n: 0 } }, "uqincw\tz0.s, all, mul #15"),
+        (Inst::SveVecSatMulRem { op: 137, zd: Vreg { n: 0 } }, "uqincd\tz0.d, all, mul #15"),
+        (Inst::SveVecSatMulRem { op: 138, zd: Vreg { n: 0 } }, "sqdech\tz0.h, all, mul #15"),
+        (Inst::SveVecSatMulRem { op: 139, zd: Vreg { n: 0 } }, "sqdecw\tz0.s, all, mul #15"),
+        (Inst::SveVecSatMulRem { op: 140, zd: Vreg { n: 0 } }, "sqdecd\tz0.d, all, mul #15"),
+        (Inst::SveVecSatMulRem { op: 141, zd: Vreg { n: 0 } }, "uqdech\tz0.h, all, mul #15"),
+        (Inst::SveVecSatMulRem { op: 142, zd: Vreg { n: 0 } }, "uqdecw\tz0.s, all, mul #15"),
+        (Inst::SveVecSatMulRem { op: 143, zd: Vreg { n: 0 } }, "uqdecd\tz0.d, all, mul #15"),
         (Inst::FloatMadd { double: true, sub: false, rd: Vreg { n: 0 }, rn: Vreg { n: 1 }, rm: Vreg { n: 2 }, ra: Vreg { n: 3 } }, "fmadd\td0, d1, d2, d3"),
         (Inst::FloatMadd { double: true, sub: true, rd: Vreg { n: 0 }, rn: Vreg { n: 1 }, rm: Vreg { n: 2 }, ra: Vreg { n: 3 } }, "fmsub\td0, d1, d2, d3"),
         (Inst::FloatMadd { double: false, sub: false, rd: Vreg { n: 0 }, rn: Vreg { n: 1 }, rm: Vreg { n: 2 }, ra: Vreg { n: 3 } }, "fmadd\ts0, s1, s2, s3"),
@@ -18021,6 +18165,26 @@ fn gen_sve_sat_mul_rem(out_path: &str) {
     std::fs::write(out_path, elf).expect("write sve_sat_mul_rem");
 }
 
+fn gen_sve_vec_mul_rem(out_path: &str) {
+    let mut stmts = vec![Stmt::Assign { dst: Local(3), src: Operand::Const(42) }];
+    for op in 0u8..144 {
+        stmts.push(Stmt::SveVecSatMulRemTest { op, dst: Local(1) });
+        stmts.push(Stmt::Compare { dst: Local(2), op: CmpOp::Eq, lhs: Operand::Copy(Local(1)), rhs: Operand::Const(0) });
+        stmts.push(Stmt::Select { dst: Local(3), cond: Operand::Copy(Local(2)), if_nonzero: Operand::Copy(Local(3)), if_zero: Operand::Const(100 + op as u64) });
+    }
+    let prog = Program {
+        functions: vec![Function {
+            param_count: 0,
+            local_count: 4,
+            blocks: vec![Block { stmts, term: Term::Return(Operand::Copy(Local(3))) }],
+        }],
+        main: 0,
+        data: vec![],
+    };
+    let elf = compile_program_pie(&prog).expect("compile sve_vec_mul_rem");
+    std::fs::write(out_path, elf).expect("write sve_vec_mul_rem");
+}
+
 fn main() {
     let dir = std::env::args().nth(1).unwrap();
     gen_fib10(&format!("{dir}/fib10"));
@@ -18177,6 +18341,7 @@ fn main() {
     gen_sve_prfl23_mul579(&format!("{dir}/sve_prfl23_mul579"));
     gen_sve_mul10_15_sat(&format!("{dir}/sve_mul10_15_sat"));
     gen_sve_sat_mul_rem(&format!("{dir}/sve_sat_mul_rem"));
+    gen_sve_vec_mul_rem(&format!("{dir}/sve_vec_mul_rem"));
     gen_runtime_pie(&format!("{dir}/runtime_pie"));
     gen_encode_corpus(&format!("{dir}/encode_corpus.bin"), &format!("{dir}/encode_corpus.expect"));
 }
@@ -18191,7 +18356,7 @@ rustc --edition 2024 -Awarnings -L dependency="$TMP" \
   "$TMP/driver.rs" -o "$TMP/driver"
 
 "$TMP/driver" "$TMP"
-chmod +x "$TMP/fib10" "$TMP/alu_ops" "$TMP/array_loop" "$TMP/globals_fnptr" "$TMP/atomics_llsc" "$TMP/atomics32_f64" "$TMP/float_conv_cmp" "$TMP/signed_f32" "$TMP/switch_fmath" "$TMP/rem_fsqrt" "$TMP/bitops_mulh" "$TMP/args_abi" "$TMP/mem_alloca" "$TMP/memmove_cmp" "$TMP/checked_arith" "$TMP/rot_ok" "$TMP/trap_pie" "$TMP/atomics_8_16" "$TMP/atomic_rmw_fence" "$TMP/int128_arith" "$TMP/int128_shift" "$TMP/int128_cmp" "$TMP/select_popcnt" "$TMP/float_mm_fma" "$TMP/float_round" "$TMP/sat_atomic32" "$TMP/int32_ops" "$TMP/int32_uext" "$TMP/int32_chksat" "$TMP/atomic_rmw_8_16" "$TMP/atomic_minmax" "$TMP/atomic_minmax_8_16" "$TMP/int128_bitops" "$TMP/int128_div" "$TMP/float_copysign" "$TMP/float_conv32" "$TMP/int128_chksat" "$TMP/int128_rotpop" "$TMP/neon_simd" "$TMP/neon_ops" "$TMP/neon_cmp_fma" "$TMP/neon_shuffle_cvt" "$TMP/neon_sat_round" "$TMP/neon_lane_widen" "$TMP/neon_ext_arith" "$TMP/neon_imm_abd" "$TMP/neon_mlal_hadd" "$TMP/lse_atomics" "$TMP/bitfield_crc32" "$TMP/crypto_ext" "$TMP/dot_fcmla_qdmul" "$TMP/sha1_sha3" "$TMP/sha512_i8mm" "$TMP/bf16_fjcvtzs" "$TMP/fp16_simd" "$TMP/fp16_ext_frint" "$TMP/rdma_fhm_ld2" "$TMP/ld34_ld1r_tbx" "$TMP/tbl_sli_sra" "$TMP/fminmaxp_recip" "$TMP/elem_mul_fabd" "$TMP/neon_sat_cmp" "$TMP/cmpz_qrshl_shrn" "$TMP/modimm_hn_w" "$TMP/maxp_addlv_abdl" "$TMP/fixcvt_fcvtr_qshl" "$TMP/shll_shrn_high" "$TMP/neon_high_ops" "$TMP/neon_high_narrow" "$TMP/scalar_cond_bit" "$TMP/scalar_fp_ext" "$TMP/scalar_mul_tbz_qpair" "$TMP/mem_addr_modes" "$TMP/prepost_nt_prfm" "$TMP/barrier_flagm_ext" "$TMP/casp_rcpc_flagm2" "$TMP/sysreg_fp16_bti" "$TMP/fp16_scalar_ext" "$TMP/neon_scalar_sat" "$TMP/neon_scalar_ext" "$TMP/neon_scalar_cmp_cvt" "$TMP/fp16_neon_ext" "$TMP/fp16_elem_complex" "$TMP/neon_elem_indexed" "$TMP/neon_struct_single" "$TMP/lse_bh_poststruct" "$TMP/lse_st_fp_elem" "$TMP/fp_elem_fhm_v64" "$TMP/neon_v64_ext" "$TMP/neon_v64_shift_red" "$TMP/neon_v64_cvt_struct" "$TMP/neon_v64_sat_pair" "$TMP/neon_v64_dot_fp_ext" "$TMP/sm3_sm4_rng_pac" "$TMP/mte_pacld_sb" "$TMP/sve_core" "$TMP/sve_ext" "$TMP/sve2_core" "$TMP/sve2_dot_crypto" "$TMP/sve_mm_bitperm" "$TMP/sve_shift_cvt" "$TMP/sve_fp_perm" "$TMP/sve_alu_pred" "$TMP/sve2_widen_shift" "$TMP/sve2_fp_satmac" "$TMP/sve2_idx_bf16" "$TMP/sve_mem_ext" "$TMP/sve_cmpi_last" "$TMP/sve_imm_adr" "$TMP/sve2_carry_pair" "$TMP/sve2_wmul_sat" "$TMP/sve2_idx_cplx" "$TMP/sve2_sqd_sra" "$TMP/sve2_widen_cmpw" "$TMP/sve_wshift_inc" "$TMP/sve_bh_satinc" "$TMP/sve2_widen_bh" "$TMP/sve2_wmul_shl_bh" "$TMP/sve2_sat_halv_bh" "$TMP/sve2_idx_cmpi_bh" "$TMP/sve_imm_red_bh" "$TMP/sve_fp16_ext" "$TMP/sve_fp64_ext" "$TMP/sve_fp64_cvt" "$TMP/sve_perm_unary" "$TMP/sve_pred_cnt" "$TMP/sve_mem_idx" "$TMP/sve_gather_scatter" "$TMP/sve_ff_struct_mem" "$TMP/sve_int_pred_ext" "$TMP/sve_perm_while_red" "$TMP/sve2_ext_gap" "$TMP/sve2_mul_nar_ext" "$TMP/sve_fp_cplx_sve2_misc" "$TMP/sve_imm_dot_bf16" "$TMP/sve_fcmp_while_f64mm" "$TMP/sve_ld1ro_pat_inc" "$TMP/sve_shimm_idx_prf" "$TMP/sve_ldnf_mulvl_g64" "$TMP/sve_struct_mulvl_g64" "$TMP/sve_negvl_ldnt64_cnt" "$TMP/sve_pat_incdec_prf" "$TMP/sve_satinc_mulpat" "$TMP/sve_sat32_mul2_vl6" "$TMP/sve_sat32_vec78_mul2" "$TMP/sve_sat_vl78_mul2" "$TMP/sve_sat_mulpat_all" "$TMP/sve_vecmul_highvl" "$TMP/sve_inc_sat_highvl" "$TMP/sve_sat_vl64_256" "$TMP/sve_scalar_mul_ext" "$TMP/sve_vecmul_vl_prf" "$TMP/sve_prfl23_mul579" "$TMP/sve_mul10_15_sat" "$TMP/sve_sat_mul_rem" "$TMP/runtime_pie"
+chmod +x "$TMP/fib10" "$TMP/alu_ops" "$TMP/array_loop" "$TMP/globals_fnptr" "$TMP/atomics_llsc" "$TMP/atomics32_f64" "$TMP/float_conv_cmp" "$TMP/signed_f32" "$TMP/switch_fmath" "$TMP/rem_fsqrt" "$TMP/bitops_mulh" "$TMP/args_abi" "$TMP/mem_alloca" "$TMP/memmove_cmp" "$TMP/checked_arith" "$TMP/rot_ok" "$TMP/trap_pie" "$TMP/atomics_8_16" "$TMP/atomic_rmw_fence" "$TMP/int128_arith" "$TMP/int128_shift" "$TMP/int128_cmp" "$TMP/select_popcnt" "$TMP/float_mm_fma" "$TMP/float_round" "$TMP/sat_atomic32" "$TMP/int32_ops" "$TMP/int32_uext" "$TMP/int32_chksat" "$TMP/atomic_rmw_8_16" "$TMP/atomic_minmax" "$TMP/atomic_minmax_8_16" "$TMP/int128_bitops" "$TMP/int128_div" "$TMP/float_copysign" "$TMP/float_conv32" "$TMP/int128_chksat" "$TMP/int128_rotpop" "$TMP/neon_simd" "$TMP/neon_ops" "$TMP/neon_cmp_fma" "$TMP/neon_shuffle_cvt" "$TMP/neon_sat_round" "$TMP/neon_lane_widen" "$TMP/neon_ext_arith" "$TMP/neon_imm_abd" "$TMP/neon_mlal_hadd" "$TMP/lse_atomics" "$TMP/bitfield_crc32" "$TMP/crypto_ext" "$TMP/dot_fcmla_qdmul" "$TMP/sha1_sha3" "$TMP/sha512_i8mm" "$TMP/bf16_fjcvtzs" "$TMP/fp16_simd" "$TMP/fp16_ext_frint" "$TMP/rdma_fhm_ld2" "$TMP/ld34_ld1r_tbx" "$TMP/tbl_sli_sra" "$TMP/fminmaxp_recip" "$TMP/elem_mul_fabd" "$TMP/neon_sat_cmp" "$TMP/cmpz_qrshl_shrn" "$TMP/modimm_hn_w" "$TMP/maxp_addlv_abdl" "$TMP/fixcvt_fcvtr_qshl" "$TMP/shll_shrn_high" "$TMP/neon_high_ops" "$TMP/neon_high_narrow" "$TMP/scalar_cond_bit" "$TMP/scalar_fp_ext" "$TMP/scalar_mul_tbz_qpair" "$TMP/mem_addr_modes" "$TMP/prepost_nt_prfm" "$TMP/barrier_flagm_ext" "$TMP/casp_rcpc_flagm2" "$TMP/sysreg_fp16_bti" "$TMP/fp16_scalar_ext" "$TMP/neon_scalar_sat" "$TMP/neon_scalar_ext" "$TMP/neon_scalar_cmp_cvt" "$TMP/fp16_neon_ext" "$TMP/fp16_elem_complex" "$TMP/neon_elem_indexed" "$TMP/neon_struct_single" "$TMP/lse_bh_poststruct" "$TMP/lse_st_fp_elem" "$TMP/fp_elem_fhm_v64" "$TMP/neon_v64_ext" "$TMP/neon_v64_shift_red" "$TMP/neon_v64_cvt_struct" "$TMP/neon_v64_sat_pair" "$TMP/neon_v64_dot_fp_ext" "$TMP/sm3_sm4_rng_pac" "$TMP/mte_pacld_sb" "$TMP/sve_core" "$TMP/sve_ext" "$TMP/sve2_core" "$TMP/sve2_dot_crypto" "$TMP/sve_mm_bitperm" "$TMP/sve_shift_cvt" "$TMP/sve_fp_perm" "$TMP/sve_alu_pred" "$TMP/sve2_widen_shift" "$TMP/sve2_fp_satmac" "$TMP/sve2_idx_bf16" "$TMP/sve_mem_ext" "$TMP/sve_cmpi_last" "$TMP/sve_imm_adr" "$TMP/sve2_carry_pair" "$TMP/sve2_wmul_sat" "$TMP/sve2_idx_cplx" "$TMP/sve2_sqd_sra" "$TMP/sve2_widen_cmpw" "$TMP/sve_wshift_inc" "$TMP/sve_bh_satinc" "$TMP/sve2_widen_bh" "$TMP/sve2_wmul_shl_bh" "$TMP/sve2_sat_halv_bh" "$TMP/sve2_idx_cmpi_bh" "$TMP/sve_imm_red_bh" "$TMP/sve_fp16_ext" "$TMP/sve_fp64_ext" "$TMP/sve_fp64_cvt" "$TMP/sve_perm_unary" "$TMP/sve_pred_cnt" "$TMP/sve_mem_idx" "$TMP/sve_gather_scatter" "$TMP/sve_ff_struct_mem" "$TMP/sve_int_pred_ext" "$TMP/sve_perm_while_red" "$TMP/sve2_ext_gap" "$TMP/sve2_mul_nar_ext" "$TMP/sve_fp_cplx_sve2_misc" "$TMP/sve_imm_dot_bf16" "$TMP/sve_fcmp_while_f64mm" "$TMP/sve_ld1ro_pat_inc" "$TMP/sve_shimm_idx_prf" "$TMP/sve_ldnf_mulvl_g64" "$TMP/sve_struct_mulvl_g64" "$TMP/sve_negvl_ldnt64_cnt" "$TMP/sve_pat_incdec_prf" "$TMP/sve_satinc_mulpat" "$TMP/sve_sat32_mul2_vl6" "$TMP/sve_sat32_vec78_mul2" "$TMP/sve_sat_vl78_mul2" "$TMP/sve_sat_mulpat_all" "$TMP/sve_vecmul_highvl" "$TMP/sve_inc_sat_highvl" "$TMP/sve_sat_vl64_256" "$TMP/sve_scalar_mul_ext" "$TMP/sve_vecmul_vl_prf" "$TMP/sve_prfl23_mul579" "$TMP/sve_mul10_15_sat" "$TMP/sve_sat_mul_rem" "$TMP/sve_vec_mul_rem" "$TMP/runtime_pie"
 
 set +e
 run_a64 "$TMP/fib10"; rc_fib=$?
@@ -18349,6 +18514,7 @@ run_a64 "$TMP/sve_vecmul_vl_prf"; rc_svvp=$?
 run_a64 "$TMP/sve_prfl23_mul579"; rc_sp57=$?
 run_a64 "$TMP/sve_mul10_15_sat"; rc_sm15=$?
 run_a64 "$TMP/sve_sat_mul_rem"; rc_ssmr=$?
+run_a64 "$TMP/sve_vec_mul_rem"; rc_svmr=$?
 stderr_rt=$(run_a64 "$TMP/runtime_pie" 2>&1 >/dev/null); rc_rt=$?
 set -e
 
@@ -18507,6 +18673,7 @@ echo "  sve_vmul_vlprf => exit $rc_svvp (expected 42)"
 echo "  sve_prfl23_m57 => exit $rc_sp57 (expected 42)"
 echo "  sve_mul10_15s  => exit $rc_sm15 (expected 42)"
 echo "  sve_sat_mulrem => exit $rc_ssmr (expected 42)"
+echo "  sve_vec_mulrem => exit $rc_svmr (expected 42)"
 echo "  runtime_pie    => exit $rc_rt, stderr=\"$stderr_rt\""
 
 test "$rc_fib" -eq 55
@@ -18657,6 +18824,7 @@ test "$rc_svvp" -eq 42
 test "$rc_sp57" -eq 42
 test "$rc_sm15" -eq 42
 test "$rc_ssmr" -eq 42
+test "$rc_svmr" -eq 42
 test "$rc_s2fm" -eq 42
 test "$rc_s2ib" -eq 42
 test "$rc_smex" -eq 42
