@@ -1171,4 +1171,8 @@ pub enum Inst {
     SveLd1rImmRem5 { op: u8, pg: u8, zt: Vreg, rn: Reg },
     /// SVE `LD1R*` all 16 variants with `imm6` in `{54..62}` (`op`: 0..=143).
     SveLd1rImmRem6 { op: u8, pg: u8, zt: Vreg, rn: Reg },
+    /// SVE 64-bit gather/scatter `[z1.d, #imm]` all 18 variants with `imm5` in `{3,5,7,9,10,11,13}` (`op`: 0..=125).
+    SveGather64ImmRem1 { op: u8, pg: u8, zt: Vreg, zn: Vreg },
+    /// SVE 64-bit gather/scatter `[z1.d, #imm]` all 18 variants with `imm5` in `{14,15,17..20}` (`op`: 0..=107).
+    SveGather64ImmRem2 { op: u8, pg: u8, zt: Vreg, zn: Vreg },
 }
