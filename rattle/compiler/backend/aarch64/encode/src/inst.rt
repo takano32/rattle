@@ -1111,4 +1111,8 @@ pub enum Inst {
     SveStructMulVl35 { op: u8, pg: u8, zt: Vreg, rn: Reg },
     /// SVE LD2/3/4 & ST2/3/4 with `imm4` in `{6,-6,7,-7,-8}` `mul vl` (`op`: 0..=119).
     SveStructMulVl68 { op: u8, pg: u8, zt: Vreg, rn: Reg },
+    /// SVE LD1RQ* (`#±64..#-128`) & LD1RO* (`#±128..#-256`) remaining `imm4` offsets (`op`: 0..=71).
+    SveLd1rqRoImmRem { op: u8, pg: u8, zt: Vreg, rn: Reg },
+    /// SVE 64-bit gather/scatter `[z1.d, #imm]` extended non-zero immediate offsets (`op`: 0..=71).
+    SveGather64ImmExt { op: u8, pg: u8, zt: Vreg, zn: Vreg },
 }

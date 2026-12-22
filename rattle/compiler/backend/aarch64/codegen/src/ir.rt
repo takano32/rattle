@@ -1416,6 +1416,8 @@ pub enum Stmt {
     SveLdnfMulVl567Test { op: u8, dst: Local },
     SveStructMulVl35Test { op: u8, dst: Local },
     SveStructMulVl68Test { op: u8, dst: Local },
+    SveLd1rqRoImmRemTest { op: u8, dst: Local },
+    SveGather64ImmExtTest { op: u8, dst: Local },
 }
 
 /// Basic block terminator.
