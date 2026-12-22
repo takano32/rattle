@@ -6065,6 +6065,120 @@ fn gen_encode_corpus(out_path: &str, expect_path: &str) {
         (Inst::SveScalarSatMulPat { op: 45, rd: X0 }, "uqdech\tx0, pow2"),
         (Inst::SveScalarSatMulPat { op: 46, rd: X0 }, "uqdecw\tx0, pow2"),
         (Inst::SveScalarSatMulPat { op: 47, rd: X0 }, "uqdecd\tx0, pow2"),
+        (Inst::SveVecSatMulPat { op: 0, zd: Vreg { n: 0 } }, "inch\tz0.h, mul3"),
+        (Inst::SveVecSatMulPat { op: 1, zd: Vreg { n: 0 } }, "incw\tz0.s, mul3"),
+        (Inst::SveVecSatMulPat { op: 2, zd: Vreg { n: 0 } }, "incd\tz0.d, mul3"),
+        (Inst::SveVecSatMulPat { op: 3, zd: Vreg { n: 0 } }, "dech\tz0.h, mul3"),
+        (Inst::SveVecSatMulPat { op: 4, zd: Vreg { n: 0 } }, "decw\tz0.s, mul3"),
+        (Inst::SveVecSatMulPat { op: 5, zd: Vreg { n: 0 } }, "decd\tz0.d, mul3"),
+        (Inst::SveVecSatMulPat { op: 6, zd: Vreg { n: 0 } }, "sqinch\tz0.h, mul3"),
+        (Inst::SveVecSatMulPat { op: 7, zd: Vreg { n: 0 } }, "sqincw\tz0.s, mul3"),
+        (Inst::SveVecSatMulPat { op: 8, zd: Vreg { n: 0 } }, "sqincd\tz0.d, mul3"),
+        (Inst::SveVecSatMulPat { op: 9, zd: Vreg { n: 0 } }, "uqinch\tz0.h, mul3"),
+        (Inst::SveVecSatMulPat { op: 10, zd: Vreg { n: 0 } }, "uqincw\tz0.s, mul3"),
+        (Inst::SveVecSatMulPat { op: 11, zd: Vreg { n: 0 } }, "uqincd\tz0.d, mul3"),
+        (Inst::SveVecSatMulPat { op: 12, zd: Vreg { n: 0 } }, "sqdech\tz0.h, mul3"),
+        (Inst::SveVecSatMulPat { op: 13, zd: Vreg { n: 0 } }, "sqdecw\tz0.s, mul3"),
+        (Inst::SveVecSatMulPat { op: 14, zd: Vreg { n: 0 } }, "sqdecd\tz0.d, mul3"),
+        (Inst::SveVecSatMulPat { op: 15, zd: Vreg { n: 0 } }, "uqdech\tz0.h, mul3"),
+        (Inst::SveVecSatMulPat { op: 16, zd: Vreg { n: 0 } }, "uqdecw\tz0.s, mul3"),
+        (Inst::SveVecSatMulPat { op: 17, zd: Vreg { n: 0 } }, "uqdecd\tz0.d, mul3"),
+        (Inst::SveVecSatMulPat { op: 18, zd: Vreg { n: 0 } }, "inch\tz0.h, mul4"),
+        (Inst::SveVecSatMulPat { op: 19, zd: Vreg { n: 0 } }, "incw\tz0.s, mul4"),
+        (Inst::SveVecSatMulPat { op: 20, zd: Vreg { n: 0 } }, "incd\tz0.d, mul4"),
+        (Inst::SveVecSatMulPat { op: 21, zd: Vreg { n: 0 } }, "dech\tz0.h, mul4"),
+        (Inst::SveVecSatMulPat { op: 22, zd: Vreg { n: 0 } }, "decw\tz0.s, mul4"),
+        (Inst::SveVecSatMulPat { op: 23, zd: Vreg { n: 0 } }, "decd\tz0.d, mul4"),
+        (Inst::SveVecSatMulPat { op: 24, zd: Vreg { n: 0 } }, "sqinch\tz0.h, mul4"),
+        (Inst::SveVecSatMulPat { op: 25, zd: Vreg { n: 0 } }, "sqincw\tz0.s, mul4"),
+        (Inst::SveVecSatMulPat { op: 26, zd: Vreg { n: 0 } }, "sqincd\tz0.d, mul4"),
+        (Inst::SveVecSatMulPat { op: 27, zd: Vreg { n: 0 } }, "uqinch\tz0.h, mul4"),
+        (Inst::SveVecSatMulPat { op: 28, zd: Vreg { n: 0 } }, "uqincw\tz0.s, mul4"),
+        (Inst::SveVecSatMulPat { op: 29, zd: Vreg { n: 0 } }, "uqincd\tz0.d, mul4"),
+        (Inst::SveVecSatMulPat { op: 30, zd: Vreg { n: 0 } }, "sqdech\tz0.h, mul4"),
+        (Inst::SveVecSatMulPat { op: 31, zd: Vreg { n: 0 } }, "sqdecw\tz0.s, mul4"),
+        (Inst::SveVecSatMulPat { op: 32, zd: Vreg { n: 0 } }, "sqdecd\tz0.d, mul4"),
+        (Inst::SveVecSatMulPat { op: 33, zd: Vreg { n: 0 } }, "uqdech\tz0.h, mul4"),
+        (Inst::SveVecSatMulPat { op: 34, zd: Vreg { n: 0 } }, "uqdecw\tz0.s, mul4"),
+        (Inst::SveVecSatMulPat { op: 35, zd: Vreg { n: 0 } }, "uqdecd\tz0.d, mul4"),
+        (Inst::SveVecSatMulPat { op: 36, zd: Vreg { n: 0 } }, "inch\tz0.h, pow2"),
+        (Inst::SveVecSatMulPat { op: 37, zd: Vreg { n: 0 } }, "incw\tz0.s, pow2"),
+        (Inst::SveVecSatMulPat { op: 38, zd: Vreg { n: 0 } }, "incd\tz0.d, pow2"),
+        (Inst::SveVecSatMulPat { op: 39, zd: Vreg { n: 0 } }, "dech\tz0.h, pow2"),
+        (Inst::SveVecSatMulPat { op: 40, zd: Vreg { n: 0 } }, "decw\tz0.s, pow2"),
+        (Inst::SveVecSatMulPat { op: 41, zd: Vreg { n: 0 } }, "decd\tz0.d, pow2"),
+        (Inst::SveVecSatMulPat { op: 42, zd: Vreg { n: 0 } }, "sqinch\tz0.h, pow2"),
+        (Inst::SveVecSatMulPat { op: 43, zd: Vreg { n: 0 } }, "sqincw\tz0.s, pow2"),
+        (Inst::SveVecSatMulPat { op: 44, zd: Vreg { n: 0 } }, "sqincd\tz0.d, pow2"),
+        (Inst::SveVecSatMulPat { op: 45, zd: Vreg { n: 0 } }, "uqinch\tz0.h, pow2"),
+        (Inst::SveVecSatMulPat { op: 46, zd: Vreg { n: 0 } }, "uqincw\tz0.s, pow2"),
+        (Inst::SveVecSatMulPat { op: 47, zd: Vreg { n: 0 } }, "uqincd\tz0.d, pow2"),
+        (Inst::SveVecSatMulPat { op: 48, zd: Vreg { n: 0 } }, "sqdech\tz0.h, pow2"),
+        (Inst::SveVecSatMulPat { op: 49, zd: Vreg { n: 0 } }, "sqdecw\tz0.s, pow2"),
+        (Inst::SveVecSatMulPat { op: 50, zd: Vreg { n: 0 } }, "sqdecd\tz0.d, pow2"),
+        (Inst::SveVecSatMulPat { op: 51, zd: Vreg { n: 0 } }, "uqdech\tz0.h, pow2"),
+        (Inst::SveVecSatMulPat { op: 52, zd: Vreg { n: 0 } }, "uqdecw\tz0.s, pow2"),
+        (Inst::SveVecSatMulPat { op: 53, zd: Vreg { n: 0 } }, "uqdecd\tz0.d, pow2"),
+        (Inst::SvePtrueHighVl { op: 0, pd: 0 }, "ptrue\tp0.b, vl16"),
+        (Inst::SvePtrueHighVl { op: 1, pd: 0 }, "ptrues\tp0.b, vl16"),
+        (Inst::SvePtrueHighVl { op: 2, pd: 0 }, "ptrue\tp0.h, vl16"),
+        (Inst::SvePtrueHighVl { op: 3, pd: 0 }, "ptrues\tp0.h, vl16"),
+        (Inst::SvePtrueHighVl { op: 4, pd: 0 }, "ptrue\tp0.s, vl16"),
+        (Inst::SvePtrueHighVl { op: 5, pd: 0 }, "ptrues\tp0.s, vl16"),
+        (Inst::SvePtrueHighVl { op: 6, pd: 0 }, "ptrue\tp0.d, vl16"),
+        (Inst::SvePtrueHighVl { op: 7, pd: 0 }, "ptrues\tp0.d, vl16"),
+        (Inst::SvePtrueHighVl { op: 8, pd: 0 }, "ptrue\tp0.b, vl32"),
+        (Inst::SvePtrueHighVl { op: 9, pd: 0 }, "ptrues\tp0.b, vl32"),
+        (Inst::SvePtrueHighVl { op: 10, pd: 0 }, "ptrue\tp0.h, vl32"),
+        (Inst::SvePtrueHighVl { op: 11, pd: 0 }, "ptrues\tp0.h, vl32"),
+        (Inst::SvePtrueHighVl { op: 12, pd: 0 }, "ptrue\tp0.s, vl32"),
+        (Inst::SvePtrueHighVl { op: 13, pd: 0 }, "ptrues\tp0.s, vl32"),
+        (Inst::SvePtrueHighVl { op: 14, pd: 0 }, "ptrue\tp0.d, vl32"),
+        (Inst::SvePtrueHighVl { op: 15, pd: 0 }, "ptrues\tp0.d, vl32"),
+        (Inst::SvePtrueHighVl { op: 16, pd: 0 }, "ptrue\tp0.b, vl64"),
+        (Inst::SvePtrueHighVl { op: 17, pd: 0 }, "ptrues\tp0.b, vl64"),
+        (Inst::SvePtrueHighVl { op: 18, pd: 0 }, "ptrue\tp0.h, vl64"),
+        (Inst::SvePtrueHighVl { op: 19, pd: 0 }, "ptrues\tp0.h, vl64"),
+        (Inst::SvePtrueHighVl { op: 20, pd: 0 }, "ptrue\tp0.s, vl64"),
+        (Inst::SvePtrueHighVl { op: 21, pd: 0 }, "ptrues\tp0.s, vl64"),
+        (Inst::SvePtrueHighVl { op: 22, pd: 0 }, "ptrue\tp0.d, vl64"),
+        (Inst::SvePtrueHighVl { op: 23, pd: 0 }, "ptrues\tp0.d, vl64"),
+        (Inst::SvePtrueHighVl { op: 24, pd: 0 }, "ptrue\tp0.b, vl128"),
+        (Inst::SvePtrueHighVl { op: 25, pd: 0 }, "ptrues\tp0.b, vl128"),
+        (Inst::SvePtrueHighVl { op: 26, pd: 0 }, "ptrue\tp0.h, vl128"),
+        (Inst::SvePtrueHighVl { op: 27, pd: 0 }, "ptrues\tp0.h, vl128"),
+        (Inst::SvePtrueHighVl { op: 28, pd: 0 }, "ptrue\tp0.s, vl128"),
+        (Inst::SvePtrueHighVl { op: 29, pd: 0 }, "ptrues\tp0.s, vl128"),
+        (Inst::SvePtrueHighVl { op: 30, pd: 0 }, "ptrue\tp0.d, vl128"),
+        (Inst::SvePtrueHighVl { op: 31, pd: 0 }, "ptrues\tp0.d, vl128"),
+        (Inst::SvePtrueHighVl { op: 32, pd: 0 }, "ptrue\tp0.b, vl256"),
+        (Inst::SvePtrueHighVl { op: 33, pd: 0 }, "ptrues\tp0.b, vl256"),
+        (Inst::SvePtrueHighVl { op: 34, pd: 0 }, "ptrue\tp0.h, vl256"),
+        (Inst::SvePtrueHighVl { op: 35, pd: 0 }, "ptrues\tp0.h, vl256"),
+        (Inst::SvePtrueHighVl { op: 36, pd: 0 }, "ptrue\tp0.s, vl256"),
+        (Inst::SvePtrueHighVl { op: 37, pd: 0 }, "ptrues\tp0.s, vl256"),
+        (Inst::SvePtrueHighVl { op: 38, pd: 0 }, "ptrue\tp0.d, vl256"),
+        (Inst::SvePtrueHighVl { op: 39, pd: 0 }, "ptrues\tp0.d, vl256"),
+        (Inst::SveCntHighVl { op: 0, rd: X0 }, "cntb\tx0, vl16"),
+        (Inst::SveCntHighVl { op: 1, rd: X0 }, "cnth\tx0, vl16"),
+        (Inst::SveCntHighVl { op: 2, rd: X0 }, "cntw\tx0, vl16"),
+        (Inst::SveCntHighVl { op: 3, rd: X0 }, "cntd\tx0, vl16"),
+        (Inst::SveCntHighVl { op: 4, rd: X0 }, "cntb\tx0, vl32"),
+        (Inst::SveCntHighVl { op: 5, rd: X0 }, "cnth\tx0, vl32"),
+        (Inst::SveCntHighVl { op: 6, rd: X0 }, "cntw\tx0, vl32"),
+        (Inst::SveCntHighVl { op: 7, rd: X0 }, "cntd\tx0, vl32"),
+        (Inst::SveCntHighVl { op: 8, rd: X0 }, "cntb\tx0, vl64"),
+        (Inst::SveCntHighVl { op: 9, rd: X0 }, "cnth\tx0, vl64"),
+        (Inst::SveCntHighVl { op: 10, rd: X0 }, "cntw\tx0, vl64"),
+        (Inst::SveCntHighVl { op: 11, rd: X0 }, "cntd\tx0, vl64"),
+        (Inst::SveCntHighVl { op: 12, rd: X0 }, "cntb\tx0, vl128"),
+        (Inst::SveCntHighVl { op: 13, rd: X0 }, "cnth\tx0, vl128"),
+        (Inst::SveCntHighVl { op: 14, rd: X0 }, "cntw\tx0, vl128"),
+        (Inst::SveCntHighVl { op: 15, rd: X0 }, "cntd\tx0, vl128"),
+        (Inst::SveCntHighVl { op: 16, rd: X0 }, "cntb\tx0, vl256"),
+        (Inst::SveCntHighVl { op: 17, rd: X0 }, "cnth\tx0, vl256"),
+        (Inst::SveCntHighVl { op: 18, rd: X0 }, "cntw\tx0, vl256"),
+        (Inst::SveCntHighVl { op: 19, rd: X0 }, "cntd\tx0, vl256"),
         (Inst::FloatMadd { double: true, sub: false, rd: Vreg { n: 0 }, rn: Vreg { n: 1 }, rm: Vreg { n: 2 }, ra: Vreg { n: 3 } }, "fmadd\td0, d1, d2, d3"),
         (Inst::FloatMadd { double: true, sub: true, rd: Vreg { n: 0 }, rn: Vreg { n: 1 }, rm: Vreg { n: 2 }, ra: Vreg { n: 3 } }, "fmsub\td0, d1, d2, d3"),
         (Inst::FloatMadd { double: false, sub: false, rd: Vreg { n: 0 }, rn: Vreg { n: 1 }, rm: Vreg { n: 2 }, ra: Vreg { n: 3 } }, "fmadd\ts0, s1, s2, s3"),
@@ -16480,6 +16594,36 @@ fn gen_sve_sat_mulpat_all(out_path: &str) {
     std::fs::write(out_path, elf).expect("write sve_sat_mulpat_all");
 }
 
+fn gen_sve_vecmul_highvl(out_path: &str) {
+    let mut stmts = vec![Stmt::Assign { dst: Local(3), src: Operand::Const(42) }];
+    for op in 0u8..54 {
+        stmts.push(Stmt::SveVecSatMulPatTest { op, dst: Local(1) });
+        stmts.push(Stmt::Compare { dst: Local(2), op: CmpOp::UGe, lhs: Operand::Copy(Local(1)), rhs: Operand::Const(4) });
+        stmts.push(Stmt::Select { dst: Local(3), cond: Operand::Copy(Local(2)), if_nonzero: Operand::Copy(Local(3)), if_zero: Operand::Const(100 + op as u64) });
+    }
+    for op in 0u8..40 {
+        stmts.push(Stmt::SvePtrueHighVlTest { op, dst: Local(1) });
+        stmts.push(Stmt::Compare { dst: Local(2), op: CmpOp::Ne, lhs: Operand::Copy(Local(1)), rhs: Operand::Const(0x5a) });
+        stmts.push(Stmt::Select { dst: Local(3), cond: Operand::Copy(Local(2)), if_nonzero: Operand::Copy(Local(3)), if_zero: Operand::Const(160 + op as u64) });
+    }
+    for op in 0u8..20 {
+        stmts.push(Stmt::SveCntHighVlTest { op, dst: Local(1) });
+        stmts.push(Stmt::Compare { dst: Local(2), op: CmpOp::Ne, lhs: Operand::Copy(Local(1)), rhs: Operand::Const(0xdead) });
+        stmts.push(Stmt::Select { dst: Local(3), cond: Operand::Copy(Local(2)), if_nonzero: Operand::Copy(Local(3)), if_zero: Operand::Const(210 + op as u64) });
+    }
+    let prog = Program {
+        functions: vec![Function {
+            param_count: 0,
+            local_count: 4,
+            blocks: vec![Block { stmts, term: Term::Return(Operand::Copy(Local(3))) }],
+        }],
+        main: 0,
+        data: vec![],
+    };
+    let elf = compile_program_pie(&prog).expect("compile sve_vecmul_highvl");
+    std::fs::write(out_path, elf).expect("write sve_vecmul_highvl");
+}
+
 fn main() {
     let dir = std::env::args().nth(1).unwrap();
     gen_fib10(&format!("{dir}/fib10"));
@@ -16628,6 +16772,7 @@ fn main() {
     gen_sve_sat32_vec78_mul2(&format!("{dir}/sve_sat32_vec78_mul2"));
     gen_sve_sat_vl78_mul2(&format!("{dir}/sve_sat_vl78_mul2"));
     gen_sve_sat_mulpat_all(&format!("{dir}/sve_sat_mulpat_all"));
+    gen_sve_vecmul_highvl(&format!("{dir}/sve_vecmul_highvl"));
     gen_runtime_pie(&format!("{dir}/runtime_pie"));
     gen_encode_corpus(&format!("{dir}/encode_corpus.bin"), &format!("{dir}/encode_corpus.expect"));
 }
@@ -16642,7 +16787,7 @@ rustc --edition 2024 -Awarnings -L dependency="$TMP" \
   "$TMP/driver.rs" -o "$TMP/driver"
 
 "$TMP/driver" "$TMP"
-chmod +x "$TMP/fib10" "$TMP/alu_ops" "$TMP/array_loop" "$TMP/globals_fnptr" "$TMP/atomics_llsc" "$TMP/atomics32_f64" "$TMP/float_conv_cmp" "$TMP/signed_f32" "$TMP/switch_fmath" "$TMP/rem_fsqrt" "$TMP/bitops_mulh" "$TMP/args_abi" "$TMP/mem_alloca" "$TMP/memmove_cmp" "$TMP/checked_arith" "$TMP/rot_ok" "$TMP/trap_pie" "$TMP/atomics_8_16" "$TMP/atomic_rmw_fence" "$TMP/int128_arith" "$TMP/int128_shift" "$TMP/int128_cmp" "$TMP/select_popcnt" "$TMP/float_mm_fma" "$TMP/float_round" "$TMP/sat_atomic32" "$TMP/int32_ops" "$TMP/int32_uext" "$TMP/int32_chksat" "$TMP/atomic_rmw_8_16" "$TMP/atomic_minmax" "$TMP/atomic_minmax_8_16" "$TMP/int128_bitops" "$TMP/int128_div" "$TMP/float_copysign" "$TMP/float_conv32" "$TMP/int128_chksat" "$TMP/int128_rotpop" "$TMP/neon_simd" "$TMP/neon_ops" "$TMP/neon_cmp_fma" "$TMP/neon_shuffle_cvt" "$TMP/neon_sat_round" "$TMP/neon_lane_widen" "$TMP/neon_ext_arith" "$TMP/neon_imm_abd" "$TMP/neon_mlal_hadd" "$TMP/lse_atomics" "$TMP/bitfield_crc32" "$TMP/crypto_ext" "$TMP/dot_fcmla_qdmul" "$TMP/sha1_sha3" "$TMP/sha512_i8mm" "$TMP/bf16_fjcvtzs" "$TMP/fp16_simd" "$TMP/fp16_ext_frint" "$TMP/rdma_fhm_ld2" "$TMP/ld34_ld1r_tbx" "$TMP/tbl_sli_sra" "$TMP/fminmaxp_recip" "$TMP/elem_mul_fabd" "$TMP/neon_sat_cmp" "$TMP/cmpz_qrshl_shrn" "$TMP/modimm_hn_w" "$TMP/maxp_addlv_abdl" "$TMP/fixcvt_fcvtr_qshl" "$TMP/shll_shrn_high" "$TMP/neon_high_ops" "$TMP/neon_high_narrow" "$TMP/scalar_cond_bit" "$TMP/scalar_fp_ext" "$TMP/scalar_mul_tbz_qpair" "$TMP/mem_addr_modes" "$TMP/prepost_nt_prfm" "$TMP/barrier_flagm_ext" "$TMP/casp_rcpc_flagm2" "$TMP/sysreg_fp16_bti" "$TMP/fp16_scalar_ext" "$TMP/neon_scalar_sat" "$TMP/neon_scalar_ext" "$TMP/neon_scalar_cmp_cvt" "$TMP/fp16_neon_ext" "$TMP/fp16_elem_complex" "$TMP/neon_elem_indexed" "$TMP/neon_struct_single" "$TMP/lse_bh_poststruct" "$TMP/lse_st_fp_elem" "$TMP/fp_elem_fhm_v64" "$TMP/neon_v64_ext" "$TMP/neon_v64_shift_red" "$TMP/neon_v64_cvt_struct" "$TMP/neon_v64_sat_pair" "$TMP/neon_v64_dot_fp_ext" "$TMP/sm3_sm4_rng_pac" "$TMP/mte_pacld_sb" "$TMP/sve_core" "$TMP/sve_ext" "$TMP/sve2_core" "$TMP/sve2_dot_crypto" "$TMP/sve_mm_bitperm" "$TMP/sve_shift_cvt" "$TMP/sve_fp_perm" "$TMP/sve_alu_pred" "$TMP/sve2_widen_shift" "$TMP/sve2_fp_satmac" "$TMP/sve2_idx_bf16" "$TMP/sve_mem_ext" "$TMP/sve_cmpi_last" "$TMP/sve_imm_adr" "$TMP/sve2_carry_pair" "$TMP/sve2_wmul_sat" "$TMP/sve2_idx_cplx" "$TMP/sve2_sqd_sra" "$TMP/sve2_widen_cmpw" "$TMP/sve_wshift_inc" "$TMP/sve_bh_satinc" "$TMP/sve2_widen_bh" "$TMP/sve2_wmul_shl_bh" "$TMP/sve2_sat_halv_bh" "$TMP/sve2_idx_cmpi_bh" "$TMP/sve_imm_red_bh" "$TMP/sve_fp16_ext" "$TMP/sve_fp64_ext" "$TMP/sve_fp64_cvt" "$TMP/sve_perm_unary" "$TMP/sve_pred_cnt" "$TMP/sve_mem_idx" "$TMP/sve_gather_scatter" "$TMP/sve_ff_struct_mem" "$TMP/sve_int_pred_ext" "$TMP/sve_perm_while_red" "$TMP/sve2_ext_gap" "$TMP/sve2_mul_nar_ext" "$TMP/sve_fp_cplx_sve2_misc" "$TMP/sve_imm_dot_bf16" "$TMP/sve_fcmp_while_f64mm" "$TMP/sve_ld1ro_pat_inc" "$TMP/sve_shimm_idx_prf" "$TMP/sve_ldnf_mulvl_g64" "$TMP/sve_struct_mulvl_g64" "$TMP/sve_negvl_ldnt64_cnt" "$TMP/sve_pat_incdec_prf" "$TMP/sve_satinc_mulpat" "$TMP/sve_sat32_mul2_vl6" "$TMP/sve_sat32_vec78_mul2" "$TMP/sve_sat_vl78_mul2" "$TMP/sve_sat_mulpat_all" "$TMP/runtime_pie"
+chmod +x "$TMP/fib10" "$TMP/alu_ops" "$TMP/array_loop" "$TMP/globals_fnptr" "$TMP/atomics_llsc" "$TMP/atomics32_f64" "$TMP/float_conv_cmp" "$TMP/signed_f32" "$TMP/switch_fmath" "$TMP/rem_fsqrt" "$TMP/bitops_mulh" "$TMP/args_abi" "$TMP/mem_alloca" "$TMP/memmove_cmp" "$TMP/checked_arith" "$TMP/rot_ok" "$TMP/trap_pie" "$TMP/atomics_8_16" "$TMP/atomic_rmw_fence" "$TMP/int128_arith" "$TMP/int128_shift" "$TMP/int128_cmp" "$TMP/select_popcnt" "$TMP/float_mm_fma" "$TMP/float_round" "$TMP/sat_atomic32" "$TMP/int32_ops" "$TMP/int32_uext" "$TMP/int32_chksat" "$TMP/atomic_rmw_8_16" "$TMP/atomic_minmax" "$TMP/atomic_minmax_8_16" "$TMP/int128_bitops" "$TMP/int128_div" "$TMP/float_copysign" "$TMP/float_conv32" "$TMP/int128_chksat" "$TMP/int128_rotpop" "$TMP/neon_simd" "$TMP/neon_ops" "$TMP/neon_cmp_fma" "$TMP/neon_shuffle_cvt" "$TMP/neon_sat_round" "$TMP/neon_lane_widen" "$TMP/neon_ext_arith" "$TMP/neon_imm_abd" "$TMP/neon_mlal_hadd" "$TMP/lse_atomics" "$TMP/bitfield_crc32" "$TMP/crypto_ext" "$TMP/dot_fcmla_qdmul" "$TMP/sha1_sha3" "$TMP/sha512_i8mm" "$TMP/bf16_fjcvtzs" "$TMP/fp16_simd" "$TMP/fp16_ext_frint" "$TMP/rdma_fhm_ld2" "$TMP/ld34_ld1r_tbx" "$TMP/tbl_sli_sra" "$TMP/fminmaxp_recip" "$TMP/elem_mul_fabd" "$TMP/neon_sat_cmp" "$TMP/cmpz_qrshl_shrn" "$TMP/modimm_hn_w" "$TMP/maxp_addlv_abdl" "$TMP/fixcvt_fcvtr_qshl" "$TMP/shll_shrn_high" "$TMP/neon_high_ops" "$TMP/neon_high_narrow" "$TMP/scalar_cond_bit" "$TMP/scalar_fp_ext" "$TMP/scalar_mul_tbz_qpair" "$TMP/mem_addr_modes" "$TMP/prepost_nt_prfm" "$TMP/barrier_flagm_ext" "$TMP/casp_rcpc_flagm2" "$TMP/sysreg_fp16_bti" "$TMP/fp16_scalar_ext" "$TMP/neon_scalar_sat" "$TMP/neon_scalar_ext" "$TMP/neon_scalar_cmp_cvt" "$TMP/fp16_neon_ext" "$TMP/fp16_elem_complex" "$TMP/neon_elem_indexed" "$TMP/neon_struct_single" "$TMP/lse_bh_poststruct" "$TMP/lse_st_fp_elem" "$TMP/fp_elem_fhm_v64" "$TMP/neon_v64_ext" "$TMP/neon_v64_shift_red" "$TMP/neon_v64_cvt_struct" "$TMP/neon_v64_sat_pair" "$TMP/neon_v64_dot_fp_ext" "$TMP/sm3_sm4_rng_pac" "$TMP/mte_pacld_sb" "$TMP/sve_core" "$TMP/sve_ext" "$TMP/sve2_core" "$TMP/sve2_dot_crypto" "$TMP/sve_mm_bitperm" "$TMP/sve_shift_cvt" "$TMP/sve_fp_perm" "$TMP/sve_alu_pred" "$TMP/sve2_widen_shift" "$TMP/sve2_fp_satmac" "$TMP/sve2_idx_bf16" "$TMP/sve_mem_ext" "$TMP/sve_cmpi_last" "$TMP/sve_imm_adr" "$TMP/sve2_carry_pair" "$TMP/sve2_wmul_sat" "$TMP/sve2_idx_cplx" "$TMP/sve2_sqd_sra" "$TMP/sve2_widen_cmpw" "$TMP/sve_wshift_inc" "$TMP/sve_bh_satinc" "$TMP/sve2_widen_bh" "$TMP/sve2_wmul_shl_bh" "$TMP/sve2_sat_halv_bh" "$TMP/sve2_idx_cmpi_bh" "$TMP/sve_imm_red_bh" "$TMP/sve_fp16_ext" "$TMP/sve_fp64_ext" "$TMP/sve_fp64_cvt" "$TMP/sve_perm_unary" "$TMP/sve_pred_cnt" "$TMP/sve_mem_idx" "$TMP/sve_gather_scatter" "$TMP/sve_ff_struct_mem" "$TMP/sve_int_pred_ext" "$TMP/sve_perm_while_red" "$TMP/sve2_ext_gap" "$TMP/sve2_mul_nar_ext" "$TMP/sve_fp_cplx_sve2_misc" "$TMP/sve_imm_dot_bf16" "$TMP/sve_fcmp_while_f64mm" "$TMP/sve_ld1ro_pat_inc" "$TMP/sve_shimm_idx_prf" "$TMP/sve_ldnf_mulvl_g64" "$TMP/sve_struct_mulvl_g64" "$TMP/sve_negvl_ldnt64_cnt" "$TMP/sve_pat_incdec_prf" "$TMP/sve_satinc_mulpat" "$TMP/sve_sat32_mul2_vl6" "$TMP/sve_sat32_vec78_mul2" "$TMP/sve_sat_vl78_mul2" "$TMP/sve_sat_mulpat_all" "$TMP/sve_vecmul_highvl" "$TMP/runtime_pie"
 
 set +e
 run_a64 "$TMP/fib10"; rc_fib=$?
@@ -16792,6 +16937,7 @@ run_a64 "$TMP/sve_sat32_mul2_vl6"; rc_ssmv=$?
 run_a64 "$TMP/sve_sat32_vec78_mul2"; rc_ssv7=$?
 run_a64 "$TMP/sve_sat_vl78_mul2"; rc_ss78=$?
 run_a64 "$TMP/sve_sat_mulpat_all"; rc_ssma=$?
+run_a64 "$TMP/sve_vecmul_highvl"; rc_svmh=$?
 stderr_rt=$(run_a64 "$TMP/runtime_pie" 2>&1 >/dev/null); rc_rt=$?
 set -e
 
@@ -16942,6 +17088,7 @@ echo "  sve_sat32_mul2 => exit $rc_ssmv (expected 42)"
 echo "  sve_vec78_mul2 => exit $rc_ssv7 (expected 42)"
 echo "  sve_sat_vl78m2 => exit $rc_ss78 (expected 42)"
 echo "  sve_sat_mulall => exit $rc_ssma (expected 42)"
+echo "  sve_vecmul_hivl=> exit $rc_svmh (expected 42)"
 echo "  runtime_pie    => exit $rc_rt, stderr=\"$stderr_rt\""
 
 test "$rc_fib" -eq 55
@@ -17084,6 +17231,7 @@ test "$rc_ssmv" -eq 42
 test "$rc_ssv7" -eq 42
 test "$rc_ss78" -eq 42
 test "$rc_ssma" -eq 42
+test "$rc_svmh" -eq 42
 test "$rc_s2fm" -eq 42
 test "$rc_s2ib" -eq 42
 test "$rc_smex" -eq 42
