@@ -1163,4 +1163,8 @@ pub enum Inst {
     SveLd1rImmRem1 { op: u8, pg: u8, zt: Vreg, rn: Reg },
     /// SVE `LD1R*` all 16 variants with `imm6` in `{15,17..25}` (`op`: 0..=159).
     SveLd1rImmRem2 { op: u8, pg: u8, zt: Vreg, rn: Reg },
+    /// SVE `LD1R*` all 16 variants with `imm6` in `{26..31,33..35}` (`op`: 0..=143).
+    SveLd1rImmRem3 { op: u8, pg: u8, zt: Vreg, rn: Reg },
+    /// SVE `LD1R*` all 16 variants with `imm6` in `{36..44}` (`op`: 0..=143).
+    SveLd1rImmRem4 { op: u8, pg: u8, zt: Vreg, rn: Reg },
 }
