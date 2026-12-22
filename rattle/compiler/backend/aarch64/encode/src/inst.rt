@@ -1005,4 +1005,10 @@ pub enum Inst {
     SveScalarSatPatExt { op: u8, rd: Reg },
     /// SVE scalar INCB/H/W/D & DECB/H/W/D with `mul3`/`mul4`/`pow2` (`op`: 0..=23).
     SveIncDecMulPat { op: u8, rd: Reg },
+    /// SVE 32-bit saturating scalar SQINC/SQDEC (`x0, w0`) & UQINC/UQDEC (`w0`) with `all`/`vl1`/`vl2`/`vl4` (`op`: 0..=55).
+    SveSat32Pat { op: u8, rd: Reg },
+    /// SVE `mul #2` CNT/INC/DEC (`all` & `vl4`) (`op`: 0..=23).
+    SveMul2Pat { op: u8, rd: Reg },
+    /// SVE vector INC/DEC/SQINC/UQINC/SQDEC/UQDEC (`.h`/`.s`/`.d`) with `vl6` (`op`: 0..=17).
+    SveVecSatVl6 { op: u8, zd: Vreg },
 }
