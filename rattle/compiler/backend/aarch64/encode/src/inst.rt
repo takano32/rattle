@@ -1159,4 +1159,8 @@ pub enum Inst {
     SvePrfMulVl28_29 { op: u8, pg: u8, rn: Reg },
     /// SVE `PRF{B,H,W,D}` all 12 cache hints with `mul vl` offsets `#30/#-30/#-31` completing all 64 `imm6` (`op`: 0..=143).
     SvePrfMulVl30_31 { op: u8, pg: u8, rn: Reg },
+    /// SVE `LD1R*` all 16 variants with `imm6` in `{3,5,6,7,9..14}` (`op`: 0..=159).
+    SveLd1rImmRem1 { op: u8, pg: u8, zt: Vreg, rn: Reg },
+    /// SVE `LD1R*` all 16 variants with `imm6` in `{15,17..25}` (`op`: 0..=159).
+    SveLd1rImmRem2 { op: u8, pg: u8, zt: Vreg, rn: Reg },
 }
