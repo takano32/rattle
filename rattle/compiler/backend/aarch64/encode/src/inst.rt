@@ -1115,4 +1115,8 @@ pub enum Inst {
     SveLd1rqRoImmRem { op: u8, pg: u8, zt: Vreg, rn: Reg },
     /// SVE 64-bit gather/scatter `[z1.d, #imm]` extended non-zero immediate offsets (`op`: 0..=71).
     SveGather64ImmExt { op: u8, pg: u8, zt: Vreg, zn: Vreg },
+    /// SVE `LDR/STR z0/p0` 9-bit signed `mul vl` extended offsets `#±4..#-256` (`op`: 0..=71).
+    SveSpillMulVl9 { op: u8, zt_pt: u8, rn: Reg },
+    /// SVE `ADDVL`/`ADDPL`/`RDVL` remaining 50 signed 6-bit immediates completing `#-32..#31` (`op`: 0..=149).
+    SveAddRdVlRem { op: u8, rd: Reg, rn: Reg },
 }
