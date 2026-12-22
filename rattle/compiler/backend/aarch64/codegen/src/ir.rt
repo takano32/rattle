@@ -1371,6 +1371,8 @@ pub enum Stmt {
     SveVecMul2Test { op: u8, dst: Local },
     SveScalarSatVl78Mul2Test { op: u8, dst: Local },
     SveSat32Vl78Test { op: u8, dst: Local },
+    SveSat32MulPatTest { op: u8, dst: Local },
+    SveScalarSatMulPatTest { op: u8, dst: Local },
 }
 
 /// Basic block terminator.

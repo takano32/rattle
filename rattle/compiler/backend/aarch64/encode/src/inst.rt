@@ -1021,4 +1021,8 @@ pub enum Inst {
     SveScalarSatVl78Mul2 { op: u8, rd: Reg },
     /// SVE 32-bit saturating scalar SQINC/SQDEC (`x0, w0`) & UQINC/UQDEC (`w0`) with `vl7`/`vl8` (`op`: 0..=31).
     SveSat32Vl78 { op: u8, rd: Reg },
+    /// SVE 32-bit saturating scalar SQINC/SQDEC (`x0, w0`) & UQINC/UQDEC (`w0`) with `mul3`/`mul4`/`pow2`/`all, mul #2` (`op`: 0..=63).
+    SveSat32MulPat { op: u8, rd: Reg },
+    /// SVE 64-bit scalar saturating SQINC/UQINC/SQDEC/UQDEC (B/H/W/D) with `mul3`/`mul4`/`pow2` (`op`: 0..=47).
+    SveScalarSatMulPat { op: u8, rd: Reg },
 }
