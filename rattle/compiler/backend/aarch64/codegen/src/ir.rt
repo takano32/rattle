@@ -1422,6 +1422,9 @@ pub enum Stmt {
     SveAddRdVlRemTest { op: u8, dst: Local },
     SveLd1rImmExtTest { op: u8, dst: Local },
     SvePrfMulVlExtTest { op: u8, dst: Local },
+    SvePtruePatRemTest { op: u8, dst: Local },
+    SvePrfMulVlNeg1_4Test { op: u8, dst: Local },
+    SvePrfMulVl8Test { op: u8, dst: Local },
 }
 
 /// Basic block terminator.
