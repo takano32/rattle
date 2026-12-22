@@ -1045,4 +1045,12 @@ pub enum Inst {
     SveSat32Vl64_256 { op: u8, rd: Reg },
     /// SVE vector INC/DEC/SQINC/UQINC/SQDEC/UQDEC (`.h`/`.s`/`.d`) with `vl64`/`vl128`/`vl256` (`op`: 0..=53).
     SveVecSatVl64_256 { op: u8, zd: Vreg },
+    /// SVE CNTB/CNTH/CNTW/CNTD with `all, mul #3/#4/#8/#16` (`op`: 0..=15).
+    SveCntMulExt { op: u8, rd: Reg },
+    /// SVE scalar INCB/H/W/D & DECB/H/W/D with `all, mul #3/#4/#8/#16` (`op`: 0..=31).
+    SveIncDecMulExt { op: u8, rd: Reg },
+    /// SVE 64-bit scalar saturating SQINC/UQINC/SQDEC/UQDEC (B/H/W/D) with `all, mul #3/#4/#8/#16` (`op`: 0..=63).
+    SveScalarSatMulExt { op: u8, rd: Reg },
+    /// SVE 32-bit saturating scalar SQINC/SQDEC (`x0, w0`) & UQINC/UQDEC (`w0`) with `all, mul #3/#4/#8/#16` (`op`: 0..=63).
+    SveSat32MulExt { op: u8, rd: Reg },
 }
