@@ -10258,6 +10258,34 @@ fn emit_function(
                     }
                     store_local(asm, X9, dst, func.local_count)?;
                 }
+                Stmt::SveScalarSatVl78Mul2Test { op, dst } => {
+                    let is_dec = (op % 16) >= 8;
+                    if op < 32 {
+                        let delta: u64 = if op < 16 { 7 } else { 8 };
+                        let init: u64 = if is_dec { 42 + delta } else { 42 - delta };
+                        load_operand(asm, X9, Operand::Const(init), func.local_count)?;
+                        asm.emit(Inst::SveScalarSatVl78Mul2 { op, rd: X9 });
+                    } else {
+                        load_operand(asm, X9, Operand::Const(1000), func.local_count)?;
+                        load_operand(asm, X10, Operand::Const(1000), func.local_count)?;
+                        asm.emit(Inst::SveScalarSatVl78Mul2 { op, rd: X9 });
+                        if is_dec {
+                            asm.emit(Inst::AluReg { width: Width::W64, op: AluOp::Sub, rd: X9, rn: X10, rm: X9, shift: ShiftKind::Lsl, amount: 0 });
+                        } else {
+                            asm.emit(Inst::AluReg { width: Width::W64, op: AluOp::Sub, rd: X9, rn: X9, rm: X10, shift: ShiftKind::Lsl, amount: 0 });
+                        }
+                    }
+                    store_local(asm, X9, dst, func.local_count)?;
+                }
+                Stmt::SveSat32Vl78Test { op, dst } => {
+                    let delta: u64 = if op < 16 { 7 } else { 8 };
+                    let sub = op % 16;
+                    let is_dec = (sub >= 4 && sub <= 7) || sub >= 12;
+                    let init: u64 = if is_dec { 42 + delta } else { 42 - delta };
+                    load_operand(asm, X9, Operand::Const(init), func.local_count)?;
+                    asm.emit(Inst::SveSat32Vl78 { op, rd: X9 });
+                    store_local(asm, X9, dst, func.local_count)?;
+                }
                 Stmt::SveFp64ImmTest { op, dst } => {
                     let z0 = Vreg { n: 0 };
                     asm.emit(Inst::SvePred { op: 0, size: 3, pd: 0, rn: XZR, rm: XZR });

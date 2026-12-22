@@ -6575,6 +6575,94 @@ pub fn encode_word(inst: Inst) -> u32 {
                 _ => 0x04e1cfe0 | (zd.n as u32) & 31, // uqdecd z0.d, all, mul #2
             }
         }
+        Inst::SveScalarSatVl78Mul2 { op, rd } => {
+            match op {
+                 0 => 0x0430f0e0 | (rd.n as u32) & 31, // sqincb x0, vl7
+                 1 => 0x0470f0e0 | (rd.n as u32) & 31, // sqinch x0, vl7
+                 2 => 0x04b0f0e0 | (rd.n as u32) & 31, // sqincw x0, vl7
+                 3 => 0x04f0f0e0 | (rd.n as u32) & 31, // sqincd x0, vl7
+                 4 => 0x0430f4e0 | (rd.n as u32) & 31, // uqincb x0, vl7
+                 5 => 0x0470f4e0 | (rd.n as u32) & 31, // uqinch x0, vl7
+                 6 => 0x04b0f4e0 | (rd.n as u32) & 31, // uqincw x0, vl7
+                 7 => 0x04f0f4e0 | (rd.n as u32) & 31, // uqincd x0, vl7
+                 8 => 0x0430f8e0 | (rd.n as u32) & 31, // sqdecb x0, vl7
+                 9 => 0x0470f8e0 | (rd.n as u32) & 31, // sqdech x0, vl7
+                10 => 0x04b0f8e0 | (rd.n as u32) & 31, // sqdecw x0, vl7
+                11 => 0x04f0f8e0 | (rd.n as u32) & 31, // sqdecd x0, vl7
+                12 => 0x0430fce0 | (rd.n as u32) & 31, // uqdecb x0, vl7
+                13 => 0x0470fce0 | (rd.n as u32) & 31, // uqdech x0, vl7
+                14 => 0x04b0fce0 | (rd.n as u32) & 31, // uqdecw x0, vl7
+                15 => 0x04f0fce0 | (rd.n as u32) & 31, // uqdecd x0, vl7
+                16 => 0x0430f100 | (rd.n as u32) & 31, // sqincb x0, vl8
+                17 => 0x0470f100 | (rd.n as u32) & 31, // sqinch x0, vl8
+                18 => 0x04b0f100 | (rd.n as u32) & 31, // sqincw x0, vl8
+                19 => 0x04f0f100 | (rd.n as u32) & 31, // sqincd x0, vl8
+                20 => 0x0430f500 | (rd.n as u32) & 31, // uqincb x0, vl8
+                21 => 0x0470f500 | (rd.n as u32) & 31, // uqinch x0, vl8
+                22 => 0x04b0f500 | (rd.n as u32) & 31, // uqincw x0, vl8
+                23 => 0x04f0f500 | (rd.n as u32) & 31, // uqincd x0, vl8
+                24 => 0x0430f900 | (rd.n as u32) & 31, // sqdecb x0, vl8
+                25 => 0x0470f900 | (rd.n as u32) & 31, // sqdech x0, vl8
+                26 => 0x04b0f900 | (rd.n as u32) & 31, // sqdecw x0, vl8
+                27 => 0x04f0f900 | (rd.n as u32) & 31, // sqdecd x0, vl8
+                28 => 0x0430fd00 | (rd.n as u32) & 31, // uqdecb x0, vl8
+                29 => 0x0470fd00 | (rd.n as u32) & 31, // uqdech x0, vl8
+                30 => 0x04b0fd00 | (rd.n as u32) & 31, // uqdecw x0, vl8
+                31 => 0x04f0fd00 | (rd.n as u32) & 31, // uqdecd x0, vl8
+                32 => 0x0431f3e0 | (rd.n as u32) & 31, // sqincb x0, all, mul #2
+                33 => 0x0471f3e0 | (rd.n as u32) & 31, // sqinch x0, all, mul #2
+                34 => 0x04b1f3e0 | (rd.n as u32) & 31, // sqincw x0, all, mul #2
+                35 => 0x04f1f3e0 | (rd.n as u32) & 31, // sqincd x0, all, mul #2
+                36 => 0x0431f7e0 | (rd.n as u32) & 31, // uqincb x0, all, mul #2
+                37 => 0x0471f7e0 | (rd.n as u32) & 31, // uqinch x0, all, mul #2
+                38 => 0x04b1f7e0 | (rd.n as u32) & 31, // uqincw x0, all, mul #2
+                39 => 0x04f1f7e0 | (rd.n as u32) & 31, // uqincd x0, all, mul #2
+                40 => 0x0431fbe0 | (rd.n as u32) & 31, // sqdecb x0, all, mul #2
+                41 => 0x0471fbe0 | (rd.n as u32) & 31, // sqdech x0, all, mul #2
+                42 => 0x04b1fbe0 | (rd.n as u32) & 31, // sqdecw x0, all, mul #2
+                43 => 0x04f1fbe0 | (rd.n as u32) & 31, // sqdecd x0, all, mul #2
+                44 => 0x0431ffe0 | (rd.n as u32) & 31, // uqdecb x0, all, mul #2
+                45 => 0x0471ffe0 | (rd.n as u32) & 31, // uqdech x0, all, mul #2
+                46 => 0x04b1ffe0 | (rd.n as u32) & 31, // uqdecw x0, all, mul #2
+                _ => 0x04f1ffe0 | (rd.n as u32) & 31, // uqdecd x0, all, mul #2
+            }
+        }
+        Inst::SveSat32Vl78 { op, rd } => {
+            match op {
+                 0 => 0x0420f0e0 | (rd.n as u32) & 31, // sqincb x0, w0, vl7
+                 1 => 0x0460f0e0 | (rd.n as u32) & 31, // sqinch x0, w0, vl7
+                 2 => 0x04a0f0e0 | (rd.n as u32) & 31, // sqincw x0, w0, vl7
+                 3 => 0x04e0f0e0 | (rd.n as u32) & 31, // sqincd x0, w0, vl7
+                 4 => 0x0420f8e0 | (rd.n as u32) & 31, // sqdecb x0, w0, vl7
+                 5 => 0x0460f8e0 | (rd.n as u32) & 31, // sqdech x0, w0, vl7
+                 6 => 0x04a0f8e0 | (rd.n as u32) & 31, // sqdecw x0, w0, vl7
+                 7 => 0x04e0f8e0 | (rd.n as u32) & 31, // sqdecd x0, w0, vl7
+                 8 => 0x0420f4e0 | (rd.n as u32) & 31, // uqincb w0, vl7
+                 9 => 0x0460f4e0 | (rd.n as u32) & 31, // uqinch w0, vl7
+                10 => 0x04a0f4e0 | (rd.n as u32) & 31, // uqincw w0, vl7
+                11 => 0x04e0f4e0 | (rd.n as u32) & 31, // uqincd w0, vl7
+                12 => 0x0420fce0 | (rd.n as u32) & 31, // uqdecb w0, vl7
+                13 => 0x0460fce0 | (rd.n as u32) & 31, // uqdech w0, vl7
+                14 => 0x04a0fce0 | (rd.n as u32) & 31, // uqdecw w0, vl7
+                15 => 0x04e0fce0 | (rd.n as u32) & 31, // uqdecd w0, vl7
+                16 => 0x0420f100 | (rd.n as u32) & 31, // sqincb x0, w0, vl8
+                17 => 0x0460f100 | (rd.n as u32) & 31, // sqinch x0, w0, vl8
+                18 => 0x04a0f100 | (rd.n as u32) & 31, // sqincw x0, w0, vl8
+                19 => 0x04e0f100 | (rd.n as u32) & 31, // sqincd x0, w0, vl8
+                20 => 0x0420f900 | (rd.n as u32) & 31, // sqdecb x0, w0, vl8
+                21 => 0x0460f900 | (rd.n as u32) & 31, // sqdech x0, w0, vl8
+                22 => 0x04a0f900 | (rd.n as u32) & 31, // sqdecw x0, w0, vl8
+                23 => 0x04e0f900 | (rd.n as u32) & 31, // sqdecd x0, w0, vl8
+                24 => 0x0420f500 | (rd.n as u32) & 31, // uqincb w0, vl8
+                25 => 0x0460f500 | (rd.n as u32) & 31, // uqinch w0, vl8
+                26 => 0x04a0f500 | (rd.n as u32) & 31, // uqincw w0, vl8
+                27 => 0x04e0f500 | (rd.n as u32) & 31, // uqincd w0, vl8
+                28 => 0x0420fd00 | (rd.n as u32) & 31, // uqdecb w0, vl8
+                29 => 0x0460fd00 | (rd.n as u32) & 31, // uqdech w0, vl8
+                30 => 0x04a0fd00 | (rd.n as u32) & 31, // uqdecw w0, vl8
+                _ => 0x04e0fd00 | (rd.n as u32) & 31, // uqdecd w0, vl8
+            }
+        }
     }
 }
 
