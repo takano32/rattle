@@ -1085,4 +1085,10 @@ pub enum Inst {
     SvePrfGather64UxtwSxtw { op: u8, pg: u8, rn: Reg, zm: Vreg },
     /// SVE 64-bit gather PRFB/H/W/D (`[z1.d, #imm]`) across all 12 L1/L2/L3 cache hints (`op`: 0..=95).
     SvePrfGather64Imm { op: u8, pg: u8, zn: Vreg },
+    /// SVE LD1*/ST1*/LDNT1*/STNT1* with `[x1, #2/#-2, mul vl]` (`op`: 0..=67).
+    SveLd1St1MulVl2 { op: u8, pg: u8, zt: Vreg, rn: Reg },
+    /// SVE LDNF1* with `[x1, #2/#-2, mul vl]` (`op`: 0..=31).
+    SveLdnfMulVl2 { op: u8, pg: u8, zt: Vreg, rn: Reg },
+    /// SVE LDR/STR `z0`/`p0` with `[x1, #2/#-2/#3/#-3/#7/#-8, mul vl]` (`op`: 0..=23).
+    SveSpillMulVlExt { op: u8, zt_pt: u8, rn: Reg },
 }
