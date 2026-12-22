@@ -1077,4 +1077,8 @@ pub enum Inst {
     SveSat32MulRem { op: u8, rd: Reg },
     /// SVE vector INC/DEC/SQINC/UQINC/SQDEC/UQDEC (`.h`/`.s`/`.d`) with `all, mul #6/#9/#10..#15` (`op`: 0..=143).
     SveVecSatMulRem { op: u8, zd: Vreg },
+    /// SVE 32-bit gather PRFB/H/W/D (`uxtw`/`sxtw`) across all 11 remaining L1/L2/L3 cache hints (`op`: 0..=87).
+    SvePrfGather32Ext { op: u8, pg: u8, rn: Reg, zm: Vreg },
+    /// SVE 64-bit gather PRFB/H/W/D (`[x1, z2.d(, lsl #s)]` & `[z1.d]`) across all 11 remaining L1/L2/L3 cache hints (`op`: 0..=87).
+    SvePrfGather64Ext { op: u8, pg: u8, rn_zn: u8, zm: Vreg },
 }

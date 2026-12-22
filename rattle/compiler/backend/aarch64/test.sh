@@ -7505,6 +7505,182 @@ fn gen_encode_corpus(out_path: &str, expect_path: &str) {
         (Inst::SveVecSatMulRem { op: 141, zd: Vreg { n: 0 } }, "uqdech\tz0.h, all, mul #15"),
         (Inst::SveVecSatMulRem { op: 142, zd: Vreg { n: 0 } }, "uqdecw\tz0.s, all, mul #15"),
         (Inst::SveVecSatMulRem { op: 143, zd: Vreg { n: 0 } }, "uqdecd\tz0.d, all, mul #15"),
+        (Inst::SvePrfGather32Ext { op: 0, pg: 0, rn: X1, zm: Vreg { n: 2 } }, "prfb\tpldl1strm, p0, [x1, z2.s, uxtw]"),
+        (Inst::SvePrfGather32Ext { op: 1, pg: 0, rn: X1, zm: Vreg { n: 2 } }, "prfh\tpldl1strm, p0, [x1, z2.s, uxtw #1]"),
+        (Inst::SvePrfGather32Ext { op: 2, pg: 0, rn: X1, zm: Vreg { n: 2 } }, "prfw\tpldl1strm, p0, [x1, z2.s, uxtw #2]"),
+        (Inst::SvePrfGather32Ext { op: 3, pg: 0, rn: X1, zm: Vreg { n: 2 } }, "prfd\tpldl1strm, p0, [x1, z2.s, uxtw #3]"),
+        (Inst::SvePrfGather32Ext { op: 4, pg: 0, rn: X1, zm: Vreg { n: 2 } }, "prfb\tpldl1strm, p0, [x1, z2.s, sxtw]"),
+        (Inst::SvePrfGather32Ext { op: 5, pg: 0, rn: X1, zm: Vreg { n: 2 } }, "prfh\tpldl1strm, p0, [x1, z2.s, sxtw #1]"),
+        (Inst::SvePrfGather32Ext { op: 6, pg: 0, rn: X1, zm: Vreg { n: 2 } }, "prfw\tpldl1strm, p0, [x1, z2.s, sxtw #2]"),
+        (Inst::SvePrfGather32Ext { op: 7, pg: 0, rn: X1, zm: Vreg { n: 2 } }, "prfd\tpldl1strm, p0, [x1, z2.s, sxtw #3]"),
+        (Inst::SvePrfGather32Ext { op: 8, pg: 0, rn: X1, zm: Vreg { n: 2 } }, "prfb\tpstl1keep, p0, [x1, z2.s, uxtw]"),
+        (Inst::SvePrfGather32Ext { op: 9, pg: 0, rn: X1, zm: Vreg { n: 2 } }, "prfh\tpstl1keep, p0, [x1, z2.s, uxtw #1]"),
+        (Inst::SvePrfGather32Ext { op: 10, pg: 0, rn: X1, zm: Vreg { n: 2 } }, "prfw\tpstl1keep, p0, [x1, z2.s, uxtw #2]"),
+        (Inst::SvePrfGather32Ext { op: 11, pg: 0, rn: X1, zm: Vreg { n: 2 } }, "prfd\tpstl1keep, p0, [x1, z2.s, uxtw #3]"),
+        (Inst::SvePrfGather32Ext { op: 12, pg: 0, rn: X1, zm: Vreg { n: 2 } }, "prfb\tpstl1keep, p0, [x1, z2.s, sxtw]"),
+        (Inst::SvePrfGather32Ext { op: 13, pg: 0, rn: X1, zm: Vreg { n: 2 } }, "prfh\tpstl1keep, p0, [x1, z2.s, sxtw #1]"),
+        (Inst::SvePrfGather32Ext { op: 14, pg: 0, rn: X1, zm: Vreg { n: 2 } }, "prfw\tpstl1keep, p0, [x1, z2.s, sxtw #2]"),
+        (Inst::SvePrfGather32Ext { op: 15, pg: 0, rn: X1, zm: Vreg { n: 2 } }, "prfd\tpstl1keep, p0, [x1, z2.s, sxtw #3]"),
+        (Inst::SvePrfGather32Ext { op: 16, pg: 0, rn: X1, zm: Vreg { n: 2 } }, "prfb\tpstl1strm, p0, [x1, z2.s, uxtw]"),
+        (Inst::SvePrfGather32Ext { op: 17, pg: 0, rn: X1, zm: Vreg { n: 2 } }, "prfh\tpstl1strm, p0, [x1, z2.s, uxtw #1]"),
+        (Inst::SvePrfGather32Ext { op: 18, pg: 0, rn: X1, zm: Vreg { n: 2 } }, "prfw\tpstl1strm, p0, [x1, z2.s, uxtw #2]"),
+        (Inst::SvePrfGather32Ext { op: 19, pg: 0, rn: X1, zm: Vreg { n: 2 } }, "prfd\tpstl1strm, p0, [x1, z2.s, uxtw #3]"),
+        (Inst::SvePrfGather32Ext { op: 20, pg: 0, rn: X1, zm: Vreg { n: 2 } }, "prfb\tpstl1strm, p0, [x1, z2.s, sxtw]"),
+        (Inst::SvePrfGather32Ext { op: 21, pg: 0, rn: X1, zm: Vreg { n: 2 } }, "prfh\tpstl1strm, p0, [x1, z2.s, sxtw #1]"),
+        (Inst::SvePrfGather32Ext { op: 22, pg: 0, rn: X1, zm: Vreg { n: 2 } }, "prfw\tpstl1strm, p0, [x1, z2.s, sxtw #2]"),
+        (Inst::SvePrfGather32Ext { op: 23, pg: 0, rn: X1, zm: Vreg { n: 2 } }, "prfd\tpstl1strm, p0, [x1, z2.s, sxtw #3]"),
+        (Inst::SvePrfGather32Ext { op: 24, pg: 0, rn: X1, zm: Vreg { n: 2 } }, "prfb\tpldl2keep, p0, [x1, z2.s, uxtw]"),
+        (Inst::SvePrfGather32Ext { op: 25, pg: 0, rn: X1, zm: Vreg { n: 2 } }, "prfh\tpldl2keep, p0, [x1, z2.s, uxtw #1]"),
+        (Inst::SvePrfGather32Ext { op: 26, pg: 0, rn: X1, zm: Vreg { n: 2 } }, "prfw\tpldl2keep, p0, [x1, z2.s, uxtw #2]"),
+        (Inst::SvePrfGather32Ext { op: 27, pg: 0, rn: X1, zm: Vreg { n: 2 } }, "prfd\tpldl2keep, p0, [x1, z2.s, uxtw #3]"),
+        (Inst::SvePrfGather32Ext { op: 28, pg: 0, rn: X1, zm: Vreg { n: 2 } }, "prfb\tpldl2keep, p0, [x1, z2.s, sxtw]"),
+        (Inst::SvePrfGather32Ext { op: 29, pg: 0, rn: X1, zm: Vreg { n: 2 } }, "prfh\tpldl2keep, p0, [x1, z2.s, sxtw #1]"),
+        (Inst::SvePrfGather32Ext { op: 30, pg: 0, rn: X1, zm: Vreg { n: 2 } }, "prfw\tpldl2keep, p0, [x1, z2.s, sxtw #2]"),
+        (Inst::SvePrfGather32Ext { op: 31, pg: 0, rn: X1, zm: Vreg { n: 2 } }, "prfd\tpldl2keep, p0, [x1, z2.s, sxtw #3]"),
+        (Inst::SvePrfGather32Ext { op: 32, pg: 0, rn: X1, zm: Vreg { n: 2 } }, "prfb\tpldl2strm, p0, [x1, z2.s, uxtw]"),
+        (Inst::SvePrfGather32Ext { op: 33, pg: 0, rn: X1, zm: Vreg { n: 2 } }, "prfh\tpldl2strm, p0, [x1, z2.s, uxtw #1]"),
+        (Inst::SvePrfGather32Ext { op: 34, pg: 0, rn: X1, zm: Vreg { n: 2 } }, "prfw\tpldl2strm, p0, [x1, z2.s, uxtw #2]"),
+        (Inst::SvePrfGather32Ext { op: 35, pg: 0, rn: X1, zm: Vreg { n: 2 } }, "prfd\tpldl2strm, p0, [x1, z2.s, uxtw #3]"),
+        (Inst::SvePrfGather32Ext { op: 36, pg: 0, rn: X1, zm: Vreg { n: 2 } }, "prfb\tpldl2strm, p0, [x1, z2.s, sxtw]"),
+        (Inst::SvePrfGather32Ext { op: 37, pg: 0, rn: X1, zm: Vreg { n: 2 } }, "prfh\tpldl2strm, p0, [x1, z2.s, sxtw #1]"),
+        (Inst::SvePrfGather32Ext { op: 38, pg: 0, rn: X1, zm: Vreg { n: 2 } }, "prfw\tpldl2strm, p0, [x1, z2.s, sxtw #2]"),
+        (Inst::SvePrfGather32Ext { op: 39, pg: 0, rn: X1, zm: Vreg { n: 2 } }, "prfd\tpldl2strm, p0, [x1, z2.s, sxtw #3]"),
+        (Inst::SvePrfGather32Ext { op: 40, pg: 0, rn: X1, zm: Vreg { n: 2 } }, "prfb\tpldl3keep, p0, [x1, z2.s, uxtw]"),
+        (Inst::SvePrfGather32Ext { op: 41, pg: 0, rn: X1, zm: Vreg { n: 2 } }, "prfh\tpldl3keep, p0, [x1, z2.s, uxtw #1]"),
+        (Inst::SvePrfGather32Ext { op: 42, pg: 0, rn: X1, zm: Vreg { n: 2 } }, "prfw\tpldl3keep, p0, [x1, z2.s, uxtw #2]"),
+        (Inst::SvePrfGather32Ext { op: 43, pg: 0, rn: X1, zm: Vreg { n: 2 } }, "prfd\tpldl3keep, p0, [x1, z2.s, uxtw #3]"),
+        (Inst::SvePrfGather32Ext { op: 44, pg: 0, rn: X1, zm: Vreg { n: 2 } }, "prfb\tpldl3keep, p0, [x1, z2.s, sxtw]"),
+        (Inst::SvePrfGather32Ext { op: 45, pg: 0, rn: X1, zm: Vreg { n: 2 } }, "prfh\tpldl3keep, p0, [x1, z2.s, sxtw #1]"),
+        (Inst::SvePrfGather32Ext { op: 46, pg: 0, rn: X1, zm: Vreg { n: 2 } }, "prfw\tpldl3keep, p0, [x1, z2.s, sxtw #2]"),
+        (Inst::SvePrfGather32Ext { op: 47, pg: 0, rn: X1, zm: Vreg { n: 2 } }, "prfd\tpldl3keep, p0, [x1, z2.s, sxtw #3]"),
+        (Inst::SvePrfGather32Ext { op: 48, pg: 0, rn: X1, zm: Vreg { n: 2 } }, "prfb\tpldl3strm, p0, [x1, z2.s, uxtw]"),
+        (Inst::SvePrfGather32Ext { op: 49, pg: 0, rn: X1, zm: Vreg { n: 2 } }, "prfh\tpldl3strm, p0, [x1, z2.s, uxtw #1]"),
+        (Inst::SvePrfGather32Ext { op: 50, pg: 0, rn: X1, zm: Vreg { n: 2 } }, "prfw\tpldl3strm, p0, [x1, z2.s, uxtw #2]"),
+        (Inst::SvePrfGather32Ext { op: 51, pg: 0, rn: X1, zm: Vreg { n: 2 } }, "prfd\tpldl3strm, p0, [x1, z2.s, uxtw #3]"),
+        (Inst::SvePrfGather32Ext { op: 52, pg: 0, rn: X1, zm: Vreg { n: 2 } }, "prfb\tpldl3strm, p0, [x1, z2.s, sxtw]"),
+        (Inst::SvePrfGather32Ext { op: 53, pg: 0, rn: X1, zm: Vreg { n: 2 } }, "prfh\tpldl3strm, p0, [x1, z2.s, sxtw #1]"),
+        (Inst::SvePrfGather32Ext { op: 54, pg: 0, rn: X1, zm: Vreg { n: 2 } }, "prfw\tpldl3strm, p0, [x1, z2.s, sxtw #2]"),
+        (Inst::SvePrfGather32Ext { op: 55, pg: 0, rn: X1, zm: Vreg { n: 2 } }, "prfd\tpldl3strm, p0, [x1, z2.s, sxtw #3]"),
+        (Inst::SvePrfGather32Ext { op: 56, pg: 0, rn: X1, zm: Vreg { n: 2 } }, "prfb\tpstl2keep, p0, [x1, z2.s, uxtw]"),
+        (Inst::SvePrfGather32Ext { op: 57, pg: 0, rn: X1, zm: Vreg { n: 2 } }, "prfh\tpstl2keep, p0, [x1, z2.s, uxtw #1]"),
+        (Inst::SvePrfGather32Ext { op: 58, pg: 0, rn: X1, zm: Vreg { n: 2 } }, "prfw\tpstl2keep, p0, [x1, z2.s, uxtw #2]"),
+        (Inst::SvePrfGather32Ext { op: 59, pg: 0, rn: X1, zm: Vreg { n: 2 } }, "prfd\tpstl2keep, p0, [x1, z2.s, uxtw #3]"),
+        (Inst::SvePrfGather32Ext { op: 60, pg: 0, rn: X1, zm: Vreg { n: 2 } }, "prfb\tpstl2keep, p0, [x1, z2.s, sxtw]"),
+        (Inst::SvePrfGather32Ext { op: 61, pg: 0, rn: X1, zm: Vreg { n: 2 } }, "prfh\tpstl2keep, p0, [x1, z2.s, sxtw #1]"),
+        (Inst::SvePrfGather32Ext { op: 62, pg: 0, rn: X1, zm: Vreg { n: 2 } }, "prfw\tpstl2keep, p0, [x1, z2.s, sxtw #2]"),
+        (Inst::SvePrfGather32Ext { op: 63, pg: 0, rn: X1, zm: Vreg { n: 2 } }, "prfd\tpstl2keep, p0, [x1, z2.s, sxtw #3]"),
+        (Inst::SvePrfGather32Ext { op: 64, pg: 0, rn: X1, zm: Vreg { n: 2 } }, "prfb\tpstl2strm, p0, [x1, z2.s, uxtw]"),
+        (Inst::SvePrfGather32Ext { op: 65, pg: 0, rn: X1, zm: Vreg { n: 2 } }, "prfh\tpstl2strm, p0, [x1, z2.s, uxtw #1]"),
+        (Inst::SvePrfGather32Ext { op: 66, pg: 0, rn: X1, zm: Vreg { n: 2 } }, "prfw\tpstl2strm, p0, [x1, z2.s, uxtw #2]"),
+        (Inst::SvePrfGather32Ext { op: 67, pg: 0, rn: X1, zm: Vreg { n: 2 } }, "prfd\tpstl2strm, p0, [x1, z2.s, uxtw #3]"),
+        (Inst::SvePrfGather32Ext { op: 68, pg: 0, rn: X1, zm: Vreg { n: 2 } }, "prfb\tpstl2strm, p0, [x1, z2.s, sxtw]"),
+        (Inst::SvePrfGather32Ext { op: 69, pg: 0, rn: X1, zm: Vreg { n: 2 } }, "prfh\tpstl2strm, p0, [x1, z2.s, sxtw #1]"),
+        (Inst::SvePrfGather32Ext { op: 70, pg: 0, rn: X1, zm: Vreg { n: 2 } }, "prfw\tpstl2strm, p0, [x1, z2.s, sxtw #2]"),
+        (Inst::SvePrfGather32Ext { op: 71, pg: 0, rn: X1, zm: Vreg { n: 2 } }, "prfd\tpstl2strm, p0, [x1, z2.s, sxtw #3]"),
+        (Inst::SvePrfGather32Ext { op: 72, pg: 0, rn: X1, zm: Vreg { n: 2 } }, "prfb\tpstl3keep, p0, [x1, z2.s, uxtw]"),
+        (Inst::SvePrfGather32Ext { op: 73, pg: 0, rn: X1, zm: Vreg { n: 2 } }, "prfh\tpstl3keep, p0, [x1, z2.s, uxtw #1]"),
+        (Inst::SvePrfGather32Ext { op: 74, pg: 0, rn: X1, zm: Vreg { n: 2 } }, "prfw\tpstl3keep, p0, [x1, z2.s, uxtw #2]"),
+        (Inst::SvePrfGather32Ext { op: 75, pg: 0, rn: X1, zm: Vreg { n: 2 } }, "prfd\tpstl3keep, p0, [x1, z2.s, uxtw #3]"),
+        (Inst::SvePrfGather32Ext { op: 76, pg: 0, rn: X1, zm: Vreg { n: 2 } }, "prfb\tpstl3keep, p0, [x1, z2.s, sxtw]"),
+        (Inst::SvePrfGather32Ext { op: 77, pg: 0, rn: X1, zm: Vreg { n: 2 } }, "prfh\tpstl3keep, p0, [x1, z2.s, sxtw #1]"),
+        (Inst::SvePrfGather32Ext { op: 78, pg: 0, rn: X1, zm: Vreg { n: 2 } }, "prfw\tpstl3keep, p0, [x1, z2.s, sxtw #2]"),
+        (Inst::SvePrfGather32Ext { op: 79, pg: 0, rn: X1, zm: Vreg { n: 2 } }, "prfd\tpstl3keep, p0, [x1, z2.s, sxtw #3]"),
+        (Inst::SvePrfGather32Ext { op: 80, pg: 0, rn: X1, zm: Vreg { n: 2 } }, "prfb\tpstl3strm, p0, [x1, z2.s, uxtw]"),
+        (Inst::SvePrfGather32Ext { op: 81, pg: 0, rn: X1, zm: Vreg { n: 2 } }, "prfh\tpstl3strm, p0, [x1, z2.s, uxtw #1]"),
+        (Inst::SvePrfGather32Ext { op: 82, pg: 0, rn: X1, zm: Vreg { n: 2 } }, "prfw\tpstl3strm, p0, [x1, z2.s, uxtw #2]"),
+        (Inst::SvePrfGather32Ext { op: 83, pg: 0, rn: X1, zm: Vreg { n: 2 } }, "prfd\tpstl3strm, p0, [x1, z2.s, uxtw #3]"),
+        (Inst::SvePrfGather32Ext { op: 84, pg: 0, rn: X1, zm: Vreg { n: 2 } }, "prfb\tpstl3strm, p0, [x1, z2.s, sxtw]"),
+        (Inst::SvePrfGather32Ext { op: 85, pg: 0, rn: X1, zm: Vreg { n: 2 } }, "prfh\tpstl3strm, p0, [x1, z2.s, sxtw #1]"),
+        (Inst::SvePrfGather32Ext { op: 86, pg: 0, rn: X1, zm: Vreg { n: 2 } }, "prfw\tpstl3strm, p0, [x1, z2.s, sxtw #2]"),
+        (Inst::SvePrfGather32Ext { op: 87, pg: 0, rn: X1, zm: Vreg { n: 2 } }, "prfd\tpstl3strm, p0, [x1, z2.s, sxtw #3]"),
+        (Inst::SvePrfGather64Ext { op: 0, pg: 0, rn_zn: 1, zm: Vreg { n: 2 } }, "prfb\tpldl1strm, p0, [x1, z2.d]"),
+        (Inst::SvePrfGather64Ext { op: 1, pg: 0, rn_zn: 1, zm: Vreg { n: 2 } }, "prfh\tpldl1strm, p0, [x1, z2.d, lsl #1]"),
+        (Inst::SvePrfGather64Ext { op: 2, pg: 0, rn_zn: 1, zm: Vreg { n: 2 } }, "prfw\tpldl1strm, p0, [x1, z2.d, lsl #2]"),
+        (Inst::SvePrfGather64Ext { op: 3, pg: 0, rn_zn: 1, zm: Vreg { n: 2 } }, "prfd\tpldl1strm, p0, [x1, z2.d, lsl #3]"),
+        (Inst::SvePrfGather64Ext { op: 4, pg: 0, rn_zn: 1, zm: Vreg { n: 2 } }, "prfb\tpldl1strm, p0, [z1.d]"),
+        (Inst::SvePrfGather64Ext { op: 5, pg: 0, rn_zn: 1, zm: Vreg { n: 2 } }, "prfh\tpldl1strm, p0, [z1.d]"),
+        (Inst::SvePrfGather64Ext { op: 6, pg: 0, rn_zn: 1, zm: Vreg { n: 2 } }, "prfw\tpldl1strm, p0, [z1.d]"),
+        (Inst::SvePrfGather64Ext { op: 7, pg: 0, rn_zn: 1, zm: Vreg { n: 2 } }, "prfd\tpldl1strm, p0, [z1.d]"),
+        (Inst::SvePrfGather64Ext { op: 8, pg: 0, rn_zn: 1, zm: Vreg { n: 2 } }, "prfb\tpstl1keep, p0, [x1, z2.d]"),
+        (Inst::SvePrfGather64Ext { op: 9, pg: 0, rn_zn: 1, zm: Vreg { n: 2 } }, "prfh\tpstl1keep, p0, [x1, z2.d, lsl #1]"),
+        (Inst::SvePrfGather64Ext { op: 10, pg: 0, rn_zn: 1, zm: Vreg { n: 2 } }, "prfw\tpstl1keep, p0, [x1, z2.d, lsl #2]"),
+        (Inst::SvePrfGather64Ext { op: 11, pg: 0, rn_zn: 1, zm: Vreg { n: 2 } }, "prfd\tpstl1keep, p0, [x1, z2.d, lsl #3]"),
+        (Inst::SvePrfGather64Ext { op: 12, pg: 0, rn_zn: 1, zm: Vreg { n: 2 } }, "prfb\tpstl1keep, p0, [z1.d]"),
+        (Inst::SvePrfGather64Ext { op: 13, pg: 0, rn_zn: 1, zm: Vreg { n: 2 } }, "prfh\tpstl1keep, p0, [z1.d]"),
+        (Inst::SvePrfGather64Ext { op: 14, pg: 0, rn_zn: 1, zm: Vreg { n: 2 } }, "prfw\tpstl1keep, p0, [z1.d]"),
+        (Inst::SvePrfGather64Ext { op: 15, pg: 0, rn_zn: 1, zm: Vreg { n: 2 } }, "prfd\tpstl1keep, p0, [z1.d]"),
+        (Inst::SvePrfGather64Ext { op: 16, pg: 0, rn_zn: 1, zm: Vreg { n: 2 } }, "prfb\tpstl1strm, p0, [x1, z2.d]"),
+        (Inst::SvePrfGather64Ext { op: 17, pg: 0, rn_zn: 1, zm: Vreg { n: 2 } }, "prfh\tpstl1strm, p0, [x1, z2.d, lsl #1]"),
+        (Inst::SvePrfGather64Ext { op: 18, pg: 0, rn_zn: 1, zm: Vreg { n: 2 } }, "prfw\tpstl1strm, p0, [x1, z2.d, lsl #2]"),
+        (Inst::SvePrfGather64Ext { op: 19, pg: 0, rn_zn: 1, zm: Vreg { n: 2 } }, "prfd\tpstl1strm, p0, [x1, z2.d, lsl #3]"),
+        (Inst::SvePrfGather64Ext { op: 20, pg: 0, rn_zn: 1, zm: Vreg { n: 2 } }, "prfb\tpstl1strm, p0, [z1.d]"),
+        (Inst::SvePrfGather64Ext { op: 21, pg: 0, rn_zn: 1, zm: Vreg { n: 2 } }, "prfh\tpstl1strm, p0, [z1.d]"),
+        (Inst::SvePrfGather64Ext { op: 22, pg: 0, rn_zn: 1, zm: Vreg { n: 2 } }, "prfw\tpstl1strm, p0, [z1.d]"),
+        (Inst::SvePrfGather64Ext { op: 23, pg: 0, rn_zn: 1, zm: Vreg { n: 2 } }, "prfd\tpstl1strm, p0, [z1.d]"),
+        (Inst::SvePrfGather64Ext { op: 24, pg: 0, rn_zn: 1, zm: Vreg { n: 2 } }, "prfb\tpldl2keep, p0, [x1, z2.d]"),
+        (Inst::SvePrfGather64Ext { op: 25, pg: 0, rn_zn: 1, zm: Vreg { n: 2 } }, "prfh\tpldl2keep, p0, [x1, z2.d, lsl #1]"),
+        (Inst::SvePrfGather64Ext { op: 26, pg: 0, rn_zn: 1, zm: Vreg { n: 2 } }, "prfw\tpldl2keep, p0, [x1, z2.d, lsl #2]"),
+        (Inst::SvePrfGather64Ext { op: 27, pg: 0, rn_zn: 1, zm: Vreg { n: 2 } }, "prfd\tpldl2keep, p0, [x1, z2.d, lsl #3]"),
+        (Inst::SvePrfGather64Ext { op: 28, pg: 0, rn_zn: 1, zm: Vreg { n: 2 } }, "prfb\tpldl2keep, p0, [z1.d]"),
+        (Inst::SvePrfGather64Ext { op: 29, pg: 0, rn_zn: 1, zm: Vreg { n: 2 } }, "prfh\tpldl2keep, p0, [z1.d]"),
+        (Inst::SvePrfGather64Ext { op: 30, pg: 0, rn_zn: 1, zm: Vreg { n: 2 } }, "prfw\tpldl2keep, p0, [z1.d]"),
+        (Inst::SvePrfGather64Ext { op: 31, pg: 0, rn_zn: 1, zm: Vreg { n: 2 } }, "prfd\tpldl2keep, p0, [z1.d]"),
+        (Inst::SvePrfGather64Ext { op: 32, pg: 0, rn_zn: 1, zm: Vreg { n: 2 } }, "prfb\tpldl2strm, p0, [x1, z2.d]"),
+        (Inst::SvePrfGather64Ext { op: 33, pg: 0, rn_zn: 1, zm: Vreg { n: 2 } }, "prfh\tpldl2strm, p0, [x1, z2.d, lsl #1]"),
+        (Inst::SvePrfGather64Ext { op: 34, pg: 0, rn_zn: 1, zm: Vreg { n: 2 } }, "prfw\tpldl2strm, p0, [x1, z2.d, lsl #2]"),
+        (Inst::SvePrfGather64Ext { op: 35, pg: 0, rn_zn: 1, zm: Vreg { n: 2 } }, "prfd\tpldl2strm, p0, [x1, z2.d, lsl #3]"),
+        (Inst::SvePrfGather64Ext { op: 36, pg: 0, rn_zn: 1, zm: Vreg { n: 2 } }, "prfb\tpldl2strm, p0, [z1.d]"),
+        (Inst::SvePrfGather64Ext { op: 37, pg: 0, rn_zn: 1, zm: Vreg { n: 2 } }, "prfh\tpldl2strm, p0, [z1.d]"),
+        (Inst::SvePrfGather64Ext { op: 38, pg: 0, rn_zn: 1, zm: Vreg { n: 2 } }, "prfw\tpldl2strm, p0, [z1.d]"),
+        (Inst::SvePrfGather64Ext { op: 39, pg: 0, rn_zn: 1, zm: Vreg { n: 2 } }, "prfd\tpldl2strm, p0, [z1.d]"),
+        (Inst::SvePrfGather64Ext { op: 40, pg: 0, rn_zn: 1, zm: Vreg { n: 2 } }, "prfb\tpldl3keep, p0, [x1, z2.d]"),
+        (Inst::SvePrfGather64Ext { op: 41, pg: 0, rn_zn: 1, zm: Vreg { n: 2 } }, "prfh\tpldl3keep, p0, [x1, z2.d, lsl #1]"),
+        (Inst::SvePrfGather64Ext { op: 42, pg: 0, rn_zn: 1, zm: Vreg { n: 2 } }, "prfw\tpldl3keep, p0, [x1, z2.d, lsl #2]"),
+        (Inst::SvePrfGather64Ext { op: 43, pg: 0, rn_zn: 1, zm: Vreg { n: 2 } }, "prfd\tpldl3keep, p0, [x1, z2.d, lsl #3]"),
+        (Inst::SvePrfGather64Ext { op: 44, pg: 0, rn_zn: 1, zm: Vreg { n: 2 } }, "prfb\tpldl3keep, p0, [z1.d]"),
+        (Inst::SvePrfGather64Ext { op: 45, pg: 0, rn_zn: 1, zm: Vreg { n: 2 } }, "prfh\tpldl3keep, p0, [z1.d]"),
+        (Inst::SvePrfGather64Ext { op: 46, pg: 0, rn_zn: 1, zm: Vreg { n: 2 } }, "prfw\tpldl3keep, p0, [z1.d]"),
+        (Inst::SvePrfGather64Ext { op: 47, pg: 0, rn_zn: 1, zm: Vreg { n: 2 } }, "prfd\tpldl3keep, p0, [z1.d]"),
+        (Inst::SvePrfGather64Ext { op: 48, pg: 0, rn_zn: 1, zm: Vreg { n: 2 } }, "prfb\tpldl3strm, p0, [x1, z2.d]"),
+        (Inst::SvePrfGather64Ext { op: 49, pg: 0, rn_zn: 1, zm: Vreg { n: 2 } }, "prfh\tpldl3strm, p0, [x1, z2.d, lsl #1]"),
+        (Inst::SvePrfGather64Ext { op: 50, pg: 0, rn_zn: 1, zm: Vreg { n: 2 } }, "prfw\tpldl3strm, p0, [x1, z2.d, lsl #2]"),
+        (Inst::SvePrfGather64Ext { op: 51, pg: 0, rn_zn: 1, zm: Vreg { n: 2 } }, "prfd\tpldl3strm, p0, [x1, z2.d, lsl #3]"),
+        (Inst::SvePrfGather64Ext { op: 52, pg: 0, rn_zn: 1, zm: Vreg { n: 2 } }, "prfb\tpldl3strm, p0, [z1.d]"),
+        (Inst::SvePrfGather64Ext { op: 53, pg: 0, rn_zn: 1, zm: Vreg { n: 2 } }, "prfh\tpldl3strm, p0, [z1.d]"),
+        (Inst::SvePrfGather64Ext { op: 54, pg: 0, rn_zn: 1, zm: Vreg { n: 2 } }, "prfw\tpldl3strm, p0, [z1.d]"),
+        (Inst::SvePrfGather64Ext { op: 55, pg: 0, rn_zn: 1, zm: Vreg { n: 2 } }, "prfd\tpldl3strm, p0, [z1.d]"),
+        (Inst::SvePrfGather64Ext { op: 56, pg: 0, rn_zn: 1, zm: Vreg { n: 2 } }, "prfb\tpstl2keep, p0, [x1, z2.d]"),
+        (Inst::SvePrfGather64Ext { op: 57, pg: 0, rn_zn: 1, zm: Vreg { n: 2 } }, "prfh\tpstl2keep, p0, [x1, z2.d, lsl #1]"),
+        (Inst::SvePrfGather64Ext { op: 58, pg: 0, rn_zn: 1, zm: Vreg { n: 2 } }, "prfw\tpstl2keep, p0, [x1, z2.d, lsl #2]"),
+        (Inst::SvePrfGather64Ext { op: 59, pg: 0, rn_zn: 1, zm: Vreg { n: 2 } }, "prfd\tpstl2keep, p0, [x1, z2.d, lsl #3]"),
+        (Inst::SvePrfGather64Ext { op: 60, pg: 0, rn_zn: 1, zm: Vreg { n: 2 } }, "prfb\tpstl2keep, p0, [z1.d]"),
+        (Inst::SvePrfGather64Ext { op: 61, pg: 0, rn_zn: 1, zm: Vreg { n: 2 } }, "prfh\tpstl2keep, p0, [z1.d]"),
+        (Inst::SvePrfGather64Ext { op: 62, pg: 0, rn_zn: 1, zm: Vreg { n: 2 } }, "prfw\tpstl2keep, p0, [z1.d]"),
+        (Inst::SvePrfGather64Ext { op: 63, pg: 0, rn_zn: 1, zm: Vreg { n: 2 } }, "prfd\tpstl2keep, p0, [z1.d]"),
+        (Inst::SvePrfGather64Ext { op: 64, pg: 0, rn_zn: 1, zm: Vreg { n: 2 } }, "prfb\tpstl2strm, p0, [x1, z2.d]"),
+        (Inst::SvePrfGather64Ext { op: 65, pg: 0, rn_zn: 1, zm: Vreg { n: 2 } }, "prfh\tpstl2strm, p0, [x1, z2.d, lsl #1]"),
+        (Inst::SvePrfGather64Ext { op: 66, pg: 0, rn_zn: 1, zm: Vreg { n: 2 } }, "prfw\tpstl2strm, p0, [x1, z2.d, lsl #2]"),
+        (Inst::SvePrfGather64Ext { op: 67, pg: 0, rn_zn: 1, zm: Vreg { n: 2 } }, "prfd\tpstl2strm, p0, [x1, z2.d, lsl #3]"),
+        (Inst::SvePrfGather64Ext { op: 68, pg: 0, rn_zn: 1, zm: Vreg { n: 2 } }, "prfb\tpstl2strm, p0, [z1.d]"),
+        (Inst::SvePrfGather64Ext { op: 69, pg: 0, rn_zn: 1, zm: Vreg { n: 2 } }, "prfh\tpstl2strm, p0, [z1.d]"),
+        (Inst::SvePrfGather64Ext { op: 70, pg: 0, rn_zn: 1, zm: Vreg { n: 2 } }, "prfw\tpstl2strm, p0, [z1.d]"),
+        (Inst::SvePrfGather64Ext { op: 71, pg: 0, rn_zn: 1, zm: Vreg { n: 2 } }, "prfd\tpstl2strm, p0, [z1.d]"),
+        (Inst::SvePrfGather64Ext { op: 72, pg: 0, rn_zn: 1, zm: Vreg { n: 2 } }, "prfb\tpstl3keep, p0, [x1, z2.d]"),
+        (Inst::SvePrfGather64Ext { op: 73, pg: 0, rn_zn: 1, zm: Vreg { n: 2 } }, "prfh\tpstl3keep, p0, [x1, z2.d, lsl #1]"),
+        (Inst::SvePrfGather64Ext { op: 74, pg: 0, rn_zn: 1, zm: Vreg { n: 2 } }, "prfw\tpstl3keep, p0, [x1, z2.d, lsl #2]"),
+        (Inst::SvePrfGather64Ext { op: 75, pg: 0, rn_zn: 1, zm: Vreg { n: 2 } }, "prfd\tpstl3keep, p0, [x1, z2.d, lsl #3]"),
+        (Inst::SvePrfGather64Ext { op: 76, pg: 0, rn_zn: 1, zm: Vreg { n: 2 } }, "prfb\tpstl3keep, p0, [z1.d]"),
+        (Inst::SvePrfGather64Ext { op: 77, pg: 0, rn_zn: 1, zm: Vreg { n: 2 } }, "prfh\tpstl3keep, p0, [z1.d]"),
+        (Inst::SvePrfGather64Ext { op: 78, pg: 0, rn_zn: 1, zm: Vreg { n: 2 } }, "prfw\tpstl3keep, p0, [z1.d]"),
+        (Inst::SvePrfGather64Ext { op: 79, pg: 0, rn_zn: 1, zm: Vreg { n: 2 } }, "prfd\tpstl3keep, p0, [z1.d]"),
+        (Inst::SvePrfGather64Ext { op: 80, pg: 0, rn_zn: 1, zm: Vreg { n: 2 } }, "prfb\tpstl3strm, p0, [x1, z2.d]"),
+        (Inst::SvePrfGather64Ext { op: 81, pg: 0, rn_zn: 1, zm: Vreg { n: 2 } }, "prfh\tpstl3strm, p0, [x1, z2.d, lsl #1]"),
+        (Inst::SvePrfGather64Ext { op: 82, pg: 0, rn_zn: 1, zm: Vreg { n: 2 } }, "prfw\tpstl3strm, p0, [x1, z2.d, lsl #2]"),
+        (Inst::SvePrfGather64Ext { op: 83, pg: 0, rn_zn: 1, zm: Vreg { n: 2 } }, "prfd\tpstl3strm, p0, [x1, z2.d, lsl #3]"),
+        (Inst::SvePrfGather64Ext { op: 84, pg: 0, rn_zn: 1, zm: Vreg { n: 2 } }, "prfb\tpstl3strm, p0, [z1.d]"),
+        (Inst::SvePrfGather64Ext { op: 85, pg: 0, rn_zn: 1, zm: Vreg { n: 2 } }, "prfh\tpstl3strm, p0, [z1.d]"),
+        (Inst::SvePrfGather64Ext { op: 86, pg: 0, rn_zn: 1, zm: Vreg { n: 2 } }, "prfw\tpstl3strm, p0, [z1.d]"),
+        (Inst::SvePrfGather64Ext { op: 87, pg: 0, rn_zn: 1, zm: Vreg { n: 2 } }, "prfd\tpstl3strm, p0, [z1.d]"),
         (Inst::FloatMadd { double: true, sub: false, rd: Vreg { n: 0 }, rn: Vreg { n: 1 }, rm: Vreg { n: 2 }, ra: Vreg { n: 3 } }, "fmadd\td0, d1, d2, d3"),
         (Inst::FloatMadd { double: true, sub: true, rd: Vreg { n: 0 }, rn: Vreg { n: 1 }, rm: Vreg { n: 2 }, ra: Vreg { n: 3 } }, "fmsub\td0, d1, d2, d3"),
         (Inst::FloatMadd { double: false, sub: false, rd: Vreg { n: 0 }, rn: Vreg { n: 1 }, rm: Vreg { n: 2 }, ra: Vreg { n: 3 } }, "fmadd\ts0, s1, s2, s3"),
@@ -18185,6 +18361,31 @@ fn gen_sve_vec_mul_rem(out_path: &str) {
     std::fs::write(out_path, elf).expect("write sve_vec_mul_rem");
 }
 
+fn gen_sve_prf_gather_all(out_path: &str) {
+    let mut stmts = vec![Stmt::Assign { dst: Local(3), src: Operand::Const(42) }];
+    for op in 0u8..88 {
+        stmts.push(Stmt::SvePrfGather32ExtTest { op, dst: Local(1) });
+        stmts.push(Stmt::Compare { dst: Local(2), op: CmpOp::Eq, lhs: Operand::Copy(Local(1)), rhs: Operand::Const(0) });
+        stmts.push(Stmt::Select { dst: Local(3), cond: Operand::Copy(Local(2)), if_nonzero: Operand::Copy(Local(3)), if_zero: Operand::Const(100 + (op % 50) as u64) });
+    }
+    for op in 0u8..88 {
+        stmts.push(Stmt::SvePrfGather64ExtTest { op, dst: Local(1) });
+        stmts.push(Stmt::Compare { dst: Local(2), op: CmpOp::Eq, lhs: Operand::Copy(Local(1)), rhs: Operand::Const(0) });
+        stmts.push(Stmt::Select { dst: Local(3), cond: Operand::Copy(Local(2)), if_nonzero: Operand::Copy(Local(3)), if_zero: Operand::Const(160 + (op % 50) as u64) });
+    }
+    let prog = Program {
+        functions: vec![Function {
+            param_count: 0,
+            local_count: 4,
+            blocks: vec![Block { stmts, term: Term::Return(Operand::Copy(Local(3))) }],
+        }],
+        main: 0,
+        data: vec![],
+    };
+    let elf = compile_program_pie(&prog).expect("compile sve_prf_gather_all");
+    std::fs::write(out_path, elf).expect("write sve_prf_gather_all");
+}
+
 fn main() {
     let dir = std::env::args().nth(1).unwrap();
     gen_fib10(&format!("{dir}/fib10"));
@@ -18342,6 +18543,7 @@ fn main() {
     gen_sve_mul10_15_sat(&format!("{dir}/sve_mul10_15_sat"));
     gen_sve_sat_mul_rem(&format!("{dir}/sve_sat_mul_rem"));
     gen_sve_vec_mul_rem(&format!("{dir}/sve_vec_mul_rem"));
+    gen_sve_prf_gather_all(&format!("{dir}/sve_prf_gather_all"));
     gen_runtime_pie(&format!("{dir}/runtime_pie"));
     gen_encode_corpus(&format!("{dir}/encode_corpus.bin"), &format!("{dir}/encode_corpus.expect"));
 }
@@ -18356,7 +18558,7 @@ rustc --edition 2024 -Awarnings -L dependency="$TMP" \
   "$TMP/driver.rs" -o "$TMP/driver"
 
 "$TMP/driver" "$TMP"
-chmod +x "$TMP/fib10" "$TMP/alu_ops" "$TMP/array_loop" "$TMP/globals_fnptr" "$TMP/atomics_llsc" "$TMP/atomics32_f64" "$TMP/float_conv_cmp" "$TMP/signed_f32" "$TMP/switch_fmath" "$TMP/rem_fsqrt" "$TMP/bitops_mulh" "$TMP/args_abi" "$TMP/mem_alloca" "$TMP/memmove_cmp" "$TMP/checked_arith" "$TMP/rot_ok" "$TMP/trap_pie" "$TMP/atomics_8_16" "$TMP/atomic_rmw_fence" "$TMP/int128_arith" "$TMP/int128_shift" "$TMP/int128_cmp" "$TMP/select_popcnt" "$TMP/float_mm_fma" "$TMP/float_round" "$TMP/sat_atomic32" "$TMP/int32_ops" "$TMP/int32_uext" "$TMP/int32_chksat" "$TMP/atomic_rmw_8_16" "$TMP/atomic_minmax" "$TMP/atomic_minmax_8_16" "$TMP/int128_bitops" "$TMP/int128_div" "$TMP/float_copysign" "$TMP/float_conv32" "$TMP/int128_chksat" "$TMP/int128_rotpop" "$TMP/neon_simd" "$TMP/neon_ops" "$TMP/neon_cmp_fma" "$TMP/neon_shuffle_cvt" "$TMP/neon_sat_round" "$TMP/neon_lane_widen" "$TMP/neon_ext_arith" "$TMP/neon_imm_abd" "$TMP/neon_mlal_hadd" "$TMP/lse_atomics" "$TMP/bitfield_crc32" "$TMP/crypto_ext" "$TMP/dot_fcmla_qdmul" "$TMP/sha1_sha3" "$TMP/sha512_i8mm" "$TMP/bf16_fjcvtzs" "$TMP/fp16_simd" "$TMP/fp16_ext_frint" "$TMP/rdma_fhm_ld2" "$TMP/ld34_ld1r_tbx" "$TMP/tbl_sli_sra" "$TMP/fminmaxp_recip" "$TMP/elem_mul_fabd" "$TMP/neon_sat_cmp" "$TMP/cmpz_qrshl_shrn" "$TMP/modimm_hn_w" "$TMP/maxp_addlv_abdl" "$TMP/fixcvt_fcvtr_qshl" "$TMP/shll_shrn_high" "$TMP/neon_high_ops" "$TMP/neon_high_narrow" "$TMP/scalar_cond_bit" "$TMP/scalar_fp_ext" "$TMP/scalar_mul_tbz_qpair" "$TMP/mem_addr_modes" "$TMP/prepost_nt_prfm" "$TMP/barrier_flagm_ext" "$TMP/casp_rcpc_flagm2" "$TMP/sysreg_fp16_bti" "$TMP/fp16_scalar_ext" "$TMP/neon_scalar_sat" "$TMP/neon_scalar_ext" "$TMP/neon_scalar_cmp_cvt" "$TMP/fp16_neon_ext" "$TMP/fp16_elem_complex" "$TMP/neon_elem_indexed" "$TMP/neon_struct_single" "$TMP/lse_bh_poststruct" "$TMP/lse_st_fp_elem" "$TMP/fp_elem_fhm_v64" "$TMP/neon_v64_ext" "$TMP/neon_v64_shift_red" "$TMP/neon_v64_cvt_struct" "$TMP/neon_v64_sat_pair" "$TMP/neon_v64_dot_fp_ext" "$TMP/sm3_sm4_rng_pac" "$TMP/mte_pacld_sb" "$TMP/sve_core" "$TMP/sve_ext" "$TMP/sve2_core" "$TMP/sve2_dot_crypto" "$TMP/sve_mm_bitperm" "$TMP/sve_shift_cvt" "$TMP/sve_fp_perm" "$TMP/sve_alu_pred" "$TMP/sve2_widen_shift" "$TMP/sve2_fp_satmac" "$TMP/sve2_idx_bf16" "$TMP/sve_mem_ext" "$TMP/sve_cmpi_last" "$TMP/sve_imm_adr" "$TMP/sve2_carry_pair" "$TMP/sve2_wmul_sat" "$TMP/sve2_idx_cplx" "$TMP/sve2_sqd_sra" "$TMP/sve2_widen_cmpw" "$TMP/sve_wshift_inc" "$TMP/sve_bh_satinc" "$TMP/sve2_widen_bh" "$TMP/sve2_wmul_shl_bh" "$TMP/sve2_sat_halv_bh" "$TMP/sve2_idx_cmpi_bh" "$TMP/sve_imm_red_bh" "$TMP/sve_fp16_ext" "$TMP/sve_fp64_ext" "$TMP/sve_fp64_cvt" "$TMP/sve_perm_unary" "$TMP/sve_pred_cnt" "$TMP/sve_mem_idx" "$TMP/sve_gather_scatter" "$TMP/sve_ff_struct_mem" "$TMP/sve_int_pred_ext" "$TMP/sve_perm_while_red" "$TMP/sve2_ext_gap" "$TMP/sve2_mul_nar_ext" "$TMP/sve_fp_cplx_sve2_misc" "$TMP/sve_imm_dot_bf16" "$TMP/sve_fcmp_while_f64mm" "$TMP/sve_ld1ro_pat_inc" "$TMP/sve_shimm_idx_prf" "$TMP/sve_ldnf_mulvl_g64" "$TMP/sve_struct_mulvl_g64" "$TMP/sve_negvl_ldnt64_cnt" "$TMP/sve_pat_incdec_prf" "$TMP/sve_satinc_mulpat" "$TMP/sve_sat32_mul2_vl6" "$TMP/sve_sat32_vec78_mul2" "$TMP/sve_sat_vl78_mul2" "$TMP/sve_sat_mulpat_all" "$TMP/sve_vecmul_highvl" "$TMP/sve_inc_sat_highvl" "$TMP/sve_sat_vl64_256" "$TMP/sve_scalar_mul_ext" "$TMP/sve_vecmul_vl_prf" "$TMP/sve_prfl23_mul579" "$TMP/sve_mul10_15_sat" "$TMP/sve_sat_mul_rem" "$TMP/sve_vec_mul_rem" "$TMP/runtime_pie"
+chmod +x "$TMP/fib10" "$TMP/alu_ops" "$TMP/array_loop" "$TMP/globals_fnptr" "$TMP/atomics_llsc" "$TMP/atomics32_f64" "$TMP/float_conv_cmp" "$TMP/signed_f32" "$TMP/switch_fmath" "$TMP/rem_fsqrt" "$TMP/bitops_mulh" "$TMP/args_abi" "$TMP/mem_alloca" "$TMP/memmove_cmp" "$TMP/checked_arith" "$TMP/rot_ok" "$TMP/trap_pie" "$TMP/atomics_8_16" "$TMP/atomic_rmw_fence" "$TMP/int128_arith" "$TMP/int128_shift" "$TMP/int128_cmp" "$TMP/select_popcnt" "$TMP/float_mm_fma" "$TMP/float_round" "$TMP/sat_atomic32" "$TMP/int32_ops" "$TMP/int32_uext" "$TMP/int32_chksat" "$TMP/atomic_rmw_8_16" "$TMP/atomic_minmax" "$TMP/atomic_minmax_8_16" "$TMP/int128_bitops" "$TMP/int128_div" "$TMP/float_copysign" "$TMP/float_conv32" "$TMP/int128_chksat" "$TMP/int128_rotpop" "$TMP/neon_simd" "$TMP/neon_ops" "$TMP/neon_cmp_fma" "$TMP/neon_shuffle_cvt" "$TMP/neon_sat_round" "$TMP/neon_lane_widen" "$TMP/neon_ext_arith" "$TMP/neon_imm_abd" "$TMP/neon_mlal_hadd" "$TMP/lse_atomics" "$TMP/bitfield_crc32" "$TMP/crypto_ext" "$TMP/dot_fcmla_qdmul" "$TMP/sha1_sha3" "$TMP/sha512_i8mm" "$TMP/bf16_fjcvtzs" "$TMP/fp16_simd" "$TMP/fp16_ext_frint" "$TMP/rdma_fhm_ld2" "$TMP/ld34_ld1r_tbx" "$TMP/tbl_sli_sra" "$TMP/fminmaxp_recip" "$TMP/elem_mul_fabd" "$TMP/neon_sat_cmp" "$TMP/cmpz_qrshl_shrn" "$TMP/modimm_hn_w" "$TMP/maxp_addlv_abdl" "$TMP/fixcvt_fcvtr_qshl" "$TMP/shll_shrn_high" "$TMP/neon_high_ops" "$TMP/neon_high_narrow" "$TMP/scalar_cond_bit" "$TMP/scalar_fp_ext" "$TMP/scalar_mul_tbz_qpair" "$TMP/mem_addr_modes" "$TMP/prepost_nt_prfm" "$TMP/barrier_flagm_ext" "$TMP/casp_rcpc_flagm2" "$TMP/sysreg_fp16_bti" "$TMP/fp16_scalar_ext" "$TMP/neon_scalar_sat" "$TMP/neon_scalar_ext" "$TMP/neon_scalar_cmp_cvt" "$TMP/fp16_neon_ext" "$TMP/fp16_elem_complex" "$TMP/neon_elem_indexed" "$TMP/neon_struct_single" "$TMP/lse_bh_poststruct" "$TMP/lse_st_fp_elem" "$TMP/fp_elem_fhm_v64" "$TMP/neon_v64_ext" "$TMP/neon_v64_shift_red" "$TMP/neon_v64_cvt_struct" "$TMP/neon_v64_sat_pair" "$TMP/neon_v64_dot_fp_ext" "$TMP/sm3_sm4_rng_pac" "$TMP/mte_pacld_sb" "$TMP/sve_core" "$TMP/sve_ext" "$TMP/sve2_core" "$TMP/sve2_dot_crypto" "$TMP/sve_mm_bitperm" "$TMP/sve_shift_cvt" "$TMP/sve_fp_perm" "$TMP/sve_alu_pred" "$TMP/sve2_widen_shift" "$TMP/sve2_fp_satmac" "$TMP/sve2_idx_bf16" "$TMP/sve_mem_ext" "$TMP/sve_cmpi_last" "$TMP/sve_imm_adr" "$TMP/sve2_carry_pair" "$TMP/sve2_wmul_sat" "$TMP/sve2_idx_cplx" "$TMP/sve2_sqd_sra" "$TMP/sve2_widen_cmpw" "$TMP/sve_wshift_inc" "$TMP/sve_bh_satinc" "$TMP/sve2_widen_bh" "$TMP/sve2_wmul_shl_bh" "$TMP/sve2_sat_halv_bh" "$TMP/sve2_idx_cmpi_bh" "$TMP/sve_imm_red_bh" "$TMP/sve_fp16_ext" "$TMP/sve_fp64_ext" "$TMP/sve_fp64_cvt" "$TMP/sve_perm_unary" "$TMP/sve_pred_cnt" "$TMP/sve_mem_idx" "$TMP/sve_gather_scatter" "$TMP/sve_ff_struct_mem" "$TMP/sve_int_pred_ext" "$TMP/sve_perm_while_red" "$TMP/sve2_ext_gap" "$TMP/sve2_mul_nar_ext" "$TMP/sve_fp_cplx_sve2_misc" "$TMP/sve_imm_dot_bf16" "$TMP/sve_fcmp_while_f64mm" "$TMP/sve_ld1ro_pat_inc" "$TMP/sve_shimm_idx_prf" "$TMP/sve_ldnf_mulvl_g64" "$TMP/sve_struct_mulvl_g64" "$TMP/sve_negvl_ldnt64_cnt" "$TMP/sve_pat_incdec_prf" "$TMP/sve_satinc_mulpat" "$TMP/sve_sat32_mul2_vl6" "$TMP/sve_sat32_vec78_mul2" "$TMP/sve_sat_vl78_mul2" "$TMP/sve_sat_mulpat_all" "$TMP/sve_vecmul_highvl" "$TMP/sve_inc_sat_highvl" "$TMP/sve_sat_vl64_256" "$TMP/sve_scalar_mul_ext" "$TMP/sve_vecmul_vl_prf" "$TMP/sve_prfl23_mul579" "$TMP/sve_mul10_15_sat" "$TMP/sve_sat_mul_rem" "$TMP/sve_vec_mul_rem" "$TMP/sve_prf_gather_all" "$TMP/runtime_pie"
 
 set +e
 run_a64 "$TMP/fib10"; rc_fib=$?
@@ -18515,6 +18717,7 @@ run_a64 "$TMP/sve_prfl23_mul579"; rc_sp57=$?
 run_a64 "$TMP/sve_mul10_15_sat"; rc_sm15=$?
 run_a64 "$TMP/sve_sat_mul_rem"; rc_ssmr=$?
 run_a64 "$TMP/sve_vec_mul_rem"; rc_svmr=$?
+run_a64 "$TMP/sve_prf_gather_all"; rc_spga=$?
 stderr_rt=$(run_a64 "$TMP/runtime_pie" 2>&1 >/dev/null); rc_rt=$?
 set -e
 
@@ -18674,6 +18877,7 @@ echo "  sve_prfl23_m57 => exit $rc_sp57 (expected 42)"
 echo "  sve_mul10_15s  => exit $rc_sm15 (expected 42)"
 echo "  sve_sat_mulrem => exit $rc_ssmr (expected 42)"
 echo "  sve_vec_mulrem => exit $rc_svmr (expected 42)"
+echo "  sve_prf_gather => exit $rc_spga (expected 42)"
 echo "  runtime_pie    => exit $rc_rt, stderr=\"$stderr_rt\""
 
 test "$rc_fib" -eq 55
@@ -18825,6 +19029,7 @@ test "$rc_sp57" -eq 42
 test "$rc_sm15" -eq 42
 test "$rc_ssmr" -eq 42
 test "$rc_svmr" -eq 42
+test "$rc_spga" -eq 42
 test "$rc_s2fm" -eq 42
 test "$rc_s2ib" -eq 42
 test "$rc_smex" -eq 42
