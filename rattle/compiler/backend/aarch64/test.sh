@@ -16394,6 +16394,242 @@ fn gen_encode_corpus(out_path: &str, expect_path: &str) {
         (Inst::SvePrfG32Imm24_27 { op: 189, pg: 0, zn: Vreg { n: 1 } }, "prfh\tpstl3strm, p0, [z1.s, #54]"),
         (Inst::SvePrfG32Imm24_27 { op: 190, pg: 0, zn: Vreg { n: 1 } }, "prfw\tpstl3strm, p0, [z1.s, #108]"),
         (Inst::SvePrfG32Imm24_27 { op: 191, pg: 0, zn: Vreg { n: 1 } }, "prfd\tpstl3strm, p0, [z1.s, #216]"),
+        (Inst::SvePrfG32ImmRem { op: 0, pg: 0, zn: Vreg { n: 1 } }, "prfb\tpldl1strm, p0, [z1.s]"),
+        (Inst::SvePrfG32ImmRem { op: 1, pg: 0, zn: Vreg { n: 1 } }, "prfh\tpldl1strm, p0, [z1.s]"),
+        (Inst::SvePrfG32ImmRem { op: 2, pg: 0, zn: Vreg { n: 1 } }, "prfw\tpldl1strm, p0, [z1.s]"),
+        (Inst::SvePrfG32ImmRem { op: 3, pg: 0, zn: Vreg { n: 1 } }, "prfd\tpldl1strm, p0, [z1.s]"),
+        (Inst::SvePrfG32ImmRem { op: 4, pg: 0, zn: Vreg { n: 1 } }, "prfb\tpldl2keep, p0, [z1.s]"),
+        (Inst::SvePrfG32ImmRem { op: 5, pg: 0, zn: Vreg { n: 1 } }, "prfh\tpldl2keep, p0, [z1.s]"),
+        (Inst::SvePrfG32ImmRem { op: 6, pg: 0, zn: Vreg { n: 1 } }, "prfw\tpldl2keep, p0, [z1.s]"),
+        (Inst::SvePrfG32ImmRem { op: 7, pg: 0, zn: Vreg { n: 1 } }, "prfd\tpldl2keep, p0, [z1.s]"),
+        (Inst::SvePrfG32ImmRem { op: 8, pg: 0, zn: Vreg { n: 1 } }, "prfb\tpldl2strm, p0, [z1.s]"),
+        (Inst::SvePrfG32ImmRem { op: 9, pg: 0, zn: Vreg { n: 1 } }, "prfh\tpldl2strm, p0, [z1.s]"),
+        (Inst::SvePrfG32ImmRem { op: 10, pg: 0, zn: Vreg { n: 1 } }, "prfw\tpldl2strm, p0, [z1.s]"),
+        (Inst::SvePrfG32ImmRem { op: 11, pg: 0, zn: Vreg { n: 1 } }, "prfd\tpldl2strm, p0, [z1.s]"),
+        (Inst::SvePrfG32ImmRem { op: 12, pg: 0, zn: Vreg { n: 1 } }, "prfb\tpldl3keep, p0, [z1.s]"),
+        (Inst::SvePrfG32ImmRem { op: 13, pg: 0, zn: Vreg { n: 1 } }, "prfh\tpldl3keep, p0, [z1.s]"),
+        (Inst::SvePrfG32ImmRem { op: 14, pg: 0, zn: Vreg { n: 1 } }, "prfw\tpldl3keep, p0, [z1.s]"),
+        (Inst::SvePrfG32ImmRem { op: 15, pg: 0, zn: Vreg { n: 1 } }, "prfd\tpldl3keep, p0, [z1.s]"),
+        (Inst::SvePrfG32ImmRem { op: 16, pg: 0, zn: Vreg { n: 1 } }, "prfb\tpldl3strm, p0, [z1.s]"),
+        (Inst::SvePrfG32ImmRem { op: 17, pg: 0, zn: Vreg { n: 1 } }, "prfh\tpldl3strm, p0, [z1.s]"),
+        (Inst::SvePrfG32ImmRem { op: 18, pg: 0, zn: Vreg { n: 1 } }, "prfw\tpldl3strm, p0, [z1.s]"),
+        (Inst::SvePrfG32ImmRem { op: 19, pg: 0, zn: Vreg { n: 1 } }, "prfd\tpldl3strm, p0, [z1.s]"),
+        (Inst::SvePrfG32ImmRem { op: 20, pg: 0, zn: Vreg { n: 1 } }, "prfb\tpstl1keep, p0, [z1.s]"),
+        (Inst::SvePrfG32ImmRem { op: 21, pg: 0, zn: Vreg { n: 1 } }, "prfh\tpstl1keep, p0, [z1.s]"),
+        (Inst::SvePrfG32ImmRem { op: 22, pg: 0, zn: Vreg { n: 1 } }, "prfw\tpstl1keep, p0, [z1.s]"),
+        (Inst::SvePrfG32ImmRem { op: 23, pg: 0, zn: Vreg { n: 1 } }, "prfd\tpstl1keep, p0, [z1.s]"),
+        (Inst::SvePrfG32ImmRem { op: 24, pg: 0, zn: Vreg { n: 1 } }, "prfb\tpstl1strm, p0, [z1.s]"),
+        (Inst::SvePrfG32ImmRem { op: 25, pg: 0, zn: Vreg { n: 1 } }, "prfh\tpstl1strm, p0, [z1.s]"),
+        (Inst::SvePrfG32ImmRem { op: 26, pg: 0, zn: Vreg { n: 1 } }, "prfw\tpstl1strm, p0, [z1.s]"),
+        (Inst::SvePrfG32ImmRem { op: 27, pg: 0, zn: Vreg { n: 1 } }, "prfd\tpstl1strm, p0, [z1.s]"),
+        (Inst::SvePrfG32ImmRem { op: 28, pg: 0, zn: Vreg { n: 1 } }, "prfb\tpstl2keep, p0, [z1.s]"),
+        (Inst::SvePrfG32ImmRem { op: 29, pg: 0, zn: Vreg { n: 1 } }, "prfh\tpstl2keep, p0, [z1.s]"),
+        (Inst::SvePrfG32ImmRem { op: 30, pg: 0, zn: Vreg { n: 1 } }, "prfw\tpstl2keep, p0, [z1.s]"),
+        (Inst::SvePrfG32ImmRem { op: 31, pg: 0, zn: Vreg { n: 1 } }, "prfd\tpstl2keep, p0, [z1.s]"),
+        (Inst::SvePrfG32ImmRem { op: 32, pg: 0, zn: Vreg { n: 1 } }, "prfb\tpstl2strm, p0, [z1.s]"),
+        (Inst::SvePrfG32ImmRem { op: 33, pg: 0, zn: Vreg { n: 1 } }, "prfh\tpstl2strm, p0, [z1.s]"),
+        (Inst::SvePrfG32ImmRem { op: 34, pg: 0, zn: Vreg { n: 1 } }, "prfw\tpstl2strm, p0, [z1.s]"),
+        (Inst::SvePrfG32ImmRem { op: 35, pg: 0, zn: Vreg { n: 1 } }, "prfd\tpstl2strm, p0, [z1.s]"),
+        (Inst::SvePrfG32ImmRem { op: 36, pg: 0, zn: Vreg { n: 1 } }, "prfb\tpstl3keep, p0, [z1.s]"),
+        (Inst::SvePrfG32ImmRem { op: 37, pg: 0, zn: Vreg { n: 1 } }, "prfh\tpstl3keep, p0, [z1.s]"),
+        (Inst::SvePrfG32ImmRem { op: 38, pg: 0, zn: Vreg { n: 1 } }, "prfw\tpstl3keep, p0, [z1.s]"),
+        (Inst::SvePrfG32ImmRem { op: 39, pg: 0, zn: Vreg { n: 1 } }, "prfd\tpstl3keep, p0, [z1.s]"),
+        (Inst::SvePrfG32ImmRem { op: 40, pg: 0, zn: Vreg { n: 1 } }, "prfb\tpstl3strm, p0, [z1.s]"),
+        (Inst::SvePrfG32ImmRem { op: 41, pg: 0, zn: Vreg { n: 1 } }, "prfh\tpstl3strm, p0, [z1.s]"),
+        (Inst::SvePrfG32ImmRem { op: 42, pg: 0, zn: Vreg { n: 1 } }, "prfw\tpstl3strm, p0, [z1.s]"),
+        (Inst::SvePrfG32ImmRem { op: 43, pg: 0, zn: Vreg { n: 1 } }, "prfd\tpstl3strm, p0, [z1.s]"),
+        (Inst::SvePrfG32ImmRem { op: 44, pg: 0, zn: Vreg { n: 1 } }, "prfb\tpldl1keep, p0, [z1.s, #28]"),
+        (Inst::SvePrfG32ImmRem { op: 45, pg: 0, zn: Vreg { n: 1 } }, "prfh\tpldl1keep, p0, [z1.s, #56]"),
+        (Inst::SvePrfG32ImmRem { op: 46, pg: 0, zn: Vreg { n: 1 } }, "prfw\tpldl1keep, p0, [z1.s, #112]"),
+        (Inst::SvePrfG32ImmRem { op: 47, pg: 0, zn: Vreg { n: 1 } }, "prfd\tpldl1keep, p0, [z1.s, #224]"),
+        (Inst::SvePrfG32ImmRem { op: 48, pg: 0, zn: Vreg { n: 1 } }, "prfb\tpldl1strm, p0, [z1.s, #28]"),
+        (Inst::SvePrfG32ImmRem { op: 49, pg: 0, zn: Vreg { n: 1 } }, "prfh\tpldl1strm, p0, [z1.s, #56]"),
+        (Inst::SvePrfG32ImmRem { op: 50, pg: 0, zn: Vreg { n: 1 } }, "prfw\tpldl1strm, p0, [z1.s, #112]"),
+        (Inst::SvePrfG32ImmRem { op: 51, pg: 0, zn: Vreg { n: 1 } }, "prfd\tpldl1strm, p0, [z1.s, #224]"),
+        (Inst::SvePrfG32ImmRem { op: 52, pg: 0, zn: Vreg { n: 1 } }, "prfb\tpldl2keep, p0, [z1.s, #28]"),
+        (Inst::SvePrfG32ImmRem { op: 53, pg: 0, zn: Vreg { n: 1 } }, "prfh\tpldl2keep, p0, [z1.s, #56]"),
+        (Inst::SvePrfG32ImmRem { op: 54, pg: 0, zn: Vreg { n: 1 } }, "prfw\tpldl2keep, p0, [z1.s, #112]"),
+        (Inst::SvePrfG32ImmRem { op: 55, pg: 0, zn: Vreg { n: 1 } }, "prfd\tpldl2keep, p0, [z1.s, #224]"),
+        (Inst::SvePrfG32ImmRem { op: 56, pg: 0, zn: Vreg { n: 1 } }, "prfb\tpldl2strm, p0, [z1.s, #28]"),
+        (Inst::SvePrfG32ImmRem { op: 57, pg: 0, zn: Vreg { n: 1 } }, "prfh\tpldl2strm, p0, [z1.s, #56]"),
+        (Inst::SvePrfG32ImmRem { op: 58, pg: 0, zn: Vreg { n: 1 } }, "prfw\tpldl2strm, p0, [z1.s, #112]"),
+        (Inst::SvePrfG32ImmRem { op: 59, pg: 0, zn: Vreg { n: 1 } }, "prfd\tpldl2strm, p0, [z1.s, #224]"),
+        (Inst::SvePrfG32ImmRem { op: 60, pg: 0, zn: Vreg { n: 1 } }, "prfb\tpldl3keep, p0, [z1.s, #28]"),
+        (Inst::SvePrfG32ImmRem { op: 61, pg: 0, zn: Vreg { n: 1 } }, "prfh\tpldl3keep, p0, [z1.s, #56]"),
+        (Inst::SvePrfG32ImmRem { op: 62, pg: 0, zn: Vreg { n: 1 } }, "prfw\tpldl3keep, p0, [z1.s, #112]"),
+        (Inst::SvePrfG32ImmRem { op: 63, pg: 0, zn: Vreg { n: 1 } }, "prfd\tpldl3keep, p0, [z1.s, #224]"),
+        (Inst::SvePrfG32ImmRem { op: 64, pg: 0, zn: Vreg { n: 1 } }, "prfb\tpldl3strm, p0, [z1.s, #28]"),
+        (Inst::SvePrfG32ImmRem { op: 65, pg: 0, zn: Vreg { n: 1 } }, "prfh\tpldl3strm, p0, [z1.s, #56]"),
+        (Inst::SvePrfG32ImmRem { op: 66, pg: 0, zn: Vreg { n: 1 } }, "prfw\tpldl3strm, p0, [z1.s, #112]"),
+        (Inst::SvePrfG32ImmRem { op: 67, pg: 0, zn: Vreg { n: 1 } }, "prfd\tpldl3strm, p0, [z1.s, #224]"),
+        (Inst::SvePrfG32ImmRem { op: 68, pg: 0, zn: Vreg { n: 1 } }, "prfb\tpstl1keep, p0, [z1.s, #28]"),
+        (Inst::SvePrfG32ImmRem { op: 69, pg: 0, zn: Vreg { n: 1 } }, "prfh\tpstl1keep, p0, [z1.s, #56]"),
+        (Inst::SvePrfG32ImmRem { op: 70, pg: 0, zn: Vreg { n: 1 } }, "prfw\tpstl1keep, p0, [z1.s, #112]"),
+        (Inst::SvePrfG32ImmRem { op: 71, pg: 0, zn: Vreg { n: 1 } }, "prfd\tpstl1keep, p0, [z1.s, #224]"),
+        (Inst::SvePrfG32ImmRem { op: 72, pg: 0, zn: Vreg { n: 1 } }, "prfb\tpstl1strm, p0, [z1.s, #28]"),
+        (Inst::SvePrfG32ImmRem { op: 73, pg: 0, zn: Vreg { n: 1 } }, "prfh\tpstl1strm, p0, [z1.s, #56]"),
+        (Inst::SvePrfG32ImmRem { op: 74, pg: 0, zn: Vreg { n: 1 } }, "prfw\tpstl1strm, p0, [z1.s, #112]"),
+        (Inst::SvePrfG32ImmRem { op: 75, pg: 0, zn: Vreg { n: 1 } }, "prfd\tpstl1strm, p0, [z1.s, #224]"),
+        (Inst::SvePrfG32ImmRem { op: 76, pg: 0, zn: Vreg { n: 1 } }, "prfb\tpstl2keep, p0, [z1.s, #28]"),
+        (Inst::SvePrfG32ImmRem { op: 77, pg: 0, zn: Vreg { n: 1 } }, "prfh\tpstl2keep, p0, [z1.s, #56]"),
+        (Inst::SvePrfG32ImmRem { op: 78, pg: 0, zn: Vreg { n: 1 } }, "prfw\tpstl2keep, p0, [z1.s, #112]"),
+        (Inst::SvePrfG32ImmRem { op: 79, pg: 0, zn: Vreg { n: 1 } }, "prfd\tpstl2keep, p0, [z1.s, #224]"),
+        (Inst::SvePrfG32ImmRem { op: 80, pg: 0, zn: Vreg { n: 1 } }, "prfb\tpstl2strm, p0, [z1.s, #28]"),
+        (Inst::SvePrfG32ImmRem { op: 81, pg: 0, zn: Vreg { n: 1 } }, "prfh\tpstl2strm, p0, [z1.s, #56]"),
+        (Inst::SvePrfG32ImmRem { op: 82, pg: 0, zn: Vreg { n: 1 } }, "prfw\tpstl2strm, p0, [z1.s, #112]"),
+        (Inst::SvePrfG32ImmRem { op: 83, pg: 0, zn: Vreg { n: 1 } }, "prfd\tpstl2strm, p0, [z1.s, #224]"),
+        (Inst::SvePrfG32ImmRem { op: 84, pg: 0, zn: Vreg { n: 1 } }, "prfb\tpstl3keep, p0, [z1.s, #28]"),
+        (Inst::SvePrfG32ImmRem { op: 85, pg: 0, zn: Vreg { n: 1 } }, "prfh\tpstl3keep, p0, [z1.s, #56]"),
+        (Inst::SvePrfG32ImmRem { op: 86, pg: 0, zn: Vreg { n: 1 } }, "prfw\tpstl3keep, p0, [z1.s, #112]"),
+        (Inst::SvePrfG32ImmRem { op: 87, pg: 0, zn: Vreg { n: 1 } }, "prfd\tpstl3keep, p0, [z1.s, #224]"),
+        (Inst::SvePrfG32ImmRem { op: 88, pg: 0, zn: Vreg { n: 1 } }, "prfb\tpstl3strm, p0, [z1.s, #28]"),
+        (Inst::SvePrfG32ImmRem { op: 89, pg: 0, zn: Vreg { n: 1 } }, "prfh\tpstl3strm, p0, [z1.s, #56]"),
+        (Inst::SvePrfG32ImmRem { op: 90, pg: 0, zn: Vreg { n: 1 } }, "prfw\tpstl3strm, p0, [z1.s, #112]"),
+        (Inst::SvePrfG32ImmRem { op: 91, pg: 0, zn: Vreg { n: 1 } }, "prfd\tpstl3strm, p0, [z1.s, #224]"),
+        (Inst::SvePrfG32ImmRem { op: 92, pg: 0, zn: Vreg { n: 1 } }, "prfb\tpldl1keep, p0, [z1.s, #29]"),
+        (Inst::SvePrfG32ImmRem { op: 93, pg: 0, zn: Vreg { n: 1 } }, "prfh\tpldl1keep, p0, [z1.s, #58]"),
+        (Inst::SvePrfG32ImmRem { op: 94, pg: 0, zn: Vreg { n: 1 } }, "prfw\tpldl1keep, p0, [z1.s, #116]"),
+        (Inst::SvePrfG32ImmRem { op: 95, pg: 0, zn: Vreg { n: 1 } }, "prfd\tpldl1keep, p0, [z1.s, #232]"),
+        (Inst::SvePrfG32ImmRem { op: 96, pg: 0, zn: Vreg { n: 1 } }, "prfb\tpldl1strm, p0, [z1.s, #29]"),
+        (Inst::SvePrfG32ImmRem { op: 97, pg: 0, zn: Vreg { n: 1 } }, "prfh\tpldl1strm, p0, [z1.s, #58]"),
+        (Inst::SvePrfG32ImmRem { op: 98, pg: 0, zn: Vreg { n: 1 } }, "prfw\tpldl1strm, p0, [z1.s, #116]"),
+        (Inst::SvePrfG32ImmRem { op: 99, pg: 0, zn: Vreg { n: 1 } }, "prfd\tpldl1strm, p0, [z1.s, #232]"),
+        (Inst::SvePrfG32ImmRem { op: 100, pg: 0, zn: Vreg { n: 1 } }, "prfb\tpldl2keep, p0, [z1.s, #29]"),
+        (Inst::SvePrfG32ImmRem { op: 101, pg: 0, zn: Vreg { n: 1 } }, "prfh\tpldl2keep, p0, [z1.s, #58]"),
+        (Inst::SvePrfG32ImmRem { op: 102, pg: 0, zn: Vreg { n: 1 } }, "prfw\tpldl2keep, p0, [z1.s, #116]"),
+        (Inst::SvePrfG32ImmRem { op: 103, pg: 0, zn: Vreg { n: 1 } }, "prfd\tpldl2keep, p0, [z1.s, #232]"),
+        (Inst::SvePrfG32ImmRem { op: 104, pg: 0, zn: Vreg { n: 1 } }, "prfb\tpldl2strm, p0, [z1.s, #29]"),
+        (Inst::SvePrfG32ImmRem { op: 105, pg: 0, zn: Vreg { n: 1 } }, "prfh\tpldl2strm, p0, [z1.s, #58]"),
+        (Inst::SvePrfG32ImmRem { op: 106, pg: 0, zn: Vreg { n: 1 } }, "prfw\tpldl2strm, p0, [z1.s, #116]"),
+        (Inst::SvePrfG32ImmRem { op: 107, pg: 0, zn: Vreg { n: 1 } }, "prfd\tpldl2strm, p0, [z1.s, #232]"),
+        (Inst::SvePrfG32ImmRem { op: 108, pg: 0, zn: Vreg { n: 1 } }, "prfb\tpldl3keep, p0, [z1.s, #29]"),
+        (Inst::SvePrfG32ImmRem { op: 109, pg: 0, zn: Vreg { n: 1 } }, "prfh\tpldl3keep, p0, [z1.s, #58]"),
+        (Inst::SvePrfG32ImmRem { op: 110, pg: 0, zn: Vreg { n: 1 } }, "prfw\tpldl3keep, p0, [z1.s, #116]"),
+        (Inst::SvePrfG32ImmRem { op: 111, pg: 0, zn: Vreg { n: 1 } }, "prfd\tpldl3keep, p0, [z1.s, #232]"),
+        (Inst::SvePrfG32ImmRem { op: 112, pg: 0, zn: Vreg { n: 1 } }, "prfb\tpldl3strm, p0, [z1.s, #29]"),
+        (Inst::SvePrfG32ImmRem { op: 113, pg: 0, zn: Vreg { n: 1 } }, "prfh\tpldl3strm, p0, [z1.s, #58]"),
+        (Inst::SvePrfG32ImmRem { op: 114, pg: 0, zn: Vreg { n: 1 } }, "prfw\tpldl3strm, p0, [z1.s, #116]"),
+        (Inst::SvePrfG32ImmRem { op: 115, pg: 0, zn: Vreg { n: 1 } }, "prfd\tpldl3strm, p0, [z1.s, #232]"),
+        (Inst::SvePrfG32ImmRem { op: 116, pg: 0, zn: Vreg { n: 1 } }, "prfb\tpstl1keep, p0, [z1.s, #29]"),
+        (Inst::SvePrfG32ImmRem { op: 117, pg: 0, zn: Vreg { n: 1 } }, "prfh\tpstl1keep, p0, [z1.s, #58]"),
+        (Inst::SvePrfG32ImmRem { op: 118, pg: 0, zn: Vreg { n: 1 } }, "prfw\tpstl1keep, p0, [z1.s, #116]"),
+        (Inst::SvePrfG32ImmRem { op: 119, pg: 0, zn: Vreg { n: 1 } }, "prfd\tpstl1keep, p0, [z1.s, #232]"),
+        (Inst::SvePrfG32ImmRem { op: 120, pg: 0, zn: Vreg { n: 1 } }, "prfb\tpstl1strm, p0, [z1.s, #29]"),
+        (Inst::SvePrfG32ImmRem { op: 121, pg: 0, zn: Vreg { n: 1 } }, "prfh\tpstl1strm, p0, [z1.s, #58]"),
+        (Inst::SvePrfG32ImmRem { op: 122, pg: 0, zn: Vreg { n: 1 } }, "prfw\tpstl1strm, p0, [z1.s, #116]"),
+        (Inst::SvePrfG32ImmRem { op: 123, pg: 0, zn: Vreg { n: 1 } }, "prfd\tpstl1strm, p0, [z1.s, #232]"),
+        (Inst::SvePrfG32ImmRem { op: 124, pg: 0, zn: Vreg { n: 1 } }, "prfb\tpstl2keep, p0, [z1.s, #29]"),
+        (Inst::SvePrfG32ImmRem { op: 125, pg: 0, zn: Vreg { n: 1 } }, "prfh\tpstl2keep, p0, [z1.s, #58]"),
+        (Inst::SvePrfG32ImmRem { op: 126, pg: 0, zn: Vreg { n: 1 } }, "prfw\tpstl2keep, p0, [z1.s, #116]"),
+        (Inst::SvePrfG32ImmRem { op: 127, pg: 0, zn: Vreg { n: 1 } }, "prfd\tpstl2keep, p0, [z1.s, #232]"),
+        (Inst::SvePrfG32ImmRem { op: 128, pg: 0, zn: Vreg { n: 1 } }, "prfb\tpstl2strm, p0, [z1.s, #29]"),
+        (Inst::SvePrfG32ImmRem { op: 129, pg: 0, zn: Vreg { n: 1 } }, "prfh\tpstl2strm, p0, [z1.s, #58]"),
+        (Inst::SvePrfG32ImmRem { op: 130, pg: 0, zn: Vreg { n: 1 } }, "prfw\tpstl2strm, p0, [z1.s, #116]"),
+        (Inst::SvePrfG32ImmRem { op: 131, pg: 0, zn: Vreg { n: 1 } }, "prfd\tpstl2strm, p0, [z1.s, #232]"),
+        (Inst::SvePrfG32ImmRem { op: 132, pg: 0, zn: Vreg { n: 1 } }, "prfb\tpstl3keep, p0, [z1.s, #29]"),
+        (Inst::SvePrfG32ImmRem { op: 133, pg: 0, zn: Vreg { n: 1 } }, "prfh\tpstl3keep, p0, [z1.s, #58]"),
+        (Inst::SvePrfG32ImmRem { op: 134, pg: 0, zn: Vreg { n: 1 } }, "prfw\tpstl3keep, p0, [z1.s, #116]"),
+        (Inst::SvePrfG32ImmRem { op: 135, pg: 0, zn: Vreg { n: 1 } }, "prfd\tpstl3keep, p0, [z1.s, #232]"),
+        (Inst::SvePrfG32ImmRem { op: 136, pg: 0, zn: Vreg { n: 1 } }, "prfb\tpstl3strm, p0, [z1.s, #29]"),
+        (Inst::SvePrfG32ImmRem { op: 137, pg: 0, zn: Vreg { n: 1 } }, "prfh\tpstl3strm, p0, [z1.s, #58]"),
+        (Inst::SvePrfG32ImmRem { op: 138, pg: 0, zn: Vreg { n: 1 } }, "prfw\tpstl3strm, p0, [z1.s, #116]"),
+        (Inst::SvePrfG32ImmRem { op: 139, pg: 0, zn: Vreg { n: 1 } }, "prfd\tpstl3strm, p0, [z1.s, #232]"),
+        (Inst::SvePrfG32ImmRem { op: 140, pg: 0, zn: Vreg { n: 1 } }, "prfb\tpldl1keep, p0, [z1.s, #30]"),
+        (Inst::SvePrfG32ImmRem { op: 141, pg: 0, zn: Vreg { n: 1 } }, "prfh\tpldl1keep, p0, [z1.s, #60]"),
+        (Inst::SvePrfG32ImmRem { op: 142, pg: 0, zn: Vreg { n: 1 } }, "prfw\tpldl1keep, p0, [z1.s, #120]"),
+        (Inst::SvePrfG32ImmRem { op: 143, pg: 0, zn: Vreg { n: 1 } }, "prfd\tpldl1keep, p0, [z1.s, #240]"),
+        (Inst::SvePrfG32ImmRem { op: 144, pg: 0, zn: Vreg { n: 1 } }, "prfb\tpldl1strm, p0, [z1.s, #30]"),
+        (Inst::SvePrfG32ImmRem { op: 145, pg: 0, zn: Vreg { n: 1 } }, "prfh\tpldl1strm, p0, [z1.s, #60]"),
+        (Inst::SvePrfG32ImmRem { op: 146, pg: 0, zn: Vreg { n: 1 } }, "prfw\tpldl1strm, p0, [z1.s, #120]"),
+        (Inst::SvePrfG32ImmRem { op: 147, pg: 0, zn: Vreg { n: 1 } }, "prfd\tpldl1strm, p0, [z1.s, #240]"),
+        (Inst::SvePrfG32ImmRem { op: 148, pg: 0, zn: Vreg { n: 1 } }, "prfb\tpldl2keep, p0, [z1.s, #30]"),
+        (Inst::SvePrfG32ImmRem { op: 149, pg: 0, zn: Vreg { n: 1 } }, "prfh\tpldl2keep, p0, [z1.s, #60]"),
+        (Inst::SvePrfG32ImmRem { op: 150, pg: 0, zn: Vreg { n: 1 } }, "prfw\tpldl2keep, p0, [z1.s, #120]"),
+        (Inst::SvePrfG32ImmRem { op: 151, pg: 0, zn: Vreg { n: 1 } }, "prfd\tpldl2keep, p0, [z1.s, #240]"),
+        (Inst::SvePrfG32ImmRem { op: 152, pg: 0, zn: Vreg { n: 1 } }, "prfb\tpldl2strm, p0, [z1.s, #30]"),
+        (Inst::SvePrfG32ImmRem { op: 153, pg: 0, zn: Vreg { n: 1 } }, "prfh\tpldl2strm, p0, [z1.s, #60]"),
+        (Inst::SvePrfG32ImmRem { op: 154, pg: 0, zn: Vreg { n: 1 } }, "prfw\tpldl2strm, p0, [z1.s, #120]"),
+        (Inst::SvePrfG32ImmRem { op: 155, pg: 0, zn: Vreg { n: 1 } }, "prfd\tpldl2strm, p0, [z1.s, #240]"),
+        (Inst::SvePrfG32ImmRem { op: 156, pg: 0, zn: Vreg { n: 1 } }, "prfb\tpldl3keep, p0, [z1.s, #30]"),
+        (Inst::SvePrfG32ImmRem { op: 157, pg: 0, zn: Vreg { n: 1 } }, "prfh\tpldl3keep, p0, [z1.s, #60]"),
+        (Inst::SvePrfG32ImmRem { op: 158, pg: 0, zn: Vreg { n: 1 } }, "prfw\tpldl3keep, p0, [z1.s, #120]"),
+        (Inst::SvePrfG32ImmRem { op: 159, pg: 0, zn: Vreg { n: 1 } }, "prfd\tpldl3keep, p0, [z1.s, #240]"),
+        (Inst::SvePrfG32ImmRem { op: 160, pg: 0, zn: Vreg { n: 1 } }, "prfb\tpldl3strm, p0, [z1.s, #30]"),
+        (Inst::SvePrfG32ImmRem { op: 161, pg: 0, zn: Vreg { n: 1 } }, "prfh\tpldl3strm, p0, [z1.s, #60]"),
+        (Inst::SvePrfG32ImmRem { op: 162, pg: 0, zn: Vreg { n: 1 } }, "prfw\tpldl3strm, p0, [z1.s, #120]"),
+        (Inst::SvePrfG32ImmRem { op: 163, pg: 0, zn: Vreg { n: 1 } }, "prfd\tpldl3strm, p0, [z1.s, #240]"),
+        (Inst::SvePrfG32ImmRem { op: 164, pg: 0, zn: Vreg { n: 1 } }, "prfb\tpstl1keep, p0, [z1.s, #30]"),
+        (Inst::SvePrfG32ImmRem { op: 165, pg: 0, zn: Vreg { n: 1 } }, "prfh\tpstl1keep, p0, [z1.s, #60]"),
+        (Inst::SvePrfG32ImmRem { op: 166, pg: 0, zn: Vreg { n: 1 } }, "prfw\tpstl1keep, p0, [z1.s, #120]"),
+        (Inst::SvePrfG32ImmRem { op: 167, pg: 0, zn: Vreg { n: 1 } }, "prfd\tpstl1keep, p0, [z1.s, #240]"),
+        (Inst::SvePrfG32ImmRem { op: 168, pg: 0, zn: Vreg { n: 1 } }, "prfb\tpstl1strm, p0, [z1.s, #30]"),
+        (Inst::SvePrfG32ImmRem { op: 169, pg: 0, zn: Vreg { n: 1 } }, "prfh\tpstl1strm, p0, [z1.s, #60]"),
+        (Inst::SvePrfG32ImmRem { op: 170, pg: 0, zn: Vreg { n: 1 } }, "prfw\tpstl1strm, p0, [z1.s, #120]"),
+        (Inst::SvePrfG32ImmRem { op: 171, pg: 0, zn: Vreg { n: 1 } }, "prfd\tpstl1strm, p0, [z1.s, #240]"),
+        (Inst::SvePrfG32ImmRem { op: 172, pg: 0, zn: Vreg { n: 1 } }, "prfb\tpstl2keep, p0, [z1.s, #30]"),
+        (Inst::SvePrfG32ImmRem { op: 173, pg: 0, zn: Vreg { n: 1 } }, "prfh\tpstl2keep, p0, [z1.s, #60]"),
+        (Inst::SvePrfG32ImmRem { op: 174, pg: 0, zn: Vreg { n: 1 } }, "prfw\tpstl2keep, p0, [z1.s, #120]"),
+        (Inst::SvePrfG32ImmRem { op: 175, pg: 0, zn: Vreg { n: 1 } }, "prfd\tpstl2keep, p0, [z1.s, #240]"),
+        (Inst::SvePrfG32ImmRem { op: 176, pg: 0, zn: Vreg { n: 1 } }, "prfb\tpstl2strm, p0, [z1.s, #30]"),
+        (Inst::SvePrfG32ImmRem { op: 177, pg: 0, zn: Vreg { n: 1 } }, "prfh\tpstl2strm, p0, [z1.s, #60]"),
+        (Inst::SvePrfG32ImmRem { op: 178, pg: 0, zn: Vreg { n: 1 } }, "prfw\tpstl2strm, p0, [z1.s, #120]"),
+        (Inst::SvePrfG32ImmRem { op: 179, pg: 0, zn: Vreg { n: 1 } }, "prfd\tpstl2strm, p0, [z1.s, #240]"),
+        (Inst::SvePrfG32ImmRem { op: 180, pg: 0, zn: Vreg { n: 1 } }, "prfb\tpstl3keep, p0, [z1.s, #30]"),
+        (Inst::SvePrfG32ImmRem { op: 181, pg: 0, zn: Vreg { n: 1 } }, "prfh\tpstl3keep, p0, [z1.s, #60]"),
+        (Inst::SvePrfG32ImmRem { op: 182, pg: 0, zn: Vreg { n: 1 } }, "prfw\tpstl3keep, p0, [z1.s, #120]"),
+        (Inst::SvePrfG32ImmRem { op: 183, pg: 0, zn: Vreg { n: 1 } }, "prfd\tpstl3keep, p0, [z1.s, #240]"),
+        (Inst::SvePrfG32ImmRem { op: 184, pg: 0, zn: Vreg { n: 1 } }, "prfb\tpstl3strm, p0, [z1.s, #30]"),
+        (Inst::SvePrfG32ImmRem { op: 185, pg: 0, zn: Vreg { n: 1 } }, "prfh\tpstl3strm, p0, [z1.s, #60]"),
+        (Inst::SvePrfG32ImmRem { op: 186, pg: 0, zn: Vreg { n: 1 } }, "prfw\tpstl3strm, p0, [z1.s, #120]"),
+        (Inst::SvePrfG32ImmRem { op: 187, pg: 0, zn: Vreg { n: 1 } }, "prfd\tpstl3strm, p0, [z1.s, #240]"),
+        (Inst::SvePrfG32ImmRem { op: 188, pg: 0, zn: Vreg { n: 1 } }, "prfb\tpldl1keep, p0, [z1.s, #31]"),
+        (Inst::SvePrfG32ImmRem { op: 189, pg: 0, zn: Vreg { n: 1 } }, "prfh\tpldl1keep, p0, [z1.s, #62]"),
+        (Inst::SvePrfG32ImmRem { op: 190, pg: 0, zn: Vreg { n: 1 } }, "prfw\tpldl1keep, p0, [z1.s, #124]"),
+        (Inst::SvePrfG32ImmRem { op: 191, pg: 0, zn: Vreg { n: 1 } }, "prfd\tpldl1keep, p0, [z1.s, #248]"),
+        (Inst::SvePrfG32ImmRem { op: 192, pg: 0, zn: Vreg { n: 1 } }, "prfb\tpldl1strm, p0, [z1.s, #31]"),
+        (Inst::SvePrfG32ImmRem { op: 193, pg: 0, zn: Vreg { n: 1 } }, "prfh\tpldl1strm, p0, [z1.s, #62]"),
+        (Inst::SvePrfG32ImmRem { op: 194, pg: 0, zn: Vreg { n: 1 } }, "prfw\tpldl1strm, p0, [z1.s, #124]"),
+        (Inst::SvePrfG32ImmRem { op: 195, pg: 0, zn: Vreg { n: 1 } }, "prfd\tpldl1strm, p0, [z1.s, #248]"),
+        (Inst::SvePrfG32ImmRem { op: 196, pg: 0, zn: Vreg { n: 1 } }, "prfb\tpldl2keep, p0, [z1.s, #31]"),
+        (Inst::SvePrfG32ImmRem { op: 197, pg: 0, zn: Vreg { n: 1 } }, "prfh\tpldl2keep, p0, [z1.s, #62]"),
+        (Inst::SvePrfG32ImmRem { op: 198, pg: 0, zn: Vreg { n: 1 } }, "prfw\tpldl2keep, p0, [z1.s, #124]"),
+        (Inst::SvePrfG32ImmRem { op: 199, pg: 0, zn: Vreg { n: 1 } }, "prfd\tpldl2keep, p0, [z1.s, #248]"),
+        (Inst::SvePrfG32ImmRem { op: 200, pg: 0, zn: Vreg { n: 1 } }, "prfb\tpldl2strm, p0, [z1.s, #31]"),
+        (Inst::SvePrfG32ImmRem { op: 201, pg: 0, zn: Vreg { n: 1 } }, "prfh\tpldl2strm, p0, [z1.s, #62]"),
+        (Inst::SvePrfG32ImmRem { op: 202, pg: 0, zn: Vreg { n: 1 } }, "prfw\tpldl2strm, p0, [z1.s, #124]"),
+        (Inst::SvePrfG32ImmRem { op: 203, pg: 0, zn: Vreg { n: 1 } }, "prfd\tpldl2strm, p0, [z1.s, #248]"),
+        (Inst::SvePrfG32ImmRem { op: 204, pg: 0, zn: Vreg { n: 1 } }, "prfb\tpldl3keep, p0, [z1.s, #31]"),
+        (Inst::SvePrfG32ImmRem { op: 205, pg: 0, zn: Vreg { n: 1 } }, "prfh\tpldl3keep, p0, [z1.s, #62]"),
+        (Inst::SvePrfG32ImmRem { op: 206, pg: 0, zn: Vreg { n: 1 } }, "prfw\tpldl3keep, p0, [z1.s, #124]"),
+        (Inst::SvePrfG32ImmRem { op: 207, pg: 0, zn: Vreg { n: 1 } }, "prfd\tpldl3keep, p0, [z1.s, #248]"),
+        (Inst::SvePrfG32ImmRem { op: 208, pg: 0, zn: Vreg { n: 1 } }, "prfb\tpldl3strm, p0, [z1.s, #31]"),
+        (Inst::SvePrfG32ImmRem { op: 209, pg: 0, zn: Vreg { n: 1 } }, "prfh\tpldl3strm, p0, [z1.s, #62]"),
+        (Inst::SvePrfG32ImmRem { op: 210, pg: 0, zn: Vreg { n: 1 } }, "prfw\tpldl3strm, p0, [z1.s, #124]"),
+        (Inst::SvePrfG32ImmRem { op: 211, pg: 0, zn: Vreg { n: 1 } }, "prfd\tpldl3strm, p0, [z1.s, #248]"),
+        (Inst::SvePrfG32ImmRem { op: 212, pg: 0, zn: Vreg { n: 1 } }, "prfb\tpstl1keep, p0, [z1.s, #31]"),
+        (Inst::SvePrfG32ImmRem { op: 213, pg: 0, zn: Vreg { n: 1 } }, "prfh\tpstl1keep, p0, [z1.s, #62]"),
+        (Inst::SvePrfG32ImmRem { op: 214, pg: 0, zn: Vreg { n: 1 } }, "prfw\tpstl1keep, p0, [z1.s, #124]"),
+        (Inst::SvePrfG32ImmRem { op: 215, pg: 0, zn: Vreg { n: 1 } }, "prfd\tpstl1keep, p0, [z1.s, #248]"),
+        (Inst::SvePrfG32ImmRem { op: 216, pg: 0, zn: Vreg { n: 1 } }, "prfb\tpstl1strm, p0, [z1.s, #31]"),
+        (Inst::SvePrfG32ImmRem { op: 217, pg: 0, zn: Vreg { n: 1 } }, "prfh\tpstl1strm, p0, [z1.s, #62]"),
+        (Inst::SvePrfG32ImmRem { op: 218, pg: 0, zn: Vreg { n: 1 } }, "prfw\tpstl1strm, p0, [z1.s, #124]"),
+        (Inst::SvePrfG32ImmRem { op: 219, pg: 0, zn: Vreg { n: 1 } }, "prfd\tpstl1strm, p0, [z1.s, #248]"),
+        (Inst::SvePrfG32ImmRem { op: 220, pg: 0, zn: Vreg { n: 1 } }, "prfb\tpstl2keep, p0, [z1.s, #31]"),
+        (Inst::SvePrfG32ImmRem { op: 221, pg: 0, zn: Vreg { n: 1 } }, "prfh\tpstl2keep, p0, [z1.s, #62]"),
+        (Inst::SvePrfG32ImmRem { op: 222, pg: 0, zn: Vreg { n: 1 } }, "prfw\tpstl2keep, p0, [z1.s, #124]"),
+        (Inst::SvePrfG32ImmRem { op: 223, pg: 0, zn: Vreg { n: 1 } }, "prfd\tpstl2keep, p0, [z1.s, #248]"),
+        (Inst::SvePrfG32ImmRem { op: 224, pg: 0, zn: Vreg { n: 1 } }, "prfb\tpstl2strm, p0, [z1.s, #31]"),
+        (Inst::SvePrfG32ImmRem { op: 225, pg: 0, zn: Vreg { n: 1 } }, "prfh\tpstl2strm, p0, [z1.s, #62]"),
+        (Inst::SvePrfG32ImmRem { op: 226, pg: 0, zn: Vreg { n: 1 } }, "prfw\tpstl2strm, p0, [z1.s, #124]"),
+        (Inst::SvePrfG32ImmRem { op: 227, pg: 0, zn: Vreg { n: 1 } }, "prfd\tpstl2strm, p0, [z1.s, #248]"),
+        (Inst::SvePrfG32ImmRem { op: 228, pg: 0, zn: Vreg { n: 1 } }, "prfb\tpstl3keep, p0, [z1.s, #31]"),
+        (Inst::SvePrfG32ImmRem { op: 229, pg: 0, zn: Vreg { n: 1 } }, "prfh\tpstl3keep, p0, [z1.s, #62]"),
+        (Inst::SvePrfG32ImmRem { op: 230, pg: 0, zn: Vreg { n: 1 } }, "prfw\tpstl3keep, p0, [z1.s, #124]"),
+        (Inst::SvePrfG32ImmRem { op: 231, pg: 0, zn: Vreg { n: 1 } }, "prfd\tpstl3keep, p0, [z1.s, #248]"),
+        (Inst::SvePrfG32ImmRem { op: 232, pg: 0, zn: Vreg { n: 1 } }, "prfb\tpstl3strm, p0, [z1.s, #31]"),
+        (Inst::SvePrfG32ImmRem { op: 233, pg: 0, zn: Vreg { n: 1 } }, "prfh\tpstl3strm, p0, [z1.s, #62]"),
+        (Inst::SvePrfG32ImmRem { op: 234, pg: 0, zn: Vreg { n: 1 } }, "prfw\tpstl3strm, p0, [z1.s, #124]"),
+        (Inst::SvePrfG32ImmRem { op: 235, pg: 0, zn: Vreg { n: 1 } }, "prfd\tpstl3strm, p0, [z1.s, #248]"),
         (Inst::FloatMadd { double: true, sub: false, rd: Vreg { n: 0 }, rn: Vreg { n: 1 }, rm: Vreg { n: 2 }, ra: Vreg { n: 3 } }, "fmadd\td0, d1, d2, d3"),
         (Inst::FloatMadd { double: true, sub: true, rd: Vreg { n: 0 }, rn: Vreg { n: 1 }, rm: Vreg { n: 2 }, ra: Vreg { n: 3 } }, "fmsub\td0, d1, d2, d3"),
         (Inst::FloatMadd { double: false, sub: false, rd: Vreg { n: 0 }, rn: Vreg { n: 1 }, rm: Vreg { n: 2 }, ra: Vreg { n: 3 } }, "fmadd\ts0, s1, s2, s3"),
@@ -27859,6 +28095,26 @@ fn gen_sve_prf_g32_19_27(out_path: &str) {
     std::fs::write(out_path, elf).expect("write sve_prf_g32_19_27");
 }
 
+fn gen_sve_prf_g32_rem(out_path: &str) {
+    let mut stmts = vec![Stmt::Assign { dst: Local(3), src: Operand::Const(42) }];
+    for op in 0u8..236 {
+        stmts.push(Stmt::SvePrfG32ImmRemTest { op, dst: Local(1) });
+        stmts.push(Stmt::Compare { dst: Local(2), op: CmpOp::Eq, lhs: Operand::Copy(Local(1)), rhs: Operand::Const(42) });
+        stmts.push(Stmt::Select { dst: Local(3), cond: Operand::Copy(Local(2)), if_nonzero: Operand::Copy(Local(3)), if_zero: Operand::Const(100 + (op % 75) as u64) });
+    }
+    let prog = Program {
+        functions: vec![Function {
+            param_count: 0,
+            local_count: 4,
+            blocks: vec![Block { stmts, term: Term::Return(Operand::Copy(Local(3))) }],
+        }],
+        main: 0,
+        data: vec![],
+    };
+    let elf = compile_program_pie(&prog).expect("compile sve_prf_g32_rem");
+    std::fs::write(out_path, elf).expect("write sve_prf_g32_rem");
+}
+
 fn main() {
     let dir = std::env::args().nth(1).unwrap();
     gen_fib10(&format!("{dir}/fib10"));
@@ -28047,6 +28303,7 @@ fn main() {
     gen_sve_prf_g32_1_9(&format!("{dir}/sve_prf_g32_1_9"));
     gen_sve_prf_g32_10_18(&format!("{dir}/sve_prf_g32_10_18"));
     gen_sve_prf_g32_19_27(&format!("{dir}/sve_prf_g32_19_27"));
+    gen_sve_prf_g32_rem(&format!("{dir}/sve_prf_g32_rem"));
     gen_runtime_pie(&format!("{dir}/runtime_pie"));
     gen_encode_corpus(&format!("{dir}/encode_corpus.bin"), &format!("{dir}/encode_corpus.expect"));
 }
@@ -28061,7 +28318,7 @@ rustc --edition 2024 -Awarnings -L dependency="$TMP" \
   "$TMP/driver.rs" -o "$TMP/driver"
 
 "$TMP/driver" "$TMP"
-chmod +x "$TMP/fib10" "$TMP/alu_ops" "$TMP/array_loop" "$TMP/globals_fnptr" "$TMP/atomics_llsc" "$TMP/atomics32_f64" "$TMP/float_conv_cmp" "$TMP/signed_f32" "$TMP/switch_fmath" "$TMP/rem_fsqrt" "$TMP/bitops_mulh" "$TMP/args_abi" "$TMP/mem_alloca" "$TMP/memmove_cmp" "$TMP/checked_arith" "$TMP/rot_ok" "$TMP/trap_pie" "$TMP/atomics_8_16" "$TMP/atomic_rmw_fence" "$TMP/int128_arith" "$TMP/int128_shift" "$TMP/int128_cmp" "$TMP/select_popcnt" "$TMP/float_mm_fma" "$TMP/float_round" "$TMP/sat_atomic32" "$TMP/int32_ops" "$TMP/int32_uext" "$TMP/int32_chksat" "$TMP/atomic_rmw_8_16" "$TMP/atomic_minmax" "$TMP/atomic_minmax_8_16" "$TMP/int128_bitops" "$TMP/int128_div" "$TMP/float_copysign" "$TMP/float_conv32" "$TMP/int128_chksat" "$TMP/int128_rotpop" "$TMP/neon_simd" "$TMP/neon_ops" "$TMP/neon_cmp_fma" "$TMP/neon_shuffle_cvt" "$TMP/neon_sat_round" "$TMP/neon_lane_widen" "$TMP/neon_ext_arith" "$TMP/neon_imm_abd" "$TMP/neon_mlal_hadd" "$TMP/lse_atomics" "$TMP/bitfield_crc32" "$TMP/crypto_ext" "$TMP/dot_fcmla_qdmul" "$TMP/sha1_sha3" "$TMP/sha512_i8mm" "$TMP/bf16_fjcvtzs" "$TMP/fp16_simd" "$TMP/fp16_ext_frint" "$TMP/rdma_fhm_ld2" "$TMP/ld34_ld1r_tbx" "$TMP/tbl_sli_sra" "$TMP/fminmaxp_recip" "$TMP/elem_mul_fabd" "$TMP/neon_sat_cmp" "$TMP/cmpz_qrshl_shrn" "$TMP/modimm_hn_w" "$TMP/maxp_addlv_abdl" "$TMP/fixcvt_fcvtr_qshl" "$TMP/shll_shrn_high" "$TMP/neon_high_ops" "$TMP/neon_high_narrow" "$TMP/scalar_cond_bit" "$TMP/scalar_fp_ext" "$TMP/scalar_mul_tbz_qpair" "$TMP/mem_addr_modes" "$TMP/prepost_nt_prfm" "$TMP/barrier_flagm_ext" "$TMP/casp_rcpc_flagm2" "$TMP/sysreg_fp16_bti" "$TMP/fp16_scalar_ext" "$TMP/neon_scalar_sat" "$TMP/neon_scalar_ext" "$TMP/neon_scalar_cmp_cvt" "$TMP/fp16_neon_ext" "$TMP/fp16_elem_complex" "$TMP/neon_elem_indexed" "$TMP/neon_struct_single" "$TMP/lse_bh_poststruct" "$TMP/lse_st_fp_elem" "$TMP/fp_elem_fhm_v64" "$TMP/neon_v64_ext" "$TMP/neon_v64_shift_red" "$TMP/neon_v64_cvt_struct" "$TMP/neon_v64_sat_pair" "$TMP/neon_v64_dot_fp_ext" "$TMP/sm3_sm4_rng_pac" "$TMP/mte_pacld_sb" "$TMP/sve_core" "$TMP/sve_ext" "$TMP/sve2_core" "$TMP/sve2_dot_crypto" "$TMP/sve_mm_bitperm" "$TMP/sve_shift_cvt" "$TMP/sve_fp_perm" "$TMP/sve_alu_pred" "$TMP/sve2_widen_shift" "$TMP/sve2_fp_satmac" "$TMP/sve2_idx_bf16" "$TMP/sve_mem_ext" "$TMP/sve_cmpi_last" "$TMP/sve_imm_adr" "$TMP/sve2_carry_pair" "$TMP/sve2_wmul_sat" "$TMP/sve2_idx_cplx" "$TMP/sve2_sqd_sra" "$TMP/sve2_widen_cmpw" "$TMP/sve_wshift_inc" "$TMP/sve_bh_satinc" "$TMP/sve2_widen_bh" "$TMP/sve2_wmul_shl_bh" "$TMP/sve2_sat_halv_bh" "$TMP/sve2_idx_cmpi_bh" "$TMP/sve_imm_red_bh" "$TMP/sve_fp16_ext" "$TMP/sve_fp64_ext" "$TMP/sve_fp64_cvt" "$TMP/sve_perm_unary" "$TMP/sve_pred_cnt" "$TMP/sve_mem_idx" "$TMP/sve_gather_scatter" "$TMP/sve_ff_struct_mem" "$TMP/sve_int_pred_ext" "$TMP/sve_perm_while_red" "$TMP/sve2_ext_gap" "$TMP/sve2_mul_nar_ext" "$TMP/sve_fp_cplx_sve2_misc" "$TMP/sve_imm_dot_bf16" "$TMP/sve_fcmp_while_f64mm" "$TMP/sve_ld1ro_pat_inc" "$TMP/sve_shimm_idx_prf" "$TMP/sve_ldnf_mulvl_g64" "$TMP/sve_struct_mulvl_g64" "$TMP/sve_negvl_ldnt64_cnt" "$TMP/sve_pat_incdec_prf" "$TMP/sve_satinc_mulpat" "$TMP/sve_sat32_mul2_vl6" "$TMP/sve_sat32_vec78_mul2" "$TMP/sve_sat_vl78_mul2" "$TMP/sve_sat_mulpat_all" "$TMP/sve_vecmul_highvl" "$TMP/sve_inc_sat_highvl" "$TMP/sve_sat_vl64_256" "$TMP/sve_scalar_mul_ext" "$TMP/sve_vecmul_vl_prf" "$TMP/sve_prfl23_mul579" "$TMP/sve_mul10_15_sat" "$TMP/sve_sat_mul_rem" "$TMP/sve_vec_mul_rem" "$TMP/sve_prf_gather_all" "$TMP/sve_prf_g64_imm" "$TMP/sve_mem_mulvl2" "$TMP/sve_mem_mulvl_max" "$TMP/sve_mem_mulvl34" "$TMP/sve_mem_mulvl567" "$TMP/sve_struct_mulvl_all" "$TMP/sve_rqro_g64imm" "$TMP/sve_spill9_vlrem" "$TMP/sve_ld1r_prfmv" "$TMP/sve_ptrue_prf8" "$TMP/sve_prf_mv3_16" "$TMP/sve_prf_b56" "$TMP/sve_prf_mv7910" "$TMP/sve_prf_mv1114" "$TMP/sve_prf_mv1519" "$TMP/sve_prf_mv2023" "$TMP/sve_prf_mv2427" "$TMP/sve_prf_mv2831" "$TMP/sve_ld1r_rem12" "$TMP/sve_ld1r_rem34" "$TMP/sve_ld1r_rem56" "$TMP/sve_g64_rem12" "$TMP/sve_g64_rem34" "$TMP/sve_prf_g64_5_13" "$TMP/sve_prf_g64_14_22" "$TMP/sve_prf_g64_23_30" "$TMP/sve_prf_g64_rem" "$TMP/sve_prf_g32_1_9" "$TMP/sve_prf_g32_10_18" "$TMP/sve_prf_g32_19_27" "$TMP/runtime_pie"
+chmod +x "$TMP/fib10" "$TMP/alu_ops" "$TMP/array_loop" "$TMP/globals_fnptr" "$TMP/atomics_llsc" "$TMP/atomics32_f64" "$TMP/float_conv_cmp" "$TMP/signed_f32" "$TMP/switch_fmath" "$TMP/rem_fsqrt" "$TMP/bitops_mulh" "$TMP/args_abi" "$TMP/mem_alloca" "$TMP/memmove_cmp" "$TMP/checked_arith" "$TMP/rot_ok" "$TMP/trap_pie" "$TMP/atomics_8_16" "$TMP/atomic_rmw_fence" "$TMP/int128_arith" "$TMP/int128_shift" "$TMP/int128_cmp" "$TMP/select_popcnt" "$TMP/float_mm_fma" "$TMP/float_round" "$TMP/sat_atomic32" "$TMP/int32_ops" "$TMP/int32_uext" "$TMP/int32_chksat" "$TMP/atomic_rmw_8_16" "$TMP/atomic_minmax" "$TMP/atomic_minmax_8_16" "$TMP/int128_bitops" "$TMP/int128_div" "$TMP/float_copysign" "$TMP/float_conv32" "$TMP/int128_chksat" "$TMP/int128_rotpop" "$TMP/neon_simd" "$TMP/neon_ops" "$TMP/neon_cmp_fma" "$TMP/neon_shuffle_cvt" "$TMP/neon_sat_round" "$TMP/neon_lane_widen" "$TMP/neon_ext_arith" "$TMP/neon_imm_abd" "$TMP/neon_mlal_hadd" "$TMP/lse_atomics" "$TMP/bitfield_crc32" "$TMP/crypto_ext" "$TMP/dot_fcmla_qdmul" "$TMP/sha1_sha3" "$TMP/sha512_i8mm" "$TMP/bf16_fjcvtzs" "$TMP/fp16_simd" "$TMP/fp16_ext_frint" "$TMP/rdma_fhm_ld2" "$TMP/ld34_ld1r_tbx" "$TMP/tbl_sli_sra" "$TMP/fminmaxp_recip" "$TMP/elem_mul_fabd" "$TMP/neon_sat_cmp" "$TMP/cmpz_qrshl_shrn" "$TMP/modimm_hn_w" "$TMP/maxp_addlv_abdl" "$TMP/fixcvt_fcvtr_qshl" "$TMP/shll_shrn_high" "$TMP/neon_high_ops" "$TMP/neon_high_narrow" "$TMP/scalar_cond_bit" "$TMP/scalar_fp_ext" "$TMP/scalar_mul_tbz_qpair" "$TMP/mem_addr_modes" "$TMP/prepost_nt_prfm" "$TMP/barrier_flagm_ext" "$TMP/casp_rcpc_flagm2" "$TMP/sysreg_fp16_bti" "$TMP/fp16_scalar_ext" "$TMP/neon_scalar_sat" "$TMP/neon_scalar_ext" "$TMP/neon_scalar_cmp_cvt" "$TMP/fp16_neon_ext" "$TMP/fp16_elem_complex" "$TMP/neon_elem_indexed" "$TMP/neon_struct_single" "$TMP/lse_bh_poststruct" "$TMP/lse_st_fp_elem" "$TMP/fp_elem_fhm_v64" "$TMP/neon_v64_ext" "$TMP/neon_v64_shift_red" "$TMP/neon_v64_cvt_struct" "$TMP/neon_v64_sat_pair" "$TMP/neon_v64_dot_fp_ext" "$TMP/sm3_sm4_rng_pac" "$TMP/mte_pacld_sb" "$TMP/sve_core" "$TMP/sve_ext" "$TMP/sve2_core" "$TMP/sve2_dot_crypto" "$TMP/sve_mm_bitperm" "$TMP/sve_shift_cvt" "$TMP/sve_fp_perm" "$TMP/sve_alu_pred" "$TMP/sve2_widen_shift" "$TMP/sve2_fp_satmac" "$TMP/sve2_idx_bf16" "$TMP/sve_mem_ext" "$TMP/sve_cmpi_last" "$TMP/sve_imm_adr" "$TMP/sve2_carry_pair" "$TMP/sve2_wmul_sat" "$TMP/sve2_idx_cplx" "$TMP/sve2_sqd_sra" "$TMP/sve2_widen_cmpw" "$TMP/sve_wshift_inc" "$TMP/sve_bh_satinc" "$TMP/sve2_widen_bh" "$TMP/sve2_wmul_shl_bh" "$TMP/sve2_sat_halv_bh" "$TMP/sve2_idx_cmpi_bh" "$TMP/sve_imm_red_bh" "$TMP/sve_fp16_ext" "$TMP/sve_fp64_ext" "$TMP/sve_fp64_cvt" "$TMP/sve_perm_unary" "$TMP/sve_pred_cnt" "$TMP/sve_mem_idx" "$TMP/sve_gather_scatter" "$TMP/sve_ff_struct_mem" "$TMP/sve_int_pred_ext" "$TMP/sve_perm_while_red" "$TMP/sve2_ext_gap" "$TMP/sve2_mul_nar_ext" "$TMP/sve_fp_cplx_sve2_misc" "$TMP/sve_imm_dot_bf16" "$TMP/sve_fcmp_while_f64mm" "$TMP/sve_ld1ro_pat_inc" "$TMP/sve_shimm_idx_prf" "$TMP/sve_ldnf_mulvl_g64" "$TMP/sve_struct_mulvl_g64" "$TMP/sve_negvl_ldnt64_cnt" "$TMP/sve_pat_incdec_prf" "$TMP/sve_satinc_mulpat" "$TMP/sve_sat32_mul2_vl6" "$TMP/sve_sat32_vec78_mul2" "$TMP/sve_sat_vl78_mul2" "$TMP/sve_sat_mulpat_all" "$TMP/sve_vecmul_highvl" "$TMP/sve_inc_sat_highvl" "$TMP/sve_sat_vl64_256" "$TMP/sve_scalar_mul_ext" "$TMP/sve_vecmul_vl_prf" "$TMP/sve_prfl23_mul579" "$TMP/sve_mul10_15_sat" "$TMP/sve_sat_mul_rem" "$TMP/sve_vec_mul_rem" "$TMP/sve_prf_gather_all" "$TMP/sve_prf_g64_imm" "$TMP/sve_mem_mulvl2" "$TMP/sve_mem_mulvl_max" "$TMP/sve_mem_mulvl34" "$TMP/sve_mem_mulvl567" "$TMP/sve_struct_mulvl_all" "$TMP/sve_rqro_g64imm" "$TMP/sve_spill9_vlrem" "$TMP/sve_ld1r_prfmv" "$TMP/sve_ptrue_prf8" "$TMP/sve_prf_mv3_16" "$TMP/sve_prf_b56" "$TMP/sve_prf_mv7910" "$TMP/sve_prf_mv1114" "$TMP/sve_prf_mv1519" "$TMP/sve_prf_mv2023" "$TMP/sve_prf_mv2427" "$TMP/sve_prf_mv2831" "$TMP/sve_ld1r_rem12" "$TMP/sve_ld1r_rem34" "$TMP/sve_ld1r_rem56" "$TMP/sve_g64_rem12" "$TMP/sve_g64_rem34" "$TMP/sve_prf_g64_5_13" "$TMP/sve_prf_g64_14_22" "$TMP/sve_prf_g64_23_30" "$TMP/sve_prf_g64_rem" "$TMP/sve_prf_g32_1_9" "$TMP/sve_prf_g32_10_18" "$TMP/sve_prf_g32_19_27" "$TMP/sve_prf_g32_rem" "$TMP/runtime_pie"
 
 set +e
 run_a64 "$TMP/fib10"; rc_fib=$?
@@ -28251,6 +28508,7 @@ run_a64 "$TMP/sve_prf_g64_rem"; rc_spgrem=$?
 run_a64 "$TMP/sve_prf_g32_1_9"; rc_spg32a=$?
 run_a64 "$TMP/sve_prf_g32_10_18"; rc_spg32b=$?
 run_a64 "$TMP/sve_prf_g32_19_27"; rc_spg32c=$?
+run_a64 "$TMP/sve_prf_g32_rem"; rc_spg32r=$?
 stderr_rt=$(run_a64 "$TMP/runtime_pie" 2>&1 >/dev/null); rc_rt=$?
 set -e
 
@@ -28441,6 +28699,7 @@ echo "  sve_prf_g64_rm => exit $rc_spgrem (expected 42)"
 echo "  sve_prf_g32_19 => exit $rc_spg32a (expected 42)"
 echo "  sve_prf_g32_10 => exit $rc_spg32b (expected 42)"
 echo "  sve_prf_g32_19 => exit $rc_spg32c (expected 42)"
+echo "  sve_prf_g32_rm => exit $rc_spg32r (expected 42)"
 echo "  runtime_pie    => exit $rc_rt, stderr=\"$stderr_rt\""
 
 test "$rc_fib" -eq 55
@@ -28623,6 +28882,7 @@ test "$rc_spgrem" -eq 42
 test "$rc_spg32a" -eq 42
 test "$rc_spg32b" -eq 42
 test "$rc_spg32c" -eq 42
+test "$rc_spg32r" -eq 42
 test "$rc_s2fm" -eq 42
 test "$rc_s2ib" -eq 42
 test "$rc_smex" -eq 42
