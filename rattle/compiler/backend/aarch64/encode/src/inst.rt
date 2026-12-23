@@ -1227,4 +1227,8 @@ pub enum Inst {
     SveSpillMulVl9I { op: u8, zt_pt: u8, rn: Reg },
     /// SVE `LDR/STR z0/p0` 9-bit signed `mul vl` remaining offsets part 2 (`op`: 0..=203).
     SveSpillMulVl9J { op: u8, zt_pt: u8, rn: Reg },
+    /// SVE 32-bit gather/scatter `[z1.s, #imm5]` (`imm5` 0..=15, 13 forms × 16 = 208, `op`: 0..=207).
+    SveGather32ImmA { op: u8, pg: u8, zt: Vreg, zn: Vreg },
+    /// SVE 32-bit gather/scatter `[z1.s, #imm5]` (`imm5` 16..=31, 13 forms × 16 = 208, `op`: 0..=207).
+    SveGather32ImmB { op: u8, pg: u8, zt: Vreg, zn: Vreg },
 }

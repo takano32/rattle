@@ -12512,6 +12512,52 @@ fn emit_function(
                     asm.emit(Inst::AddSubImm { width: Width::W64, sub: false, set_flags: false, rd: SP, rn: SP, imm12: 10, shift12: true });
                     store_local(asm, X9, dst, func.local_count)?;
                 }
+                Stmt::SveGather32ImmATest { op, dst } => {
+                    let z0 = Vreg { n: 0 };
+                    let z1 = Vreg { n: 1 };
+                    let sub = op % 13;
+                    asm.emit(Inst::SvePred { op: 2, size: 2, pd: 0, rn: XZR, rm: XZR }); // WHILELO p0.s, xzr, xzr (all-false)
+                    asm.emit(Inst::FmovToD { rd: z1, rn: XZR });
+                    if sub < 5 || sub >= 8 {
+                        load_operand(asm, X11, Operand::Const(99), func.local_count)?;
+                        asm.emit(Inst::FmovToD { rd: z0, rn: X11 });
+                        if sub >= 8 {
+                            asm.emit(Inst::SvePredCtrl { op: 6, pd: 0, pg: 0, pn: 0 }); // SETFFR
+                        }
+                        asm.emit(Inst::SveGather32ImmA { op, pg: 0, zt: z0, zn: z1 });
+                        asm.emit(Inst::FmovFromD { rd: X9, rn: z0 });
+                        asm.emit(Inst::AddSubImm { width: Width::W64, sub: false, set_flags: false, rd: X9, rn: X9, imm12: 42, shift12: false });
+                    } else {
+                        load_operand(asm, X11, Operand::Const(42), func.local_count)?;
+                        asm.emit(Inst::FmovToD { rd: z0, rn: X11 });
+                        asm.emit(Inst::SveGather32ImmA { op, pg: 0, zt: z0, zn: z1 });
+                        asm.emit(Inst::FmovFromD { rd: X9, rn: z0 });
+                    }
+                    store_local(asm, X9, dst, func.local_count)?;
+                }
+                Stmt::SveGather32ImmBTest { op, dst } => {
+                    let z0 = Vreg { n: 0 };
+                    let z1 = Vreg { n: 1 };
+                    let sub = op % 13;
+                    asm.emit(Inst::SvePred { op: 2, size: 2, pd: 0, rn: XZR, rm: XZR }); // WHILELO p0.s, xzr, xzr (all-false)
+                    asm.emit(Inst::FmovToD { rd: z1, rn: XZR });
+                    if sub < 5 || sub >= 8 {
+                        load_operand(asm, X11, Operand::Const(99), func.local_count)?;
+                        asm.emit(Inst::FmovToD { rd: z0, rn: X11 });
+                        if sub >= 8 {
+                            asm.emit(Inst::SvePredCtrl { op: 6, pd: 0, pg: 0, pn: 0 }); // SETFFR
+                        }
+                        asm.emit(Inst::SveGather32ImmB { op, pg: 0, zt: z0, zn: z1 });
+                        asm.emit(Inst::FmovFromD { rd: X9, rn: z0 });
+                        asm.emit(Inst::AddSubImm { width: Width::W64, sub: false, set_flags: false, rd: X9, rn: X9, imm12: 42, shift12: false });
+                    } else {
+                        load_operand(asm, X11, Operand::Const(42), func.local_count)?;
+                        asm.emit(Inst::FmovToD { rd: z0, rn: X11 });
+                        asm.emit(Inst::SveGather32ImmB { op, pg: 0, zt: z0, zn: z1 });
+                        asm.emit(Inst::FmovFromD { rd: X9, rn: z0 });
+                    }
+                    store_local(asm, X9, dst, func.local_count)?;
+                }
                 Stmt::SveFp64ImmTest { op, dst } => {
                     let z0 = Vreg { n: 0 };
                     asm.emit(Inst::SvePred { op: 0, size: 3, pd: 0, rn: XZR, rm: XZR });
