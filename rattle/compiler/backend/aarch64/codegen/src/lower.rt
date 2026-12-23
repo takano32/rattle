@@ -12027,6 +12027,28 @@ fn emit_function(
                     load_operand(asm, X9, Operand::Const(42), func.local_count)?;
                     store_local(asm, X9, dst, func.local_count)?;
                 }
+                Stmt::SvePrfG32Imm10_14Test { op, dst } => {
+                    let z1 = Vreg { n: 1 };
+                    load_operand(asm, X11, Operand::Const(0), func.local_count)?;
+                    load_operand(asm, X12, Operand::Const(1), func.local_count)?;
+                    asm.emit(Inst::SvePred { op: 2, size: 2, pd: 0, rn: X11, rm: X12 });
+                    asm.emit(Inst::AddSubImm { width: Width::W64, sub: false, set_flags: false, rd: X10, rn: SP, imm12: 0, shift12: false });
+                    asm.emit(Inst::FmovToD { rd: z1, rn: X10 });
+                    asm.emit(Inst::SvePrfG32Imm10_14 { op, pg: 0, zn: z1 });
+                    load_operand(asm, X9, Operand::Const(42), func.local_count)?;
+                    store_local(asm, X9, dst, func.local_count)?;
+                }
+                Stmt::SvePrfG32Imm15_18Test { op, dst } => {
+                    let z1 = Vreg { n: 1 };
+                    load_operand(asm, X11, Operand::Const(0), func.local_count)?;
+                    load_operand(asm, X12, Operand::Const(1), func.local_count)?;
+                    asm.emit(Inst::SvePred { op: 2, size: 2, pd: 0, rn: X11, rm: X12 });
+                    asm.emit(Inst::AddSubImm { width: Width::W64, sub: false, set_flags: false, rd: X10, rn: SP, imm12: 0, shift12: false });
+                    asm.emit(Inst::FmovToD { rd: z1, rn: X10 });
+                    asm.emit(Inst::SvePrfG32Imm15_18 { op, pg: 0, zn: z1 });
+                    load_operand(asm, X9, Operand::Const(42), func.local_count)?;
+                    store_local(asm, X9, dst, func.local_count)?;
+                }
                 Stmt::SveFp64ImmTest { op, dst } => {
                     let z0 = Vreg { n: 0 };
                     asm.emit(Inst::SvePred { op: 0, size: 3, pd: 0, rn: XZR, rm: XZR });
