@@ -12168,6 +12168,92 @@ fn emit_function(
                     asm.emit(Inst::AddSubImm { width: Width::W64, sub: false, set_flags: false, rd: SP, rn: SP, imm12: 10, shift12: true });
                     store_local(asm, X9, dst, func.local_count)?;
                 }
+                Stmt::SveSpillMulVl9CTest { op, dst } => {
+                    let z0 = Vreg { n: 0 };
+                    let imms: [i64; 48] = [59, -59, 60, -60, 61, -61, 62, -62, 63, -63, 65, -65, 66, -66, 67, -67, 68, -68, 69, -69, 70, -70, 71, -71, 72, -72, 73, -73, 74, -74, 75, -75, 76, -76, 77, -77, 78, -78, 79, -79, 80, -80, 81, -81, 82, -82, 83, -83];
+                    let neg_imm = (-imms[(op / 4) as usize]) as u64;
+                    let kind = op % 4;
+                    asm.emit(Inst::AddSubImm { width: Width::W64, sub: true, set_flags: false, rd: SP, rn: SP, imm12: 10, shift12: true });
+                    asm.emit(Inst::AddSubImm { width: Width::W64, sub: false, set_flags: false, rd: X14, rn: SP, imm12: 5, shift12: true });
+                    asm.emit(Inst::SveMovprfxDupPrf { op: 26, pg: 0, rd_zd: 12, rn_zn: 0, rm: 0 });
+                    let shift = if kind >= 2 { 4 } else { 1 };
+                    asm.emit(Inst::AluReg { width: Width::W64, op: AluOp::Add, rd: X12, rn: XZR, rm: X12, shift: ShiftKind::Lsr, amount: shift });
+                    load_operand(asm, X11, Operand::Const(neg_imm), func.local_count)?;
+                    asm.emit(Inst::Madd { width: Width::W64, rd: X12, rn: X12, rm: X11, ra: XZR });
+                    asm.emit(Inst::AluReg { width: Width::W64, op: AluOp::Add, rd: X10, rn: X14, rm: X12, shift: ShiftKind::Lsl, amount: 0 });
+                    if kind == 0 {
+                        load_operand(asm, X11, Operand::Const(42), func.local_count)?;
+                        asm.emit(Inst::MemImm { size_log2: 3, load: false, rt: X11, rn: X14, imm12: 0 });
+                        asm.emit(Inst::SveSpillMulVl9C { op, zt_pt: 0, rn: X10 });
+                        asm.emit(Inst::FmovFromD { rd: X9, rn: z0 });
+                    } else if kind == 1 {
+                        asm.emit(Inst::MemImm { size_log2: 3, load: false, rt: XZR, rn: X14, imm12: 0 });
+                        load_operand(asm, X11, Operand::Const(42), func.local_count)?;
+                        asm.emit(Inst::FmovToD { rd: z0, rn: X11 });
+                        asm.emit(Inst::SveSpillMulVl9C { op, zt_pt: 0, rn: X10 });
+                        asm.emit(Inst::MemImm { size_log2: 3, load: true, rt: X9, rn: X14, imm12: 0 });
+                    } else if kind == 2 {
+                        load_operand(asm, X11, Operand::Const(0x2a), func.local_count)?;
+                        asm.emit(Inst::MemImm { size_log2: 0, load: false, rt: X11, rn: X14, imm12: 0 });
+                        asm.emit(Inst::SveSpillMulVl9C { op, zt_pt: 0, rn: X10 });
+                        asm.emit(Inst::MemImm { size_log2: 0, load: false, rt: XZR, rn: X14, imm12: 0 });
+                        asm.emit(Inst::SveSpillMulVl9C { op: op + 1, zt_pt: 0, rn: X10 });
+                        asm.emit(Inst::MemImm { size_log2: 0, load: true, rt: X9, rn: X14, imm12: 0 });
+                    } else {
+                        load_operand(asm, X11, Operand::Const(0), func.local_count)?;
+                        load_operand(asm, X12, Operand::Const(1), func.local_count)?;
+                        asm.emit(Inst::SvePred { op: 2, size: 0, pd: 0, rn: X11, rm: X12 });
+                        asm.emit(Inst::MemImm { size_log2: 0, load: false, rt: XZR, rn: X14, imm12: 0 });
+                        asm.emit(Inst::SveSpillMulVl9C { op, zt_pt: 0, rn: X10 });
+                        asm.emit(Inst::MemImm { size_log2: 0, load: true, rt: X9, rn: X14, imm12: 0 });
+                        asm.emit(Inst::AddSubImm { width: Width::W64, sub: false, set_flags: false, rd: X9, rn: X9, imm12: 41, shift12: false });
+                    }
+                    asm.emit(Inst::AddSubImm { width: Width::W64, sub: false, set_flags: false, rd: SP, rn: SP, imm12: 10, shift12: true });
+                    store_local(asm, X9, dst, func.local_count)?;
+                }
+                Stmt::SveSpillMulVl9DTest { op, dst } => {
+                    let z0 = Vreg { n: 0 };
+                    let imms: [i64; 48] = [84, -84, 85, -85, 86, -86, 87, -87, 88, -88, 89, -89, 90, -90, 91, -91, 92, -92, 93, -93, 94, -94, 95, -95, 96, -96, 97, -97, 98, -98, 99, -99, 100, -100, 101, -101, 102, -102, 103, -103, 104, -104, 105, -105, 106, -106, 107, -107];
+                    let neg_imm = (-imms[(op / 4) as usize]) as u64;
+                    let kind = op % 4;
+                    asm.emit(Inst::AddSubImm { width: Width::W64, sub: true, set_flags: false, rd: SP, rn: SP, imm12: 10, shift12: true });
+                    asm.emit(Inst::AddSubImm { width: Width::W64, sub: false, set_flags: false, rd: X14, rn: SP, imm12: 5, shift12: true });
+                    asm.emit(Inst::SveMovprfxDupPrf { op: 26, pg: 0, rd_zd: 12, rn_zn: 0, rm: 0 });
+                    let shift = if kind >= 2 { 4 } else { 1 };
+                    asm.emit(Inst::AluReg { width: Width::W64, op: AluOp::Add, rd: X12, rn: XZR, rm: X12, shift: ShiftKind::Lsr, amount: shift });
+                    load_operand(asm, X11, Operand::Const(neg_imm), func.local_count)?;
+                    asm.emit(Inst::Madd { width: Width::W64, rd: X12, rn: X12, rm: X11, ra: XZR });
+                    asm.emit(Inst::AluReg { width: Width::W64, op: AluOp::Add, rd: X10, rn: X14, rm: X12, shift: ShiftKind::Lsl, amount: 0 });
+                    if kind == 0 {
+                        load_operand(asm, X11, Operand::Const(42), func.local_count)?;
+                        asm.emit(Inst::MemImm { size_log2: 3, load: false, rt: X11, rn: X14, imm12: 0 });
+                        asm.emit(Inst::SveSpillMulVl9D { op, zt_pt: 0, rn: X10 });
+                        asm.emit(Inst::FmovFromD { rd: X9, rn: z0 });
+                    } else if kind == 1 {
+                        asm.emit(Inst::MemImm { size_log2: 3, load: false, rt: XZR, rn: X14, imm12: 0 });
+                        load_operand(asm, X11, Operand::Const(42), func.local_count)?;
+                        asm.emit(Inst::FmovToD { rd: z0, rn: X11 });
+                        asm.emit(Inst::SveSpillMulVl9D { op, zt_pt: 0, rn: X10 });
+                        asm.emit(Inst::MemImm { size_log2: 3, load: true, rt: X9, rn: X14, imm12: 0 });
+                    } else if kind == 2 {
+                        load_operand(asm, X11, Operand::Const(0x2a), func.local_count)?;
+                        asm.emit(Inst::MemImm { size_log2: 0, load: false, rt: X11, rn: X14, imm12: 0 });
+                        asm.emit(Inst::SveSpillMulVl9D { op, zt_pt: 0, rn: X10 });
+                        asm.emit(Inst::MemImm { size_log2: 0, load: false, rt: XZR, rn: X14, imm12: 0 });
+                        asm.emit(Inst::SveSpillMulVl9D { op: op + 1, zt_pt: 0, rn: X10 });
+                        asm.emit(Inst::MemImm { size_log2: 0, load: true, rt: X9, rn: X14, imm12: 0 });
+                    } else {
+                        load_operand(asm, X11, Operand::Const(0), func.local_count)?;
+                        load_operand(asm, X12, Operand::Const(1), func.local_count)?;
+                        asm.emit(Inst::SvePred { op: 2, size: 0, pd: 0, rn: X11, rm: X12 });
+                        asm.emit(Inst::MemImm { size_log2: 0, load: false, rt: XZR, rn: X14, imm12: 0 });
+                        asm.emit(Inst::SveSpillMulVl9D { op, zt_pt: 0, rn: X10 });
+                        asm.emit(Inst::MemImm { size_log2: 0, load: true, rt: X9, rn: X14, imm12: 0 });
+                        asm.emit(Inst::AddSubImm { width: Width::W64, sub: false, set_flags: false, rd: X9, rn: X9, imm12: 41, shift12: false });
+                    }
+                    asm.emit(Inst::AddSubImm { width: Width::W64, sub: false, set_flags: false, rd: SP, rn: SP, imm12: 10, shift12: true });
+                    store_local(asm, X9, dst, func.local_count)?;
+                }
                 Stmt::SveFp64ImmTest { op, dst } => {
                     let z0 = Vreg { n: 0 };
                     asm.emit(Inst::SvePred { op: 0, size: 3, pd: 0, rn: XZR, rm: XZR });
