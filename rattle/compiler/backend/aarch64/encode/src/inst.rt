@@ -1263,4 +1263,8 @@ pub enum Inst {
     SveSubrImmS { op: u8, zdn: Vreg },
     /// SVE `SQADD z0.s, z0.s, #imm8` remaining unshifted immediates (`op`: 0..=254).
     SveSqaddImmS { op: u8, zdn: Vreg },
+    /// SVE `UQADD z0.s, z0.s, #imm8` remaining unshifted immediates (`op`: 0..=254).
+    SveUqaddImmS { op: u8, zdn: Vreg },
+    /// SVE `SQSUB z0.s, z0.s, #imm8` remaining unshifted immediates (`op`: 0..=254).
+    SveSqsubImmS { op: u8, zdn: Vreg },
 }
