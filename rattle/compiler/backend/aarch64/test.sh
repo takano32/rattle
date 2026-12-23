@@ -13571,6 +13571,240 @@ fn gen_encode_corpus(out_path: &str, expect_path: &str) {
         (Inst::SveGather64ImmRem2 { op: 105, pg: 0, zt: Vreg { n: 0 }, zn: Vreg { n: 1 } }, "ldff1w\t{z0.d}, p0/z, [z1.d, #80]"),
         (Inst::SveGather64ImmRem2 { op: 106, pg: 0, zt: Vreg { n: 0 }, zn: Vreg { n: 1 } }, "ldff1sw\t{z0.d}, p0/z, [z1.d, #80]"),
         (Inst::SveGather64ImmRem2 { op: 107, pg: 0, zt: Vreg { n: 0 }, zn: Vreg { n: 1 } }, "ldff1d\t{z0.d}, p0/z, [z1.d, #160]"),
+        (Inst::SveGather64ImmRem3 { op: 0, pg: 0, zt: Vreg { n: 0 }, zn: Vreg { n: 1 } }, "ld1b\t{z0.d}, p0/z, [z1.d, #21]"),
+        (Inst::SveGather64ImmRem3 { op: 1, pg: 0, zt: Vreg { n: 0 }, zn: Vreg { n: 1 } }, "ld1sb\t{z0.d}, p0/z, [z1.d, #21]"),
+        (Inst::SveGather64ImmRem3 { op: 2, pg: 0, zt: Vreg { n: 0 }, zn: Vreg { n: 1 } }, "ld1h\t{z0.d}, p0/z, [z1.d, #42]"),
+        (Inst::SveGather64ImmRem3 { op: 3, pg: 0, zt: Vreg { n: 0 }, zn: Vreg { n: 1 } }, "ld1sh\t{z0.d}, p0/z, [z1.d, #42]"),
+        (Inst::SveGather64ImmRem3 { op: 4, pg: 0, zt: Vreg { n: 0 }, zn: Vreg { n: 1 } }, "ld1w\t{z0.d}, p0/z, [z1.d, #84]"),
+        (Inst::SveGather64ImmRem3 { op: 5, pg: 0, zt: Vreg { n: 0 }, zn: Vreg { n: 1 } }, "ld1sw\t{z0.d}, p0/z, [z1.d, #84]"),
+        (Inst::SveGather64ImmRem3 { op: 6, pg: 0, zt: Vreg { n: 0 }, zn: Vreg { n: 1 } }, "ld1d\t{z0.d}, p0/z, [z1.d, #168]"),
+        (Inst::SveGather64ImmRem3 { op: 7, pg: 0, zt: Vreg { n: 0 }, zn: Vreg { n: 1 } }, "st1b\t{z0.d}, p0, [z1.d, #21]"),
+        (Inst::SveGather64ImmRem3 { op: 8, pg: 0, zt: Vreg { n: 0 }, zn: Vreg { n: 1 } }, "st1h\t{z0.d}, p0, [z1.d, #42]"),
+        (Inst::SveGather64ImmRem3 { op: 9, pg: 0, zt: Vreg { n: 0 }, zn: Vreg { n: 1 } }, "st1w\t{z0.d}, p0, [z1.d, #84]"),
+        (Inst::SveGather64ImmRem3 { op: 10, pg: 0, zt: Vreg { n: 0 }, zn: Vreg { n: 1 } }, "st1d\t{z0.d}, p0, [z1.d, #168]"),
+        (Inst::SveGather64ImmRem3 { op: 11, pg: 0, zt: Vreg { n: 0 }, zn: Vreg { n: 1 } }, "ldff1b\t{z0.d}, p0/z, [z1.d, #21]"),
+        (Inst::SveGather64ImmRem3 { op: 12, pg: 0, zt: Vreg { n: 0 }, zn: Vreg { n: 1 } }, "ldff1sb\t{z0.d}, p0/z, [z1.d, #21]"),
+        (Inst::SveGather64ImmRem3 { op: 13, pg: 0, zt: Vreg { n: 0 }, zn: Vreg { n: 1 } }, "ldff1h\t{z0.d}, p0/z, [z1.d, #42]"),
+        (Inst::SveGather64ImmRem3 { op: 14, pg: 0, zt: Vreg { n: 0 }, zn: Vreg { n: 1 } }, "ldff1sh\t{z0.d}, p0/z, [z1.d, #42]"),
+        (Inst::SveGather64ImmRem3 { op: 15, pg: 0, zt: Vreg { n: 0 }, zn: Vreg { n: 1 } }, "ldff1w\t{z0.d}, p0/z, [z1.d, #84]"),
+        (Inst::SveGather64ImmRem3 { op: 16, pg: 0, zt: Vreg { n: 0 }, zn: Vreg { n: 1 } }, "ldff1sw\t{z0.d}, p0/z, [z1.d, #84]"),
+        (Inst::SveGather64ImmRem3 { op: 17, pg: 0, zt: Vreg { n: 0 }, zn: Vreg { n: 1 } }, "ldff1d\t{z0.d}, p0/z, [z1.d, #168]"),
+        (Inst::SveGather64ImmRem3 { op: 18, pg: 0, zt: Vreg { n: 0 }, zn: Vreg { n: 1 } }, "ld1b\t{z0.d}, p0/z, [z1.d, #22]"),
+        (Inst::SveGather64ImmRem3 { op: 19, pg: 0, zt: Vreg { n: 0 }, zn: Vreg { n: 1 } }, "ld1sb\t{z0.d}, p0/z, [z1.d, #22]"),
+        (Inst::SveGather64ImmRem3 { op: 20, pg: 0, zt: Vreg { n: 0 }, zn: Vreg { n: 1 } }, "ld1h\t{z0.d}, p0/z, [z1.d, #44]"),
+        (Inst::SveGather64ImmRem3 { op: 21, pg: 0, zt: Vreg { n: 0 }, zn: Vreg { n: 1 } }, "ld1sh\t{z0.d}, p0/z, [z1.d, #44]"),
+        (Inst::SveGather64ImmRem3 { op: 22, pg: 0, zt: Vreg { n: 0 }, zn: Vreg { n: 1 } }, "ld1w\t{z0.d}, p0/z, [z1.d, #88]"),
+        (Inst::SveGather64ImmRem3 { op: 23, pg: 0, zt: Vreg { n: 0 }, zn: Vreg { n: 1 } }, "ld1sw\t{z0.d}, p0/z, [z1.d, #88]"),
+        (Inst::SveGather64ImmRem3 { op: 24, pg: 0, zt: Vreg { n: 0 }, zn: Vreg { n: 1 } }, "ld1d\t{z0.d}, p0/z, [z1.d, #176]"),
+        (Inst::SveGather64ImmRem3 { op: 25, pg: 0, zt: Vreg { n: 0 }, zn: Vreg { n: 1 } }, "st1b\t{z0.d}, p0, [z1.d, #22]"),
+        (Inst::SveGather64ImmRem3 { op: 26, pg: 0, zt: Vreg { n: 0 }, zn: Vreg { n: 1 } }, "st1h\t{z0.d}, p0, [z1.d, #44]"),
+        (Inst::SveGather64ImmRem3 { op: 27, pg: 0, zt: Vreg { n: 0 }, zn: Vreg { n: 1 } }, "st1w\t{z0.d}, p0, [z1.d, #88]"),
+        (Inst::SveGather64ImmRem3 { op: 28, pg: 0, zt: Vreg { n: 0 }, zn: Vreg { n: 1 } }, "st1d\t{z0.d}, p0, [z1.d, #176]"),
+        (Inst::SveGather64ImmRem3 { op: 29, pg: 0, zt: Vreg { n: 0 }, zn: Vreg { n: 1 } }, "ldff1b\t{z0.d}, p0/z, [z1.d, #22]"),
+        (Inst::SveGather64ImmRem3 { op: 30, pg: 0, zt: Vreg { n: 0 }, zn: Vreg { n: 1 } }, "ldff1sb\t{z0.d}, p0/z, [z1.d, #22]"),
+        (Inst::SveGather64ImmRem3 { op: 31, pg: 0, zt: Vreg { n: 0 }, zn: Vreg { n: 1 } }, "ldff1h\t{z0.d}, p0/z, [z1.d, #44]"),
+        (Inst::SveGather64ImmRem3 { op: 32, pg: 0, zt: Vreg { n: 0 }, zn: Vreg { n: 1 } }, "ldff1sh\t{z0.d}, p0/z, [z1.d, #44]"),
+        (Inst::SveGather64ImmRem3 { op: 33, pg: 0, zt: Vreg { n: 0 }, zn: Vreg { n: 1 } }, "ldff1w\t{z0.d}, p0/z, [z1.d, #88]"),
+        (Inst::SveGather64ImmRem3 { op: 34, pg: 0, zt: Vreg { n: 0 }, zn: Vreg { n: 1 } }, "ldff1sw\t{z0.d}, p0/z, [z1.d, #88]"),
+        (Inst::SveGather64ImmRem3 { op: 35, pg: 0, zt: Vreg { n: 0 }, zn: Vreg { n: 1 } }, "ldff1d\t{z0.d}, p0/z, [z1.d, #176]"),
+        (Inst::SveGather64ImmRem3 { op: 36, pg: 0, zt: Vreg { n: 0 }, zn: Vreg { n: 1 } }, "ld1b\t{z0.d}, p0/z, [z1.d, #23]"),
+        (Inst::SveGather64ImmRem3 { op: 37, pg: 0, zt: Vreg { n: 0 }, zn: Vreg { n: 1 } }, "ld1sb\t{z0.d}, p0/z, [z1.d, #23]"),
+        (Inst::SveGather64ImmRem3 { op: 38, pg: 0, zt: Vreg { n: 0 }, zn: Vreg { n: 1 } }, "ld1h\t{z0.d}, p0/z, [z1.d, #46]"),
+        (Inst::SveGather64ImmRem3 { op: 39, pg: 0, zt: Vreg { n: 0 }, zn: Vreg { n: 1 } }, "ld1sh\t{z0.d}, p0/z, [z1.d, #46]"),
+        (Inst::SveGather64ImmRem3 { op: 40, pg: 0, zt: Vreg { n: 0 }, zn: Vreg { n: 1 } }, "ld1w\t{z0.d}, p0/z, [z1.d, #92]"),
+        (Inst::SveGather64ImmRem3 { op: 41, pg: 0, zt: Vreg { n: 0 }, zn: Vreg { n: 1 } }, "ld1sw\t{z0.d}, p0/z, [z1.d, #92]"),
+        (Inst::SveGather64ImmRem3 { op: 42, pg: 0, zt: Vreg { n: 0 }, zn: Vreg { n: 1 } }, "ld1d\t{z0.d}, p0/z, [z1.d, #184]"),
+        (Inst::SveGather64ImmRem3 { op: 43, pg: 0, zt: Vreg { n: 0 }, zn: Vreg { n: 1 } }, "st1b\t{z0.d}, p0, [z1.d, #23]"),
+        (Inst::SveGather64ImmRem3 { op: 44, pg: 0, zt: Vreg { n: 0 }, zn: Vreg { n: 1 } }, "st1h\t{z0.d}, p0, [z1.d, #46]"),
+        (Inst::SveGather64ImmRem3 { op: 45, pg: 0, zt: Vreg { n: 0 }, zn: Vreg { n: 1 } }, "st1w\t{z0.d}, p0, [z1.d, #92]"),
+        (Inst::SveGather64ImmRem3 { op: 46, pg: 0, zt: Vreg { n: 0 }, zn: Vreg { n: 1 } }, "st1d\t{z0.d}, p0, [z1.d, #184]"),
+        (Inst::SveGather64ImmRem3 { op: 47, pg: 0, zt: Vreg { n: 0 }, zn: Vreg { n: 1 } }, "ldff1b\t{z0.d}, p0/z, [z1.d, #23]"),
+        (Inst::SveGather64ImmRem3 { op: 48, pg: 0, zt: Vreg { n: 0 }, zn: Vreg { n: 1 } }, "ldff1sb\t{z0.d}, p0/z, [z1.d, #23]"),
+        (Inst::SveGather64ImmRem3 { op: 49, pg: 0, zt: Vreg { n: 0 }, zn: Vreg { n: 1 } }, "ldff1h\t{z0.d}, p0/z, [z1.d, #46]"),
+        (Inst::SveGather64ImmRem3 { op: 50, pg: 0, zt: Vreg { n: 0 }, zn: Vreg { n: 1 } }, "ldff1sh\t{z0.d}, p0/z, [z1.d, #46]"),
+        (Inst::SveGather64ImmRem3 { op: 51, pg: 0, zt: Vreg { n: 0 }, zn: Vreg { n: 1 } }, "ldff1w\t{z0.d}, p0/z, [z1.d, #92]"),
+        (Inst::SveGather64ImmRem3 { op: 52, pg: 0, zt: Vreg { n: 0 }, zn: Vreg { n: 1 } }, "ldff1sw\t{z0.d}, p0/z, [z1.d, #92]"),
+        (Inst::SveGather64ImmRem3 { op: 53, pg: 0, zt: Vreg { n: 0 }, zn: Vreg { n: 1 } }, "ldff1d\t{z0.d}, p0/z, [z1.d, #184]"),
+        (Inst::SveGather64ImmRem3 { op: 54, pg: 0, zt: Vreg { n: 0 }, zn: Vreg { n: 1 } }, "ld1b\t{z0.d}, p0/z, [z1.d, #25]"),
+        (Inst::SveGather64ImmRem3 { op: 55, pg: 0, zt: Vreg { n: 0 }, zn: Vreg { n: 1 } }, "ld1sb\t{z0.d}, p0/z, [z1.d, #25]"),
+        (Inst::SveGather64ImmRem3 { op: 56, pg: 0, zt: Vreg { n: 0 }, zn: Vreg { n: 1 } }, "ld1h\t{z0.d}, p0/z, [z1.d, #50]"),
+        (Inst::SveGather64ImmRem3 { op: 57, pg: 0, zt: Vreg { n: 0 }, zn: Vreg { n: 1 } }, "ld1sh\t{z0.d}, p0/z, [z1.d, #50]"),
+        (Inst::SveGather64ImmRem3 { op: 58, pg: 0, zt: Vreg { n: 0 }, zn: Vreg { n: 1 } }, "ld1w\t{z0.d}, p0/z, [z1.d, #100]"),
+        (Inst::SveGather64ImmRem3 { op: 59, pg: 0, zt: Vreg { n: 0 }, zn: Vreg { n: 1 } }, "ld1sw\t{z0.d}, p0/z, [z1.d, #100]"),
+        (Inst::SveGather64ImmRem3 { op: 60, pg: 0, zt: Vreg { n: 0 }, zn: Vreg { n: 1 } }, "ld1d\t{z0.d}, p0/z, [z1.d, #200]"),
+        (Inst::SveGather64ImmRem3 { op: 61, pg: 0, zt: Vreg { n: 0 }, zn: Vreg { n: 1 } }, "st1b\t{z0.d}, p0, [z1.d, #25]"),
+        (Inst::SveGather64ImmRem3 { op: 62, pg: 0, zt: Vreg { n: 0 }, zn: Vreg { n: 1 } }, "st1h\t{z0.d}, p0, [z1.d, #50]"),
+        (Inst::SveGather64ImmRem3 { op: 63, pg: 0, zt: Vreg { n: 0 }, zn: Vreg { n: 1 } }, "st1w\t{z0.d}, p0, [z1.d, #100]"),
+        (Inst::SveGather64ImmRem3 { op: 64, pg: 0, zt: Vreg { n: 0 }, zn: Vreg { n: 1 } }, "st1d\t{z0.d}, p0, [z1.d, #200]"),
+        (Inst::SveGather64ImmRem3 { op: 65, pg: 0, zt: Vreg { n: 0 }, zn: Vreg { n: 1 } }, "ldff1b\t{z0.d}, p0/z, [z1.d, #25]"),
+        (Inst::SveGather64ImmRem3 { op: 66, pg: 0, zt: Vreg { n: 0 }, zn: Vreg { n: 1 } }, "ldff1sb\t{z0.d}, p0/z, [z1.d, #25]"),
+        (Inst::SveGather64ImmRem3 { op: 67, pg: 0, zt: Vreg { n: 0 }, zn: Vreg { n: 1 } }, "ldff1h\t{z0.d}, p0/z, [z1.d, #50]"),
+        (Inst::SveGather64ImmRem3 { op: 68, pg: 0, zt: Vreg { n: 0 }, zn: Vreg { n: 1 } }, "ldff1sh\t{z0.d}, p0/z, [z1.d, #50]"),
+        (Inst::SveGather64ImmRem3 { op: 69, pg: 0, zt: Vreg { n: 0 }, zn: Vreg { n: 1 } }, "ldff1w\t{z0.d}, p0/z, [z1.d, #100]"),
+        (Inst::SveGather64ImmRem3 { op: 70, pg: 0, zt: Vreg { n: 0 }, zn: Vreg { n: 1 } }, "ldff1sw\t{z0.d}, p0/z, [z1.d, #100]"),
+        (Inst::SveGather64ImmRem3 { op: 71, pg: 0, zt: Vreg { n: 0 }, zn: Vreg { n: 1 } }, "ldff1d\t{z0.d}, p0/z, [z1.d, #200]"),
+        (Inst::SveGather64ImmRem3 { op: 72, pg: 0, zt: Vreg { n: 0 }, zn: Vreg { n: 1 } }, "ld1b\t{z0.d}, p0/z, [z1.d, #26]"),
+        (Inst::SveGather64ImmRem3 { op: 73, pg: 0, zt: Vreg { n: 0 }, zn: Vreg { n: 1 } }, "ld1sb\t{z0.d}, p0/z, [z1.d, #26]"),
+        (Inst::SveGather64ImmRem3 { op: 74, pg: 0, zt: Vreg { n: 0 }, zn: Vreg { n: 1 } }, "ld1h\t{z0.d}, p0/z, [z1.d, #52]"),
+        (Inst::SveGather64ImmRem3 { op: 75, pg: 0, zt: Vreg { n: 0 }, zn: Vreg { n: 1 } }, "ld1sh\t{z0.d}, p0/z, [z1.d, #52]"),
+        (Inst::SveGather64ImmRem3 { op: 76, pg: 0, zt: Vreg { n: 0 }, zn: Vreg { n: 1 } }, "ld1w\t{z0.d}, p0/z, [z1.d, #104]"),
+        (Inst::SveGather64ImmRem3 { op: 77, pg: 0, zt: Vreg { n: 0 }, zn: Vreg { n: 1 } }, "ld1sw\t{z0.d}, p0/z, [z1.d, #104]"),
+        (Inst::SveGather64ImmRem3 { op: 78, pg: 0, zt: Vreg { n: 0 }, zn: Vreg { n: 1 } }, "ld1d\t{z0.d}, p0/z, [z1.d, #208]"),
+        (Inst::SveGather64ImmRem3 { op: 79, pg: 0, zt: Vreg { n: 0 }, zn: Vreg { n: 1 } }, "st1b\t{z0.d}, p0, [z1.d, #26]"),
+        (Inst::SveGather64ImmRem3 { op: 80, pg: 0, zt: Vreg { n: 0 }, zn: Vreg { n: 1 } }, "st1h\t{z0.d}, p0, [z1.d, #52]"),
+        (Inst::SveGather64ImmRem3 { op: 81, pg: 0, zt: Vreg { n: 0 }, zn: Vreg { n: 1 } }, "st1w\t{z0.d}, p0, [z1.d, #104]"),
+        (Inst::SveGather64ImmRem3 { op: 82, pg: 0, zt: Vreg { n: 0 }, zn: Vreg { n: 1 } }, "st1d\t{z0.d}, p0, [z1.d, #208]"),
+        (Inst::SveGather64ImmRem3 { op: 83, pg: 0, zt: Vreg { n: 0 }, zn: Vreg { n: 1 } }, "ldff1b\t{z0.d}, p0/z, [z1.d, #26]"),
+        (Inst::SveGather64ImmRem3 { op: 84, pg: 0, zt: Vreg { n: 0 }, zn: Vreg { n: 1 } }, "ldff1sb\t{z0.d}, p0/z, [z1.d, #26]"),
+        (Inst::SveGather64ImmRem3 { op: 85, pg: 0, zt: Vreg { n: 0 }, zn: Vreg { n: 1 } }, "ldff1h\t{z0.d}, p0/z, [z1.d, #52]"),
+        (Inst::SveGather64ImmRem3 { op: 86, pg: 0, zt: Vreg { n: 0 }, zn: Vreg { n: 1 } }, "ldff1sh\t{z0.d}, p0/z, [z1.d, #52]"),
+        (Inst::SveGather64ImmRem3 { op: 87, pg: 0, zt: Vreg { n: 0 }, zn: Vreg { n: 1 } }, "ldff1w\t{z0.d}, p0/z, [z1.d, #104]"),
+        (Inst::SveGather64ImmRem3 { op: 88, pg: 0, zt: Vreg { n: 0 }, zn: Vreg { n: 1 } }, "ldff1sw\t{z0.d}, p0/z, [z1.d, #104]"),
+        (Inst::SveGather64ImmRem3 { op: 89, pg: 0, zt: Vreg { n: 0 }, zn: Vreg { n: 1 } }, "ldff1d\t{z0.d}, p0/z, [z1.d, #208]"),
+        (Inst::SveGather64ImmRem3 { op: 90, pg: 0, zt: Vreg { n: 0 }, zn: Vreg { n: 1 } }, "ld1b\t{z0.d}, p0/z, [z1.d, #27]"),
+        (Inst::SveGather64ImmRem3 { op: 91, pg: 0, zt: Vreg { n: 0 }, zn: Vreg { n: 1 } }, "ld1sb\t{z0.d}, p0/z, [z1.d, #27]"),
+        (Inst::SveGather64ImmRem3 { op: 92, pg: 0, zt: Vreg { n: 0 }, zn: Vreg { n: 1 } }, "ld1h\t{z0.d}, p0/z, [z1.d, #54]"),
+        (Inst::SveGather64ImmRem3 { op: 93, pg: 0, zt: Vreg { n: 0 }, zn: Vreg { n: 1 } }, "ld1sh\t{z0.d}, p0/z, [z1.d, #54]"),
+        (Inst::SveGather64ImmRem3 { op: 94, pg: 0, zt: Vreg { n: 0 }, zn: Vreg { n: 1 } }, "ld1w\t{z0.d}, p0/z, [z1.d, #108]"),
+        (Inst::SveGather64ImmRem3 { op: 95, pg: 0, zt: Vreg { n: 0 }, zn: Vreg { n: 1 } }, "ld1sw\t{z0.d}, p0/z, [z1.d, #108]"),
+        (Inst::SveGather64ImmRem3 { op: 96, pg: 0, zt: Vreg { n: 0 }, zn: Vreg { n: 1 } }, "ld1d\t{z0.d}, p0/z, [z1.d, #216]"),
+        (Inst::SveGather64ImmRem3 { op: 97, pg: 0, zt: Vreg { n: 0 }, zn: Vreg { n: 1 } }, "st1b\t{z0.d}, p0, [z1.d, #27]"),
+        (Inst::SveGather64ImmRem3 { op: 98, pg: 0, zt: Vreg { n: 0 }, zn: Vreg { n: 1 } }, "st1h\t{z0.d}, p0, [z1.d, #54]"),
+        (Inst::SveGather64ImmRem3 { op: 99, pg: 0, zt: Vreg { n: 0 }, zn: Vreg { n: 1 } }, "st1w\t{z0.d}, p0, [z1.d, #108]"),
+        (Inst::SveGather64ImmRem3 { op: 100, pg: 0, zt: Vreg { n: 0 }, zn: Vreg { n: 1 } }, "st1d\t{z0.d}, p0, [z1.d, #216]"),
+        (Inst::SveGather64ImmRem3 { op: 101, pg: 0, zt: Vreg { n: 0 }, zn: Vreg { n: 1 } }, "ldff1b\t{z0.d}, p0/z, [z1.d, #27]"),
+        (Inst::SveGather64ImmRem3 { op: 102, pg: 0, zt: Vreg { n: 0 }, zn: Vreg { n: 1 } }, "ldff1sb\t{z0.d}, p0/z, [z1.d, #27]"),
+        (Inst::SveGather64ImmRem3 { op: 103, pg: 0, zt: Vreg { n: 0 }, zn: Vreg { n: 1 } }, "ldff1h\t{z0.d}, p0/z, [z1.d, #54]"),
+        (Inst::SveGather64ImmRem3 { op: 104, pg: 0, zt: Vreg { n: 0 }, zn: Vreg { n: 1 } }, "ldff1sh\t{z0.d}, p0/z, [z1.d, #54]"),
+        (Inst::SveGather64ImmRem3 { op: 105, pg: 0, zt: Vreg { n: 0 }, zn: Vreg { n: 1 } }, "ldff1w\t{z0.d}, p0/z, [z1.d, #108]"),
+        (Inst::SveGather64ImmRem3 { op: 106, pg: 0, zt: Vreg { n: 0 }, zn: Vreg { n: 1 } }, "ldff1sw\t{z0.d}, p0/z, [z1.d, #108]"),
+        (Inst::SveGather64ImmRem3 { op: 107, pg: 0, zt: Vreg { n: 0 }, zn: Vreg { n: 1 } }, "ldff1d\t{z0.d}, p0/z, [z1.d, #216]"),
+        (Inst::SveGather64ImmRem3 { op: 108, pg: 0, zt: Vreg { n: 0 }, zn: Vreg { n: 1 } }, "ld1b\t{z0.d}, p0/z, [z1.d, #28]"),
+        (Inst::SveGather64ImmRem3 { op: 109, pg: 0, zt: Vreg { n: 0 }, zn: Vreg { n: 1 } }, "ld1sb\t{z0.d}, p0/z, [z1.d, #28]"),
+        (Inst::SveGather64ImmRem3 { op: 110, pg: 0, zt: Vreg { n: 0 }, zn: Vreg { n: 1 } }, "ld1h\t{z0.d}, p0/z, [z1.d, #56]"),
+        (Inst::SveGather64ImmRem3 { op: 111, pg: 0, zt: Vreg { n: 0 }, zn: Vreg { n: 1 } }, "ld1sh\t{z0.d}, p0/z, [z1.d, #56]"),
+        (Inst::SveGather64ImmRem3 { op: 112, pg: 0, zt: Vreg { n: 0 }, zn: Vreg { n: 1 } }, "ld1w\t{z0.d}, p0/z, [z1.d, #112]"),
+        (Inst::SveGather64ImmRem3 { op: 113, pg: 0, zt: Vreg { n: 0 }, zn: Vreg { n: 1 } }, "ld1sw\t{z0.d}, p0/z, [z1.d, #112]"),
+        (Inst::SveGather64ImmRem3 { op: 114, pg: 0, zt: Vreg { n: 0 }, zn: Vreg { n: 1 } }, "ld1d\t{z0.d}, p0/z, [z1.d, #224]"),
+        (Inst::SveGather64ImmRem3 { op: 115, pg: 0, zt: Vreg { n: 0 }, zn: Vreg { n: 1 } }, "st1b\t{z0.d}, p0, [z1.d, #28]"),
+        (Inst::SveGather64ImmRem3 { op: 116, pg: 0, zt: Vreg { n: 0 }, zn: Vreg { n: 1 } }, "st1h\t{z0.d}, p0, [z1.d, #56]"),
+        (Inst::SveGather64ImmRem3 { op: 117, pg: 0, zt: Vreg { n: 0 }, zn: Vreg { n: 1 } }, "st1w\t{z0.d}, p0, [z1.d, #112]"),
+        (Inst::SveGather64ImmRem3 { op: 118, pg: 0, zt: Vreg { n: 0 }, zn: Vreg { n: 1 } }, "st1d\t{z0.d}, p0, [z1.d, #224]"),
+        (Inst::SveGather64ImmRem3 { op: 119, pg: 0, zt: Vreg { n: 0 }, zn: Vreg { n: 1 } }, "ldff1b\t{z0.d}, p0/z, [z1.d, #28]"),
+        (Inst::SveGather64ImmRem3 { op: 120, pg: 0, zt: Vreg { n: 0 }, zn: Vreg { n: 1 } }, "ldff1sb\t{z0.d}, p0/z, [z1.d, #28]"),
+        (Inst::SveGather64ImmRem3 { op: 121, pg: 0, zt: Vreg { n: 0 }, zn: Vreg { n: 1 } }, "ldff1h\t{z0.d}, p0/z, [z1.d, #56]"),
+        (Inst::SveGather64ImmRem3 { op: 122, pg: 0, zt: Vreg { n: 0 }, zn: Vreg { n: 1 } }, "ldff1sh\t{z0.d}, p0/z, [z1.d, #56]"),
+        (Inst::SveGather64ImmRem3 { op: 123, pg: 0, zt: Vreg { n: 0 }, zn: Vreg { n: 1 } }, "ldff1w\t{z0.d}, p0/z, [z1.d, #112]"),
+        (Inst::SveGather64ImmRem3 { op: 124, pg: 0, zt: Vreg { n: 0 }, zn: Vreg { n: 1 } }, "ldff1sw\t{z0.d}, p0/z, [z1.d, #112]"),
+        (Inst::SveGather64ImmRem3 { op: 125, pg: 0, zt: Vreg { n: 0 }, zn: Vreg { n: 1 } }, "ldff1d\t{z0.d}, p0/z, [z1.d, #224]"),
+        (Inst::SveGather64ImmRem3 { op: 126, pg: 0, zt: Vreg { n: 0 }, zn: Vreg { n: 1 } }, "ld1b\t{z0.d}, p0/z, [z1.d, #29]"),
+        (Inst::SveGather64ImmRem3 { op: 127, pg: 0, zt: Vreg { n: 0 }, zn: Vreg { n: 1 } }, "ld1sb\t{z0.d}, p0/z, [z1.d, #29]"),
+        (Inst::SveGather64ImmRem3 { op: 128, pg: 0, zt: Vreg { n: 0 }, zn: Vreg { n: 1 } }, "ld1h\t{z0.d}, p0/z, [z1.d, #58]"),
+        (Inst::SveGather64ImmRem3 { op: 129, pg: 0, zt: Vreg { n: 0 }, zn: Vreg { n: 1 } }, "ld1sh\t{z0.d}, p0/z, [z1.d, #58]"),
+        (Inst::SveGather64ImmRem3 { op: 130, pg: 0, zt: Vreg { n: 0 }, zn: Vreg { n: 1 } }, "ld1w\t{z0.d}, p0/z, [z1.d, #116]"),
+        (Inst::SveGather64ImmRem3 { op: 131, pg: 0, zt: Vreg { n: 0 }, zn: Vreg { n: 1 } }, "ld1sw\t{z0.d}, p0/z, [z1.d, #116]"),
+        (Inst::SveGather64ImmRem3 { op: 132, pg: 0, zt: Vreg { n: 0 }, zn: Vreg { n: 1 } }, "ld1d\t{z0.d}, p0/z, [z1.d, #232]"),
+        (Inst::SveGather64ImmRem3 { op: 133, pg: 0, zt: Vreg { n: 0 }, zn: Vreg { n: 1 } }, "st1b\t{z0.d}, p0, [z1.d, #29]"),
+        (Inst::SveGather64ImmRem3 { op: 134, pg: 0, zt: Vreg { n: 0 }, zn: Vreg { n: 1 } }, "st1h\t{z0.d}, p0, [z1.d, #58]"),
+        (Inst::SveGather64ImmRem3 { op: 135, pg: 0, zt: Vreg { n: 0 }, zn: Vreg { n: 1 } }, "st1w\t{z0.d}, p0, [z1.d, #116]"),
+        (Inst::SveGather64ImmRem3 { op: 136, pg: 0, zt: Vreg { n: 0 }, zn: Vreg { n: 1 } }, "st1d\t{z0.d}, p0, [z1.d, #232]"),
+        (Inst::SveGather64ImmRem3 { op: 137, pg: 0, zt: Vreg { n: 0 }, zn: Vreg { n: 1 } }, "ldff1b\t{z0.d}, p0/z, [z1.d, #29]"),
+        (Inst::SveGather64ImmRem3 { op: 138, pg: 0, zt: Vreg { n: 0 }, zn: Vreg { n: 1 } }, "ldff1sb\t{z0.d}, p0/z, [z1.d, #29]"),
+        (Inst::SveGather64ImmRem3 { op: 139, pg: 0, zt: Vreg { n: 0 }, zn: Vreg { n: 1 } }, "ldff1h\t{z0.d}, p0/z, [z1.d, #58]"),
+        (Inst::SveGather64ImmRem3 { op: 140, pg: 0, zt: Vreg { n: 0 }, zn: Vreg { n: 1 } }, "ldff1sh\t{z0.d}, p0/z, [z1.d, #58]"),
+        (Inst::SveGather64ImmRem3 { op: 141, pg: 0, zt: Vreg { n: 0 }, zn: Vreg { n: 1 } }, "ldff1w\t{z0.d}, p0/z, [z1.d, #116]"),
+        (Inst::SveGather64ImmRem3 { op: 142, pg: 0, zt: Vreg { n: 0 }, zn: Vreg { n: 1 } }, "ldff1sw\t{z0.d}, p0/z, [z1.d, #116]"),
+        (Inst::SveGather64ImmRem3 { op: 143, pg: 0, zt: Vreg { n: 0 }, zn: Vreg { n: 1 } }, "ldff1d\t{z0.d}, p0/z, [z1.d, #232]"),
+        (Inst::SveGather64ImmRem3 { op: 144, pg: 0, zt: Vreg { n: 0 }, zn: Vreg { n: 1 } }, "ld1b\t{z0.d}, p0/z, [z1.d, #30]"),
+        (Inst::SveGather64ImmRem3 { op: 145, pg: 0, zt: Vreg { n: 0 }, zn: Vreg { n: 1 } }, "ld1sb\t{z0.d}, p0/z, [z1.d, #30]"),
+        (Inst::SveGather64ImmRem3 { op: 146, pg: 0, zt: Vreg { n: 0 }, zn: Vreg { n: 1 } }, "ld1h\t{z0.d}, p0/z, [z1.d, #60]"),
+        (Inst::SveGather64ImmRem3 { op: 147, pg: 0, zt: Vreg { n: 0 }, zn: Vreg { n: 1 } }, "ld1sh\t{z0.d}, p0/z, [z1.d, #60]"),
+        (Inst::SveGather64ImmRem3 { op: 148, pg: 0, zt: Vreg { n: 0 }, zn: Vreg { n: 1 } }, "ld1w\t{z0.d}, p0/z, [z1.d, #120]"),
+        (Inst::SveGather64ImmRem3 { op: 149, pg: 0, zt: Vreg { n: 0 }, zn: Vreg { n: 1 } }, "ld1sw\t{z0.d}, p0/z, [z1.d, #120]"),
+        (Inst::SveGather64ImmRem3 { op: 150, pg: 0, zt: Vreg { n: 0 }, zn: Vreg { n: 1 } }, "ld1d\t{z0.d}, p0/z, [z1.d, #240]"),
+        (Inst::SveGather64ImmRem3 { op: 151, pg: 0, zt: Vreg { n: 0 }, zn: Vreg { n: 1 } }, "st1b\t{z0.d}, p0, [z1.d, #30]"),
+        (Inst::SveGather64ImmRem3 { op: 152, pg: 0, zt: Vreg { n: 0 }, zn: Vreg { n: 1 } }, "st1h\t{z0.d}, p0, [z1.d, #60]"),
+        (Inst::SveGather64ImmRem3 { op: 153, pg: 0, zt: Vreg { n: 0 }, zn: Vreg { n: 1 } }, "st1w\t{z0.d}, p0, [z1.d, #120]"),
+        (Inst::SveGather64ImmRem3 { op: 154, pg: 0, zt: Vreg { n: 0 }, zn: Vreg { n: 1 } }, "st1d\t{z0.d}, p0, [z1.d, #240]"),
+        (Inst::SveGather64ImmRem3 { op: 155, pg: 0, zt: Vreg { n: 0 }, zn: Vreg { n: 1 } }, "ldff1b\t{z0.d}, p0/z, [z1.d, #30]"),
+        (Inst::SveGather64ImmRem3 { op: 156, pg: 0, zt: Vreg { n: 0 }, zn: Vreg { n: 1 } }, "ldff1sb\t{z0.d}, p0/z, [z1.d, #30]"),
+        (Inst::SveGather64ImmRem3 { op: 157, pg: 0, zt: Vreg { n: 0 }, zn: Vreg { n: 1 } }, "ldff1h\t{z0.d}, p0/z, [z1.d, #60]"),
+        (Inst::SveGather64ImmRem3 { op: 158, pg: 0, zt: Vreg { n: 0 }, zn: Vreg { n: 1 } }, "ldff1sh\t{z0.d}, p0/z, [z1.d, #60]"),
+        (Inst::SveGather64ImmRem3 { op: 159, pg: 0, zt: Vreg { n: 0 }, zn: Vreg { n: 1 } }, "ldff1w\t{z0.d}, p0/z, [z1.d, #120]"),
+        (Inst::SveGather64ImmRem3 { op: 160, pg: 0, zt: Vreg { n: 0 }, zn: Vreg { n: 1 } }, "ldff1sw\t{z0.d}, p0/z, [z1.d, #120]"),
+        (Inst::SveGather64ImmRem3 { op: 161, pg: 0, zt: Vreg { n: 0 }, zn: Vreg { n: 1 } }, "ldff1d\t{z0.d}, p0/z, [z1.d, #240]"),
+        (Inst::SveGather64ImmRem4 { op: 0, pg: 0, zt: Vreg { n: 0 }, zn: Vreg { n: 1 } }, "ld1b\t{z0.d}, p0/z, [z1.d, #2]"),
+        (Inst::SveGather64ImmRem4 { op: 1, pg: 0, zt: Vreg { n: 0 }, zn: Vreg { n: 1 } }, "ld1sb\t{z0.d}, p0/z, [z1.d, #2]"),
+        (Inst::SveGather64ImmRem4 { op: 2, pg: 0, zt: Vreg { n: 0 }, zn: Vreg { n: 1 } }, "ld1h\t{z0.d}, p0/z, [z1.d, #4]"),
+        (Inst::SveGather64ImmRem4 { op: 3, pg: 0, zt: Vreg { n: 0 }, zn: Vreg { n: 1 } }, "ld1sh\t{z0.d}, p0/z, [z1.d, #4]"),
+        (Inst::SveGather64ImmRem4 { op: 4, pg: 0, zt: Vreg { n: 0 }, zn: Vreg { n: 1 } }, "st1b\t{z0.d}, p0, [z1.d, #2]"),
+        (Inst::SveGather64ImmRem4 { op: 5, pg: 0, zt: Vreg { n: 0 }, zn: Vreg { n: 1 } }, "st1h\t{z0.d}, p0, [z1.d, #4]"),
+        (Inst::SveGather64ImmRem4 { op: 6, pg: 0, zt: Vreg { n: 0 }, zn: Vreg { n: 1 } }, "ldff1b\t{z0.d}, p0/z, [z1.d, #2]"),
+        (Inst::SveGather64ImmRem4 { op: 7, pg: 0, zt: Vreg { n: 0 }, zn: Vreg { n: 1 } }, "ldff1sb\t{z0.d}, p0/z, [z1.d, #2]"),
+        (Inst::SveGather64ImmRem4 { op: 8, pg: 0, zt: Vreg { n: 0 }, zn: Vreg { n: 1 } }, "ldff1h\t{z0.d}, p0/z, [z1.d, #4]"),
+        (Inst::SveGather64ImmRem4 { op: 9, pg: 0, zt: Vreg { n: 0 }, zn: Vreg { n: 1 } }, "ldff1sh\t{z0.d}, p0/z, [z1.d, #4]"),
+        (Inst::SveGather64ImmRem4 { op: 10, pg: 0, zt: Vreg { n: 0 }, zn: Vreg { n: 1 } }, "ld1b\t{z0.d}, p0/z, [z1.d, #4]"),
+        (Inst::SveGather64ImmRem4 { op: 11, pg: 0, zt: Vreg { n: 0 }, zn: Vreg { n: 1 } }, "ld1sb\t{z0.d}, p0/z, [z1.d, #4]"),
+        (Inst::SveGather64ImmRem4 { op: 12, pg: 0, zt: Vreg { n: 0 }, zn: Vreg { n: 1 } }, "st1b\t{z0.d}, p0, [z1.d, #4]"),
+        (Inst::SveGather64ImmRem4 { op: 13, pg: 0, zt: Vreg { n: 0 }, zn: Vreg { n: 1 } }, "ldff1b\t{z0.d}, p0/z, [z1.d, #4]"),
+        (Inst::SveGather64ImmRem4 { op: 14, pg: 0, zt: Vreg { n: 0 }, zn: Vreg { n: 1 } }, "ldff1sb\t{z0.d}, p0/z, [z1.d, #4]"),
+        (Inst::SveGather64ImmRem4 { op: 15, pg: 0, zt: Vreg { n: 0 }, zn: Vreg { n: 1 } }, "ld1b\t{z0.d}, p0/z, [z1.d, #6]"),
+        (Inst::SveGather64ImmRem4 { op: 16, pg: 0, zt: Vreg { n: 0 }, zn: Vreg { n: 1 } }, "ld1sb\t{z0.d}, p0/z, [z1.d, #6]"),
+        (Inst::SveGather64ImmRem4 { op: 17, pg: 0, zt: Vreg { n: 0 }, zn: Vreg { n: 1 } }, "ld1h\t{z0.d}, p0/z, [z1.d, #12]"),
+        (Inst::SveGather64ImmRem4 { op: 18, pg: 0, zt: Vreg { n: 0 }, zn: Vreg { n: 1 } }, "ld1sh\t{z0.d}, p0/z, [z1.d, #12]"),
+        (Inst::SveGather64ImmRem4 { op: 19, pg: 0, zt: Vreg { n: 0 }, zn: Vreg { n: 1 } }, "ld1d\t{z0.d}, p0/z, [z1.d, #48]"),
+        (Inst::SveGather64ImmRem4 { op: 20, pg: 0, zt: Vreg { n: 0 }, zn: Vreg { n: 1 } }, "st1b\t{z0.d}, p0, [z1.d, #6]"),
+        (Inst::SveGather64ImmRem4 { op: 21, pg: 0, zt: Vreg { n: 0 }, zn: Vreg { n: 1 } }, "st1h\t{z0.d}, p0, [z1.d, #12]"),
+        (Inst::SveGather64ImmRem4 { op: 22, pg: 0, zt: Vreg { n: 0 }, zn: Vreg { n: 1 } }, "st1d\t{z0.d}, p0, [z1.d, #48]"),
+        (Inst::SveGather64ImmRem4 { op: 23, pg: 0, zt: Vreg { n: 0 }, zn: Vreg { n: 1 } }, "ldff1b\t{z0.d}, p0/z, [z1.d, #6]"),
+        (Inst::SveGather64ImmRem4 { op: 24, pg: 0, zt: Vreg { n: 0 }, zn: Vreg { n: 1 } }, "ldff1sb\t{z0.d}, p0/z, [z1.d, #6]"),
+        (Inst::SveGather64ImmRem4 { op: 25, pg: 0, zt: Vreg { n: 0 }, zn: Vreg { n: 1 } }, "ldff1h\t{z0.d}, p0/z, [z1.d, #12]"),
+        (Inst::SveGather64ImmRem4 { op: 26, pg: 0, zt: Vreg { n: 0 }, zn: Vreg { n: 1 } }, "ldff1sh\t{z0.d}, p0/z, [z1.d, #12]"),
+        (Inst::SveGather64ImmRem4 { op: 27, pg: 0, zt: Vreg { n: 0 }, zn: Vreg { n: 1 } }, "ldff1d\t{z0.d}, p0/z, [z1.d, #48]"),
+        (Inst::SveGather64ImmRem4 { op: 28, pg: 0, zt: Vreg { n: 0 }, zn: Vreg { n: 1 } }, "ld1w\t{z0.d}, p0/z, [z1.d, #32]"),
+        (Inst::SveGather64ImmRem4 { op: 29, pg: 0, zt: Vreg { n: 0 }, zn: Vreg { n: 1 } }, "ld1sw\t{z0.d}, p0/z, [z1.d, #32]"),
+        (Inst::SveGather64ImmRem4 { op: 30, pg: 0, zt: Vreg { n: 0 }, zn: Vreg { n: 1 } }, "st1w\t{z0.d}, p0, [z1.d, #32]"),
+        (Inst::SveGather64ImmRem4 { op: 31, pg: 0, zt: Vreg { n: 0 }, zn: Vreg { n: 1 } }, "ldff1w\t{z0.d}, p0/z, [z1.d, #32]"),
+        (Inst::SveGather64ImmRem4 { op: 32, pg: 0, zt: Vreg { n: 0 }, zn: Vreg { n: 1 } }, "ldff1sw\t{z0.d}, p0/z, [z1.d, #32]"),
+        (Inst::SveGather64ImmRem4 { op: 33, pg: 0, zt: Vreg { n: 0 }, zn: Vreg { n: 1 } }, "ld1b\t{z0.d}, p0/z, [z1.d, #12]"),
+        (Inst::SveGather64ImmRem4 { op: 34, pg: 0, zt: Vreg { n: 0 }, zn: Vreg { n: 1 } }, "ld1sb\t{z0.d}, p0/z, [z1.d, #12]"),
+        (Inst::SveGather64ImmRem4 { op: 35, pg: 0, zt: Vreg { n: 0 }, zn: Vreg { n: 1 } }, "ld1w\t{z0.d}, p0/z, [z1.d, #48]"),
+        (Inst::SveGather64ImmRem4 { op: 36, pg: 0, zt: Vreg { n: 0 }, zn: Vreg { n: 1 } }, "ld1sw\t{z0.d}, p0/z, [z1.d, #48]"),
+        (Inst::SveGather64ImmRem4 { op: 37, pg: 0, zt: Vreg { n: 0 }, zn: Vreg { n: 1 } }, "ld1d\t{z0.d}, p0/z, [z1.d, #96]"),
+        (Inst::SveGather64ImmRem4 { op: 38, pg: 0, zt: Vreg { n: 0 }, zn: Vreg { n: 1 } }, "st1b\t{z0.d}, p0, [z1.d, #12]"),
+        (Inst::SveGather64ImmRem4 { op: 39, pg: 0, zt: Vreg { n: 0 }, zn: Vreg { n: 1 } }, "st1w\t{z0.d}, p0, [z1.d, #48]"),
+        (Inst::SveGather64ImmRem4 { op: 40, pg: 0, zt: Vreg { n: 0 }, zn: Vreg { n: 1 } }, "st1d\t{z0.d}, p0, [z1.d, #96]"),
+        (Inst::SveGather64ImmRem4 { op: 41, pg: 0, zt: Vreg { n: 0 }, zn: Vreg { n: 1 } }, "ldff1b\t{z0.d}, p0/z, [z1.d, #12]"),
+        (Inst::SveGather64ImmRem4 { op: 42, pg: 0, zt: Vreg { n: 0 }, zn: Vreg { n: 1 } }, "ldff1sb\t{z0.d}, p0/z, [z1.d, #12]"),
+        (Inst::SveGather64ImmRem4 { op: 43, pg: 0, zt: Vreg { n: 0 }, zn: Vreg { n: 1 } }, "ldff1w\t{z0.d}, p0/z, [z1.d, #48]"),
+        (Inst::SveGather64ImmRem4 { op: 44, pg: 0, zt: Vreg { n: 0 }, zn: Vreg { n: 1 } }, "ldff1sw\t{z0.d}, p0/z, [z1.d, #48]"),
+        (Inst::SveGather64ImmRem4 { op: 45, pg: 0, zt: Vreg { n: 0 }, zn: Vreg { n: 1 } }, "ldff1d\t{z0.d}, p0/z, [z1.d, #96]"),
+        (Inst::SveGather64ImmRem4 { op: 46, pg: 0, zt: Vreg { n: 0 }, zn: Vreg { n: 1 } }, "ld1h\t{z0.d}, p0/z, [z1.d, #32]"),
+        (Inst::SveGather64ImmRem4 { op: 47, pg: 0, zt: Vreg { n: 0 }, zn: Vreg { n: 1 } }, "ld1sh\t{z0.d}, p0/z, [z1.d, #32]"),
+        (Inst::SveGather64ImmRem4 { op: 48, pg: 0, zt: Vreg { n: 0 }, zn: Vreg { n: 1 } }, "ld1w\t{z0.d}, p0/z, [z1.d, #64]"),
+        (Inst::SveGather64ImmRem4 { op: 49, pg: 0, zt: Vreg { n: 0 }, zn: Vreg { n: 1 } }, "ld1sw\t{z0.d}, p0/z, [z1.d, #64]"),
+        (Inst::SveGather64ImmRem4 { op: 50, pg: 0, zt: Vreg { n: 0 }, zn: Vreg { n: 1 } }, "ld1d\t{z0.d}, p0/z, [z1.d, #128]"),
+        (Inst::SveGather64ImmRem4 { op: 51, pg: 0, zt: Vreg { n: 0 }, zn: Vreg { n: 1 } }, "st1h\t{z0.d}, p0, [z1.d, #32]"),
+        (Inst::SveGather64ImmRem4 { op: 52, pg: 0, zt: Vreg { n: 0 }, zn: Vreg { n: 1 } }, "st1w\t{z0.d}, p0, [z1.d, #64]"),
+        (Inst::SveGather64ImmRem4 { op: 53, pg: 0, zt: Vreg { n: 0 }, zn: Vreg { n: 1 } }, "st1d\t{z0.d}, p0, [z1.d, #128]"),
+        (Inst::SveGather64ImmRem4 { op: 54, pg: 0, zt: Vreg { n: 0 }, zn: Vreg { n: 1 } }, "ldff1h\t{z0.d}, p0/z, [z1.d, #32]"),
+        (Inst::SveGather64ImmRem4 { op: 55, pg: 0, zt: Vreg { n: 0 }, zn: Vreg { n: 1 } }, "ldff1sh\t{z0.d}, p0/z, [z1.d, #32]"),
+        (Inst::SveGather64ImmRem4 { op: 56, pg: 0, zt: Vreg { n: 0 }, zn: Vreg { n: 1 } }, "ldff1w\t{z0.d}, p0/z, [z1.d, #64]"),
+        (Inst::SveGather64ImmRem4 { op: 57, pg: 0, zt: Vreg { n: 0 }, zn: Vreg { n: 1 } }, "ldff1sw\t{z0.d}, p0/z, [z1.d, #64]"),
+        (Inst::SveGather64ImmRem4 { op: 58, pg: 0, zt: Vreg { n: 0 }, zn: Vreg { n: 1 } }, "ldff1d\t{z0.d}, p0/z, [z1.d, #128]"),
+        (Inst::SveGather64ImmRem4 { op: 59, pg: 0, zt: Vreg { n: 0 }, zn: Vreg { n: 1 } }, "ld1h\t{z0.d}, p0/z, [z1.d, #48]"),
+        (Inst::SveGather64ImmRem4 { op: 60, pg: 0, zt: Vreg { n: 0 }, zn: Vreg { n: 1 } }, "ld1sh\t{z0.d}, p0/z, [z1.d, #48]"),
+        (Inst::SveGather64ImmRem4 { op: 61, pg: 0, zt: Vreg { n: 0 }, zn: Vreg { n: 1 } }, "ld1w\t{z0.d}, p0/z, [z1.d, #96]"),
+        (Inst::SveGather64ImmRem4 { op: 62, pg: 0, zt: Vreg { n: 0 }, zn: Vreg { n: 1 } }, "ld1sw\t{z0.d}, p0/z, [z1.d, #96]"),
+        (Inst::SveGather64ImmRem4 { op: 63, pg: 0, zt: Vreg { n: 0 }, zn: Vreg { n: 1 } }, "ld1d\t{z0.d}, p0/z, [z1.d, #192]"),
+        (Inst::SveGather64ImmRem4 { op: 64, pg: 0, zt: Vreg { n: 0 }, zn: Vreg { n: 1 } }, "st1h\t{z0.d}, p0, [z1.d, #48]"),
+        (Inst::SveGather64ImmRem4 { op: 65, pg: 0, zt: Vreg { n: 0 }, zn: Vreg { n: 1 } }, "st1w\t{z0.d}, p0, [z1.d, #96]"),
+        (Inst::SveGather64ImmRem4 { op: 66, pg: 0, zt: Vreg { n: 0 }, zn: Vreg { n: 1 } }, "st1d\t{z0.d}, p0, [z1.d, #192]"),
+        (Inst::SveGather64ImmRem4 { op: 67, pg: 0, zt: Vreg { n: 0 }, zn: Vreg { n: 1 } }, "ldff1h\t{z0.d}, p0/z, [z1.d, #48]"),
+        (Inst::SveGather64ImmRem4 { op: 68, pg: 0, zt: Vreg { n: 0 }, zn: Vreg { n: 1 } }, "ldff1sh\t{z0.d}, p0/z, [z1.d, #48]"),
+        (Inst::SveGather64ImmRem4 { op: 69, pg: 0, zt: Vreg { n: 0 }, zn: Vreg { n: 1 } }, "ldff1w\t{z0.d}, p0/z, [z1.d, #96]"),
+        (Inst::SveGather64ImmRem4 { op: 70, pg: 0, zt: Vreg { n: 0 }, zn: Vreg { n: 1 } }, "ldff1sw\t{z0.d}, p0/z, [z1.d, #96]"),
+        (Inst::SveGather64ImmRem4 { op: 71, pg: 0, zt: Vreg { n: 0 }, zn: Vreg { n: 1 } }, "ldff1d\t{z0.d}, p0/z, [z1.d, #192]"),
         (Inst::FloatMadd { double: true, sub: false, rd: Vreg { n: 0 }, rn: Vreg { n: 1 }, rm: Vreg { n: 2 }, ra: Vreg { n: 3 } }, "fmadd\td0, d1, d2, d3"),
         (Inst::FloatMadd { double: true, sub: true, rd: Vreg { n: 0 }, rn: Vreg { n: 1 }, rm: Vreg { n: 2 }, ra: Vreg { n: 3 } }, "fmsub\td0, d1, d2, d3"),
         (Inst::FloatMadd { double: false, sub: false, rd: Vreg { n: 0 }, rn: Vreg { n: 1 }, rm: Vreg { n: 2 }, ra: Vreg { n: 3 } }, "fmadd\ts0, s1, s2, s3"),
@@ -24841,6 +25075,31 @@ fn gen_sve_g64_rem12(out_path: &str) {
     std::fs::write(out_path, elf).expect("write sve_g64_rem12");
 }
 
+fn gen_sve_g64_rem34(out_path: &str) {
+    let mut stmts = vec![Stmt::Assign { dst: Local(3), src: Operand::Const(42) }];
+    for op in 0u8..162 {
+        stmts.push(Stmt::SveGather64ImmRem3Test { op, dst: Local(1) });
+        stmts.push(Stmt::Compare { dst: Local(2), op: CmpOp::Eq, lhs: Operand::Copy(Local(1)), rhs: Operand::Const(42) });
+        stmts.push(Stmt::Select { dst: Local(3), cond: Operand::Copy(Local(2)), if_nonzero: Operand::Copy(Local(3)), if_zero: Operand::Const(100 + (op % 75) as u64) });
+    }
+    for op in 0u8..72 {
+        stmts.push(Stmt::SveGather64ImmRem4Test { op, dst: Local(1) });
+        stmts.push(Stmt::Compare { dst: Local(2), op: CmpOp::Eq, lhs: Operand::Copy(Local(1)), rhs: Operand::Const(42) });
+        stmts.push(Stmt::Select { dst: Local(3), cond: Operand::Copy(Local(2)), if_nonzero: Operand::Copy(Local(3)), if_zero: Operand::Const(175 + (op % 75) as u64) });
+    }
+    let prog = Program {
+        functions: vec![Function {
+            param_count: 0,
+            local_count: 4,
+            blocks: vec![Block { stmts, term: Term::Return(Operand::Copy(Local(3))) }],
+        }],
+        main: 0,
+        data: vec![],
+    };
+    let elf = compile_program_pie(&prog).expect("compile sve_g64_rem34");
+    std::fs::write(out_path, elf).expect("write sve_g64_rem34");
+}
+
 fn main() {
     let dir = std::env::args().nth(1).unwrap();
     gen_fib10(&format!("{dir}/fib10"));
@@ -25021,6 +25280,7 @@ fn main() {
     gen_sve_ld1r_rem34(&format!("{dir}/sve_ld1r_rem34"));
     gen_sve_ld1r_rem56(&format!("{dir}/sve_ld1r_rem56"));
     gen_sve_g64_rem12(&format!("{dir}/sve_g64_rem12"));
+    gen_sve_g64_rem34(&format!("{dir}/sve_g64_rem34"));
     gen_runtime_pie(&format!("{dir}/runtime_pie"));
     gen_encode_corpus(&format!("{dir}/encode_corpus.bin"), &format!("{dir}/encode_corpus.expect"));
 }
@@ -25035,7 +25295,7 @@ rustc --edition 2024 -Awarnings -L dependency="$TMP" \
   "$TMP/driver.rs" -o "$TMP/driver"
 
 "$TMP/driver" "$TMP"
-chmod +x "$TMP/fib10" "$TMP/alu_ops" "$TMP/array_loop" "$TMP/globals_fnptr" "$TMP/atomics_llsc" "$TMP/atomics32_f64" "$TMP/float_conv_cmp" "$TMP/signed_f32" "$TMP/switch_fmath" "$TMP/rem_fsqrt" "$TMP/bitops_mulh" "$TMP/args_abi" "$TMP/mem_alloca" "$TMP/memmove_cmp" "$TMP/checked_arith" "$TMP/rot_ok" "$TMP/trap_pie" "$TMP/atomics_8_16" "$TMP/atomic_rmw_fence" "$TMP/int128_arith" "$TMP/int128_shift" "$TMP/int128_cmp" "$TMP/select_popcnt" "$TMP/float_mm_fma" "$TMP/float_round" "$TMP/sat_atomic32" "$TMP/int32_ops" "$TMP/int32_uext" "$TMP/int32_chksat" "$TMP/atomic_rmw_8_16" "$TMP/atomic_minmax" "$TMP/atomic_minmax_8_16" "$TMP/int128_bitops" "$TMP/int128_div" "$TMP/float_copysign" "$TMP/float_conv32" "$TMP/int128_chksat" "$TMP/int128_rotpop" "$TMP/neon_simd" "$TMP/neon_ops" "$TMP/neon_cmp_fma" "$TMP/neon_shuffle_cvt" "$TMP/neon_sat_round" "$TMP/neon_lane_widen" "$TMP/neon_ext_arith" "$TMP/neon_imm_abd" "$TMP/neon_mlal_hadd" "$TMP/lse_atomics" "$TMP/bitfield_crc32" "$TMP/crypto_ext" "$TMP/dot_fcmla_qdmul" "$TMP/sha1_sha3" "$TMP/sha512_i8mm" "$TMP/bf16_fjcvtzs" "$TMP/fp16_simd" "$TMP/fp16_ext_frint" "$TMP/rdma_fhm_ld2" "$TMP/ld34_ld1r_tbx" "$TMP/tbl_sli_sra" "$TMP/fminmaxp_recip" "$TMP/elem_mul_fabd" "$TMP/neon_sat_cmp" "$TMP/cmpz_qrshl_shrn" "$TMP/modimm_hn_w" "$TMP/maxp_addlv_abdl" "$TMP/fixcvt_fcvtr_qshl" "$TMP/shll_shrn_high" "$TMP/neon_high_ops" "$TMP/neon_high_narrow" "$TMP/scalar_cond_bit" "$TMP/scalar_fp_ext" "$TMP/scalar_mul_tbz_qpair" "$TMP/mem_addr_modes" "$TMP/prepost_nt_prfm" "$TMP/barrier_flagm_ext" "$TMP/casp_rcpc_flagm2" "$TMP/sysreg_fp16_bti" "$TMP/fp16_scalar_ext" "$TMP/neon_scalar_sat" "$TMP/neon_scalar_ext" "$TMP/neon_scalar_cmp_cvt" "$TMP/fp16_neon_ext" "$TMP/fp16_elem_complex" "$TMP/neon_elem_indexed" "$TMP/neon_struct_single" "$TMP/lse_bh_poststruct" "$TMP/lse_st_fp_elem" "$TMP/fp_elem_fhm_v64" "$TMP/neon_v64_ext" "$TMP/neon_v64_shift_red" "$TMP/neon_v64_cvt_struct" "$TMP/neon_v64_sat_pair" "$TMP/neon_v64_dot_fp_ext" "$TMP/sm3_sm4_rng_pac" "$TMP/mte_pacld_sb" "$TMP/sve_core" "$TMP/sve_ext" "$TMP/sve2_core" "$TMP/sve2_dot_crypto" "$TMP/sve_mm_bitperm" "$TMP/sve_shift_cvt" "$TMP/sve_fp_perm" "$TMP/sve_alu_pred" "$TMP/sve2_widen_shift" "$TMP/sve2_fp_satmac" "$TMP/sve2_idx_bf16" "$TMP/sve_mem_ext" "$TMP/sve_cmpi_last" "$TMP/sve_imm_adr" "$TMP/sve2_carry_pair" "$TMP/sve2_wmul_sat" "$TMP/sve2_idx_cplx" "$TMP/sve2_sqd_sra" "$TMP/sve2_widen_cmpw" "$TMP/sve_wshift_inc" "$TMP/sve_bh_satinc" "$TMP/sve2_widen_bh" "$TMP/sve2_wmul_shl_bh" "$TMP/sve2_sat_halv_bh" "$TMP/sve2_idx_cmpi_bh" "$TMP/sve_imm_red_bh" "$TMP/sve_fp16_ext" "$TMP/sve_fp64_ext" "$TMP/sve_fp64_cvt" "$TMP/sve_perm_unary" "$TMP/sve_pred_cnt" "$TMP/sve_mem_idx" "$TMP/sve_gather_scatter" "$TMP/sve_ff_struct_mem" "$TMP/sve_int_pred_ext" "$TMP/sve_perm_while_red" "$TMP/sve2_ext_gap" "$TMP/sve2_mul_nar_ext" "$TMP/sve_fp_cplx_sve2_misc" "$TMP/sve_imm_dot_bf16" "$TMP/sve_fcmp_while_f64mm" "$TMP/sve_ld1ro_pat_inc" "$TMP/sve_shimm_idx_prf" "$TMP/sve_ldnf_mulvl_g64" "$TMP/sve_struct_mulvl_g64" "$TMP/sve_negvl_ldnt64_cnt" "$TMP/sve_pat_incdec_prf" "$TMP/sve_satinc_mulpat" "$TMP/sve_sat32_mul2_vl6" "$TMP/sve_sat32_vec78_mul2" "$TMP/sve_sat_vl78_mul2" "$TMP/sve_sat_mulpat_all" "$TMP/sve_vecmul_highvl" "$TMP/sve_inc_sat_highvl" "$TMP/sve_sat_vl64_256" "$TMP/sve_scalar_mul_ext" "$TMP/sve_vecmul_vl_prf" "$TMP/sve_prfl23_mul579" "$TMP/sve_mul10_15_sat" "$TMP/sve_sat_mul_rem" "$TMP/sve_vec_mul_rem" "$TMP/sve_prf_gather_all" "$TMP/sve_prf_g64_imm" "$TMP/sve_mem_mulvl2" "$TMP/sve_mem_mulvl_max" "$TMP/sve_mem_mulvl34" "$TMP/sve_mem_mulvl567" "$TMP/sve_struct_mulvl_all" "$TMP/sve_rqro_g64imm" "$TMP/sve_spill9_vlrem" "$TMP/sve_ld1r_prfmv" "$TMP/sve_ptrue_prf8" "$TMP/sve_prf_mv3_16" "$TMP/sve_prf_b56" "$TMP/sve_prf_mv7910" "$TMP/sve_prf_mv1114" "$TMP/sve_prf_mv1519" "$TMP/sve_prf_mv2023" "$TMP/sve_prf_mv2427" "$TMP/sve_prf_mv2831" "$TMP/sve_ld1r_rem12" "$TMP/sve_ld1r_rem34" "$TMP/sve_ld1r_rem56" "$TMP/sve_g64_rem12" "$TMP/runtime_pie"
+chmod +x "$TMP/fib10" "$TMP/alu_ops" "$TMP/array_loop" "$TMP/globals_fnptr" "$TMP/atomics_llsc" "$TMP/atomics32_f64" "$TMP/float_conv_cmp" "$TMP/signed_f32" "$TMP/switch_fmath" "$TMP/rem_fsqrt" "$TMP/bitops_mulh" "$TMP/args_abi" "$TMP/mem_alloca" "$TMP/memmove_cmp" "$TMP/checked_arith" "$TMP/rot_ok" "$TMP/trap_pie" "$TMP/atomics_8_16" "$TMP/atomic_rmw_fence" "$TMP/int128_arith" "$TMP/int128_shift" "$TMP/int128_cmp" "$TMP/select_popcnt" "$TMP/float_mm_fma" "$TMP/float_round" "$TMP/sat_atomic32" "$TMP/int32_ops" "$TMP/int32_uext" "$TMP/int32_chksat" "$TMP/atomic_rmw_8_16" "$TMP/atomic_minmax" "$TMP/atomic_minmax_8_16" "$TMP/int128_bitops" "$TMP/int128_div" "$TMP/float_copysign" "$TMP/float_conv32" "$TMP/int128_chksat" "$TMP/int128_rotpop" "$TMP/neon_simd" "$TMP/neon_ops" "$TMP/neon_cmp_fma" "$TMP/neon_shuffle_cvt" "$TMP/neon_sat_round" "$TMP/neon_lane_widen" "$TMP/neon_ext_arith" "$TMP/neon_imm_abd" "$TMP/neon_mlal_hadd" "$TMP/lse_atomics" "$TMP/bitfield_crc32" "$TMP/crypto_ext" "$TMP/dot_fcmla_qdmul" "$TMP/sha1_sha3" "$TMP/sha512_i8mm" "$TMP/bf16_fjcvtzs" "$TMP/fp16_simd" "$TMP/fp16_ext_frint" "$TMP/rdma_fhm_ld2" "$TMP/ld34_ld1r_tbx" "$TMP/tbl_sli_sra" "$TMP/fminmaxp_recip" "$TMP/elem_mul_fabd" "$TMP/neon_sat_cmp" "$TMP/cmpz_qrshl_shrn" "$TMP/modimm_hn_w" "$TMP/maxp_addlv_abdl" "$TMP/fixcvt_fcvtr_qshl" "$TMP/shll_shrn_high" "$TMP/neon_high_ops" "$TMP/neon_high_narrow" "$TMP/scalar_cond_bit" "$TMP/scalar_fp_ext" "$TMP/scalar_mul_tbz_qpair" "$TMP/mem_addr_modes" "$TMP/prepost_nt_prfm" "$TMP/barrier_flagm_ext" "$TMP/casp_rcpc_flagm2" "$TMP/sysreg_fp16_bti" "$TMP/fp16_scalar_ext" "$TMP/neon_scalar_sat" "$TMP/neon_scalar_ext" "$TMP/neon_scalar_cmp_cvt" "$TMP/fp16_neon_ext" "$TMP/fp16_elem_complex" "$TMP/neon_elem_indexed" "$TMP/neon_struct_single" "$TMP/lse_bh_poststruct" "$TMP/lse_st_fp_elem" "$TMP/fp_elem_fhm_v64" "$TMP/neon_v64_ext" "$TMP/neon_v64_shift_red" "$TMP/neon_v64_cvt_struct" "$TMP/neon_v64_sat_pair" "$TMP/neon_v64_dot_fp_ext" "$TMP/sm3_sm4_rng_pac" "$TMP/mte_pacld_sb" "$TMP/sve_core" "$TMP/sve_ext" "$TMP/sve2_core" "$TMP/sve2_dot_crypto" "$TMP/sve_mm_bitperm" "$TMP/sve_shift_cvt" "$TMP/sve_fp_perm" "$TMP/sve_alu_pred" "$TMP/sve2_widen_shift" "$TMP/sve2_fp_satmac" "$TMP/sve2_idx_bf16" "$TMP/sve_mem_ext" "$TMP/sve_cmpi_last" "$TMP/sve_imm_adr" "$TMP/sve2_carry_pair" "$TMP/sve2_wmul_sat" "$TMP/sve2_idx_cplx" "$TMP/sve2_sqd_sra" "$TMP/sve2_widen_cmpw" "$TMP/sve_wshift_inc" "$TMP/sve_bh_satinc" "$TMP/sve2_widen_bh" "$TMP/sve2_wmul_shl_bh" "$TMP/sve2_sat_halv_bh" "$TMP/sve2_idx_cmpi_bh" "$TMP/sve_imm_red_bh" "$TMP/sve_fp16_ext" "$TMP/sve_fp64_ext" "$TMP/sve_fp64_cvt" "$TMP/sve_perm_unary" "$TMP/sve_pred_cnt" "$TMP/sve_mem_idx" "$TMP/sve_gather_scatter" "$TMP/sve_ff_struct_mem" "$TMP/sve_int_pred_ext" "$TMP/sve_perm_while_red" "$TMP/sve2_ext_gap" "$TMP/sve2_mul_nar_ext" "$TMP/sve_fp_cplx_sve2_misc" "$TMP/sve_imm_dot_bf16" "$TMP/sve_fcmp_while_f64mm" "$TMP/sve_ld1ro_pat_inc" "$TMP/sve_shimm_idx_prf" "$TMP/sve_ldnf_mulvl_g64" "$TMP/sve_struct_mulvl_g64" "$TMP/sve_negvl_ldnt64_cnt" "$TMP/sve_pat_incdec_prf" "$TMP/sve_satinc_mulpat" "$TMP/sve_sat32_mul2_vl6" "$TMP/sve_sat32_vec78_mul2" "$TMP/sve_sat_vl78_mul2" "$TMP/sve_sat_mulpat_all" "$TMP/sve_vecmul_highvl" "$TMP/sve_inc_sat_highvl" "$TMP/sve_sat_vl64_256" "$TMP/sve_scalar_mul_ext" "$TMP/sve_vecmul_vl_prf" "$TMP/sve_prfl23_mul579" "$TMP/sve_mul10_15_sat" "$TMP/sve_sat_mul_rem" "$TMP/sve_vec_mul_rem" "$TMP/sve_prf_gather_all" "$TMP/sve_prf_g64_imm" "$TMP/sve_mem_mulvl2" "$TMP/sve_mem_mulvl_max" "$TMP/sve_mem_mulvl34" "$TMP/sve_mem_mulvl567" "$TMP/sve_struct_mulvl_all" "$TMP/sve_rqro_g64imm" "$TMP/sve_spill9_vlrem" "$TMP/sve_ld1r_prfmv" "$TMP/sve_ptrue_prf8" "$TMP/sve_prf_mv3_16" "$TMP/sve_prf_b56" "$TMP/sve_prf_mv7910" "$TMP/sve_prf_mv1114" "$TMP/sve_prf_mv1519" "$TMP/sve_prf_mv2023" "$TMP/sve_prf_mv2427" "$TMP/sve_prf_mv2831" "$TMP/sve_ld1r_rem12" "$TMP/sve_ld1r_rem34" "$TMP/sve_ld1r_rem56" "$TMP/sve_g64_rem12" "$TMP/sve_g64_rem34" "$TMP/runtime_pie"
 
 set +e
 run_a64 "$TMP/fib10"; rc_fib=$?
@@ -25217,6 +25477,7 @@ run_a64 "$TMP/sve_ld1r_rem12"; rc_slr12=$?
 run_a64 "$TMP/sve_ld1r_rem34"; rc_slr34=$?
 run_a64 "$TMP/sve_ld1r_rem56"; rc_slr56=$?
 run_a64 "$TMP/sve_g64_rem12"; rc_sg12=$?
+run_a64 "$TMP/sve_g64_rem34"; rc_sg34=$?
 stderr_rt=$(run_a64 "$TMP/runtime_pie" 2>&1 >/dev/null); rc_rt=$?
 set -e
 
@@ -25399,6 +25660,7 @@ echo "  sve_ld1r_rem12 => exit $rc_slr12 (expected 42)"
 echo "  sve_ld1r_rem34 => exit $rc_slr34 (expected 42)"
 echo "  sve_ld1r_rem56 => exit $rc_slr56 (expected 42)"
 echo "  sve_g64_rem12  => exit $rc_sg12 (expected 42)"
+echo "  sve_g64_rem34  => exit $rc_sg34 (expected 42)"
 echo "  runtime_pie    => exit $rc_rt, stderr=\"$stderr_rt\""
 
 test "$rc_fib" -eq 55
@@ -25573,6 +25835,7 @@ test "$rc_slr12" -eq 42
 test "$rc_slr34" -eq 42
 test "$rc_slr56" -eq 42
 test "$rc_sg12" -eq 42
+test "$rc_sg34" -eq 42
 test "$rc_s2fm" -eq 42
 test "$rc_s2ib" -eq 42
 test "$rc_smex" -eq 42
