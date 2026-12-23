@@ -1516,6 +1516,8 @@ pub enum Stmt {
     SveSubImmHTest { op: u8, dst: Local },
     SveSubrImmHTest { op: u8, dst: Local },
     SveSqaddImmHTest { op: u8, dst: Local },
+    SveUqaddImmHTest { op: u8, dst: Local },
+    SveSqsubImmHTest { op: u8, dst: Local },
 }
 
 /// Basic block terminator.
