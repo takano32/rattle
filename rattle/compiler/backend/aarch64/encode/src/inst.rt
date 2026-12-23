@@ -1239,4 +1239,8 @@ pub enum Inst {
     SveCmpSignedImmS { op: u8, pd: u8, pg: u8, zn: Vreg },
     /// SVE signed `CMP{EQ,NE,GT,GE,LT,LE}` 5-bit imm `.d` (`simm5` -16..=15, 6 × 32 = 192, `op`: 0..=191).
     SveCmpSignedImmD { op: u8, pd: u8, pg: u8, zn: Vreg },
+    /// SVE unsigned `CMP{HI,HS,LO,LS}` 7-bit imm `.b` (`uimm7` 0..=63, 4 × 64 = 256, `op`: 0..=255).
+    SveCmpUnsignedImmB0 { op: u8, pd: u8, pg: u8, zn: Vreg },
+    /// SVE unsigned `CMP{HI,HS,LO,LS}` 7-bit imm `.b` (`uimm7` 64..=127, 4 × 64 = 256, `op`: 0..=255).
+    SveCmpUnsignedImmB1 { op: u8, pd: u8, pg: u8, zn: Vreg },
 }
