@@ -1488,6 +1488,8 @@ pub enum Stmt {
     SveCmpUnsignedImmS1Test { op: u8, dst: Local },
     SveCmpUnsignedImmD0Test { op: u8, dst: Local },
     SveCmpUnsignedImmD1Test { op: u8, dst: Local },
+    SveAddImmSTest { op: u8, dst: Local },
+    SveSubImmSTest { op: u8, dst: Local },
 }
 
 /// Basic block terminator.
