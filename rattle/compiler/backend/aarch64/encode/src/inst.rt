@@ -1231,4 +1231,8 @@ pub enum Inst {
     SveGather32ImmA { op: u8, pg: u8, zt: Vreg, zn: Vreg },
     /// SVE 32-bit gather/scatter `[z1.s, #imm5]` (`imm5` 16..=31, 13 forms × 16 = 208, `op`: 0..=207).
     SveGather32ImmB { op: u8, pg: u8, zt: Vreg, zn: Vreg },
+    /// SVE signed `CMP{EQ,NE,GT,GE,LT,LE}` 5-bit imm `.b` (`simm5` -16..=15, 6 × 32 = 192, `op`: 0..=191).
+    SveCmpSignedImmB { op: u8, pd: u8, pg: u8, zn: Vreg },
+    /// SVE signed `CMP{EQ,NE,GT,GE,LT,LE}` 5-bit imm `.h` (`simm5` -16..=15, 6 × 32 = 192, `op`: 0..=191).
+    SveCmpSignedImmH { op: u8, pd: u8, pg: u8, zn: Vreg },
 }

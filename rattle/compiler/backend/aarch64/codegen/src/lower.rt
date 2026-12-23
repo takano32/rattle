@@ -12558,6 +12558,50 @@ fn emit_function(
                     }
                     store_local(asm, X9, dst, func.local_count)?;
                 }
+                Stmt::SveCmpSignedImmBTest { op, dst } => {
+                    let z0 = Vreg { n: 0 };
+                    let imm = ((op / 6) as i64) - 16;
+                    let cond = op % 6;
+                    let val: i64 = match cond {
+                        0 | 3 | 5 => imm,     // eq, ge, le
+                        1 | 2 => imm + 1,     // ne, gt
+                        _ => imm - 1,         // lt
+                    };
+                    asm.emit(Inst::AddSubImm { width: Width::W64, sub: true, set_flags: false, rd: SP, rn: SP, imm12: 64, shift12: false });
+                    load_operand(asm, X11, Operand::Const(0), func.local_count)?;
+                    load_operand(asm, X12, Operand::Const(1), func.local_count)?;
+                    asm.emit(Inst::SvePred { op: 2, size: 0, pd: 0, rn: X11, rm: X12 });
+                    load_operand(asm, X11, Operand::Const(val as u64), func.local_count)?;
+                    asm.emit(Inst::FmovToD { rd: z0, rn: X11 });
+                    asm.emit(Inst::SveCmpSignedImmB { op, pd: 1, pg: 0, zn: z0 });
+                    asm.emit(Inst::SveSpillMulVl9I { op: 3, zt_pt: 1, rn: SP });
+                    asm.emit(Inst::MemImm { size_log2: 0, load: true, rt: X9, rn: SP, imm12: 0 });
+                    asm.emit(Inst::AddSubImm { width: Width::W64, sub: false, set_flags: false, rd: X9, rn: X9, imm12: 41, shift12: false });
+                    asm.emit(Inst::AddSubImm { width: Width::W64, sub: false, set_flags: false, rd: SP, rn: SP, imm12: 64, shift12: false });
+                    store_local(asm, X9, dst, func.local_count)?;
+                }
+                Stmt::SveCmpSignedImmHTest { op, dst } => {
+                    let z0 = Vreg { n: 0 };
+                    let imm = ((op / 6) as i64) - 16;
+                    let cond = op % 6;
+                    let val: i64 = match cond {
+                        0 | 3 | 5 => imm,     // eq, ge, le
+                        1 | 2 => imm + 1,     // ne, gt
+                        _ => imm - 1,         // lt
+                    };
+                    asm.emit(Inst::AddSubImm { width: Width::W64, sub: true, set_flags: false, rd: SP, rn: SP, imm12: 64, shift12: false });
+                    load_operand(asm, X11, Operand::Const(0), func.local_count)?;
+                    load_operand(asm, X12, Operand::Const(1), func.local_count)?;
+                    asm.emit(Inst::SvePred { op: 2, size: 1, pd: 0, rn: X11, rm: X12 });
+                    load_operand(asm, X11, Operand::Const(val as u64), func.local_count)?;
+                    asm.emit(Inst::FmovToD { rd: z0, rn: X11 });
+                    asm.emit(Inst::SveCmpSignedImmH { op, pd: 1, pg: 0, zn: z0 });
+                    asm.emit(Inst::SveSpillMulVl9I { op: 3, zt_pt: 1, rn: SP });
+                    asm.emit(Inst::MemImm { size_log2: 0, load: true, rt: X9, rn: SP, imm12: 0 });
+                    asm.emit(Inst::AddSubImm { width: Width::W64, sub: false, set_flags: false, rd: X9, rn: X9, imm12: 41, shift12: false });
+                    asm.emit(Inst::AddSubImm { width: Width::W64, sub: false, set_flags: false, rd: SP, rn: SP, imm12: 64, shift12: false });
+                    store_local(asm, X9, dst, func.local_count)?;
+                }
                 Stmt::SveFp64ImmTest { op, dst } => {
                     let z0 = Vreg { n: 0 };
                     asm.emit(Inst::SvePred { op: 0, size: 3, pd: 0, rn: XZR, rm: XZR });
