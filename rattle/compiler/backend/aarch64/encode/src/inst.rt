@@ -1271,4 +1271,8 @@ pub enum Inst {
     SveUqsubImmS { op: u8, zdn: Vreg },
     /// SVE `MUL z0.s, z0.s, #simm8` remaining signed immediates (`op`: 0..=253).
     SveMulImmS { op: u8, zdn: Vreg },
+    /// SVE `SMAX z0.s, z0.s, #simm8` remaining signed immediates (`op`: 0..=254).
+    SveSmaxImmS { op: u8, zdn: Vreg },
+    /// SVE `SMIN z0.s, z0.s, #simm8` remaining signed immediates (`op`: 0..=254).
+    SveSminImmS { op: u8, zdn: Vreg },
 }
