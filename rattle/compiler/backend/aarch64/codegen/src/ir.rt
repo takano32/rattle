@@ -1456,6 +1456,7 @@ pub enum Stmt {
     SvePrfG64Imm19_22Test { op: u8, dst: Local },
     SvePrfG64Imm23_26Test { op: u8, dst: Local },
     SvePrfG64Imm27_30Test { op: u8, dst: Local },
+    SvePrfG64Imm1_4RemTest { op: u8, dst: Local },
 }
 
 /// Basic block terminator.

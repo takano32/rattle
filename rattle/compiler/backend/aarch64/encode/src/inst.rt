@@ -1191,4 +1191,6 @@ pub enum Inst {
     SvePrfG64Imm23_26 { op: u8, pg: u8, zn: Vreg },
     /// SVE `PRF{B,H,W,D}` all 12 hints with `[z1.d, #imm]` `imm5` in `{27,28,29,30}` (`op`: 0..=191).
     SvePrfG64Imm27_30 { op: u8, pg: u8, zn: Vreg },
+    /// SVE `PRF{B,H,W,D}` remaining partial `[z1.d, #imm]` `imm5` in `{1..4}` (`op`: 0..=140).
+    SvePrfG64Imm1_4Rem { op: u8, pg: u8, zn: Vreg },
 }
