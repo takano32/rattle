@@ -1223,4 +1223,8 @@ pub enum Inst {
     SveSpillMulVl9G { op: u8, zt_pt: u8, rn: Reg },
     /// SVE `LDR/STR z0/p0` 9-bit signed `mul vl` offsets `#±181..#±204` (`op`: 0..=191).
     SveSpillMulVl9H { op: u8, zt_pt: u8, rn: Reg },
+    /// SVE `LDR/STR z0/p0` 9-bit signed `mul vl` remaining offsets part 1 (`op`: 0..=203).
+    SveSpillMulVl9I { op: u8, zt_pt: u8, rn: Reg },
+    /// SVE `LDR/STR z0/p0` 9-bit signed `mul vl` remaining offsets part 2 (`op`: 0..=203).
+    SveSpillMulVl9J { op: u8, zt_pt: u8, rn: Reg },
 }

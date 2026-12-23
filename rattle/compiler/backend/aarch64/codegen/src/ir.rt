@@ -1472,6 +1472,8 @@ pub enum Stmt {
     SveSpillMulVl9FTest { op: u8, dst: Local },
     SveSpillMulVl9GTest { op: u8, dst: Local },
     SveSpillMulVl9HTest { op: u8, dst: Local },
+    SveSpillMulVl9ITest { op: u8, dst: Local },
+    SveSpillMulVl9JTest { op: u8, dst: Local },
 }
 
 /// Basic block terminator.
