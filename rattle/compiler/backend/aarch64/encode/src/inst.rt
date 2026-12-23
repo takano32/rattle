@@ -1207,4 +1207,8 @@ pub enum Inst {
     SvePrfG32Imm24_27 { op: u8, pg: u8, zn: Vreg },
     /// SVE `PRF{B,H,W,D}` remaining 32-bit `[z1.s, #imm]` `imm5` in `{0,28..31}` (`op`: 0..=235).
     SvePrfG32ImmRem { op: u8, pg: u8, zn: Vreg },
+    /// SVE `LDR/STR z0/p0` 9-bit signed `mul vl` offsets `#±9..#±15, #±17..#±31, #±33..#±34` (`op`: 0..=191).
+    SveSpillMulVl9A { op: u8, zt_pt: u8, rn: Reg },
+    /// SVE `LDR/STR z0/p0` 9-bit signed `mul vl` offsets `#±35..#±58` (`op`: 0..=191).
+    SveSpillMulVl9B { op: u8, zt_pt: u8, rn: Reg },
 }
