@@ -1201,4 +1201,8 @@ pub enum Inst {
     SvePrfG32Imm10_14 { op: u8, pg: u8, zn: Vreg },
     /// SVE `PRF{B,H,W,D}` all 12 hints with 32-bit `[z1.s, #imm]` `imm5` in `{15..18}` (`op`: 0..=191).
     SvePrfG32Imm15_18 { op: u8, pg: u8, zn: Vreg },
+    /// SVE `PRF{B,H,W,D}` all 12 hints with 32-bit `[z1.s, #imm]` `imm5` in `{19..23}` (`op`: 0..=239).
+    SvePrfG32Imm19_23 { op: u8, pg: u8, zn: Vreg },
+    /// SVE `PRF{B,H,W,D}` all 12 hints with 32-bit `[z1.s, #imm]` `imm5` in `{24..27}` (`op`: 0..=191).
+    SvePrfG32Imm24_27 { op: u8, pg: u8, zn: Vreg },
 }
