@@ -1341,4 +1341,6 @@ pub enum Inst {
     SveDupImmB { op: u8, zd: Vreg },
     SveDupImmH { op: u8, zd: Vreg },
     SveDupImmS { op: u8, zd: Vreg },
+    SveDupImmD { op: u8, zd: Vreg },
+    SveDupShImmH { op: u8, zd: Vreg },
 }
