@@ -1359,4 +1359,6 @@ pub enum Inst {
     SveCpyzShImmH { op: u8, zd: Vreg },
     SveCpyzShImmS { op: u8, zd: Vreg },
     SveCpyzShImmD { op: u8, zd: Vreg },
+    SveFdupImmH { op: u8, zd: Vreg },
+    SveFdupImmS { op: u8, zd: Vreg },
 }
