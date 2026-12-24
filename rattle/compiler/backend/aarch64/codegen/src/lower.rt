@@ -14085,6 +14085,38 @@ fn emit_function(
                     asm.emit(Inst::AluReg { width: Width::W64, op: AluOp::Sub, rd: X9, rn: X9, rm: X12, shift: ShiftKind::Lsl, amount: 0 });
                     store_local(asm, X9, dst, func.local_count)?;
                 }
+                Stmt::SveIndexImmB2Test { op, dst } => {
+                    let z0 = Vreg { n: 0 };
+                    let imm1 = -16 + ((op >> 5) & 7) as i64;
+                    let raw2 = (op & 31) as i64;
+                    let imm2 = if raw2 >= 16 { raw2 - 32 } else { raw2 };
+                    let b0 = (imm1 & 0xff) as u64;
+                    let b1 = ((imm1 + imm2) & 0xff) as u64;
+                    let b2 = ((imm1 + 2 * imm2) & 0xff) as u64;
+                    let b3 = ((imm1 + 3 * imm2) & 0xff) as u64;
+                    let expected = b0 | (b1 << 8) | (b2 << 16) | (b3 << 24);
+                    asm.emit(Inst::SveIndexImmB2 { op, zd: z0 });
+                    asm.emit(Inst::FmovFromS { rd: X9, rn: z0 });
+                    load_operand(asm, X12, Operand::Const(expected.wrapping_sub(42)), func.local_count)?;
+                    asm.emit(Inst::AluReg { width: Width::W64, op: AluOp::Sub, rd: X9, rn: X9, rm: X12, shift: ShiftKind::Lsl, amount: 0 });
+                    store_local(asm, X9, dst, func.local_count)?;
+                }
+                Stmt::SveIndexImmB3Test { op, dst } => {
+                    let z0 = Vreg { n: 0 };
+                    let imm1 = -8 + ((op >> 5) & 7) as i64;
+                    let raw2 = (op & 31) as i64;
+                    let imm2 = if raw2 >= 16 { raw2 - 32 } else { raw2 };
+                    let b0 = (imm1 & 0xff) as u64;
+                    let b1 = ((imm1 + imm2) & 0xff) as u64;
+                    let b2 = ((imm1 + 2 * imm2) & 0xff) as u64;
+                    let b3 = ((imm1 + 3 * imm2) & 0xff) as u64;
+                    let expected = b0 | (b1 << 8) | (b2 << 16) | (b3 << 24);
+                    asm.emit(Inst::SveIndexImmB3 { op, zd: z0 });
+                    asm.emit(Inst::FmovFromS { rd: X9, rn: z0 });
+                    load_operand(asm, X12, Operand::Const(expected.wrapping_sub(42)), func.local_count)?;
+                    asm.emit(Inst::AluReg { width: Width::W64, op: AluOp::Sub, rd: X9, rn: X9, rm: X12, shift: ShiftKind::Lsl, amount: 0 });
+                    store_local(asm, X9, dst, func.local_count)?;
+                }
                 Stmt::SveFp64ImmTest { op, dst } => {
                     let z0 = Vreg { n: 0 };
                     asm.emit(Inst::SvePred { op: 0, size: 3, pd: 0, rn: XZR, rm: XZR });
