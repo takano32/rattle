@@ -1309,4 +1309,6 @@ pub enum Inst {
     SveSubImmB { op: u8, zdn: Vreg },
     SveSubrImmB { op: u8, zdn: Vreg },
     SveSqaddImmB { op: u8, zdn: Vreg },
+    SveUqaddImmB { op: u8, zdn: Vreg },
+    SveSqsubImmB { op: u8, zdn: Vreg },
 }
