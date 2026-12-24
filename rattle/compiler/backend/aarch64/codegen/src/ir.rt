@@ -1576,6 +1576,8 @@ pub enum Stmt {
     SveCpyzImmSTest { op: u8, dst: Local },
     SveCpyzImmDTest { op: u8, dst: Local },
     SveCpyzShImmHTest { op: u8, dst: Local },
+    SveCpyzShImmSTest { op: u8, dst: Local },
+    SveCpyzShImmDTest { op: u8, dst: Local },
 }
 
 /// Basic block terminator.
