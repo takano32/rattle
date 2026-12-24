@@ -1365,4 +1365,6 @@ pub enum Inst {
     SveFcpyImmH { op: u8, zd: Vreg },
     SveFcpyImmS { op: u8, zd: Vreg },
     SveFcpyImmD { op: u8, zd: Vreg },
+    SveIndexImmB0 { op: u8, zd: Vreg },
+    SveIndexImmB1 { op: u8, zd: Vreg },
 }
