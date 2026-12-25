@@ -48914,6 +48914,8 @@ pub fn encode_word(inst: Inst) -> u32 {
         Inst::SveIndexImmH3 { op, zd } => 0x04604000 | (((op as u32) & 31) << 16) | ((24 + (((op as u32) >> 5) & 7)) << 5) | ((zd.n as u32) & 31),
         Inst::SveIndexImmS0 { op, zd } => 0x04a04000 | (((op as u32) & 31) << 16) | ((((op as u32) >> 5) & 7) << 5) | ((zd.n as u32) & 31),
         Inst::SveIndexImmS1 { op, zd } => 0x04a04000 | (((op as u32) & 31) << 16) | ((8 + (((op as u32) >> 5) & 7)) << 5) | ((zd.n as u32) & 31),
+        Inst::SveIndexImmS2 { op, zd } => 0x04a04000 | (((op as u32) & 31) << 16) | ((16 + (((op as u32) >> 5) & 7)) << 5) | ((zd.n as u32) & 31),
+        Inst::SveIndexImmS3 { op, zd } => 0x04a04000 | (((op as u32) & 31) << 16) | ((24 + (((op as u32) >> 5) & 7)) << 5) | ((zd.n as u32) & 31),
     }
 }
 
