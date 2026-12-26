@@ -1379,4 +1379,6 @@ pub enum Inst {
     SveIndexImmS3 { op: u8, zd: Vreg },
     SveIndexImmD0 { op: u8, zd: Vreg },
     SveIndexImmD1 { op: u8, zd: Vreg },
+    SveIndexImmD2 { op: u8, zd: Vreg },
+    SveIndexImmD3 { op: u8, zd: Vreg },
 }
