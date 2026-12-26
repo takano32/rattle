@@ -14237,6 +14237,38 @@ fn emit_function(
                     asm.emit(Inst::AluReg { width: Width::W64, op: AluOp::Sub, rd: X9, rn: X9, rm: X12, shift: ShiftKind::Lsl, amount: 0 });
                     store_local(asm, X9, dst, func.local_count)?;
                 }
+                Stmt::SveIndexImmD0Test { op, dst } => {
+                    let z0 = Vreg { n: 0 };
+                    let imm1 = ((op >> 5) & 7) as i64;
+                    let raw2 = (op & 31) as i64;
+                    let imm2 = if raw2 >= 16 { raw2 - 32 } else { raw2 };
+                    let d0 = imm1 as u64;
+                    let d1 = (imm1 + imm2) as u64;
+                    let expected = d0.wrapping_add(d1 << 8);
+                    asm.emit(Inst::SveIndexImmD0 { op, zd: z0 });
+                    asm.emit(Inst::FmovFromD { rd: X9, rn: z0 });
+                    asm.emit(Inst::VecExtractGen { signed: false, size: 3, lane: 1, rd: X10, rn: z0 });
+                    asm.emit(Inst::AluReg { width: Width::W64, op: AluOp::Add, rd: X9, rn: X9, rm: X10, shift: ShiftKind::Lsl, amount: 8 });
+                    load_operand(asm, X12, Operand::Const(expected.wrapping_sub(42)), func.local_count)?;
+                    asm.emit(Inst::AluReg { width: Width::W64, op: AluOp::Sub, rd: X9, rn: X9, rm: X12, shift: ShiftKind::Lsl, amount: 0 });
+                    store_local(asm, X9, dst, func.local_count)?;
+                }
+                Stmt::SveIndexImmD1Test { op, dst } => {
+                    let z0 = Vreg { n: 0 };
+                    let imm1 = 8 + ((op >> 5) & 7) as i64;
+                    let raw2 = (op & 31) as i64;
+                    let imm2 = if raw2 >= 16 { raw2 - 32 } else { raw2 };
+                    let d0 = imm1 as u64;
+                    let d1 = (imm1 + imm2) as u64;
+                    let expected = d0.wrapping_add(d1 << 8);
+                    asm.emit(Inst::SveIndexImmD1 { op, zd: z0 });
+                    asm.emit(Inst::FmovFromD { rd: X9, rn: z0 });
+                    asm.emit(Inst::VecExtractGen { signed: false, size: 3, lane: 1, rd: X10, rn: z0 });
+                    asm.emit(Inst::AluReg { width: Width::W64, op: AluOp::Add, rd: X9, rn: X9, rm: X10, shift: ShiftKind::Lsl, amount: 8 });
+                    load_operand(asm, X12, Operand::Const(expected.wrapping_sub(42)), func.local_count)?;
+                    asm.emit(Inst::AluReg { width: Width::W64, op: AluOp::Sub, rd: X9, rn: X9, rm: X12, shift: ShiftKind::Lsl, amount: 0 });
+                    store_local(asm, X9, dst, func.local_count)?;
+                }
                 Stmt::SveFp64ImmTest { op, dst } => {
                     let z0 = Vreg { n: 0 };
                     asm.emit(Inst::SvePred { op: 0, size: 3, pd: 0, rn: XZR, rm: XZR });

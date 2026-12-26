@@ -1596,6 +1596,8 @@ pub enum Stmt {
     SveIndexImmS1Test { op: u8, dst: Local },
     SveIndexImmS2Test { op: u8, dst: Local },
     SveIndexImmS3Test { op: u8, dst: Local },
+    SveIndexImmD0Test { op: u8, dst: Local },
+    SveIndexImmD1Test { op: u8, dst: Local },
 }
 
 /// Basic block terminator.
