@@ -48928,6 +48928,13 @@ pub fn encode_word(inst: Inst) -> u32 {
             let base: u32 = match op { 0 => 0x04008000, 1 => 0x04018000, _ => 0x04038000 };
             base | ((((t as u32) >> 5) & 3) << 22) | (((pg as u32) & 7) << 10) | (((t as u32) & 31) << 5) | ((zd.n as u32) & 31)
         }
+        Inst::SveAsrdImm { t, pg, zd } => {
+            0x04048000 | ((((t as u32) >> 5) & 3) << 22) | (((pg as u32) & 7) << 10) | (((t as u32) & 31) << 5) | ((zd.n as u32) & 31)
+        }
+        Inst::Sve2ShiftImmAcc { op, t, zd, zn } => {
+            let base: u32 = match op { 0 => 0x4500f400, 1 => 0x4500f000, 2 => 0x4500e000, _ => 0x4500e400 };
+            base | ((((t as u32) >> 5) & 3) << 22) | (((t as u32) & 31) << 16) | (((zn.n as u32) & 31) << 5) | ((zd.n as u32) & 31)
+        }
     }
 }
 

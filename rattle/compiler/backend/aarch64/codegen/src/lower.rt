@@ -14399,6 +14399,101 @@ fn emit_function(
                     asm.emit(Inst::AluReg { width: Width::W64, op: AluOp::Sub, rd: X9, rn: X9, rm: X12, shift: ShiftKind::Lsl, amount: 0 });
                     store_local(asm, X9, dst, func.local_count)?;
                 }
+                Stmt::SveAsrdImmTest { t, dst } => {
+                    let z0 = Vreg { n: 0 };
+                    let val: u64 = 0x95a3_c7e1_8b4d_8fa9;
+                    let (size, mask, expected): (u8, u64, u64) = if t < 16 {
+                        let sh = (16 - t) as u32;
+                        let xi = (val & 0xff) as u8 as i8 as i128;
+                        (0, 0xff, ((xi / (1i128 << sh)) as u64) & 0xff)
+                    } else if t < 32 {
+                        let sh = (32 - t) as u32;
+                        let xi = (val & 0xffff) as u16 as i16 as i128;
+                        (1, 0xffff, ((xi / (1i128 << sh)) as u64) & 0xffff)
+                    } else if t < 64 {
+                        let sh = (64 - t) as u32;
+                        let xi = (val & 0xffffffff) as u32 as i32 as i128;
+                        (2, 0xffffffff, ((xi / (1i128 << sh)) as u64) & 0xffffffff)
+                    } else {
+                        let sh = (128 - t) as u32;
+                        let xi = val as i64 as i128;
+                        (3, 0, (xi / (1i128 << sh)) as u64)
+                    };
+                    asm.emit(Inst::SvePred { op: 0, size, pd: 0, rn: XZR, rm: XZR });
+                    load_operand(asm, X9, Operand::Const(val), func.local_count)?;
+                    asm.emit(Inst::FmovToD { rd: z0, rn: X9 });
+                    asm.emit(Inst::SveAsrdImm { t, pg: 0, zd: z0 });
+                    asm.emit(Inst::FmovFromD { rd: X9, rn: z0 });
+                    if mask != 0 {
+                        load_operand(asm, X12, Operand::Const(mask), func.local_count)?;
+                        asm.emit(Inst::AluReg { width: Width::W64, op: AluOp::And, rd: X9, rn: X9, rm: X12, shift: ShiftKind::Lsl, amount: 0 });
+                    }
+                    load_operand(asm, X12, Operand::Const(expected.wrapping_sub(42)), func.local_count)?;
+                    asm.emit(Inst::AluReg { width: Width::W64, op: AluOp::Sub, rd: X9, rn: X9, rm: X12, shift: ShiftKind::Lsl, amount: 0 });
+                    store_local(asm, X9, dst, func.local_count)?;
+                }
+                Stmt::Sve2ShiftImmAccTest { op, t, dst } => {
+                    let z0 = Vreg { n: 0 };
+                    let z1 = Vreg { n: 1 };
+                    let dval: u64 = 0x3c5a_7e91_b2d4_68f3;
+                    let sval: u64 = 0x95a3_c7e1_8b4d_8fa9;
+                    let (esize, mask): (u32, u64) = if t < 16 {
+                        (8, 0xff)
+                    } else if t < 32 {
+                        (16, 0xffff)
+                    } else if t < 64 {
+                        (32, 0xffffffff)
+                    } else {
+                        (64, 0xffffffff_ffffffff)
+                    };
+                    let d = dval & mask;
+                    let s = sval & mask;
+                    let expected: u64 = match op {
+                        0 => {
+                            let sh = (t as u32) - esize;
+                            let low_mask = if sh == 0 { 0u64 } else { ((1u128 << sh) - 1) as u64 };
+                            ((d & low_mask) | ((s << sh) & mask)) & mask
+                        }
+                        1 => {
+                            let sh = 2 * esize - (t as u32);
+                            if sh == esize {
+                                d
+                            } else {
+                                let low_mask = ((1u128 << (esize - sh)) - 1) as u64;
+                                ((d & !low_mask) | ((s >> sh) & low_mask)) & mask
+                            }
+                        }
+                        2 => {
+                            let sh = 2 * esize - (t as u32);
+                            let eff = if sh == esize { esize - 1 } else { sh };
+                            let shifted: u64 = match esize {
+                                8 => ((s as u8 as i8) >> eff) as u8 as u64,
+                                16 => ((s as u16 as i16) >> eff) as u16 as u64,
+                                32 => ((s as u32 as i32) >> eff) as u32 as u64,
+                                _ => ((s as i64) >> eff) as u64,
+                            };
+                            d.wrapping_add(shifted) & mask
+                        }
+                        _ => {
+                            let sh = 2 * esize - (t as u32);
+                            let shifted = if sh == esize { 0 } else { s >> sh };
+                            d.wrapping_add(shifted) & mask
+                        }
+                    };
+                    load_operand(asm, X9, Operand::Const(dval), func.local_count)?;
+                    asm.emit(Inst::FmovToD { rd: z0, rn: X9 });
+                    load_operand(asm, X9, Operand::Const(sval), func.local_count)?;
+                    asm.emit(Inst::FmovToD { rd: z1, rn: X9 });
+                    asm.emit(Inst::Sve2ShiftImmAcc { op, t, zd: z0, zn: z1 });
+                    asm.emit(Inst::FmovFromD { rd: X9, rn: z0 });
+                    if esize != 64 {
+                        load_operand(asm, X12, Operand::Const(mask), func.local_count)?;
+                        asm.emit(Inst::AluReg { width: Width::W64, op: AluOp::And, rd: X9, rn: X9, rm: X12, shift: ShiftKind::Lsl, amount: 0 });
+                    }
+                    load_operand(asm, X12, Operand::Const(expected.wrapping_sub(42)), func.local_count)?;
+                    asm.emit(Inst::AluReg { width: Width::W64, op: AluOp::Sub, rd: X9, rn: X9, rm: X12, shift: ShiftKind::Lsl, amount: 0 });
+                    store_local(asm, X9, dst, func.local_count)?;
+                }
                 Stmt::SveFp64ImmTest { op, dst } => {
                     let z0 = Vreg { n: 0 };
                     asm.emit(Inst::SvePred { op: 0, size: 3, pd: 0, rn: XZR, rm: XZR });
