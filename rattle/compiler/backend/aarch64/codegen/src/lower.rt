@@ -14301,6 +14301,104 @@ fn emit_function(
                     asm.emit(Inst::AluReg { width: Width::W64, op: AluOp::Sub, rd: X9, rn: X9, rm: X12, shift: ShiftKind::Lsl, amount: 0 });
                     store_local(asm, X9, dst, func.local_count)?;
                 }
+                Stmt::SveShiftImmUnpredTest { op, t, dst } => {
+                    let z0 = Vreg { n: 0 };
+                    let z1 = Vreg { n: 1 };
+                    let val: u64 = 0x95a3_c7e1_8b4d_8fa9;
+                    let (mask, expected): (u64, u64) = if t < 16 {
+                        let lane = val & 0xff;
+                        let exp = match op {
+                            0 => { let sh = 16 - t; (((lane as u8 as i8) >> (if sh == 8 { 7 } else { sh })) as u8) as u64 }
+                            1 => { let sh = 16 - t; if sh == 8 { 0 } else { lane >> sh } }
+                            _ => { let sh = t - 8; (lane << sh) & 0xff }
+                        };
+                        (0xff, exp)
+                    } else if t < 32 {
+                        let lane = val & 0xffff;
+                        let exp = match op {
+                            0 => { let sh = 32 - t; (((lane as u16 as i16) >> (if sh == 16 { 15 } else { sh })) as u16) as u64 }
+                            1 => { let sh = 32 - t; if sh == 16 { 0 } else { lane >> sh } }
+                            _ => { let sh = t - 16; (lane << sh) & 0xffff }
+                        };
+                        (0xffff, exp)
+                    } else if t < 64 {
+                        let lane = val & 0xffffffff;
+                        let exp = match op {
+                            0 => { let sh = 64 - t; (((lane as u32 as i32) >> (if sh == 32 { 31 } else { sh })) as u32) as u64 }
+                            1 => { let sh = 64 - t; if sh == 32 { 0 } else { lane >> sh } }
+                            _ => { let sh = t - 32; (lane << sh) & 0xffffffff }
+                        };
+                        (0xffffffff, exp)
+                    } else {
+                        let lane = val;
+                        let exp = match op {
+                            0 => { let sh = 128 - t; ((lane as i64) >> (if sh == 64 { 63 } else { sh })) as u64 }
+                            1 => { let sh = 128 - t; if sh == 64 { 0 } else { lane >> sh } }
+                            _ => { let sh = t - 64; lane << sh }
+                        };
+                        (0, exp)
+                    };
+                    load_operand(asm, X9, Operand::Const(val), func.local_count)?;
+                    asm.emit(Inst::FmovToD { rd: z1, rn: X9 });
+                    asm.emit(Inst::SveShiftImmUnpred { op, t, zd: z0, zn: z1 });
+                    asm.emit(Inst::FmovFromD { rd: X9, rn: z0 });
+                    if mask != 0 {
+                        load_operand(asm, X12, Operand::Const(mask), func.local_count)?;
+                        asm.emit(Inst::AluReg { width: Width::W64, op: AluOp::And, rd: X9, rn: X9, rm: X12, shift: ShiftKind::Lsl, amount: 0 });
+                    }
+                    load_operand(asm, X12, Operand::Const(expected.wrapping_sub(42)), func.local_count)?;
+                    asm.emit(Inst::AluReg { width: Width::W64, op: AluOp::Sub, rd: X9, rn: X9, rm: X12, shift: ShiftKind::Lsl, amount: 0 });
+                    store_local(asm, X9, dst, func.local_count)?;
+                }
+                Stmt::SveShiftImmPredTest { op, t, dst } => {
+                    let z0 = Vreg { n: 0 };
+                    let val: u64 = 0x95a3_c7e1_8b4d_8fa9;
+                    let (size, mask, expected): (u8, u64, u64) = if t < 16 {
+                        let lane = val & 0xff;
+                        let exp = match op {
+                            0 => { let sh = 16 - t; (((lane as u8 as i8) >> (if sh == 8 { 7 } else { sh })) as u8) as u64 }
+                            1 => { let sh = 16 - t; if sh == 8 { 0 } else { lane >> sh } }
+                            _ => { let sh = t - 8; (lane << sh) & 0xff }
+                        };
+                        (0, 0xff, exp)
+                    } else if t < 32 {
+                        let lane = val & 0xffff;
+                        let exp = match op {
+                            0 => { let sh = 32 - t; (((lane as u16 as i16) >> (if sh == 16 { 15 } else { sh })) as u16) as u64 }
+                            1 => { let sh = 32 - t; if sh == 16 { 0 } else { lane >> sh } }
+                            _ => { let sh = t - 16; (lane << sh) & 0xffff }
+                        };
+                        (1, 0xffff, exp)
+                    } else if t < 64 {
+                        let lane = val & 0xffffffff;
+                        let exp = match op {
+                            0 => { let sh = 64 - t; (((lane as u32 as i32) >> (if sh == 32 { 31 } else { sh })) as u32) as u64 }
+                            1 => { let sh = 64 - t; if sh == 32 { 0 } else { lane >> sh } }
+                            _ => { let sh = t - 32; (lane << sh) & 0xffffffff }
+                        };
+                        (2, 0xffffffff, exp)
+                    } else {
+                        let lane = val;
+                        let exp = match op {
+                            0 => { let sh = 128 - t; ((lane as i64) >> (if sh == 64 { 63 } else { sh })) as u64 }
+                            1 => { let sh = 128 - t; if sh == 64 { 0 } else { lane >> sh } }
+                            _ => { let sh = t - 64; lane << sh }
+                        };
+                        (3, 0, exp)
+                    };
+                    asm.emit(Inst::SvePred { op: 0, size, pd: 0, rn: XZR, rm: XZR });
+                    load_operand(asm, X9, Operand::Const(val), func.local_count)?;
+                    asm.emit(Inst::FmovToD { rd: z0, rn: X9 });
+                    asm.emit(Inst::SveShiftImmPred { op, t, pg: 0, zd: z0 });
+                    asm.emit(Inst::FmovFromD { rd: X9, rn: z0 });
+                    if mask != 0 {
+                        load_operand(asm, X12, Operand::Const(mask), func.local_count)?;
+                        asm.emit(Inst::AluReg { width: Width::W64, op: AluOp::And, rd: X9, rn: X9, rm: X12, shift: ShiftKind::Lsl, amount: 0 });
+                    }
+                    load_operand(asm, X12, Operand::Const(expected.wrapping_sub(42)), func.local_count)?;
+                    asm.emit(Inst::AluReg { width: Width::W64, op: AluOp::Sub, rd: X9, rn: X9, rm: X12, shift: ShiftKind::Lsl, amount: 0 });
+                    store_local(asm, X9, dst, func.local_count)?;
+                }
                 Stmt::SveFp64ImmTest { op, dst } => {
                     let z0 = Vreg { n: 0 };
                     asm.emit(Inst::SvePred { op: 0, size: 3, pd: 0, rn: XZR, rm: XZR });

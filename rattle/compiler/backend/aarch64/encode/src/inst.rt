@@ -1381,4 +1381,6 @@ pub enum Inst {
     SveIndexImmD1 { op: u8, zd: Vreg },
     SveIndexImmD2 { op: u8, zd: Vreg },
     SveIndexImmD3 { op: u8, zd: Vreg },
+    SveShiftImmUnpred { op: u8, t: u8, zd: Vreg, zn: Vreg },
+    SveShiftImmPred { op: u8, t: u8, pg: u8, zd: Vreg },
 }

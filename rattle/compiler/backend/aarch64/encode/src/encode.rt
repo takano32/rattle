@@ -48920,6 +48920,14 @@ pub fn encode_word(inst: Inst) -> u32 {
         Inst::SveIndexImmD1 { op, zd } => 0x04e04000 | (((op as u32) & 31) << 16) | ((8 + (((op as u32) >> 5) & 7)) << 5) | ((zd.n as u32) & 31),
         Inst::SveIndexImmD2 { op, zd } => 0x04e04000 | (((op as u32) & 31) << 16) | ((16 + (((op as u32) >> 5) & 7)) << 5) | ((zd.n as u32) & 31),
         Inst::SveIndexImmD3 { op, zd } => 0x04e04000 | (((op as u32) & 31) << 16) | ((24 + (((op as u32) >> 5) & 7)) << 5) | ((zd.n as u32) & 31),
+        Inst::SveShiftImmUnpred { op, t, zd, zn } => {
+            let base: u32 = match op { 0 => 0x04209000, 1 => 0x04209400, _ => 0x04209c00 };
+            base | ((((t as u32) >> 5) & 3) << 22) | (((t as u32) & 31) << 16) | (((zn.n as u32) & 31) << 5) | ((zd.n as u32) & 31)
+        }
+        Inst::SveShiftImmPred { op, t, pg, zd } => {
+            let base: u32 = match op { 0 => 0x04008000, 1 => 0x04018000, _ => 0x04038000 };
+            base | ((((t as u32) >> 5) & 3) << 22) | (((pg as u32) & 7) << 10) | (((t as u32) & 31) << 5) | ((zd.n as u32) & 31)
+        }
     }
 }
 
