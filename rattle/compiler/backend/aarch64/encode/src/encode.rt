@@ -48949,6 +48949,18 @@ pub fn encode_word(inst: Inst) -> u32 {
         Inst::Sve2NarrowShiftImm { op, t, zd, zn } => {
             0x45200000 | (((op as u32) & 15) << 10) | ((((t as u32) >> 5) & 1) << 22) | (((t as u32) & 31) << 16) | (((zn.n as u32) & 31) << 5) | ((zd.n as u32) & 31)
         }
+        Inst::SveExtImm { imm, zd, zm } => {
+            0x05200000 | ((((imm as u32) >> 3) & 31) << 16) | (((imm as u32) & 7) << 10) | (((zm.n as u32) & 31) << 5) | ((zd.n as u32) & 31)
+        }
+        Inst::Sve2ExtImm { imm, zd, zn } => {
+            0x05600000 | ((((imm as u32) >> 3) & 31) << 16) | (((imm as u32) & 7) << 10) | (((zn.n as u32) & 31) << 5) | ((zd.n as u32) & 31)
+        }
+        Inst::Sve2XarImm { t, zd, zm } => {
+            0x04203400 | ((((t as u32) >> 5) & 3) << 22) | (((t as u32) & 31) << 16) | (((zm.n as u32) & 31) << 5) | ((zd.n as u32) & 31)
+        }
+        Inst::SveDupIdx { imm, zd, zn } => {
+            0x05202000 | ((((imm as u32) >> 5) & 3) << 22) | (((imm as u32) & 31) << 16) | (((zn.n as u32) & 31) << 5) | ((zd.n as u32) & 31)
+        }
     }
 }
 

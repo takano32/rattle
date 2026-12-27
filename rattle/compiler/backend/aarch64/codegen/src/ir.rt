@@ -1608,6 +1608,10 @@ pub enum Stmt {
     Sve2ShiftImmPredTest { op: u8, t: u8, dst: Local },
     Sve2WidenShiftImmTest { op: u8, t: u8, dst: Local },
     Sve2NarrowShiftImmTest { op: u8, t: u8, dst: Local },
+    SveExtImmTest { imm: u8, dst: Local },
+    Sve2ExtImmTest { imm: u8, dst: Local },
+    Sve2XarImmTest { t: u8, dst: Local },
+    SveDupIdxTest { imm: u8, dst: Local },
 }
 
 /// Basic block terminator.
