@@ -1385,4 +1385,6 @@ pub enum Inst {
     SveShiftImmPred { op: u8, t: u8, pg: u8, zd: Vreg },
     SveAsrdImm { t: u8, pg: u8, zd: Vreg },
     Sve2ShiftImmAcc { op: u8, t: u8, zd: Vreg, zn: Vreg },
+    Sve2RShiftImmAcc { op: u8, t: u8, zd: Vreg, zn: Vreg },
+    Sve2ShiftImmPred { op: u8, t: u8, pg: u8, zd: Vreg },
 }
