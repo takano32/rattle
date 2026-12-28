@@ -1393,4 +1393,5 @@ pub enum Inst {
     Sve2ExtImm { imm: u8, zd: Vreg, zn: Vreg },
     Sve2XarImm { t: u8, zd: Vreg, zm: Vreg },
     SveDupIdx { imm: u8, zd: Vreg, zn: Vreg },
+    SveBitmaskImm { op: u8, imm13: u16, zd: Vreg },
 }

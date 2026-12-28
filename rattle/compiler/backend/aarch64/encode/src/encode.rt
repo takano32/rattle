@@ -48961,6 +48961,9 @@ pub fn encode_word(inst: Inst) -> u32 {
         Inst::SveDupIdx { imm, zd, zn } => {
             0x05202000 | ((((imm as u32) >> 5) & 3) << 22) | (((imm as u32) & 31) << 16) | (((zn.n as u32) & 31) << 5) | ((zd.n as u32) & 31)
         }
+        Inst::SveBitmaskImm { op, imm13, zd } => {
+            0x05000000 | (((op as u32) & 3) << 22) | (((imm13 as u32) & 0x1fff) << 5) | ((zd.n as u32) & 31)
+        }
     }
 }
 

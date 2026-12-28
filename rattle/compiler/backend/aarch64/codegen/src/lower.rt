@@ -14822,6 +14822,27 @@ fn emit_function(
                     asm.emit(Inst::AluReg { width: Width::W64, op: AluOp::Sub, rd: X9, rn: X9, rm: X12, shift: ShiftKind::Lsl, amount: 0 });
                     store_local(asm, X9, dst, func.local_count)?;
                 }
+                Stmt::SveBitmaskImmTest { op, imm13, dst } => {
+                    let z0 = Vreg { n: 0 };
+                    let dval: u64 = 0x95a3_c7e1_8b4d_8fa9;
+                    let immr = ((imm13 >> 6) & 63) as u32;
+                    let imms = (imm13 & 63) as u32;
+                    let ones: u64 = if imms >= 63 { !0u64 } else { (1u64 << (imms + 1)) - 1 };
+                    let mask: u64 = ones.rotate_right(immr);
+                    let expected: u64 = match op {
+                        0 => dval | mask,
+                        1 => dval ^ mask,
+                        2 => dval & mask,
+                        _ => mask,
+                    };
+                    load_operand(asm, X9, Operand::Const(dval), func.local_count)?;
+                    asm.emit(Inst::FmovToD { rd: z0, rn: X9 });
+                    asm.emit(Inst::SveBitmaskImm { op, imm13, zd: z0 });
+                    asm.emit(Inst::FmovFromD { rd: X9, rn: z0 });
+                    load_operand(asm, X12, Operand::Const(expected.wrapping_sub(42)), func.local_count)?;
+                    asm.emit(Inst::AluReg { width: Width::W64, op: AluOp::Sub, rd: X9, rn: X9, rm: X12, shift: ShiftKind::Lsl, amount: 0 });
+                    store_local(asm, X9, dst, func.local_count)?;
+                }
                 Stmt::SveFp64ImmTest { op, dst } => {
                     let z0 = Vreg { n: 0 };
                     asm.emit(Inst::SvePred { op: 0, size: 3, pd: 0, rn: XZR, rm: XZR });
