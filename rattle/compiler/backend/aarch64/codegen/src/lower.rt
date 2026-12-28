@@ -14825,10 +14825,17 @@ fn emit_function(
                 Stmt::SveBitmaskImmTest { op, imm13, dst } => {
                     let z0 = Vreg { n: 0 };
                     let dval: u64 = 0x95a3_c7e1_8b4d_8fa9;
+                    let n_bit = (imm13 >> 12) & 1;
                     let immr = ((imm13 >> 6) & 63) as u32;
                     let imms = (imm13 & 63) as u32;
-                    let ones: u64 = if imms >= 63 { !0u64 } else { (1u64 << (imms + 1)) - 1 };
-                    let mask: u64 = ones.rotate_right(immr);
+                    let mask: u64 = if n_bit != 0 {
+                        let ones: u64 = if imms >= 63 { !0u64 } else { (1u64 << (imms + 1)) - 1 };
+                        ones.rotate_right(immr)
+                    } else {
+                        let ones32: u32 = if imms >= 31 { !0u32 } else { (1u32 << (imms + 1)) - 1 };
+                        let m32: u32 = ones32.rotate_right(immr & 31);
+                        (m32 as u64) | ((m32 as u64) << 32)
+                    };
                     let expected: u64 = match op {
                         0 => dval | mask,
                         1 => dval ^ mask,
