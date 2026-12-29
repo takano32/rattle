@@ -14832,9 +14832,26 @@ fn emit_function(
                         let ones: u64 = if imms >= 63 { !0u64 } else { (1u64 << (imms + 1)) - 1 };
                         ones.rotate_right(immr)
                     } else {
-                        let ones32: u32 = if imms >= 31 { !0u32 } else { (1u32 << (imms + 1)) - 1 };
-                        let m32: u32 = ones32.rotate_right(immr & 31);
-                        (m32 as u64) | ((m32 as u64) << 32)
+                        let (esize, s, r): (u32, u32, u32) = if imms < 32 {
+                            (32, imms & 31, immr & 31)
+                        } else if imms < 48 {
+                            (16, imms & 15, immr & 15)
+                        } else if imms < 56 {
+                            (8, imms & 7, immr & 7)
+                        } else if imms < 60 {
+                            (4, imms & 3, immr & 3)
+                        } else {
+                            (2, 0, immr & 1)
+                        };
+                        let ones: u64 = (1u64 << (s + 1)) - 1;
+                        let emask: u64 = (1u64 << esize) - 1;
+                        let mut m: u64 = if r == 0 { ones } else { ((ones >> r) | (ones << (esize - r))) & emask };
+                        let mut w = esize;
+                        while w < 64 {
+                            m |= m << w;
+                            w <<= 1;
+                        }
+                        m
                     };
                     let expected: u64 = match op {
                         0 => dval | mask,
