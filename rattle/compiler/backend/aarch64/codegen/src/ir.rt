@@ -1613,6 +1613,7 @@ pub enum Stmt {
     Sve2XarImmTest { t: u8, dst: Local },
     SveDupIdxTest { imm: u8, dst: Local },
     SveBitmaskImmTest { op: u8, imm13: u16, dst: Local },
+    LogicalImmTest { sf: u8, opc: u8, imm13: u16, dst: Local },
 }
 
 /// Basic block terminator.
