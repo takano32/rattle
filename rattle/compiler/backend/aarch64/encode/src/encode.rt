@@ -48988,6 +48988,15 @@ pub fn encode_word(inst: Inst) -> u32 {
                 | (((rn.n as u32) & 31) << 5)
                 | ((nzcv as u32) & 0xf)
         }
+        Inst::FloatCondCmpRaw { ftype, signaling, rn, rm, cond, nzcv } => {
+            0x1e20_0400
+                | (((ftype as u32) & 3) << 22)
+                | (((rm.n as u32) & 31) << 16)
+                | (((cond as u32) & 0xf) << 12)
+                | (((rn.n as u32) & 31) << 5)
+                | (if signaling { 1u32 << 4 } else { 0 })
+                | ((nzcv as u32) & 0xf)
+        }
     }
 }
 

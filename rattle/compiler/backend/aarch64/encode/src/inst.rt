@@ -1397,4 +1397,5 @@ pub enum Inst {
     LogicalImm { sf: u8, opc: u8, imm13: u16, rn: Reg, rd: Reg },
     LogicalShiftedReg { wide: bool, op: u8, n: u8, shift: u8, amount: u8, rd: Reg, rn: Reg, rm: Reg },
     CondCmpRaw { wide: bool, negate: bool, is_imm: bool, rn: Reg, rm_or_imm5: u8, cond: u8, nzcv: u8 },
+    FloatCondCmpRaw { ftype: u8, signaling: bool, rn: Vreg, rm: Vreg, cond: u8, nzcv: u8 },
 }
