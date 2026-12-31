@@ -48967,6 +48967,17 @@ pub fn encode_word(inst: Inst) -> u32 {
         Inst::LogicalImm { sf, opc, imm13, rn, rd } => {
             0x12000000 | (((sf as u32) & 1) << 31) | (((opc as u32) & 3) << 29) | (((imm13 as u32) & 0x1fff) << 10) | (((rn.n as u32) & 31) << 5) | ((rd.n as u32) & 31)
         }
+        Inst::LogicalShiftedReg { wide, op, n, shift, amount, rd, rn, rm } => {
+            (if wide { 1u32 << 31 } else { 0 })
+                | (((op as u32) & 3) << 29)
+                | 0x0a00_0000
+                | (((shift as u32) & 3) << 22)
+                | (((n as u32) & 1) << 21)
+                | (((rm.n as u32) & 31) << 16)
+                | (((amount as u32) & 0x3f) << 10)
+                | (((rn.n as u32) & 31) << 5)
+                | ((rd.n as u32) & 31)
+        }
     }
 }
 

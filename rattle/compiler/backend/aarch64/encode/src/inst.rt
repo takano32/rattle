@@ -1395,4 +1395,5 @@ pub enum Inst {
     SveDupIdx { imm: u8, zd: Vreg, zn: Vreg },
     SveBitmaskImm { op: u8, imm13: u16, zd: Vreg },
     LogicalImm { sf: u8, opc: u8, imm13: u16, rn: Reg, rd: Reg },
+    LogicalShiftedReg { wide: bool, op: u8, n: u8, shift: u8, amount: u8, rd: Reg, rn: Reg, rm: Reg },
 }

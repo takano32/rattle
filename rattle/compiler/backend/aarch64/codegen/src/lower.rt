@@ -14992,6 +14992,32 @@ fn emit_function(
                     asm.emit(Inst::AluReg { width: Width::W64, op: AluOp::Sub, rd: X10, rn: X10, rm: X12, shift: ShiftKind::Lsl, amount: 0 });
                     store_local(asm, X10, dst, func.local_count)?;
                 }
+                Stmt::LogicalShiftedRegTest { wide, op, n, shift, amount, dst } => {
+                    let rn_val: u64 = 0x95a3_c7e1_8b4d_8fa9;
+                    let rm_val: u64 = 0xa7c5_391e_c3b1_5d67;
+                    let wmask: u64 = if wide { !0u64 } else { 0xffff_ffff };
+                    let a: u64 = rn_val & wmask;
+                    let b: u64 = rm_val & wmask;
+                    let sh: u32 = (amount as u32) & (if wide { 63 } else { 31 });
+                    let b_shifted: u64 = match shift {
+                        0 => if sh == 0 { b } else { (b << sh) & wmask },
+                        1 => (b >> sh) & wmask,
+                        2 => if wide { ((b as i64) >> sh) as u64 } else { (((b as u32 as i32) >> sh) as u32) as u64 },
+                        _ => if wide { b.rotate_right(sh) } else { ((b as u32).rotate_right(sh)) as u64 },
+                    };
+                    let rhs: u64 = if (n & 1) != 0 { (!b_shifted) & wmask } else { b_shifted & wmask };
+                    let expected: u64 = match op & 3 {
+                        0 | 3 => (a & rhs) & wmask,
+                        1 => (a | rhs) & wmask,
+                        _ => (a ^ rhs) & wmask,
+                    };
+                    load_operand(asm, X9, Operand::Const(rn_val), func.local_count)?;
+                    load_operand(asm, Reg { n: 11 }, Operand::Const(rm_val), func.local_count)?;
+                    asm.emit(Inst::LogicalShiftedReg { wide, op, n, shift, amount, rd: X10, rn: X9, rm: Reg { n: 11 } });
+                    load_operand(asm, X12, Operand::Const(expected.wrapping_sub(42)), func.local_count)?;
+                    asm.emit(Inst::AluReg { width: Width::W64, op: AluOp::Sub, rd: X10, rn: X10, rm: X12, shift: ShiftKind::Lsl, amount: 0 });
+                    store_local(asm, X10, dst, func.local_count)?;
+                }
                 Stmt::SveFp64ImmTest { op, dst } => {
                     let z0 = Vreg { n: 0 };
                     asm.emit(Inst::SvePred { op: 0, size: 3, pd: 0, rn: XZR, rm: XZR });
