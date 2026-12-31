@@ -15018,6 +15018,77 @@ fn emit_function(
                     asm.emit(Inst::AluReg { width: Width::W64, op: AluOp::Sub, rd: X10, rn: X10, rm: X12, shift: ShiftKind::Lsl, amount: 0 });
                     store_local(asm, X10, dst, func.local_count)?;
                 }
+                Stmt::CondCmpRawTest { wide, negate, is_imm, imm5, cond, nzcv, dst } => {
+                    let rn_val: u64 = 0x95a3_c7e1_8b4d_8fa9;
+                    let rm_val: u64 = if is_imm { (imm5 & 31) as u64 } else { 0xa7c5_391e_c3b1_5d67 };
+                    // Initial NZCV = 0b0101 (N=0, Z=1, C=0, V=1)
+                    let cond_holds: bool = match cond & 0xf {
+                        0 => true,   // EQ (Z==1)
+                        1 => false,  // NE
+                        2 => false,  // CS (C==1)
+                        3 => true,   // CC
+                        4 => false,  // MI (N==1)
+                        5 => true,   // PL
+                        6 => true,   // VS (V==1)
+                        7 => false,  // VC
+                        8 => false,  // HI (C==1 && Z==0)
+                        9 => true,   // LS
+                        10 => false, // GE (N==V)
+                        11 => true,  // LT
+                        12 => false, // GT (Z==0 && N==V)
+                        13 => true,  // LE
+                        _ => true,   // AL (14) and NV (15)
+                    };
+                    let exp_nzcv: u64 = if !cond_holds {
+                        (nzcv & 0xf) as u64
+                    } else if wide {
+                        let (res, c, v) = if negate {
+                            let (r, co) = rn_val.overflowing_add(rm_val);
+                            let (_, vo) = (rn_val as i64).overflowing_add(rm_val as i64);
+                            (r, co, vo)
+                        } else {
+                            let (r, bo) = rn_val.overflowing_sub(rm_val);
+                            let (_, vo) = (rn_val as i64).overflowing_sub(rm_val as i64);
+                            (r, !bo, vo)
+                        };
+                        let n = (res >> 63) != 0;
+                        let z = res == 0;
+                        ((n as u64) << 3) | ((z as u64) << 2) | ((c as u64) << 1) | (v as u64)
+                    } else {
+                        let a = rn_val as u32;
+                        let b = rm_val as u32;
+                        let (res, c, v) = if negate {
+                            let (r, co) = a.overflowing_add(b);
+                            let (_, vo) = (a as i32).overflowing_add(b as i32);
+                            (r, co, vo)
+                        } else {
+                            let (r, bo) = a.overflowing_sub(b);
+                            let (_, vo) = (a as i32).overflowing_sub(b as i32);
+                            (r, !bo, vo)
+                        };
+                        let n = (res >> 31) != 0;
+                        let z = res == 0;
+                        ((n as u64) << 3) | ((z as u64) << 2) | ((c as u64) << 1) | (v as u64)
+                    };
+                    load_operand(asm, X9, Operand::Const(rn_val), func.local_count)?;
+                    load_operand(asm, Reg { n: 11 }, Operand::Const(rm_val), func.local_count)?;
+                    load_operand(asm, X12, Operand::Const(0b0101u64 << 28), func.local_count)?;
+                    asm.emit(Inst::SysReg { is_read: false, sysreg: 0x5a10, rt: X12 });
+                    asm.emit(Inst::CondCmpRaw {
+                        wide,
+                        negate,
+                        is_imm,
+                        rn: X9,
+                        rm_or_imm5: if is_imm { imm5 & 31 } else { 11 },
+                        cond,
+                        nzcv,
+                    });
+                    asm.emit(Inst::SysReg { is_read: true, sysreg: 0x5a10, rt: X10 });
+                    asm.emit(Inst::AluReg { width: Width::W64, op: AluOp::Orr, rd: X10, rn: XZR, rm: X10, shift: ShiftKind::Lsr, amount: 28 });
+                    load_operand(asm, X12, Operand::Const(exp_nzcv.wrapping_sub(42)), func.local_count)?;
+                    asm.emit(Inst::AluReg { width: Width::W64, op: AluOp::Sub, rd: X10, rn: X10, rm: X12, shift: ShiftKind::Lsl, amount: 0 });
+                    store_local(asm, X10, dst, func.local_count)?;
+                }
                 Stmt::SveFp64ImmTest { op, dst } => {
                     let z0 = Vreg { n: 0 };
                     asm.emit(Inst::SvePred { op: 0, size: 3, pd: 0, rn: XZR, rm: XZR });

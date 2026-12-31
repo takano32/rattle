@@ -1617,6 +1617,7 @@ pub enum Stmt {
     BitfieldTest { wide: bool, op: u8, immr: u8, imms: u8, dst: Local },
     AddSubShiftedRegTest { wide: bool, op: u8, shift: u8, amount: u8, dst: Local },
     LogicalShiftedRegTest { wide: bool, op: u8, n: u8, shift: u8, amount: u8, dst: Local },
+    CondCmpRawTest { wide: bool, negate: bool, is_imm: bool, imm5: u8, cond: u8, nzcv: u8, dst: Local },
 }
 
 /// Basic block terminator.

@@ -48978,6 +48978,16 @@ pub fn encode_word(inst: Inst) -> u32 {
                 | (((rn.n as u32) & 31) << 5)
                 | ((rd.n as u32) & 31)
         }
+        Inst::CondCmpRaw { wide, negate, is_imm, rn, rm_or_imm5, cond, nzcv } => {
+            (if wide { 1u32 << 31 } else { 0 })
+                | (if negate { 0 } else { 1u32 << 30 })
+                | 0x3a40_0000
+                | (((rm_or_imm5 as u32) & 0x1f) << 16)
+                | (((cond as u32) & 0xf) << 12)
+                | (if is_imm { 1u32 << 11 } else { 0 })
+                | (((rn.n as u32) & 31) << 5)
+                | ((nzcv as u32) & 0xf)
+        }
     }
 }
 
