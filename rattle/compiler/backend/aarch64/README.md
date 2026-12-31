@@ -24,7 +24,7 @@ AArch64 (`aarch64-linux`) backend crates, pure AnTT verified bootstrap backend, 
 
 ## Running the Test Suite
 
-Runs natively on `aarch64` Linux, or automatically via `qemu-aarch64` on `x86_64` Linux (310 Rust PIE + 6 AnTT PIE = 316 AArch64 PIE binaries + 118908-instruction `objdump` round-trip encoding corpus):
+Runs natively on `aarch64` Linux, or automatically via `qemu-aarch64` on `x86_64` Linux (311 Rust PIE + 6 AnTT PIE = 317 AArch64 PIE binaries + 120956-instruction `objdump` round-trip encoding corpus):
 
 ```bash
 ./rattle/compiler/backend/aarch64/test.sh
