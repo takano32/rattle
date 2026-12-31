@@ -121902,6 +121902,326 @@ fn gen_encode_corpus(out_path: &str, expect_path: &str) {
         (Inst::LogicalShiftedReg { wide: true, op: 3, n: 1, shift: 3, amount: 61, rd: Reg { n: 0 }, rn: Reg { n: 1 }, rm: Reg { n: 2 } }, "bics\tx0, x1, x2, ror #61"),
         (Inst::LogicalShiftedReg { wide: true, op: 3, n: 1, shift: 3, amount: 62, rd: Reg { n: 0 }, rn: Reg { n: 1 }, rm: Reg { n: 2 } }, "bics\tx0, x1, x2, ror #62"),
         (Inst::LogicalShiftedReg { wide: true, op: 3, n: 1, shift: 3, amount: 63, rd: Reg { n: 0 }, rn: Reg { n: 1 }, rm: Reg { n: 2 } }, "bics\tx0, x1, x2, ror #63"),
+        (Inst::AddSubExt { width: Width::W32, sub: false, set_flags: false, rd: Reg { n: 0 }, rn: Reg { n: 1 }, rm: Reg { n: 2 }, option: 0, shift: 0 }, "add\tw0, w1, w2, uxtb"),
+        (Inst::AddSubExt { width: Width::W32, sub: false, set_flags: false, rd: Reg { n: 0 }, rn: Reg { n: 1 }, rm: Reg { n: 2 }, option: 0, shift: 1 }, "add\tw0, w1, w2, uxtb #1"),
+        (Inst::AddSubExt { width: Width::W32, sub: false, set_flags: false, rd: Reg { n: 0 }, rn: Reg { n: 1 }, rm: Reg { n: 2 }, option: 0, shift: 2 }, "add\tw0, w1, w2, uxtb #2"),
+        (Inst::AddSubExt { width: Width::W32, sub: false, set_flags: false, rd: Reg { n: 0 }, rn: Reg { n: 1 }, rm: Reg { n: 2 }, option: 0, shift: 3 }, "add\tw0, w1, w2, uxtb #3"),
+        (Inst::AddSubExt { width: Width::W32, sub: false, set_flags: false, rd: Reg { n: 0 }, rn: Reg { n: 1 }, rm: Reg { n: 2 }, option: 0, shift: 4 }, "add\tw0, w1, w2, uxtb #4"),
+        (Inst::AddSubExt { width: Width::W32, sub: false, set_flags: false, rd: Reg { n: 0 }, rn: Reg { n: 1 }, rm: Reg { n: 2 }, option: 1, shift: 0 }, "add\tw0, w1, w2, uxth"),
+        (Inst::AddSubExt { width: Width::W32, sub: false, set_flags: false, rd: Reg { n: 0 }, rn: Reg { n: 1 }, rm: Reg { n: 2 }, option: 1, shift: 1 }, "add\tw0, w1, w2, uxth #1"),
+        (Inst::AddSubExt { width: Width::W32, sub: false, set_flags: false, rd: Reg { n: 0 }, rn: Reg { n: 1 }, rm: Reg { n: 2 }, option: 1, shift: 2 }, "add\tw0, w1, w2, uxth #2"),
+        (Inst::AddSubExt { width: Width::W32, sub: false, set_flags: false, rd: Reg { n: 0 }, rn: Reg { n: 1 }, rm: Reg { n: 2 }, option: 1, shift: 3 }, "add\tw0, w1, w2, uxth #3"),
+        (Inst::AddSubExt { width: Width::W32, sub: false, set_flags: false, rd: Reg { n: 0 }, rn: Reg { n: 1 }, rm: Reg { n: 2 }, option: 1, shift: 4 }, "add\tw0, w1, w2, uxth #4"),
+        (Inst::AddSubExt { width: Width::W32, sub: false, set_flags: false, rd: Reg { n: 0 }, rn: Reg { n: 1 }, rm: Reg { n: 2 }, option: 2, shift: 0 }, "add\tw0, w1, w2, uxtw"),
+        (Inst::AddSubExt { width: Width::W32, sub: false, set_flags: false, rd: Reg { n: 0 }, rn: Reg { n: 1 }, rm: Reg { n: 2 }, option: 2, shift: 1 }, "add\tw0, w1, w2, uxtw #1"),
+        (Inst::AddSubExt { width: Width::W32, sub: false, set_flags: false, rd: Reg { n: 0 }, rn: Reg { n: 1 }, rm: Reg { n: 2 }, option: 2, shift: 2 }, "add\tw0, w1, w2, uxtw #2"),
+        (Inst::AddSubExt { width: Width::W32, sub: false, set_flags: false, rd: Reg { n: 0 }, rn: Reg { n: 1 }, rm: Reg { n: 2 }, option: 2, shift: 3 }, "add\tw0, w1, w2, uxtw #3"),
+        (Inst::AddSubExt { width: Width::W32, sub: false, set_flags: false, rd: Reg { n: 0 }, rn: Reg { n: 1 }, rm: Reg { n: 2 }, option: 2, shift: 4 }, "add\tw0, w1, w2, uxtw #4"),
+        (Inst::AddSubExt { width: Width::W32, sub: false, set_flags: false, rd: Reg { n: 0 }, rn: Reg { n: 1 }, rm: Reg { n: 2 }, option: 3, shift: 0 }, "add\tw0, w1, w2, uxtx"),
+        (Inst::AddSubExt { width: Width::W32, sub: false, set_flags: false, rd: Reg { n: 0 }, rn: Reg { n: 1 }, rm: Reg { n: 2 }, option: 3, shift: 1 }, "add\tw0, w1, w2, uxtx #1"),
+        (Inst::AddSubExt { width: Width::W32, sub: false, set_flags: false, rd: Reg { n: 0 }, rn: Reg { n: 1 }, rm: Reg { n: 2 }, option: 3, shift: 2 }, "add\tw0, w1, w2, uxtx #2"),
+        (Inst::AddSubExt { width: Width::W32, sub: false, set_flags: false, rd: Reg { n: 0 }, rn: Reg { n: 1 }, rm: Reg { n: 2 }, option: 3, shift: 3 }, "add\tw0, w1, w2, uxtx #3"),
+        (Inst::AddSubExt { width: Width::W32, sub: false, set_flags: false, rd: Reg { n: 0 }, rn: Reg { n: 1 }, rm: Reg { n: 2 }, option: 3, shift: 4 }, "add\tw0, w1, w2, uxtx #4"),
+        (Inst::AddSubExt { width: Width::W32, sub: false, set_flags: false, rd: Reg { n: 0 }, rn: Reg { n: 1 }, rm: Reg { n: 2 }, option: 4, shift: 0 }, "add\tw0, w1, w2, sxtb"),
+        (Inst::AddSubExt { width: Width::W32, sub: false, set_flags: false, rd: Reg { n: 0 }, rn: Reg { n: 1 }, rm: Reg { n: 2 }, option: 4, shift: 1 }, "add\tw0, w1, w2, sxtb #1"),
+        (Inst::AddSubExt { width: Width::W32, sub: false, set_flags: false, rd: Reg { n: 0 }, rn: Reg { n: 1 }, rm: Reg { n: 2 }, option: 4, shift: 2 }, "add\tw0, w1, w2, sxtb #2"),
+        (Inst::AddSubExt { width: Width::W32, sub: false, set_flags: false, rd: Reg { n: 0 }, rn: Reg { n: 1 }, rm: Reg { n: 2 }, option: 4, shift: 3 }, "add\tw0, w1, w2, sxtb #3"),
+        (Inst::AddSubExt { width: Width::W32, sub: false, set_flags: false, rd: Reg { n: 0 }, rn: Reg { n: 1 }, rm: Reg { n: 2 }, option: 4, shift: 4 }, "add\tw0, w1, w2, sxtb #4"),
+        (Inst::AddSubExt { width: Width::W32, sub: false, set_flags: false, rd: Reg { n: 0 }, rn: Reg { n: 1 }, rm: Reg { n: 2 }, option: 5, shift: 0 }, "add\tw0, w1, w2, sxth"),
+        (Inst::AddSubExt { width: Width::W32, sub: false, set_flags: false, rd: Reg { n: 0 }, rn: Reg { n: 1 }, rm: Reg { n: 2 }, option: 5, shift: 1 }, "add\tw0, w1, w2, sxth #1"),
+        (Inst::AddSubExt { width: Width::W32, sub: false, set_flags: false, rd: Reg { n: 0 }, rn: Reg { n: 1 }, rm: Reg { n: 2 }, option: 5, shift: 2 }, "add\tw0, w1, w2, sxth #2"),
+        (Inst::AddSubExt { width: Width::W32, sub: false, set_flags: false, rd: Reg { n: 0 }, rn: Reg { n: 1 }, rm: Reg { n: 2 }, option: 5, shift: 3 }, "add\tw0, w1, w2, sxth #3"),
+        (Inst::AddSubExt { width: Width::W32, sub: false, set_flags: false, rd: Reg { n: 0 }, rn: Reg { n: 1 }, rm: Reg { n: 2 }, option: 5, shift: 4 }, "add\tw0, w1, w2, sxth #4"),
+        (Inst::AddSubExt { width: Width::W32, sub: false, set_flags: false, rd: Reg { n: 0 }, rn: Reg { n: 1 }, rm: Reg { n: 2 }, option: 6, shift: 0 }, "add\tw0, w1, w2, sxtw"),
+        (Inst::AddSubExt { width: Width::W32, sub: false, set_flags: false, rd: Reg { n: 0 }, rn: Reg { n: 1 }, rm: Reg { n: 2 }, option: 6, shift: 1 }, "add\tw0, w1, w2, sxtw #1"),
+        (Inst::AddSubExt { width: Width::W32, sub: false, set_flags: false, rd: Reg { n: 0 }, rn: Reg { n: 1 }, rm: Reg { n: 2 }, option: 6, shift: 2 }, "add\tw0, w1, w2, sxtw #2"),
+        (Inst::AddSubExt { width: Width::W32, sub: false, set_flags: false, rd: Reg { n: 0 }, rn: Reg { n: 1 }, rm: Reg { n: 2 }, option: 6, shift: 3 }, "add\tw0, w1, w2, sxtw #3"),
+        (Inst::AddSubExt { width: Width::W32, sub: false, set_flags: false, rd: Reg { n: 0 }, rn: Reg { n: 1 }, rm: Reg { n: 2 }, option: 6, shift: 4 }, "add\tw0, w1, w2, sxtw #4"),
+        (Inst::AddSubExt { width: Width::W32, sub: false, set_flags: false, rd: Reg { n: 0 }, rn: Reg { n: 1 }, rm: Reg { n: 2 }, option: 7, shift: 0 }, "add\tw0, w1, w2, sxtx"),
+        (Inst::AddSubExt { width: Width::W32, sub: false, set_flags: false, rd: Reg { n: 0 }, rn: Reg { n: 1 }, rm: Reg { n: 2 }, option: 7, shift: 1 }, "add\tw0, w1, w2, sxtx #1"),
+        (Inst::AddSubExt { width: Width::W32, sub: false, set_flags: false, rd: Reg { n: 0 }, rn: Reg { n: 1 }, rm: Reg { n: 2 }, option: 7, shift: 2 }, "add\tw0, w1, w2, sxtx #2"),
+        (Inst::AddSubExt { width: Width::W32, sub: false, set_flags: false, rd: Reg { n: 0 }, rn: Reg { n: 1 }, rm: Reg { n: 2 }, option: 7, shift: 3 }, "add\tw0, w1, w2, sxtx #3"),
+        (Inst::AddSubExt { width: Width::W32, sub: false, set_flags: false, rd: Reg { n: 0 }, rn: Reg { n: 1 }, rm: Reg { n: 2 }, option: 7, shift: 4 }, "add\tw0, w1, w2, sxtx #4"),
+        (Inst::AddSubExt { width: Width::W32, sub: false, set_flags: true, rd: Reg { n: 0 }, rn: Reg { n: 1 }, rm: Reg { n: 2 }, option: 0, shift: 0 }, "adds\tw0, w1, w2, uxtb"),
+        (Inst::AddSubExt { width: Width::W32, sub: false, set_flags: true, rd: Reg { n: 0 }, rn: Reg { n: 1 }, rm: Reg { n: 2 }, option: 0, shift: 1 }, "adds\tw0, w1, w2, uxtb #1"),
+        (Inst::AddSubExt { width: Width::W32, sub: false, set_flags: true, rd: Reg { n: 0 }, rn: Reg { n: 1 }, rm: Reg { n: 2 }, option: 0, shift: 2 }, "adds\tw0, w1, w2, uxtb #2"),
+        (Inst::AddSubExt { width: Width::W32, sub: false, set_flags: true, rd: Reg { n: 0 }, rn: Reg { n: 1 }, rm: Reg { n: 2 }, option: 0, shift: 3 }, "adds\tw0, w1, w2, uxtb #3"),
+        (Inst::AddSubExt { width: Width::W32, sub: false, set_flags: true, rd: Reg { n: 0 }, rn: Reg { n: 1 }, rm: Reg { n: 2 }, option: 0, shift: 4 }, "adds\tw0, w1, w2, uxtb #4"),
+        (Inst::AddSubExt { width: Width::W32, sub: false, set_flags: true, rd: Reg { n: 0 }, rn: Reg { n: 1 }, rm: Reg { n: 2 }, option: 1, shift: 0 }, "adds\tw0, w1, w2, uxth"),
+        (Inst::AddSubExt { width: Width::W32, sub: false, set_flags: true, rd: Reg { n: 0 }, rn: Reg { n: 1 }, rm: Reg { n: 2 }, option: 1, shift: 1 }, "adds\tw0, w1, w2, uxth #1"),
+        (Inst::AddSubExt { width: Width::W32, sub: false, set_flags: true, rd: Reg { n: 0 }, rn: Reg { n: 1 }, rm: Reg { n: 2 }, option: 1, shift: 2 }, "adds\tw0, w1, w2, uxth #2"),
+        (Inst::AddSubExt { width: Width::W32, sub: false, set_flags: true, rd: Reg { n: 0 }, rn: Reg { n: 1 }, rm: Reg { n: 2 }, option: 1, shift: 3 }, "adds\tw0, w1, w2, uxth #3"),
+        (Inst::AddSubExt { width: Width::W32, sub: false, set_flags: true, rd: Reg { n: 0 }, rn: Reg { n: 1 }, rm: Reg { n: 2 }, option: 1, shift: 4 }, "adds\tw0, w1, w2, uxth #4"),
+        (Inst::AddSubExt { width: Width::W32, sub: false, set_flags: true, rd: Reg { n: 0 }, rn: Reg { n: 1 }, rm: Reg { n: 2 }, option: 2, shift: 0 }, "adds\tw0, w1, w2, uxtw"),
+        (Inst::AddSubExt { width: Width::W32, sub: false, set_flags: true, rd: Reg { n: 0 }, rn: Reg { n: 1 }, rm: Reg { n: 2 }, option: 2, shift: 1 }, "adds\tw0, w1, w2, uxtw #1"),
+        (Inst::AddSubExt { width: Width::W32, sub: false, set_flags: true, rd: Reg { n: 0 }, rn: Reg { n: 1 }, rm: Reg { n: 2 }, option: 2, shift: 2 }, "adds\tw0, w1, w2, uxtw #2"),
+        (Inst::AddSubExt { width: Width::W32, sub: false, set_flags: true, rd: Reg { n: 0 }, rn: Reg { n: 1 }, rm: Reg { n: 2 }, option: 2, shift: 3 }, "adds\tw0, w1, w2, uxtw #3"),
+        (Inst::AddSubExt { width: Width::W32, sub: false, set_flags: true, rd: Reg { n: 0 }, rn: Reg { n: 1 }, rm: Reg { n: 2 }, option: 2, shift: 4 }, "adds\tw0, w1, w2, uxtw #4"),
+        (Inst::AddSubExt { width: Width::W32, sub: false, set_flags: true, rd: Reg { n: 0 }, rn: Reg { n: 1 }, rm: Reg { n: 2 }, option: 3, shift: 0 }, "adds\tw0, w1, w2, uxtx"),
+        (Inst::AddSubExt { width: Width::W32, sub: false, set_flags: true, rd: Reg { n: 0 }, rn: Reg { n: 1 }, rm: Reg { n: 2 }, option: 3, shift: 1 }, "adds\tw0, w1, w2, uxtx #1"),
+        (Inst::AddSubExt { width: Width::W32, sub: false, set_flags: true, rd: Reg { n: 0 }, rn: Reg { n: 1 }, rm: Reg { n: 2 }, option: 3, shift: 2 }, "adds\tw0, w1, w2, uxtx #2"),
+        (Inst::AddSubExt { width: Width::W32, sub: false, set_flags: true, rd: Reg { n: 0 }, rn: Reg { n: 1 }, rm: Reg { n: 2 }, option: 3, shift: 3 }, "adds\tw0, w1, w2, uxtx #3"),
+        (Inst::AddSubExt { width: Width::W32, sub: false, set_flags: true, rd: Reg { n: 0 }, rn: Reg { n: 1 }, rm: Reg { n: 2 }, option: 3, shift: 4 }, "adds\tw0, w1, w2, uxtx #4"),
+        (Inst::AddSubExt { width: Width::W32, sub: false, set_flags: true, rd: Reg { n: 0 }, rn: Reg { n: 1 }, rm: Reg { n: 2 }, option: 4, shift: 0 }, "adds\tw0, w1, w2, sxtb"),
+        (Inst::AddSubExt { width: Width::W32, sub: false, set_flags: true, rd: Reg { n: 0 }, rn: Reg { n: 1 }, rm: Reg { n: 2 }, option: 4, shift: 1 }, "adds\tw0, w1, w2, sxtb #1"),
+        (Inst::AddSubExt { width: Width::W32, sub: false, set_flags: true, rd: Reg { n: 0 }, rn: Reg { n: 1 }, rm: Reg { n: 2 }, option: 4, shift: 2 }, "adds\tw0, w1, w2, sxtb #2"),
+        (Inst::AddSubExt { width: Width::W32, sub: false, set_flags: true, rd: Reg { n: 0 }, rn: Reg { n: 1 }, rm: Reg { n: 2 }, option: 4, shift: 3 }, "adds\tw0, w1, w2, sxtb #3"),
+        (Inst::AddSubExt { width: Width::W32, sub: false, set_flags: true, rd: Reg { n: 0 }, rn: Reg { n: 1 }, rm: Reg { n: 2 }, option: 4, shift: 4 }, "adds\tw0, w1, w2, sxtb #4"),
+        (Inst::AddSubExt { width: Width::W32, sub: false, set_flags: true, rd: Reg { n: 0 }, rn: Reg { n: 1 }, rm: Reg { n: 2 }, option: 5, shift: 0 }, "adds\tw0, w1, w2, sxth"),
+        (Inst::AddSubExt { width: Width::W32, sub: false, set_flags: true, rd: Reg { n: 0 }, rn: Reg { n: 1 }, rm: Reg { n: 2 }, option: 5, shift: 1 }, "adds\tw0, w1, w2, sxth #1"),
+        (Inst::AddSubExt { width: Width::W32, sub: false, set_flags: true, rd: Reg { n: 0 }, rn: Reg { n: 1 }, rm: Reg { n: 2 }, option: 5, shift: 2 }, "adds\tw0, w1, w2, sxth #2"),
+        (Inst::AddSubExt { width: Width::W32, sub: false, set_flags: true, rd: Reg { n: 0 }, rn: Reg { n: 1 }, rm: Reg { n: 2 }, option: 5, shift: 3 }, "adds\tw0, w1, w2, sxth #3"),
+        (Inst::AddSubExt { width: Width::W32, sub: false, set_flags: true, rd: Reg { n: 0 }, rn: Reg { n: 1 }, rm: Reg { n: 2 }, option: 5, shift: 4 }, "adds\tw0, w1, w2, sxth #4"),
+        (Inst::AddSubExt { width: Width::W32, sub: false, set_flags: true, rd: Reg { n: 0 }, rn: Reg { n: 1 }, rm: Reg { n: 2 }, option: 6, shift: 0 }, "adds\tw0, w1, w2, sxtw"),
+        (Inst::AddSubExt { width: Width::W32, sub: false, set_flags: true, rd: Reg { n: 0 }, rn: Reg { n: 1 }, rm: Reg { n: 2 }, option: 6, shift: 1 }, "adds\tw0, w1, w2, sxtw #1"),
+        (Inst::AddSubExt { width: Width::W32, sub: false, set_flags: true, rd: Reg { n: 0 }, rn: Reg { n: 1 }, rm: Reg { n: 2 }, option: 6, shift: 2 }, "adds\tw0, w1, w2, sxtw #2"),
+        (Inst::AddSubExt { width: Width::W32, sub: false, set_flags: true, rd: Reg { n: 0 }, rn: Reg { n: 1 }, rm: Reg { n: 2 }, option: 6, shift: 3 }, "adds\tw0, w1, w2, sxtw #3"),
+        (Inst::AddSubExt { width: Width::W32, sub: false, set_flags: true, rd: Reg { n: 0 }, rn: Reg { n: 1 }, rm: Reg { n: 2 }, option: 6, shift: 4 }, "adds\tw0, w1, w2, sxtw #4"),
+        (Inst::AddSubExt { width: Width::W32, sub: false, set_flags: true, rd: Reg { n: 0 }, rn: Reg { n: 1 }, rm: Reg { n: 2 }, option: 7, shift: 0 }, "adds\tw0, w1, w2, sxtx"),
+        (Inst::AddSubExt { width: Width::W32, sub: false, set_flags: true, rd: Reg { n: 0 }, rn: Reg { n: 1 }, rm: Reg { n: 2 }, option: 7, shift: 1 }, "adds\tw0, w1, w2, sxtx #1"),
+        (Inst::AddSubExt { width: Width::W32, sub: false, set_flags: true, rd: Reg { n: 0 }, rn: Reg { n: 1 }, rm: Reg { n: 2 }, option: 7, shift: 2 }, "adds\tw0, w1, w2, sxtx #2"),
+        (Inst::AddSubExt { width: Width::W32, sub: false, set_flags: true, rd: Reg { n: 0 }, rn: Reg { n: 1 }, rm: Reg { n: 2 }, option: 7, shift: 3 }, "adds\tw0, w1, w2, sxtx #3"),
+        (Inst::AddSubExt { width: Width::W32, sub: false, set_flags: true, rd: Reg { n: 0 }, rn: Reg { n: 1 }, rm: Reg { n: 2 }, option: 7, shift: 4 }, "adds\tw0, w1, w2, sxtx #4"),
+        (Inst::AddSubExt { width: Width::W32, sub: true, set_flags: false, rd: Reg { n: 0 }, rn: Reg { n: 1 }, rm: Reg { n: 2 }, option: 0, shift: 0 }, "sub\tw0, w1, w2, uxtb"),
+        (Inst::AddSubExt { width: Width::W32, sub: true, set_flags: false, rd: Reg { n: 0 }, rn: Reg { n: 1 }, rm: Reg { n: 2 }, option: 0, shift: 1 }, "sub\tw0, w1, w2, uxtb #1"),
+        (Inst::AddSubExt { width: Width::W32, sub: true, set_flags: false, rd: Reg { n: 0 }, rn: Reg { n: 1 }, rm: Reg { n: 2 }, option: 0, shift: 2 }, "sub\tw0, w1, w2, uxtb #2"),
+        (Inst::AddSubExt { width: Width::W32, sub: true, set_flags: false, rd: Reg { n: 0 }, rn: Reg { n: 1 }, rm: Reg { n: 2 }, option: 0, shift: 3 }, "sub\tw0, w1, w2, uxtb #3"),
+        (Inst::AddSubExt { width: Width::W32, sub: true, set_flags: false, rd: Reg { n: 0 }, rn: Reg { n: 1 }, rm: Reg { n: 2 }, option: 0, shift: 4 }, "sub\tw0, w1, w2, uxtb #4"),
+        (Inst::AddSubExt { width: Width::W32, sub: true, set_flags: false, rd: Reg { n: 0 }, rn: Reg { n: 1 }, rm: Reg { n: 2 }, option: 1, shift: 0 }, "sub\tw0, w1, w2, uxth"),
+        (Inst::AddSubExt { width: Width::W32, sub: true, set_flags: false, rd: Reg { n: 0 }, rn: Reg { n: 1 }, rm: Reg { n: 2 }, option: 1, shift: 1 }, "sub\tw0, w1, w2, uxth #1"),
+        (Inst::AddSubExt { width: Width::W32, sub: true, set_flags: false, rd: Reg { n: 0 }, rn: Reg { n: 1 }, rm: Reg { n: 2 }, option: 1, shift: 2 }, "sub\tw0, w1, w2, uxth #2"),
+        (Inst::AddSubExt { width: Width::W32, sub: true, set_flags: false, rd: Reg { n: 0 }, rn: Reg { n: 1 }, rm: Reg { n: 2 }, option: 1, shift: 3 }, "sub\tw0, w1, w2, uxth #3"),
+        (Inst::AddSubExt { width: Width::W32, sub: true, set_flags: false, rd: Reg { n: 0 }, rn: Reg { n: 1 }, rm: Reg { n: 2 }, option: 1, shift: 4 }, "sub\tw0, w1, w2, uxth #4"),
+        (Inst::AddSubExt { width: Width::W32, sub: true, set_flags: false, rd: Reg { n: 0 }, rn: Reg { n: 1 }, rm: Reg { n: 2 }, option: 2, shift: 0 }, "sub\tw0, w1, w2, uxtw"),
+        (Inst::AddSubExt { width: Width::W32, sub: true, set_flags: false, rd: Reg { n: 0 }, rn: Reg { n: 1 }, rm: Reg { n: 2 }, option: 2, shift: 1 }, "sub\tw0, w1, w2, uxtw #1"),
+        (Inst::AddSubExt { width: Width::W32, sub: true, set_flags: false, rd: Reg { n: 0 }, rn: Reg { n: 1 }, rm: Reg { n: 2 }, option: 2, shift: 2 }, "sub\tw0, w1, w2, uxtw #2"),
+        (Inst::AddSubExt { width: Width::W32, sub: true, set_flags: false, rd: Reg { n: 0 }, rn: Reg { n: 1 }, rm: Reg { n: 2 }, option: 2, shift: 3 }, "sub\tw0, w1, w2, uxtw #3"),
+        (Inst::AddSubExt { width: Width::W32, sub: true, set_flags: false, rd: Reg { n: 0 }, rn: Reg { n: 1 }, rm: Reg { n: 2 }, option: 2, shift: 4 }, "sub\tw0, w1, w2, uxtw #4"),
+        (Inst::AddSubExt { width: Width::W32, sub: true, set_flags: false, rd: Reg { n: 0 }, rn: Reg { n: 1 }, rm: Reg { n: 2 }, option: 3, shift: 0 }, "sub\tw0, w1, w2, uxtx"),
+        (Inst::AddSubExt { width: Width::W32, sub: true, set_flags: false, rd: Reg { n: 0 }, rn: Reg { n: 1 }, rm: Reg { n: 2 }, option: 3, shift: 1 }, "sub\tw0, w1, w2, uxtx #1"),
+        (Inst::AddSubExt { width: Width::W32, sub: true, set_flags: false, rd: Reg { n: 0 }, rn: Reg { n: 1 }, rm: Reg { n: 2 }, option: 3, shift: 2 }, "sub\tw0, w1, w2, uxtx #2"),
+        (Inst::AddSubExt { width: Width::W32, sub: true, set_flags: false, rd: Reg { n: 0 }, rn: Reg { n: 1 }, rm: Reg { n: 2 }, option: 3, shift: 3 }, "sub\tw0, w1, w2, uxtx #3"),
+        (Inst::AddSubExt { width: Width::W32, sub: true, set_flags: false, rd: Reg { n: 0 }, rn: Reg { n: 1 }, rm: Reg { n: 2 }, option: 3, shift: 4 }, "sub\tw0, w1, w2, uxtx #4"),
+        (Inst::AddSubExt { width: Width::W32, sub: true, set_flags: false, rd: Reg { n: 0 }, rn: Reg { n: 1 }, rm: Reg { n: 2 }, option: 4, shift: 0 }, "sub\tw0, w1, w2, sxtb"),
+        (Inst::AddSubExt { width: Width::W32, sub: true, set_flags: false, rd: Reg { n: 0 }, rn: Reg { n: 1 }, rm: Reg { n: 2 }, option: 4, shift: 1 }, "sub\tw0, w1, w2, sxtb #1"),
+        (Inst::AddSubExt { width: Width::W32, sub: true, set_flags: false, rd: Reg { n: 0 }, rn: Reg { n: 1 }, rm: Reg { n: 2 }, option: 4, shift: 2 }, "sub\tw0, w1, w2, sxtb #2"),
+        (Inst::AddSubExt { width: Width::W32, sub: true, set_flags: false, rd: Reg { n: 0 }, rn: Reg { n: 1 }, rm: Reg { n: 2 }, option: 4, shift: 3 }, "sub\tw0, w1, w2, sxtb #3"),
+        (Inst::AddSubExt { width: Width::W32, sub: true, set_flags: false, rd: Reg { n: 0 }, rn: Reg { n: 1 }, rm: Reg { n: 2 }, option: 4, shift: 4 }, "sub\tw0, w1, w2, sxtb #4"),
+        (Inst::AddSubExt { width: Width::W32, sub: true, set_flags: false, rd: Reg { n: 0 }, rn: Reg { n: 1 }, rm: Reg { n: 2 }, option: 5, shift: 0 }, "sub\tw0, w1, w2, sxth"),
+        (Inst::AddSubExt { width: Width::W32, sub: true, set_flags: false, rd: Reg { n: 0 }, rn: Reg { n: 1 }, rm: Reg { n: 2 }, option: 5, shift: 1 }, "sub\tw0, w1, w2, sxth #1"),
+        (Inst::AddSubExt { width: Width::W32, sub: true, set_flags: false, rd: Reg { n: 0 }, rn: Reg { n: 1 }, rm: Reg { n: 2 }, option: 5, shift: 2 }, "sub\tw0, w1, w2, sxth #2"),
+        (Inst::AddSubExt { width: Width::W32, sub: true, set_flags: false, rd: Reg { n: 0 }, rn: Reg { n: 1 }, rm: Reg { n: 2 }, option: 5, shift: 3 }, "sub\tw0, w1, w2, sxth #3"),
+        (Inst::AddSubExt { width: Width::W32, sub: true, set_flags: false, rd: Reg { n: 0 }, rn: Reg { n: 1 }, rm: Reg { n: 2 }, option: 5, shift: 4 }, "sub\tw0, w1, w2, sxth #4"),
+        (Inst::AddSubExt { width: Width::W32, sub: true, set_flags: false, rd: Reg { n: 0 }, rn: Reg { n: 1 }, rm: Reg { n: 2 }, option: 6, shift: 0 }, "sub\tw0, w1, w2, sxtw"),
+        (Inst::AddSubExt { width: Width::W32, sub: true, set_flags: false, rd: Reg { n: 0 }, rn: Reg { n: 1 }, rm: Reg { n: 2 }, option: 6, shift: 1 }, "sub\tw0, w1, w2, sxtw #1"),
+        (Inst::AddSubExt { width: Width::W32, sub: true, set_flags: false, rd: Reg { n: 0 }, rn: Reg { n: 1 }, rm: Reg { n: 2 }, option: 6, shift: 2 }, "sub\tw0, w1, w2, sxtw #2"),
+        (Inst::AddSubExt { width: Width::W32, sub: true, set_flags: false, rd: Reg { n: 0 }, rn: Reg { n: 1 }, rm: Reg { n: 2 }, option: 6, shift: 3 }, "sub\tw0, w1, w2, sxtw #3"),
+        (Inst::AddSubExt { width: Width::W32, sub: true, set_flags: false, rd: Reg { n: 0 }, rn: Reg { n: 1 }, rm: Reg { n: 2 }, option: 6, shift: 4 }, "sub\tw0, w1, w2, sxtw #4"),
+        (Inst::AddSubExt { width: Width::W32, sub: true, set_flags: false, rd: Reg { n: 0 }, rn: Reg { n: 1 }, rm: Reg { n: 2 }, option: 7, shift: 0 }, "sub\tw0, w1, w2, sxtx"),
+        (Inst::AddSubExt { width: Width::W32, sub: true, set_flags: false, rd: Reg { n: 0 }, rn: Reg { n: 1 }, rm: Reg { n: 2 }, option: 7, shift: 1 }, "sub\tw0, w1, w2, sxtx #1"),
+        (Inst::AddSubExt { width: Width::W32, sub: true, set_flags: false, rd: Reg { n: 0 }, rn: Reg { n: 1 }, rm: Reg { n: 2 }, option: 7, shift: 2 }, "sub\tw0, w1, w2, sxtx #2"),
+        (Inst::AddSubExt { width: Width::W32, sub: true, set_flags: false, rd: Reg { n: 0 }, rn: Reg { n: 1 }, rm: Reg { n: 2 }, option: 7, shift: 3 }, "sub\tw0, w1, w2, sxtx #3"),
+        (Inst::AddSubExt { width: Width::W32, sub: true, set_flags: false, rd: Reg { n: 0 }, rn: Reg { n: 1 }, rm: Reg { n: 2 }, option: 7, shift: 4 }, "sub\tw0, w1, w2, sxtx #4"),
+        (Inst::AddSubExt { width: Width::W32, sub: true, set_flags: true, rd: Reg { n: 0 }, rn: Reg { n: 1 }, rm: Reg { n: 2 }, option: 0, shift: 0 }, "subs\tw0, w1, w2, uxtb"),
+        (Inst::AddSubExt { width: Width::W32, sub: true, set_flags: true, rd: Reg { n: 0 }, rn: Reg { n: 1 }, rm: Reg { n: 2 }, option: 0, shift: 1 }, "subs\tw0, w1, w2, uxtb #1"),
+        (Inst::AddSubExt { width: Width::W32, sub: true, set_flags: true, rd: Reg { n: 0 }, rn: Reg { n: 1 }, rm: Reg { n: 2 }, option: 0, shift: 2 }, "subs\tw0, w1, w2, uxtb #2"),
+        (Inst::AddSubExt { width: Width::W32, sub: true, set_flags: true, rd: Reg { n: 0 }, rn: Reg { n: 1 }, rm: Reg { n: 2 }, option: 0, shift: 3 }, "subs\tw0, w1, w2, uxtb #3"),
+        (Inst::AddSubExt { width: Width::W32, sub: true, set_flags: true, rd: Reg { n: 0 }, rn: Reg { n: 1 }, rm: Reg { n: 2 }, option: 0, shift: 4 }, "subs\tw0, w1, w2, uxtb #4"),
+        (Inst::AddSubExt { width: Width::W32, sub: true, set_flags: true, rd: Reg { n: 0 }, rn: Reg { n: 1 }, rm: Reg { n: 2 }, option: 1, shift: 0 }, "subs\tw0, w1, w2, uxth"),
+        (Inst::AddSubExt { width: Width::W32, sub: true, set_flags: true, rd: Reg { n: 0 }, rn: Reg { n: 1 }, rm: Reg { n: 2 }, option: 1, shift: 1 }, "subs\tw0, w1, w2, uxth #1"),
+        (Inst::AddSubExt { width: Width::W32, sub: true, set_flags: true, rd: Reg { n: 0 }, rn: Reg { n: 1 }, rm: Reg { n: 2 }, option: 1, shift: 2 }, "subs\tw0, w1, w2, uxth #2"),
+        (Inst::AddSubExt { width: Width::W32, sub: true, set_flags: true, rd: Reg { n: 0 }, rn: Reg { n: 1 }, rm: Reg { n: 2 }, option: 1, shift: 3 }, "subs\tw0, w1, w2, uxth #3"),
+        (Inst::AddSubExt { width: Width::W32, sub: true, set_flags: true, rd: Reg { n: 0 }, rn: Reg { n: 1 }, rm: Reg { n: 2 }, option: 1, shift: 4 }, "subs\tw0, w1, w2, uxth #4"),
+        (Inst::AddSubExt { width: Width::W32, sub: true, set_flags: true, rd: Reg { n: 0 }, rn: Reg { n: 1 }, rm: Reg { n: 2 }, option: 2, shift: 0 }, "subs\tw0, w1, w2, uxtw"),
+        (Inst::AddSubExt { width: Width::W32, sub: true, set_flags: true, rd: Reg { n: 0 }, rn: Reg { n: 1 }, rm: Reg { n: 2 }, option: 2, shift: 1 }, "subs\tw0, w1, w2, uxtw #1"),
+        (Inst::AddSubExt { width: Width::W32, sub: true, set_flags: true, rd: Reg { n: 0 }, rn: Reg { n: 1 }, rm: Reg { n: 2 }, option: 2, shift: 2 }, "subs\tw0, w1, w2, uxtw #2"),
+        (Inst::AddSubExt { width: Width::W32, sub: true, set_flags: true, rd: Reg { n: 0 }, rn: Reg { n: 1 }, rm: Reg { n: 2 }, option: 2, shift: 3 }, "subs\tw0, w1, w2, uxtw #3"),
+        (Inst::AddSubExt { width: Width::W32, sub: true, set_flags: true, rd: Reg { n: 0 }, rn: Reg { n: 1 }, rm: Reg { n: 2 }, option: 2, shift: 4 }, "subs\tw0, w1, w2, uxtw #4"),
+        (Inst::AddSubExt { width: Width::W32, sub: true, set_flags: true, rd: Reg { n: 0 }, rn: Reg { n: 1 }, rm: Reg { n: 2 }, option: 3, shift: 0 }, "subs\tw0, w1, w2, uxtx"),
+        (Inst::AddSubExt { width: Width::W32, sub: true, set_flags: true, rd: Reg { n: 0 }, rn: Reg { n: 1 }, rm: Reg { n: 2 }, option: 3, shift: 1 }, "subs\tw0, w1, w2, uxtx #1"),
+        (Inst::AddSubExt { width: Width::W32, sub: true, set_flags: true, rd: Reg { n: 0 }, rn: Reg { n: 1 }, rm: Reg { n: 2 }, option: 3, shift: 2 }, "subs\tw0, w1, w2, uxtx #2"),
+        (Inst::AddSubExt { width: Width::W32, sub: true, set_flags: true, rd: Reg { n: 0 }, rn: Reg { n: 1 }, rm: Reg { n: 2 }, option: 3, shift: 3 }, "subs\tw0, w1, w2, uxtx #3"),
+        (Inst::AddSubExt { width: Width::W32, sub: true, set_flags: true, rd: Reg { n: 0 }, rn: Reg { n: 1 }, rm: Reg { n: 2 }, option: 3, shift: 4 }, "subs\tw0, w1, w2, uxtx #4"),
+        (Inst::AddSubExt { width: Width::W32, sub: true, set_flags: true, rd: Reg { n: 0 }, rn: Reg { n: 1 }, rm: Reg { n: 2 }, option: 4, shift: 0 }, "subs\tw0, w1, w2, sxtb"),
+        (Inst::AddSubExt { width: Width::W32, sub: true, set_flags: true, rd: Reg { n: 0 }, rn: Reg { n: 1 }, rm: Reg { n: 2 }, option: 4, shift: 1 }, "subs\tw0, w1, w2, sxtb #1"),
+        (Inst::AddSubExt { width: Width::W32, sub: true, set_flags: true, rd: Reg { n: 0 }, rn: Reg { n: 1 }, rm: Reg { n: 2 }, option: 4, shift: 2 }, "subs\tw0, w1, w2, sxtb #2"),
+        (Inst::AddSubExt { width: Width::W32, sub: true, set_flags: true, rd: Reg { n: 0 }, rn: Reg { n: 1 }, rm: Reg { n: 2 }, option: 4, shift: 3 }, "subs\tw0, w1, w2, sxtb #3"),
+        (Inst::AddSubExt { width: Width::W32, sub: true, set_flags: true, rd: Reg { n: 0 }, rn: Reg { n: 1 }, rm: Reg { n: 2 }, option: 4, shift: 4 }, "subs\tw0, w1, w2, sxtb #4"),
+        (Inst::AddSubExt { width: Width::W32, sub: true, set_flags: true, rd: Reg { n: 0 }, rn: Reg { n: 1 }, rm: Reg { n: 2 }, option: 5, shift: 0 }, "subs\tw0, w1, w2, sxth"),
+        (Inst::AddSubExt { width: Width::W32, sub: true, set_flags: true, rd: Reg { n: 0 }, rn: Reg { n: 1 }, rm: Reg { n: 2 }, option: 5, shift: 1 }, "subs\tw0, w1, w2, sxth #1"),
+        (Inst::AddSubExt { width: Width::W32, sub: true, set_flags: true, rd: Reg { n: 0 }, rn: Reg { n: 1 }, rm: Reg { n: 2 }, option: 5, shift: 2 }, "subs\tw0, w1, w2, sxth #2"),
+        (Inst::AddSubExt { width: Width::W32, sub: true, set_flags: true, rd: Reg { n: 0 }, rn: Reg { n: 1 }, rm: Reg { n: 2 }, option: 5, shift: 3 }, "subs\tw0, w1, w2, sxth #3"),
+        (Inst::AddSubExt { width: Width::W32, sub: true, set_flags: true, rd: Reg { n: 0 }, rn: Reg { n: 1 }, rm: Reg { n: 2 }, option: 5, shift: 4 }, "subs\tw0, w1, w2, sxth #4"),
+        (Inst::AddSubExt { width: Width::W32, sub: true, set_flags: true, rd: Reg { n: 0 }, rn: Reg { n: 1 }, rm: Reg { n: 2 }, option: 6, shift: 0 }, "subs\tw0, w1, w2, sxtw"),
+        (Inst::AddSubExt { width: Width::W32, sub: true, set_flags: true, rd: Reg { n: 0 }, rn: Reg { n: 1 }, rm: Reg { n: 2 }, option: 6, shift: 1 }, "subs\tw0, w1, w2, sxtw #1"),
+        (Inst::AddSubExt { width: Width::W32, sub: true, set_flags: true, rd: Reg { n: 0 }, rn: Reg { n: 1 }, rm: Reg { n: 2 }, option: 6, shift: 2 }, "subs\tw0, w1, w2, sxtw #2"),
+        (Inst::AddSubExt { width: Width::W32, sub: true, set_flags: true, rd: Reg { n: 0 }, rn: Reg { n: 1 }, rm: Reg { n: 2 }, option: 6, shift: 3 }, "subs\tw0, w1, w2, sxtw #3"),
+        (Inst::AddSubExt { width: Width::W32, sub: true, set_flags: true, rd: Reg { n: 0 }, rn: Reg { n: 1 }, rm: Reg { n: 2 }, option: 6, shift: 4 }, "subs\tw0, w1, w2, sxtw #4"),
+        (Inst::AddSubExt { width: Width::W32, sub: true, set_flags: true, rd: Reg { n: 0 }, rn: Reg { n: 1 }, rm: Reg { n: 2 }, option: 7, shift: 0 }, "subs\tw0, w1, w2, sxtx"),
+        (Inst::AddSubExt { width: Width::W32, sub: true, set_flags: true, rd: Reg { n: 0 }, rn: Reg { n: 1 }, rm: Reg { n: 2 }, option: 7, shift: 1 }, "subs\tw0, w1, w2, sxtx #1"),
+        (Inst::AddSubExt { width: Width::W32, sub: true, set_flags: true, rd: Reg { n: 0 }, rn: Reg { n: 1 }, rm: Reg { n: 2 }, option: 7, shift: 2 }, "subs\tw0, w1, w2, sxtx #2"),
+        (Inst::AddSubExt { width: Width::W32, sub: true, set_flags: true, rd: Reg { n: 0 }, rn: Reg { n: 1 }, rm: Reg { n: 2 }, option: 7, shift: 3 }, "subs\tw0, w1, w2, sxtx #3"),
+        (Inst::AddSubExt { width: Width::W32, sub: true, set_flags: true, rd: Reg { n: 0 }, rn: Reg { n: 1 }, rm: Reg { n: 2 }, option: 7, shift: 4 }, "subs\tw0, w1, w2, sxtx #4"),
+        (Inst::AddSubExt { width: Width::W64, sub: false, set_flags: false, rd: Reg { n: 0 }, rn: Reg { n: 1 }, rm: Reg { n: 2 }, option: 0, shift: 0 }, "add\tx0, x1, w2, uxtb"),
+        (Inst::AddSubExt { width: Width::W64, sub: false, set_flags: false, rd: Reg { n: 0 }, rn: Reg { n: 1 }, rm: Reg { n: 2 }, option: 0, shift: 1 }, "add\tx0, x1, w2, uxtb #1"),
+        (Inst::AddSubExt { width: Width::W64, sub: false, set_flags: false, rd: Reg { n: 0 }, rn: Reg { n: 1 }, rm: Reg { n: 2 }, option: 0, shift: 2 }, "add\tx0, x1, w2, uxtb #2"),
+        (Inst::AddSubExt { width: Width::W64, sub: false, set_flags: false, rd: Reg { n: 0 }, rn: Reg { n: 1 }, rm: Reg { n: 2 }, option: 0, shift: 3 }, "add\tx0, x1, w2, uxtb #3"),
+        (Inst::AddSubExt { width: Width::W64, sub: false, set_flags: false, rd: Reg { n: 0 }, rn: Reg { n: 1 }, rm: Reg { n: 2 }, option: 0, shift: 4 }, "add\tx0, x1, w2, uxtb #4"),
+        (Inst::AddSubExt { width: Width::W64, sub: false, set_flags: false, rd: Reg { n: 0 }, rn: Reg { n: 1 }, rm: Reg { n: 2 }, option: 1, shift: 0 }, "add\tx0, x1, w2, uxth"),
+        (Inst::AddSubExt { width: Width::W64, sub: false, set_flags: false, rd: Reg { n: 0 }, rn: Reg { n: 1 }, rm: Reg { n: 2 }, option: 1, shift: 1 }, "add\tx0, x1, w2, uxth #1"),
+        (Inst::AddSubExt { width: Width::W64, sub: false, set_flags: false, rd: Reg { n: 0 }, rn: Reg { n: 1 }, rm: Reg { n: 2 }, option: 1, shift: 2 }, "add\tx0, x1, w2, uxth #2"),
+        (Inst::AddSubExt { width: Width::W64, sub: false, set_flags: false, rd: Reg { n: 0 }, rn: Reg { n: 1 }, rm: Reg { n: 2 }, option: 1, shift: 3 }, "add\tx0, x1, w2, uxth #3"),
+        (Inst::AddSubExt { width: Width::W64, sub: false, set_flags: false, rd: Reg { n: 0 }, rn: Reg { n: 1 }, rm: Reg { n: 2 }, option: 1, shift: 4 }, "add\tx0, x1, w2, uxth #4"),
+        (Inst::AddSubExt { width: Width::W64, sub: false, set_flags: false, rd: Reg { n: 0 }, rn: Reg { n: 1 }, rm: Reg { n: 2 }, option: 2, shift: 0 }, "add\tx0, x1, w2, uxtw"),
+        (Inst::AddSubExt { width: Width::W64, sub: false, set_flags: false, rd: Reg { n: 0 }, rn: Reg { n: 1 }, rm: Reg { n: 2 }, option: 2, shift: 1 }, "add\tx0, x1, w2, uxtw #1"),
+        (Inst::AddSubExt { width: Width::W64, sub: false, set_flags: false, rd: Reg { n: 0 }, rn: Reg { n: 1 }, rm: Reg { n: 2 }, option: 2, shift: 2 }, "add\tx0, x1, w2, uxtw #2"),
+        (Inst::AddSubExt { width: Width::W64, sub: false, set_flags: false, rd: Reg { n: 0 }, rn: Reg { n: 1 }, rm: Reg { n: 2 }, option: 2, shift: 3 }, "add\tx0, x1, w2, uxtw #3"),
+        (Inst::AddSubExt { width: Width::W64, sub: false, set_flags: false, rd: Reg { n: 0 }, rn: Reg { n: 1 }, rm: Reg { n: 2 }, option: 2, shift: 4 }, "add\tx0, x1, w2, uxtw #4"),
+        (Inst::AddSubExt { width: Width::W64, sub: false, set_flags: false, rd: Reg { n: 0 }, rn: Reg { n: 1 }, rm: Reg { n: 2 }, option: 3, shift: 0 }, "add\tx0, x1, x2, uxtx"),
+        (Inst::AddSubExt { width: Width::W64, sub: false, set_flags: false, rd: Reg { n: 0 }, rn: Reg { n: 1 }, rm: Reg { n: 2 }, option: 3, shift: 1 }, "add\tx0, x1, x2, uxtx #1"),
+        (Inst::AddSubExt { width: Width::W64, sub: false, set_flags: false, rd: Reg { n: 0 }, rn: Reg { n: 1 }, rm: Reg { n: 2 }, option: 3, shift: 2 }, "add\tx0, x1, x2, uxtx #2"),
+        (Inst::AddSubExt { width: Width::W64, sub: false, set_flags: false, rd: Reg { n: 0 }, rn: Reg { n: 1 }, rm: Reg { n: 2 }, option: 3, shift: 3 }, "add\tx0, x1, x2, uxtx #3"),
+        (Inst::AddSubExt { width: Width::W64, sub: false, set_flags: false, rd: Reg { n: 0 }, rn: Reg { n: 1 }, rm: Reg { n: 2 }, option: 3, shift: 4 }, "add\tx0, x1, x2, uxtx #4"),
+        (Inst::AddSubExt { width: Width::W64, sub: false, set_flags: false, rd: Reg { n: 0 }, rn: Reg { n: 1 }, rm: Reg { n: 2 }, option: 4, shift: 0 }, "add\tx0, x1, w2, sxtb"),
+        (Inst::AddSubExt { width: Width::W64, sub: false, set_flags: false, rd: Reg { n: 0 }, rn: Reg { n: 1 }, rm: Reg { n: 2 }, option: 4, shift: 1 }, "add\tx0, x1, w2, sxtb #1"),
+        (Inst::AddSubExt { width: Width::W64, sub: false, set_flags: false, rd: Reg { n: 0 }, rn: Reg { n: 1 }, rm: Reg { n: 2 }, option: 4, shift: 2 }, "add\tx0, x1, w2, sxtb #2"),
+        (Inst::AddSubExt { width: Width::W64, sub: false, set_flags: false, rd: Reg { n: 0 }, rn: Reg { n: 1 }, rm: Reg { n: 2 }, option: 4, shift: 3 }, "add\tx0, x1, w2, sxtb #3"),
+        (Inst::AddSubExt { width: Width::W64, sub: false, set_flags: false, rd: Reg { n: 0 }, rn: Reg { n: 1 }, rm: Reg { n: 2 }, option: 4, shift: 4 }, "add\tx0, x1, w2, sxtb #4"),
+        (Inst::AddSubExt { width: Width::W64, sub: false, set_flags: false, rd: Reg { n: 0 }, rn: Reg { n: 1 }, rm: Reg { n: 2 }, option: 5, shift: 0 }, "add\tx0, x1, w2, sxth"),
+        (Inst::AddSubExt { width: Width::W64, sub: false, set_flags: false, rd: Reg { n: 0 }, rn: Reg { n: 1 }, rm: Reg { n: 2 }, option: 5, shift: 1 }, "add\tx0, x1, w2, sxth #1"),
+        (Inst::AddSubExt { width: Width::W64, sub: false, set_flags: false, rd: Reg { n: 0 }, rn: Reg { n: 1 }, rm: Reg { n: 2 }, option: 5, shift: 2 }, "add\tx0, x1, w2, sxth #2"),
+        (Inst::AddSubExt { width: Width::W64, sub: false, set_flags: false, rd: Reg { n: 0 }, rn: Reg { n: 1 }, rm: Reg { n: 2 }, option: 5, shift: 3 }, "add\tx0, x1, w2, sxth #3"),
+        (Inst::AddSubExt { width: Width::W64, sub: false, set_flags: false, rd: Reg { n: 0 }, rn: Reg { n: 1 }, rm: Reg { n: 2 }, option: 5, shift: 4 }, "add\tx0, x1, w2, sxth #4"),
+        (Inst::AddSubExt { width: Width::W64, sub: false, set_flags: false, rd: Reg { n: 0 }, rn: Reg { n: 1 }, rm: Reg { n: 2 }, option: 6, shift: 0 }, "add\tx0, x1, w2, sxtw"),
+        (Inst::AddSubExt { width: Width::W64, sub: false, set_flags: false, rd: Reg { n: 0 }, rn: Reg { n: 1 }, rm: Reg { n: 2 }, option: 6, shift: 1 }, "add\tx0, x1, w2, sxtw #1"),
+        (Inst::AddSubExt { width: Width::W64, sub: false, set_flags: false, rd: Reg { n: 0 }, rn: Reg { n: 1 }, rm: Reg { n: 2 }, option: 6, shift: 2 }, "add\tx0, x1, w2, sxtw #2"),
+        (Inst::AddSubExt { width: Width::W64, sub: false, set_flags: false, rd: Reg { n: 0 }, rn: Reg { n: 1 }, rm: Reg { n: 2 }, option: 6, shift: 3 }, "add\tx0, x1, w2, sxtw #3"),
+        (Inst::AddSubExt { width: Width::W64, sub: false, set_flags: false, rd: Reg { n: 0 }, rn: Reg { n: 1 }, rm: Reg { n: 2 }, option: 6, shift: 4 }, "add\tx0, x1, w2, sxtw #4"),
+        (Inst::AddSubExt { width: Width::W64, sub: false, set_flags: false, rd: Reg { n: 0 }, rn: Reg { n: 1 }, rm: Reg { n: 2 }, option: 7, shift: 0 }, "add\tx0, x1, x2, sxtx"),
+        (Inst::AddSubExt { width: Width::W64, sub: false, set_flags: false, rd: Reg { n: 0 }, rn: Reg { n: 1 }, rm: Reg { n: 2 }, option: 7, shift: 1 }, "add\tx0, x1, x2, sxtx #1"),
+        (Inst::AddSubExt { width: Width::W64, sub: false, set_flags: false, rd: Reg { n: 0 }, rn: Reg { n: 1 }, rm: Reg { n: 2 }, option: 7, shift: 2 }, "add\tx0, x1, x2, sxtx #2"),
+        (Inst::AddSubExt { width: Width::W64, sub: false, set_flags: false, rd: Reg { n: 0 }, rn: Reg { n: 1 }, rm: Reg { n: 2 }, option: 7, shift: 3 }, "add\tx0, x1, x2, sxtx #3"),
+        (Inst::AddSubExt { width: Width::W64, sub: false, set_flags: false, rd: Reg { n: 0 }, rn: Reg { n: 1 }, rm: Reg { n: 2 }, option: 7, shift: 4 }, "add\tx0, x1, x2, sxtx #4"),
+        (Inst::AddSubExt { width: Width::W64, sub: false, set_flags: true, rd: Reg { n: 0 }, rn: Reg { n: 1 }, rm: Reg { n: 2 }, option: 0, shift: 0 }, "adds\tx0, x1, w2, uxtb"),
+        (Inst::AddSubExt { width: Width::W64, sub: false, set_flags: true, rd: Reg { n: 0 }, rn: Reg { n: 1 }, rm: Reg { n: 2 }, option: 0, shift: 1 }, "adds\tx0, x1, w2, uxtb #1"),
+        (Inst::AddSubExt { width: Width::W64, sub: false, set_flags: true, rd: Reg { n: 0 }, rn: Reg { n: 1 }, rm: Reg { n: 2 }, option: 0, shift: 2 }, "adds\tx0, x1, w2, uxtb #2"),
+        (Inst::AddSubExt { width: Width::W64, sub: false, set_flags: true, rd: Reg { n: 0 }, rn: Reg { n: 1 }, rm: Reg { n: 2 }, option: 0, shift: 3 }, "adds\tx0, x1, w2, uxtb #3"),
+        (Inst::AddSubExt { width: Width::W64, sub: false, set_flags: true, rd: Reg { n: 0 }, rn: Reg { n: 1 }, rm: Reg { n: 2 }, option: 0, shift: 4 }, "adds\tx0, x1, w2, uxtb #4"),
+        (Inst::AddSubExt { width: Width::W64, sub: false, set_flags: true, rd: Reg { n: 0 }, rn: Reg { n: 1 }, rm: Reg { n: 2 }, option: 1, shift: 0 }, "adds\tx0, x1, w2, uxth"),
+        (Inst::AddSubExt { width: Width::W64, sub: false, set_flags: true, rd: Reg { n: 0 }, rn: Reg { n: 1 }, rm: Reg { n: 2 }, option: 1, shift: 1 }, "adds\tx0, x1, w2, uxth #1"),
+        (Inst::AddSubExt { width: Width::W64, sub: false, set_flags: true, rd: Reg { n: 0 }, rn: Reg { n: 1 }, rm: Reg { n: 2 }, option: 1, shift: 2 }, "adds\tx0, x1, w2, uxth #2"),
+        (Inst::AddSubExt { width: Width::W64, sub: false, set_flags: true, rd: Reg { n: 0 }, rn: Reg { n: 1 }, rm: Reg { n: 2 }, option: 1, shift: 3 }, "adds\tx0, x1, w2, uxth #3"),
+        (Inst::AddSubExt { width: Width::W64, sub: false, set_flags: true, rd: Reg { n: 0 }, rn: Reg { n: 1 }, rm: Reg { n: 2 }, option: 1, shift: 4 }, "adds\tx0, x1, w2, uxth #4"),
+        (Inst::AddSubExt { width: Width::W64, sub: false, set_flags: true, rd: Reg { n: 0 }, rn: Reg { n: 1 }, rm: Reg { n: 2 }, option: 2, shift: 0 }, "adds\tx0, x1, w2, uxtw"),
+        (Inst::AddSubExt { width: Width::W64, sub: false, set_flags: true, rd: Reg { n: 0 }, rn: Reg { n: 1 }, rm: Reg { n: 2 }, option: 2, shift: 1 }, "adds\tx0, x1, w2, uxtw #1"),
+        (Inst::AddSubExt { width: Width::W64, sub: false, set_flags: true, rd: Reg { n: 0 }, rn: Reg { n: 1 }, rm: Reg { n: 2 }, option: 2, shift: 2 }, "adds\tx0, x1, w2, uxtw #2"),
+        (Inst::AddSubExt { width: Width::W64, sub: false, set_flags: true, rd: Reg { n: 0 }, rn: Reg { n: 1 }, rm: Reg { n: 2 }, option: 2, shift: 3 }, "adds\tx0, x1, w2, uxtw #3"),
+        (Inst::AddSubExt { width: Width::W64, sub: false, set_flags: true, rd: Reg { n: 0 }, rn: Reg { n: 1 }, rm: Reg { n: 2 }, option: 2, shift: 4 }, "adds\tx0, x1, w2, uxtw #4"),
+        (Inst::AddSubExt { width: Width::W64, sub: false, set_flags: true, rd: Reg { n: 0 }, rn: Reg { n: 1 }, rm: Reg { n: 2 }, option: 3, shift: 0 }, "adds\tx0, x1, x2, uxtx"),
+        (Inst::AddSubExt { width: Width::W64, sub: false, set_flags: true, rd: Reg { n: 0 }, rn: Reg { n: 1 }, rm: Reg { n: 2 }, option: 3, shift: 1 }, "adds\tx0, x1, x2, uxtx #1"),
+        (Inst::AddSubExt { width: Width::W64, sub: false, set_flags: true, rd: Reg { n: 0 }, rn: Reg { n: 1 }, rm: Reg { n: 2 }, option: 3, shift: 2 }, "adds\tx0, x1, x2, uxtx #2"),
+        (Inst::AddSubExt { width: Width::W64, sub: false, set_flags: true, rd: Reg { n: 0 }, rn: Reg { n: 1 }, rm: Reg { n: 2 }, option: 3, shift: 3 }, "adds\tx0, x1, x2, uxtx #3"),
+        (Inst::AddSubExt { width: Width::W64, sub: false, set_flags: true, rd: Reg { n: 0 }, rn: Reg { n: 1 }, rm: Reg { n: 2 }, option: 3, shift: 4 }, "adds\tx0, x1, x2, uxtx #4"),
+        (Inst::AddSubExt { width: Width::W64, sub: false, set_flags: true, rd: Reg { n: 0 }, rn: Reg { n: 1 }, rm: Reg { n: 2 }, option: 4, shift: 0 }, "adds\tx0, x1, w2, sxtb"),
+        (Inst::AddSubExt { width: Width::W64, sub: false, set_flags: true, rd: Reg { n: 0 }, rn: Reg { n: 1 }, rm: Reg { n: 2 }, option: 4, shift: 1 }, "adds\tx0, x1, w2, sxtb #1"),
+        (Inst::AddSubExt { width: Width::W64, sub: false, set_flags: true, rd: Reg { n: 0 }, rn: Reg { n: 1 }, rm: Reg { n: 2 }, option: 4, shift: 2 }, "adds\tx0, x1, w2, sxtb #2"),
+        (Inst::AddSubExt { width: Width::W64, sub: false, set_flags: true, rd: Reg { n: 0 }, rn: Reg { n: 1 }, rm: Reg { n: 2 }, option: 4, shift: 3 }, "adds\tx0, x1, w2, sxtb #3"),
+        (Inst::AddSubExt { width: Width::W64, sub: false, set_flags: true, rd: Reg { n: 0 }, rn: Reg { n: 1 }, rm: Reg { n: 2 }, option: 4, shift: 4 }, "adds\tx0, x1, w2, sxtb #4"),
+        (Inst::AddSubExt { width: Width::W64, sub: false, set_flags: true, rd: Reg { n: 0 }, rn: Reg { n: 1 }, rm: Reg { n: 2 }, option: 5, shift: 0 }, "adds\tx0, x1, w2, sxth"),
+        (Inst::AddSubExt { width: Width::W64, sub: false, set_flags: true, rd: Reg { n: 0 }, rn: Reg { n: 1 }, rm: Reg { n: 2 }, option: 5, shift: 1 }, "adds\tx0, x1, w2, sxth #1"),
+        (Inst::AddSubExt { width: Width::W64, sub: false, set_flags: true, rd: Reg { n: 0 }, rn: Reg { n: 1 }, rm: Reg { n: 2 }, option: 5, shift: 2 }, "adds\tx0, x1, w2, sxth #2"),
+        (Inst::AddSubExt { width: Width::W64, sub: false, set_flags: true, rd: Reg { n: 0 }, rn: Reg { n: 1 }, rm: Reg { n: 2 }, option: 5, shift: 3 }, "adds\tx0, x1, w2, sxth #3"),
+        (Inst::AddSubExt { width: Width::W64, sub: false, set_flags: true, rd: Reg { n: 0 }, rn: Reg { n: 1 }, rm: Reg { n: 2 }, option: 5, shift: 4 }, "adds\tx0, x1, w2, sxth #4"),
+        (Inst::AddSubExt { width: Width::W64, sub: false, set_flags: true, rd: Reg { n: 0 }, rn: Reg { n: 1 }, rm: Reg { n: 2 }, option: 6, shift: 0 }, "adds\tx0, x1, w2, sxtw"),
+        (Inst::AddSubExt { width: Width::W64, sub: false, set_flags: true, rd: Reg { n: 0 }, rn: Reg { n: 1 }, rm: Reg { n: 2 }, option: 6, shift: 1 }, "adds\tx0, x1, w2, sxtw #1"),
+        (Inst::AddSubExt { width: Width::W64, sub: false, set_flags: true, rd: Reg { n: 0 }, rn: Reg { n: 1 }, rm: Reg { n: 2 }, option: 6, shift: 2 }, "adds\tx0, x1, w2, sxtw #2"),
+        (Inst::AddSubExt { width: Width::W64, sub: false, set_flags: true, rd: Reg { n: 0 }, rn: Reg { n: 1 }, rm: Reg { n: 2 }, option: 6, shift: 3 }, "adds\tx0, x1, w2, sxtw #3"),
+        (Inst::AddSubExt { width: Width::W64, sub: false, set_flags: true, rd: Reg { n: 0 }, rn: Reg { n: 1 }, rm: Reg { n: 2 }, option: 6, shift: 4 }, "adds\tx0, x1, w2, sxtw #4"),
+        (Inst::AddSubExt { width: Width::W64, sub: false, set_flags: true, rd: Reg { n: 0 }, rn: Reg { n: 1 }, rm: Reg { n: 2 }, option: 7, shift: 0 }, "adds\tx0, x1, x2, sxtx"),
+        (Inst::AddSubExt { width: Width::W64, sub: false, set_flags: true, rd: Reg { n: 0 }, rn: Reg { n: 1 }, rm: Reg { n: 2 }, option: 7, shift: 1 }, "adds\tx0, x1, x2, sxtx #1"),
+        (Inst::AddSubExt { width: Width::W64, sub: false, set_flags: true, rd: Reg { n: 0 }, rn: Reg { n: 1 }, rm: Reg { n: 2 }, option: 7, shift: 2 }, "adds\tx0, x1, x2, sxtx #2"),
+        (Inst::AddSubExt { width: Width::W64, sub: false, set_flags: true, rd: Reg { n: 0 }, rn: Reg { n: 1 }, rm: Reg { n: 2 }, option: 7, shift: 3 }, "adds\tx0, x1, x2, sxtx #3"),
+        (Inst::AddSubExt { width: Width::W64, sub: false, set_flags: true, rd: Reg { n: 0 }, rn: Reg { n: 1 }, rm: Reg { n: 2 }, option: 7, shift: 4 }, "adds\tx0, x1, x2, sxtx #4"),
+        (Inst::AddSubExt { width: Width::W64, sub: true, set_flags: false, rd: Reg { n: 0 }, rn: Reg { n: 1 }, rm: Reg { n: 2 }, option: 0, shift: 0 }, "sub\tx0, x1, w2, uxtb"),
+        (Inst::AddSubExt { width: Width::W64, sub: true, set_flags: false, rd: Reg { n: 0 }, rn: Reg { n: 1 }, rm: Reg { n: 2 }, option: 0, shift: 1 }, "sub\tx0, x1, w2, uxtb #1"),
+        (Inst::AddSubExt { width: Width::W64, sub: true, set_flags: false, rd: Reg { n: 0 }, rn: Reg { n: 1 }, rm: Reg { n: 2 }, option: 0, shift: 2 }, "sub\tx0, x1, w2, uxtb #2"),
+        (Inst::AddSubExt { width: Width::W64, sub: true, set_flags: false, rd: Reg { n: 0 }, rn: Reg { n: 1 }, rm: Reg { n: 2 }, option: 0, shift: 3 }, "sub\tx0, x1, w2, uxtb #3"),
+        (Inst::AddSubExt { width: Width::W64, sub: true, set_flags: false, rd: Reg { n: 0 }, rn: Reg { n: 1 }, rm: Reg { n: 2 }, option: 0, shift: 4 }, "sub\tx0, x1, w2, uxtb #4"),
+        (Inst::AddSubExt { width: Width::W64, sub: true, set_flags: false, rd: Reg { n: 0 }, rn: Reg { n: 1 }, rm: Reg { n: 2 }, option: 1, shift: 0 }, "sub\tx0, x1, w2, uxth"),
+        (Inst::AddSubExt { width: Width::W64, sub: true, set_flags: false, rd: Reg { n: 0 }, rn: Reg { n: 1 }, rm: Reg { n: 2 }, option: 1, shift: 1 }, "sub\tx0, x1, w2, uxth #1"),
+        (Inst::AddSubExt { width: Width::W64, sub: true, set_flags: false, rd: Reg { n: 0 }, rn: Reg { n: 1 }, rm: Reg { n: 2 }, option: 1, shift: 2 }, "sub\tx0, x1, w2, uxth #2"),
+        (Inst::AddSubExt { width: Width::W64, sub: true, set_flags: false, rd: Reg { n: 0 }, rn: Reg { n: 1 }, rm: Reg { n: 2 }, option: 1, shift: 3 }, "sub\tx0, x1, w2, uxth #3"),
+        (Inst::AddSubExt { width: Width::W64, sub: true, set_flags: false, rd: Reg { n: 0 }, rn: Reg { n: 1 }, rm: Reg { n: 2 }, option: 1, shift: 4 }, "sub\tx0, x1, w2, uxth #4"),
+        (Inst::AddSubExt { width: Width::W64, sub: true, set_flags: false, rd: Reg { n: 0 }, rn: Reg { n: 1 }, rm: Reg { n: 2 }, option: 2, shift: 0 }, "sub\tx0, x1, w2, uxtw"),
+        (Inst::AddSubExt { width: Width::W64, sub: true, set_flags: false, rd: Reg { n: 0 }, rn: Reg { n: 1 }, rm: Reg { n: 2 }, option: 2, shift: 1 }, "sub\tx0, x1, w2, uxtw #1"),
+        (Inst::AddSubExt { width: Width::W64, sub: true, set_flags: false, rd: Reg { n: 0 }, rn: Reg { n: 1 }, rm: Reg { n: 2 }, option: 2, shift: 2 }, "sub\tx0, x1, w2, uxtw #2"),
+        (Inst::AddSubExt { width: Width::W64, sub: true, set_flags: false, rd: Reg { n: 0 }, rn: Reg { n: 1 }, rm: Reg { n: 2 }, option: 2, shift: 3 }, "sub\tx0, x1, w2, uxtw #3"),
+        (Inst::AddSubExt { width: Width::W64, sub: true, set_flags: false, rd: Reg { n: 0 }, rn: Reg { n: 1 }, rm: Reg { n: 2 }, option: 2, shift: 4 }, "sub\tx0, x1, w2, uxtw #4"),
+        (Inst::AddSubExt { width: Width::W64, sub: true, set_flags: false, rd: Reg { n: 0 }, rn: Reg { n: 1 }, rm: Reg { n: 2 }, option: 3, shift: 0 }, "sub\tx0, x1, x2, uxtx"),
+        (Inst::AddSubExt { width: Width::W64, sub: true, set_flags: false, rd: Reg { n: 0 }, rn: Reg { n: 1 }, rm: Reg { n: 2 }, option: 3, shift: 1 }, "sub\tx0, x1, x2, uxtx #1"),
+        (Inst::AddSubExt { width: Width::W64, sub: true, set_flags: false, rd: Reg { n: 0 }, rn: Reg { n: 1 }, rm: Reg { n: 2 }, option: 3, shift: 2 }, "sub\tx0, x1, x2, uxtx #2"),
+        (Inst::AddSubExt { width: Width::W64, sub: true, set_flags: false, rd: Reg { n: 0 }, rn: Reg { n: 1 }, rm: Reg { n: 2 }, option: 3, shift: 3 }, "sub\tx0, x1, x2, uxtx #3"),
+        (Inst::AddSubExt { width: Width::W64, sub: true, set_flags: false, rd: Reg { n: 0 }, rn: Reg { n: 1 }, rm: Reg { n: 2 }, option: 3, shift: 4 }, "sub\tx0, x1, x2, uxtx #4"),
+        (Inst::AddSubExt { width: Width::W64, sub: true, set_flags: false, rd: Reg { n: 0 }, rn: Reg { n: 1 }, rm: Reg { n: 2 }, option: 4, shift: 0 }, "sub\tx0, x1, w2, sxtb"),
+        (Inst::AddSubExt { width: Width::W64, sub: true, set_flags: false, rd: Reg { n: 0 }, rn: Reg { n: 1 }, rm: Reg { n: 2 }, option: 4, shift: 1 }, "sub\tx0, x1, w2, sxtb #1"),
+        (Inst::AddSubExt { width: Width::W64, sub: true, set_flags: false, rd: Reg { n: 0 }, rn: Reg { n: 1 }, rm: Reg { n: 2 }, option: 4, shift: 2 }, "sub\tx0, x1, w2, sxtb #2"),
+        (Inst::AddSubExt { width: Width::W64, sub: true, set_flags: false, rd: Reg { n: 0 }, rn: Reg { n: 1 }, rm: Reg { n: 2 }, option: 4, shift: 3 }, "sub\tx0, x1, w2, sxtb #3"),
+        (Inst::AddSubExt { width: Width::W64, sub: true, set_flags: false, rd: Reg { n: 0 }, rn: Reg { n: 1 }, rm: Reg { n: 2 }, option: 4, shift: 4 }, "sub\tx0, x1, w2, sxtb #4"),
+        (Inst::AddSubExt { width: Width::W64, sub: true, set_flags: false, rd: Reg { n: 0 }, rn: Reg { n: 1 }, rm: Reg { n: 2 }, option: 5, shift: 0 }, "sub\tx0, x1, w2, sxth"),
+        (Inst::AddSubExt { width: Width::W64, sub: true, set_flags: false, rd: Reg { n: 0 }, rn: Reg { n: 1 }, rm: Reg { n: 2 }, option: 5, shift: 1 }, "sub\tx0, x1, w2, sxth #1"),
+        (Inst::AddSubExt { width: Width::W64, sub: true, set_flags: false, rd: Reg { n: 0 }, rn: Reg { n: 1 }, rm: Reg { n: 2 }, option: 5, shift: 2 }, "sub\tx0, x1, w2, sxth #2"),
+        (Inst::AddSubExt { width: Width::W64, sub: true, set_flags: false, rd: Reg { n: 0 }, rn: Reg { n: 1 }, rm: Reg { n: 2 }, option: 5, shift: 3 }, "sub\tx0, x1, w2, sxth #3"),
+        (Inst::AddSubExt { width: Width::W64, sub: true, set_flags: false, rd: Reg { n: 0 }, rn: Reg { n: 1 }, rm: Reg { n: 2 }, option: 5, shift: 4 }, "sub\tx0, x1, w2, sxth #4"),
+        (Inst::AddSubExt { width: Width::W64, sub: true, set_flags: false, rd: Reg { n: 0 }, rn: Reg { n: 1 }, rm: Reg { n: 2 }, option: 6, shift: 0 }, "sub\tx0, x1, w2, sxtw"),
+        (Inst::AddSubExt { width: Width::W64, sub: true, set_flags: false, rd: Reg { n: 0 }, rn: Reg { n: 1 }, rm: Reg { n: 2 }, option: 6, shift: 1 }, "sub\tx0, x1, w2, sxtw #1"),
+        (Inst::AddSubExt { width: Width::W64, sub: true, set_flags: false, rd: Reg { n: 0 }, rn: Reg { n: 1 }, rm: Reg { n: 2 }, option: 6, shift: 2 }, "sub\tx0, x1, w2, sxtw #2"),
+        (Inst::AddSubExt { width: Width::W64, sub: true, set_flags: false, rd: Reg { n: 0 }, rn: Reg { n: 1 }, rm: Reg { n: 2 }, option: 6, shift: 3 }, "sub\tx0, x1, w2, sxtw #3"),
+        (Inst::AddSubExt { width: Width::W64, sub: true, set_flags: false, rd: Reg { n: 0 }, rn: Reg { n: 1 }, rm: Reg { n: 2 }, option: 6, shift: 4 }, "sub\tx0, x1, w2, sxtw #4"),
+        (Inst::AddSubExt { width: Width::W64, sub: true, set_flags: false, rd: Reg { n: 0 }, rn: Reg { n: 1 }, rm: Reg { n: 2 }, option: 7, shift: 0 }, "sub\tx0, x1, x2, sxtx"),
+        (Inst::AddSubExt { width: Width::W64, sub: true, set_flags: false, rd: Reg { n: 0 }, rn: Reg { n: 1 }, rm: Reg { n: 2 }, option: 7, shift: 1 }, "sub\tx0, x1, x2, sxtx #1"),
+        (Inst::AddSubExt { width: Width::W64, sub: true, set_flags: false, rd: Reg { n: 0 }, rn: Reg { n: 1 }, rm: Reg { n: 2 }, option: 7, shift: 2 }, "sub\tx0, x1, x2, sxtx #2"),
+        (Inst::AddSubExt { width: Width::W64, sub: true, set_flags: false, rd: Reg { n: 0 }, rn: Reg { n: 1 }, rm: Reg { n: 2 }, option: 7, shift: 3 }, "sub\tx0, x1, x2, sxtx #3"),
+        (Inst::AddSubExt { width: Width::W64, sub: true, set_flags: false, rd: Reg { n: 0 }, rn: Reg { n: 1 }, rm: Reg { n: 2 }, option: 7, shift: 4 }, "sub\tx0, x1, x2, sxtx #4"),
+        (Inst::AddSubExt { width: Width::W64, sub: true, set_flags: true, rd: Reg { n: 0 }, rn: Reg { n: 1 }, rm: Reg { n: 2 }, option: 0, shift: 0 }, "subs\tx0, x1, w2, uxtb"),
+        (Inst::AddSubExt { width: Width::W64, sub: true, set_flags: true, rd: Reg { n: 0 }, rn: Reg { n: 1 }, rm: Reg { n: 2 }, option: 0, shift: 1 }, "subs\tx0, x1, w2, uxtb #1"),
+        (Inst::AddSubExt { width: Width::W64, sub: true, set_flags: true, rd: Reg { n: 0 }, rn: Reg { n: 1 }, rm: Reg { n: 2 }, option: 0, shift: 2 }, "subs\tx0, x1, w2, uxtb #2"),
+        (Inst::AddSubExt { width: Width::W64, sub: true, set_flags: true, rd: Reg { n: 0 }, rn: Reg { n: 1 }, rm: Reg { n: 2 }, option: 0, shift: 3 }, "subs\tx0, x1, w2, uxtb #3"),
+        (Inst::AddSubExt { width: Width::W64, sub: true, set_flags: true, rd: Reg { n: 0 }, rn: Reg { n: 1 }, rm: Reg { n: 2 }, option: 0, shift: 4 }, "subs\tx0, x1, w2, uxtb #4"),
+        (Inst::AddSubExt { width: Width::W64, sub: true, set_flags: true, rd: Reg { n: 0 }, rn: Reg { n: 1 }, rm: Reg { n: 2 }, option: 1, shift: 0 }, "subs\tx0, x1, w2, uxth"),
+        (Inst::AddSubExt { width: Width::W64, sub: true, set_flags: true, rd: Reg { n: 0 }, rn: Reg { n: 1 }, rm: Reg { n: 2 }, option: 1, shift: 1 }, "subs\tx0, x1, w2, uxth #1"),
+        (Inst::AddSubExt { width: Width::W64, sub: true, set_flags: true, rd: Reg { n: 0 }, rn: Reg { n: 1 }, rm: Reg { n: 2 }, option: 1, shift: 2 }, "subs\tx0, x1, w2, uxth #2"),
+        (Inst::AddSubExt { width: Width::W64, sub: true, set_flags: true, rd: Reg { n: 0 }, rn: Reg { n: 1 }, rm: Reg { n: 2 }, option: 1, shift: 3 }, "subs\tx0, x1, w2, uxth #3"),
+        (Inst::AddSubExt { width: Width::W64, sub: true, set_flags: true, rd: Reg { n: 0 }, rn: Reg { n: 1 }, rm: Reg { n: 2 }, option: 1, shift: 4 }, "subs\tx0, x1, w2, uxth #4"),
+        (Inst::AddSubExt { width: Width::W64, sub: true, set_flags: true, rd: Reg { n: 0 }, rn: Reg { n: 1 }, rm: Reg { n: 2 }, option: 2, shift: 0 }, "subs\tx0, x1, w2, uxtw"),
+        (Inst::AddSubExt { width: Width::W64, sub: true, set_flags: true, rd: Reg { n: 0 }, rn: Reg { n: 1 }, rm: Reg { n: 2 }, option: 2, shift: 1 }, "subs\tx0, x1, w2, uxtw #1"),
+        (Inst::AddSubExt { width: Width::W64, sub: true, set_flags: true, rd: Reg { n: 0 }, rn: Reg { n: 1 }, rm: Reg { n: 2 }, option: 2, shift: 2 }, "subs\tx0, x1, w2, uxtw #2"),
+        (Inst::AddSubExt { width: Width::W64, sub: true, set_flags: true, rd: Reg { n: 0 }, rn: Reg { n: 1 }, rm: Reg { n: 2 }, option: 2, shift: 3 }, "subs\tx0, x1, w2, uxtw #3"),
+        (Inst::AddSubExt { width: Width::W64, sub: true, set_flags: true, rd: Reg { n: 0 }, rn: Reg { n: 1 }, rm: Reg { n: 2 }, option: 2, shift: 4 }, "subs\tx0, x1, w2, uxtw #4"),
+        (Inst::AddSubExt { width: Width::W64, sub: true, set_flags: true, rd: Reg { n: 0 }, rn: Reg { n: 1 }, rm: Reg { n: 2 }, option: 3, shift: 0 }, "subs\tx0, x1, x2, uxtx"),
+        (Inst::AddSubExt { width: Width::W64, sub: true, set_flags: true, rd: Reg { n: 0 }, rn: Reg { n: 1 }, rm: Reg { n: 2 }, option: 3, shift: 1 }, "subs\tx0, x1, x2, uxtx #1"),
+        (Inst::AddSubExt { width: Width::W64, sub: true, set_flags: true, rd: Reg { n: 0 }, rn: Reg { n: 1 }, rm: Reg { n: 2 }, option: 3, shift: 2 }, "subs\tx0, x1, x2, uxtx #2"),
+        (Inst::AddSubExt { width: Width::W64, sub: true, set_flags: true, rd: Reg { n: 0 }, rn: Reg { n: 1 }, rm: Reg { n: 2 }, option: 3, shift: 3 }, "subs\tx0, x1, x2, uxtx #3"),
+        (Inst::AddSubExt { width: Width::W64, sub: true, set_flags: true, rd: Reg { n: 0 }, rn: Reg { n: 1 }, rm: Reg { n: 2 }, option: 3, shift: 4 }, "subs\tx0, x1, x2, uxtx #4"),
+        (Inst::AddSubExt { width: Width::W64, sub: true, set_flags: true, rd: Reg { n: 0 }, rn: Reg { n: 1 }, rm: Reg { n: 2 }, option: 4, shift: 0 }, "subs\tx0, x1, w2, sxtb"),
+        (Inst::AddSubExt { width: Width::W64, sub: true, set_flags: true, rd: Reg { n: 0 }, rn: Reg { n: 1 }, rm: Reg { n: 2 }, option: 4, shift: 1 }, "subs\tx0, x1, w2, sxtb #1"),
+        (Inst::AddSubExt { width: Width::W64, sub: true, set_flags: true, rd: Reg { n: 0 }, rn: Reg { n: 1 }, rm: Reg { n: 2 }, option: 4, shift: 2 }, "subs\tx0, x1, w2, sxtb #2"),
+        (Inst::AddSubExt { width: Width::W64, sub: true, set_flags: true, rd: Reg { n: 0 }, rn: Reg { n: 1 }, rm: Reg { n: 2 }, option: 4, shift: 3 }, "subs\tx0, x1, w2, sxtb #3"),
+        (Inst::AddSubExt { width: Width::W64, sub: true, set_flags: true, rd: Reg { n: 0 }, rn: Reg { n: 1 }, rm: Reg { n: 2 }, option: 4, shift: 4 }, "subs\tx0, x1, w2, sxtb #4"),
+        (Inst::AddSubExt { width: Width::W64, sub: true, set_flags: true, rd: Reg { n: 0 }, rn: Reg { n: 1 }, rm: Reg { n: 2 }, option: 5, shift: 0 }, "subs\tx0, x1, w2, sxth"),
+        (Inst::AddSubExt { width: Width::W64, sub: true, set_flags: true, rd: Reg { n: 0 }, rn: Reg { n: 1 }, rm: Reg { n: 2 }, option: 5, shift: 1 }, "subs\tx0, x1, w2, sxth #1"),
+        (Inst::AddSubExt { width: Width::W64, sub: true, set_flags: true, rd: Reg { n: 0 }, rn: Reg { n: 1 }, rm: Reg { n: 2 }, option: 5, shift: 2 }, "subs\tx0, x1, w2, sxth #2"),
+        (Inst::AddSubExt { width: Width::W64, sub: true, set_flags: true, rd: Reg { n: 0 }, rn: Reg { n: 1 }, rm: Reg { n: 2 }, option: 5, shift: 3 }, "subs\tx0, x1, w2, sxth #3"),
+        (Inst::AddSubExt { width: Width::W64, sub: true, set_flags: true, rd: Reg { n: 0 }, rn: Reg { n: 1 }, rm: Reg { n: 2 }, option: 5, shift: 4 }, "subs\tx0, x1, w2, sxth #4"),
+        (Inst::AddSubExt { width: Width::W64, sub: true, set_flags: true, rd: Reg { n: 0 }, rn: Reg { n: 1 }, rm: Reg { n: 2 }, option: 6, shift: 0 }, "subs\tx0, x1, w2, sxtw"),
+        (Inst::AddSubExt { width: Width::W64, sub: true, set_flags: true, rd: Reg { n: 0 }, rn: Reg { n: 1 }, rm: Reg { n: 2 }, option: 6, shift: 1 }, "subs\tx0, x1, w2, sxtw #1"),
+        (Inst::AddSubExt { width: Width::W64, sub: true, set_flags: true, rd: Reg { n: 0 }, rn: Reg { n: 1 }, rm: Reg { n: 2 }, option: 6, shift: 2 }, "subs\tx0, x1, w2, sxtw #2"),
+        (Inst::AddSubExt { width: Width::W64, sub: true, set_flags: true, rd: Reg { n: 0 }, rn: Reg { n: 1 }, rm: Reg { n: 2 }, option: 6, shift: 3 }, "subs\tx0, x1, w2, sxtw #3"),
+        (Inst::AddSubExt { width: Width::W64, sub: true, set_flags: true, rd: Reg { n: 0 }, rn: Reg { n: 1 }, rm: Reg { n: 2 }, option: 6, shift: 4 }, "subs\tx0, x1, w2, sxtw #4"),
+        (Inst::AddSubExt { width: Width::W64, sub: true, set_flags: true, rd: Reg { n: 0 }, rn: Reg { n: 1 }, rm: Reg { n: 2 }, option: 7, shift: 0 }, "subs\tx0, x1, x2, sxtx"),
+        (Inst::AddSubExt { width: Width::W64, sub: true, set_flags: true, rd: Reg { n: 0 }, rn: Reg { n: 1 }, rm: Reg { n: 2 }, option: 7, shift: 1 }, "subs\tx0, x1, x2, sxtx #1"),
+        (Inst::AddSubExt { width: Width::W64, sub: true, set_flags: true, rd: Reg { n: 0 }, rn: Reg { n: 1 }, rm: Reg { n: 2 }, option: 7, shift: 2 }, "subs\tx0, x1, x2, sxtx #2"),
+        (Inst::AddSubExt { width: Width::W64, sub: true, set_flags: true, rd: Reg { n: 0 }, rn: Reg { n: 1 }, rm: Reg { n: 2 }, option: 7, shift: 3 }, "subs\tx0, x1, x2, sxtx #3"),
+        (Inst::AddSubExt { width: Width::W64, sub: true, set_flags: true, rd: Reg { n: 0 }, rn: Reg { n: 1 }, rm: Reg { n: 2 }, option: 7, shift: 4 }, "subs\tx0, x1, x2, sxtx #4"),
         (Inst::FloatMadd { double: true, sub: false, rd: Vreg { n: 0 }, rn: Vreg { n: 1 }, rm: Vreg { n: 2 }, ra: Vreg { n: 3 } }, "fmadd\td0, d1, d2, d3"),
         (Inst::FloatMadd { double: true, sub: true, rd: Vreg { n: 0 }, rn: Vreg { n: 1 }, rm: Vreg { n: 2 }, ra: Vreg { n: 3 } }, "fmsub\td0, d1, d2, d3"),
         (Inst::FloatMadd { double: false, sub: false, rd: Vreg { n: 0 }, rn: Vreg { n: 1 }, rm: Vreg { n: 2 }, ra: Vreg { n: 3 } }, "fmadd\ts0, s1, s2, s3"),
@@ -136585,6 +136905,75 @@ fn gen_logical_shreg_64(out_path: &str) {
     std::fs::write(out_path, elf).expect("write logical_shreg_64");
 }
 
+fn gen_addsub_ext_all(out_path: &str) {
+    let mut stmts = vec![Stmt::Assign { dst: Local(3), src: Operand::Const(42) }];
+    let lhs: u64 = 0x95a3_c7e1_8b4d_8fa9;
+    let rhs: u64 = 0xa7c5_391e_c3b1_5d67;
+    let mut idx: u64 = 0;
+    for width_32 in [true, false] {
+        let wmask: u64 = if width_32 { 0xffff_ffff } else { !0u64 };
+        let a: u64 = lhs & wmask;
+        for sub in [false, true] {
+            for set_flags in [false, true] {
+                for option in 0u8..8 {
+                    let ext: u64 = match option {
+                        0 => rhs & 0xff,
+                        1 => rhs & 0xffff,
+                        2 => rhs & 0xffff_ffff,
+                        3 => rhs,
+                        4 => ((rhs as u8 as i8) as i64) as u64,
+                        5 => ((rhs as u16 as i16) as i64) as u64,
+                        6 => ((rhs as u32 as i32) as i64) as u64,
+                        _ => rhs,
+                    };
+                    for shift in 0u8..5 {
+                        let ext_sh: u64 = ext.wrapping_shl(shift as u32) & wmask;
+                        let expected: u64 = if sub {
+                            a.wrapping_sub(ext_sh) & wmask
+                        } else {
+                            a.wrapping_add(ext_sh) & wmask
+                        };
+                        stmts.push(Stmt::AddSubExt {
+                            width_32,
+                            sub,
+                            set_flags,
+                            option,
+                            shift,
+                            dst: Local(1),
+                            lhs: Operand::Const(lhs),
+                            rhs: Operand::Const(rhs),
+                        });
+                        stmts.push(Stmt::Compare {
+                            dst: Local(2),
+                            op: CmpOp::Eq,
+                            lhs: Operand::Copy(Local(1)),
+                            rhs: Operand::Const(expected),
+                        });
+                        stmts.push(Stmt::Select {
+                            dst: Local(3),
+                            cond: Operand::Copy(Local(2)),
+                            if_nonzero: Operand::Copy(Local(3)),
+                            if_zero: Operand::Const(100 + (idx % 150)),
+                        });
+                        idx += 1;
+                    }
+                }
+            }
+        }
+    }
+    let prog = Program {
+        functions: vec![Function {
+            param_count: 0,
+            local_count: 4,
+            blocks: vec![Block { stmts, term: Term::Return(Operand::Copy(Local(3))) }],
+        }],
+        main: 0,
+        data: vec![],
+    };
+    let elf = compile_program_pie(&prog).expect("compile addsub_ext_all");
+    std::fs::write(out_path, elf).expect("write addsub_ext_all");
+}
+
 fn main() {
     let dir = std::env::args().nth(1).unwrap();
     gen_fib10(&format!("{dir}/fib10"));
@@ -136896,6 +137285,7 @@ fn main() {
     gen_addsub_shreg(&format!("{dir}/addsub_shreg"));
     gen_logical_shreg_32(&format!("{dir}/logical_shreg_32"));
     gen_logical_shreg_64(&format!("{dir}/logical_shreg_64"));
+    gen_addsub_ext_all(&format!("{dir}/addsub_ext_all"));
     gen_runtime_pie(&format!("{dir}/runtime_pie"));
     gen_encode_corpus(&format!("{dir}/encode_corpus.bin"), &format!("{dir}/encode_corpus.expect"));
 }
@@ -136910,7 +137300,7 @@ rustc --edition 2024 -Awarnings -L dependency="$TMP" \
   "$TMP/driver.rs" -o "$TMP/driver"
 
 "$TMP/driver" "$TMP"
-chmod +x "$TMP/fib10" "$TMP/alu_ops" "$TMP/array_loop" "$TMP/globals_fnptr" "$TMP/atomics_llsc" "$TMP/atomics32_f64" "$TMP/float_conv_cmp" "$TMP/signed_f32" "$TMP/switch_fmath" "$TMP/rem_fsqrt" "$TMP/bitops_mulh" "$TMP/args_abi" "$TMP/mem_alloca" "$TMP/memmove_cmp" "$TMP/checked_arith" "$TMP/rot_ok" "$TMP/trap_pie" "$TMP/atomics_8_16" "$TMP/atomic_rmw_fence" "$TMP/int128_arith" "$TMP/int128_shift" "$TMP/int128_cmp" "$TMP/select_popcnt" "$TMP/float_mm_fma" "$TMP/float_round" "$TMP/sat_atomic32" "$TMP/int32_ops" "$TMP/int32_uext" "$TMP/int32_chksat" "$TMP/atomic_rmw_8_16" "$TMP/atomic_minmax" "$TMP/atomic_minmax_8_16" "$TMP/int128_bitops" "$TMP/int128_div" "$TMP/float_copysign" "$TMP/float_conv32" "$TMP/int128_chksat" "$TMP/int128_rotpop" "$TMP/neon_simd" "$TMP/neon_ops" "$TMP/neon_cmp_fma" "$TMP/neon_shuffle_cvt" "$TMP/neon_sat_round" "$TMP/neon_lane_widen" "$TMP/neon_ext_arith" "$TMP/neon_imm_abd" "$TMP/neon_mlal_hadd" "$TMP/lse_atomics" "$TMP/bitfield_crc32" "$TMP/crypto_ext" "$TMP/dot_fcmla_qdmul" "$TMP/sha1_sha3" "$TMP/sha512_i8mm" "$TMP/bf16_fjcvtzs" "$TMP/fp16_simd" "$TMP/fp16_ext_frint" "$TMP/rdma_fhm_ld2" "$TMP/ld34_ld1r_tbx" "$TMP/tbl_sli_sra" "$TMP/fminmaxp_recip" "$TMP/elem_mul_fabd" "$TMP/neon_sat_cmp" "$TMP/cmpz_qrshl_shrn" "$TMP/modimm_hn_w" "$TMP/maxp_addlv_abdl" "$TMP/fixcvt_fcvtr_qshl" "$TMP/shll_shrn_high" "$TMP/neon_high_ops" "$TMP/neon_high_narrow" "$TMP/scalar_cond_bit" "$TMP/scalar_fp_ext" "$TMP/scalar_mul_tbz_qpair" "$TMP/mem_addr_modes" "$TMP/prepost_nt_prfm" "$TMP/barrier_flagm_ext" "$TMP/casp_rcpc_flagm2" "$TMP/sysreg_fp16_bti" "$TMP/fp16_scalar_ext" "$TMP/neon_scalar_sat" "$TMP/neon_scalar_ext" "$TMP/neon_scalar_cmp_cvt" "$TMP/fp16_neon_ext" "$TMP/fp16_elem_complex" "$TMP/neon_elem_indexed" "$TMP/neon_struct_single" "$TMP/lse_bh_poststruct" "$TMP/lse_st_fp_elem" "$TMP/fp_elem_fhm_v64" "$TMP/neon_v64_ext" "$TMP/neon_v64_shift_red" "$TMP/neon_v64_cvt_struct" "$TMP/neon_v64_sat_pair" "$TMP/neon_v64_dot_fp_ext" "$TMP/sm3_sm4_rng_pac" "$TMP/mte_pacld_sb" "$TMP/sve_core" "$TMP/sve_ext" "$TMP/sve2_core" "$TMP/sve2_dot_crypto" "$TMP/sve_mm_bitperm" "$TMP/sve_shift_cvt" "$TMP/sve_fp_perm" "$TMP/sve_alu_pred" "$TMP/sve2_widen_shift" "$TMP/sve2_fp_satmac" "$TMP/sve2_idx_bf16" "$TMP/sve_mem_ext" "$TMP/sve_cmpi_last" "$TMP/sve_imm_adr" "$TMP/sve2_carry_pair" "$TMP/sve2_wmul_sat" "$TMP/sve2_idx_cplx" "$TMP/sve2_sqd_sra" "$TMP/sve2_widen_cmpw" "$TMP/sve_wshift_inc" "$TMP/sve_bh_satinc" "$TMP/sve2_widen_bh" "$TMP/sve2_wmul_shl_bh" "$TMP/sve2_sat_halv_bh" "$TMP/sve2_idx_cmpi_bh" "$TMP/sve_imm_red_bh" "$TMP/sve_fp16_ext" "$TMP/sve_fp64_ext" "$TMP/sve_fp64_cvt" "$TMP/sve_perm_unary" "$TMP/sve_pred_cnt" "$TMP/sve_mem_idx" "$TMP/sve_gather_scatter" "$TMP/sve_ff_struct_mem" "$TMP/sve_int_pred_ext" "$TMP/sve_perm_while_red" "$TMP/sve2_ext_gap" "$TMP/sve2_mul_nar_ext" "$TMP/sve_fp_cplx_sve2_misc" "$TMP/sve_imm_dot_bf16" "$TMP/sve_fcmp_while_f64mm" "$TMP/sve_ld1ro_pat_inc" "$TMP/sve_shimm_idx_prf" "$TMP/sve_ldnf_mulvl_g64" "$TMP/sve_struct_mulvl_g64" "$TMP/sve_negvl_ldnt64_cnt" "$TMP/sve_pat_incdec_prf" "$TMP/sve_satinc_mulpat" "$TMP/sve_sat32_mul2_vl6" "$TMP/sve_sat32_vec78_mul2" "$TMP/sve_sat_vl78_mul2" "$TMP/sve_sat_mulpat_all" "$TMP/sve_vecmul_highvl" "$TMP/sve_inc_sat_highvl" "$TMP/sve_sat_vl64_256" "$TMP/sve_scalar_mul_ext" "$TMP/sve_vecmul_vl_prf" "$TMP/sve_prfl23_mul579" "$TMP/sve_mul10_15_sat" "$TMP/sve_sat_mul_rem" "$TMP/sve_vec_mul_rem" "$TMP/sve_prf_gather_all" "$TMP/sve_prf_g64_imm" "$TMP/sve_mem_mulvl2" "$TMP/sve_mem_mulvl_max" "$TMP/sve_mem_mulvl34" "$TMP/sve_mem_mulvl567" "$TMP/sve_struct_mulvl_all" "$TMP/sve_rqro_g64imm" "$TMP/sve_spill9_vlrem" "$TMP/sve_ld1r_prfmv" "$TMP/sve_ptrue_prf8" "$TMP/sve_prf_mv3_16" "$TMP/sve_prf_b56" "$TMP/sve_prf_mv7910" "$TMP/sve_prf_mv1114" "$TMP/sve_prf_mv1519" "$TMP/sve_prf_mv2023" "$TMP/sve_prf_mv2427" "$TMP/sve_prf_mv2831" "$TMP/sve_ld1r_rem12" "$TMP/sve_ld1r_rem34" "$TMP/sve_ld1r_rem56" "$TMP/sve_g64_rem12" "$TMP/sve_g64_rem34" "$TMP/sve_prf_g64_5_13" "$TMP/sve_prf_g64_14_22" "$TMP/sve_prf_g64_23_30" "$TMP/sve_prf_g64_rem" "$TMP/sve_prf_g32_1_9" "$TMP/sve_prf_g32_10_18" "$TMP/sve_prf_g32_19_27" "$TMP/sve_prf_g32_rem" "$TMP/sve_spill9_ab" "$TMP/sve_spill9_cd" "$TMP/sve_spill9_ef" "$TMP/sve_spill9_gh" "$TMP/sve_spill9_ij" "$TMP/sve_g32_imm" "$TMP/sve_cmps_imm_bh" "$TMP/sve_cmps_imm_sd" "$TMP/sve_cmpu_imm_b" "$TMP/sve_cmpu_imm_h" "$TMP/sve_cmpu_imm_s" "$TMP/sve_cmpu_imm_d" "$TMP/sve_addsub_imm_s" "$TMP/sve_subr_sqadd_s" "$TMP/sve_uqadd_sqsub_s" "$TMP/sve_uqsub_mul_s" "$TMP/sve_smax_smin_s" "$TMP/sve_umax_umin_s" "$TMP/sve_addsub_imm_d" "$TMP/sve_subr_sqadd_d" "$TMP/sve_uqadd_sqsub_d" "$TMP/sve_uqsub_mul_d" "$TMP/sve_smax_smin_d" "$TMP/sve_umax_umin_d" "$TMP/sve_addsub_imm_h" "$TMP/sve_subr_sqadd_h" "$TMP/sve_uqadd_sqsub_h" "$TMP/sve_uqsub_mul_h" "$TMP/sve_smax_smin_h" "$TMP/sve_umax_umin_h" "$TMP/sve_addsub_imm_b" "$TMP/sve_subr_sqadd_b" "$TMP/sve_uqadd_sqsub_b" "$TMP/sve_uqsub_mul_b" "$TMP/sve_smax_smin_b" "$TMP/sve_umax_umin_b" "$TMP/sve_addsub_sh_s" "$TMP/sve_subr_sqadd_sh_s" "$TMP/sve_uqadd_sqsub_sh_s" "$TMP/sve_uqsub_sh_s_add_sh_d" "$TMP/sve_sub_subr_sh_d" "$TMP/sve_sqadd_uqadd_sh_d" "$TMP/sve_sqsub_uqsub_sh_d" "$TMP/sve_addsub_sh_h" "$TMP/sve_subr_sqadd_sh_h" "$TMP/sve_uqadd_sqsub_sh_h" "$TMP/sve_uqsub_sh_h_dup_b" "$TMP/sve_dup_imm_hs" "$TMP/sve_dup_d_sh_h" "$TMP/sve_dup_sh_sd" "$TMP/sve_cpym_imm_bh" "$TMP/sve_cpym_imm_sd" "$TMP/sve_cpym_sh_hs" "$TMP/sve_cpym_sh_d_cpyz_b" "$TMP/sve_cpyz_imm_hs" "$TMP/sve_cpyz_d_sh_h" "$TMP/sve_cpyz_sh_sd" "$TMP/sve_fdup_imm_hs" "$TMP/sve_fdup_d_fcpy_h" "$TMP/sve_fcpy_imm_sd" "$TMP/sve_index_imm_b01" "$TMP/sve_index_imm_b23" "$TMP/sve_index_imm_h01" "$TMP/sve_index_imm_h23" "$TMP/sve_index_imm_s01" "$TMP/sve_index_imm_s23" "$TMP/sve_index_imm_d01" "$TMP/sve_index_imm_d23" "$TMP/sve_shift_imm_all" "$TMP/sve2_asrd_shift_acc" "$TMP/sve2_rsh_qsh_all" "$TMP/sve2_wn_shift_all" "$TMP/sve_ext_xar_dupidx" "$TMP/sve_bitmask_orr_and" "$TMP/sve_bitmask_eor_dupm" "$TMP/sve_bitmask_32" "$TMP/sve_bitmask_32b" "$TMP/sve_bitmask_32c" "$TMP/sve_bitmask_32d" "$TMP/sve_bitmask_sub32" "$TMP/sve_bitmask_64b_oa" "$TMP/sve_bitmask_64b_ed" "$TMP/sve_bitmask_64c_oa" "$TMP/sve_bitmask_64c_ed" "$TMP/sve_bitmask_64d_oa" "$TMP/sve_bitmask_64d_ed" "$TMP/sve_bitmask_64e_oa" "$TMP/sve_bitmask_64e_ed" "$TMP/sve_bitmask_64f_oa" "$TMP/sve_bitmask_64f_ed" "$TMP/sve_bitmask_64g_oa" "$TMP/sve_bitmask_64g_ed" "$TMP/sve_bitmask_64h_oa" "$TMP/sve_bitmask_64h_ed" "$TMP/logical_imm_32_sub32" "$TMP/logical_imm_32a" "$TMP/logical_imm_32b" "$TMP/logical_imm_32cd" "$TMP/logical_imm_64_sub32" "$TMP/logical_imm_64_32ab" "$TMP/logical_imm_64_32cd" "$TMP/logical_imm_64a" "$TMP/logical_imm_64b" "$TMP/logical_imm_64c" "$TMP/logical_imm_64d" "$TMP/logical_imm_64e" "$TMP/logical_imm_64f" "$TMP/logical_imm_64g" "$TMP/logical_imm_64h" "$TMP/bitfield_32a" "$TMP/bitfield_32b" "$TMP/bitfield_64a" "$TMP/bitfield_64b" "$TMP/bitfield_64c" "$TMP/bitfield_64d" "$TMP/bitfield_64e" "$TMP/bitfield_64f" "$TMP/bitfield_64g" "$TMP/bitfield_64h" "$TMP/addsub_shreg" "$TMP/logical_shreg_32" "$TMP/logical_shreg_64" "$TMP/runtime_pie"
+chmod +x "$TMP/fib10" "$TMP/alu_ops" "$TMP/array_loop" "$TMP/globals_fnptr" "$TMP/atomics_llsc" "$TMP/atomics32_f64" "$TMP/float_conv_cmp" "$TMP/signed_f32" "$TMP/switch_fmath" "$TMP/rem_fsqrt" "$TMP/bitops_mulh" "$TMP/args_abi" "$TMP/mem_alloca" "$TMP/memmove_cmp" "$TMP/checked_arith" "$TMP/rot_ok" "$TMP/trap_pie" "$TMP/atomics_8_16" "$TMP/atomic_rmw_fence" "$TMP/int128_arith" "$TMP/int128_shift" "$TMP/int128_cmp" "$TMP/select_popcnt" "$TMP/float_mm_fma" "$TMP/float_round" "$TMP/sat_atomic32" "$TMP/int32_ops" "$TMP/int32_uext" "$TMP/int32_chksat" "$TMP/atomic_rmw_8_16" "$TMP/atomic_minmax" "$TMP/atomic_minmax_8_16" "$TMP/int128_bitops" "$TMP/int128_div" "$TMP/float_copysign" "$TMP/float_conv32" "$TMP/int128_chksat" "$TMP/int128_rotpop" "$TMP/neon_simd" "$TMP/neon_ops" "$TMP/neon_cmp_fma" "$TMP/neon_shuffle_cvt" "$TMP/neon_sat_round" "$TMP/neon_lane_widen" "$TMP/neon_ext_arith" "$TMP/neon_imm_abd" "$TMP/neon_mlal_hadd" "$TMP/lse_atomics" "$TMP/bitfield_crc32" "$TMP/crypto_ext" "$TMP/dot_fcmla_qdmul" "$TMP/sha1_sha3" "$TMP/sha512_i8mm" "$TMP/bf16_fjcvtzs" "$TMP/fp16_simd" "$TMP/fp16_ext_frint" "$TMP/rdma_fhm_ld2" "$TMP/ld34_ld1r_tbx" "$TMP/tbl_sli_sra" "$TMP/fminmaxp_recip" "$TMP/elem_mul_fabd" "$TMP/neon_sat_cmp" "$TMP/cmpz_qrshl_shrn" "$TMP/modimm_hn_w" "$TMP/maxp_addlv_abdl" "$TMP/fixcvt_fcvtr_qshl" "$TMP/shll_shrn_high" "$TMP/neon_high_ops" "$TMP/neon_high_narrow" "$TMP/scalar_cond_bit" "$TMP/scalar_fp_ext" "$TMP/scalar_mul_tbz_qpair" "$TMP/mem_addr_modes" "$TMP/prepost_nt_prfm" "$TMP/barrier_flagm_ext" "$TMP/casp_rcpc_flagm2" "$TMP/sysreg_fp16_bti" "$TMP/fp16_scalar_ext" "$TMP/neon_scalar_sat" "$TMP/neon_scalar_ext" "$TMP/neon_scalar_cmp_cvt" "$TMP/fp16_neon_ext" "$TMP/fp16_elem_complex" "$TMP/neon_elem_indexed" "$TMP/neon_struct_single" "$TMP/lse_bh_poststruct" "$TMP/lse_st_fp_elem" "$TMP/fp_elem_fhm_v64" "$TMP/neon_v64_ext" "$TMP/neon_v64_shift_red" "$TMP/neon_v64_cvt_struct" "$TMP/neon_v64_sat_pair" "$TMP/neon_v64_dot_fp_ext" "$TMP/sm3_sm4_rng_pac" "$TMP/mte_pacld_sb" "$TMP/sve_core" "$TMP/sve_ext" "$TMP/sve2_core" "$TMP/sve2_dot_crypto" "$TMP/sve_mm_bitperm" "$TMP/sve_shift_cvt" "$TMP/sve_fp_perm" "$TMP/sve_alu_pred" "$TMP/sve2_widen_shift" "$TMP/sve2_fp_satmac" "$TMP/sve2_idx_bf16" "$TMP/sve_mem_ext" "$TMP/sve_cmpi_last" "$TMP/sve_imm_adr" "$TMP/sve2_carry_pair" "$TMP/sve2_wmul_sat" "$TMP/sve2_idx_cplx" "$TMP/sve2_sqd_sra" "$TMP/sve2_widen_cmpw" "$TMP/sve_wshift_inc" "$TMP/sve_bh_satinc" "$TMP/sve2_widen_bh" "$TMP/sve2_wmul_shl_bh" "$TMP/sve2_sat_halv_bh" "$TMP/sve2_idx_cmpi_bh" "$TMP/sve_imm_red_bh" "$TMP/sve_fp16_ext" "$TMP/sve_fp64_ext" "$TMP/sve_fp64_cvt" "$TMP/sve_perm_unary" "$TMP/sve_pred_cnt" "$TMP/sve_mem_idx" "$TMP/sve_gather_scatter" "$TMP/sve_ff_struct_mem" "$TMP/sve_int_pred_ext" "$TMP/sve_perm_while_red" "$TMP/sve2_ext_gap" "$TMP/sve2_mul_nar_ext" "$TMP/sve_fp_cplx_sve2_misc" "$TMP/sve_imm_dot_bf16" "$TMP/sve_fcmp_while_f64mm" "$TMP/sve_ld1ro_pat_inc" "$TMP/sve_shimm_idx_prf" "$TMP/sve_ldnf_mulvl_g64" "$TMP/sve_struct_mulvl_g64" "$TMP/sve_negvl_ldnt64_cnt" "$TMP/sve_pat_incdec_prf" "$TMP/sve_satinc_mulpat" "$TMP/sve_sat32_mul2_vl6" "$TMP/sve_sat32_vec78_mul2" "$TMP/sve_sat_vl78_mul2" "$TMP/sve_sat_mulpat_all" "$TMP/sve_vecmul_highvl" "$TMP/sve_inc_sat_highvl" "$TMP/sve_sat_vl64_256" "$TMP/sve_scalar_mul_ext" "$TMP/sve_vecmul_vl_prf" "$TMP/sve_prfl23_mul579" "$TMP/sve_mul10_15_sat" "$TMP/sve_sat_mul_rem" "$TMP/sve_vec_mul_rem" "$TMP/sve_prf_gather_all" "$TMP/sve_prf_g64_imm" "$TMP/sve_mem_mulvl2" "$TMP/sve_mem_mulvl_max" "$TMP/sve_mem_mulvl34" "$TMP/sve_mem_mulvl567" "$TMP/sve_struct_mulvl_all" "$TMP/sve_rqro_g64imm" "$TMP/sve_spill9_vlrem" "$TMP/sve_ld1r_prfmv" "$TMP/sve_ptrue_prf8" "$TMP/sve_prf_mv3_16" "$TMP/sve_prf_b56" "$TMP/sve_prf_mv7910" "$TMP/sve_prf_mv1114" "$TMP/sve_prf_mv1519" "$TMP/sve_prf_mv2023" "$TMP/sve_prf_mv2427" "$TMP/sve_prf_mv2831" "$TMP/sve_ld1r_rem12" "$TMP/sve_ld1r_rem34" "$TMP/sve_ld1r_rem56" "$TMP/sve_g64_rem12" "$TMP/sve_g64_rem34" "$TMP/sve_prf_g64_5_13" "$TMP/sve_prf_g64_14_22" "$TMP/sve_prf_g64_23_30" "$TMP/sve_prf_g64_rem" "$TMP/sve_prf_g32_1_9" "$TMP/sve_prf_g32_10_18" "$TMP/sve_prf_g32_19_27" "$TMP/sve_prf_g32_rem" "$TMP/sve_spill9_ab" "$TMP/sve_spill9_cd" "$TMP/sve_spill9_ef" "$TMP/sve_spill9_gh" "$TMP/sve_spill9_ij" "$TMP/sve_g32_imm" "$TMP/sve_cmps_imm_bh" "$TMP/sve_cmps_imm_sd" "$TMP/sve_cmpu_imm_b" "$TMP/sve_cmpu_imm_h" "$TMP/sve_cmpu_imm_s" "$TMP/sve_cmpu_imm_d" "$TMP/sve_addsub_imm_s" "$TMP/sve_subr_sqadd_s" "$TMP/sve_uqadd_sqsub_s" "$TMP/sve_uqsub_mul_s" "$TMP/sve_smax_smin_s" "$TMP/sve_umax_umin_s" "$TMP/sve_addsub_imm_d" "$TMP/sve_subr_sqadd_d" "$TMP/sve_uqadd_sqsub_d" "$TMP/sve_uqsub_mul_d" "$TMP/sve_smax_smin_d" "$TMP/sve_umax_umin_d" "$TMP/sve_addsub_imm_h" "$TMP/sve_subr_sqadd_h" "$TMP/sve_uqadd_sqsub_h" "$TMP/sve_uqsub_mul_h" "$TMP/sve_smax_smin_h" "$TMP/sve_umax_umin_h" "$TMP/sve_addsub_imm_b" "$TMP/sve_subr_sqadd_b" "$TMP/sve_uqadd_sqsub_b" "$TMP/sve_uqsub_mul_b" "$TMP/sve_smax_smin_b" "$TMP/sve_umax_umin_b" "$TMP/sve_addsub_sh_s" "$TMP/sve_subr_sqadd_sh_s" "$TMP/sve_uqadd_sqsub_sh_s" "$TMP/sve_uqsub_sh_s_add_sh_d" "$TMP/sve_sub_subr_sh_d" "$TMP/sve_sqadd_uqadd_sh_d" "$TMP/sve_sqsub_uqsub_sh_d" "$TMP/sve_addsub_sh_h" "$TMP/sve_subr_sqadd_sh_h" "$TMP/sve_uqadd_sqsub_sh_h" "$TMP/sve_uqsub_sh_h_dup_b" "$TMP/sve_dup_imm_hs" "$TMP/sve_dup_d_sh_h" "$TMP/sve_dup_sh_sd" "$TMP/sve_cpym_imm_bh" "$TMP/sve_cpym_imm_sd" "$TMP/sve_cpym_sh_hs" "$TMP/sve_cpym_sh_d_cpyz_b" "$TMP/sve_cpyz_imm_hs" "$TMP/sve_cpyz_d_sh_h" "$TMP/sve_cpyz_sh_sd" "$TMP/sve_fdup_imm_hs" "$TMP/sve_fdup_d_fcpy_h" "$TMP/sve_fcpy_imm_sd" "$TMP/sve_index_imm_b01" "$TMP/sve_index_imm_b23" "$TMP/sve_index_imm_h01" "$TMP/sve_index_imm_h23" "$TMP/sve_index_imm_s01" "$TMP/sve_index_imm_s23" "$TMP/sve_index_imm_d01" "$TMP/sve_index_imm_d23" "$TMP/sve_shift_imm_all" "$TMP/sve2_asrd_shift_acc" "$TMP/sve2_rsh_qsh_all" "$TMP/sve2_wn_shift_all" "$TMP/sve_ext_xar_dupidx" "$TMP/sve_bitmask_orr_and" "$TMP/sve_bitmask_eor_dupm" "$TMP/sve_bitmask_32" "$TMP/sve_bitmask_32b" "$TMP/sve_bitmask_32c" "$TMP/sve_bitmask_32d" "$TMP/sve_bitmask_sub32" "$TMP/sve_bitmask_64b_oa" "$TMP/sve_bitmask_64b_ed" "$TMP/sve_bitmask_64c_oa" "$TMP/sve_bitmask_64c_ed" "$TMP/sve_bitmask_64d_oa" "$TMP/sve_bitmask_64d_ed" "$TMP/sve_bitmask_64e_oa" "$TMP/sve_bitmask_64e_ed" "$TMP/sve_bitmask_64f_oa" "$TMP/sve_bitmask_64f_ed" "$TMP/sve_bitmask_64g_oa" "$TMP/sve_bitmask_64g_ed" "$TMP/sve_bitmask_64h_oa" "$TMP/sve_bitmask_64h_ed" "$TMP/logical_imm_32_sub32" "$TMP/logical_imm_32a" "$TMP/logical_imm_32b" "$TMP/logical_imm_32cd" "$TMP/logical_imm_64_sub32" "$TMP/logical_imm_64_32ab" "$TMP/logical_imm_64_32cd" "$TMP/logical_imm_64a" "$TMP/logical_imm_64b" "$TMP/logical_imm_64c" "$TMP/logical_imm_64d" "$TMP/logical_imm_64e" "$TMP/logical_imm_64f" "$TMP/logical_imm_64g" "$TMP/logical_imm_64h" "$TMP/bitfield_32a" "$TMP/bitfield_32b" "$TMP/bitfield_64a" "$TMP/bitfield_64b" "$TMP/bitfield_64c" "$TMP/bitfield_64d" "$TMP/bitfield_64e" "$TMP/bitfield_64f" "$TMP/bitfield_64g" "$TMP/bitfield_64h" "$TMP/addsub_shreg" "$TMP/logical_shreg_32" "$TMP/logical_shreg_64" "$TMP/addsub_ext_all" "$TMP/runtime_pie"
 
 set +e
 run_a64 "$TMP/fib10"; rc_fib=$?
@@ -137223,6 +137613,7 @@ run_a64 "$TMP/bitfield_64h"; rc_bf64h=$?
 run_a64 "$TMP/addsub_shreg"; rc_addsub_shreg=$?
 run_a64 "$TMP/logical_shreg_32"; rc_log_shreg_32=$?
 run_a64 "$TMP/logical_shreg_64"; rc_log_shreg_64=$?
+run_a64 "$TMP/addsub_ext_all"; rc_addsub_ext_all=$?
 stderr_rt=$(run_a64 "$TMP/runtime_pie" 2>&1 >/dev/null); rc_rt=$?
 set -e
 
@@ -137536,6 +137927,7 @@ echo "  bf_64h         => exit $rc_bf64h (expected 42)"
 echo "  addsub_shreg   => exit $rc_addsub_shreg (expected 42)"
 echo "  log_shreg_32   => exit $rc_log_shreg_32 (expected 42)"
 echo "  log_shreg_64   => exit $rc_log_shreg_64 (expected 42)"
+echo "  addsub_ext_all => exit $rc_addsub_ext_all (expected 42)"
 echo "  runtime_pie    => exit $rc_rt, stderr=\"$stderr_rt\""
 
 test "$rc_fib" -eq 55
@@ -137841,6 +138233,7 @@ test "$rc_bf64h" -eq 42
 test "$rc_addsub_shreg" -eq 42
 test "$rc_log_shreg_32" -eq 42
 test "$rc_log_shreg_64" -eq 42
+test "$rc_addsub_ext_all" -eq 42
 test "$rc_s2fm" -eq 42
 test "$rc_s2ib" -eq 42
 test "$rc_smex" -eq 42
