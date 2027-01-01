@@ -48997,6 +48997,16 @@ pub fn encode_word(inst: Inst) -> u32 {
                 | (if signaling { 1u32 << 4 } else { 0 })
                 | ((nzcv as u32) & 0xf)
         }
+        Inst::AddSubImmRaw { wide, sub, set_flags, shift12, imm12, rd, rn } => {
+            (if wide { 1u32 << 31 } else { 0 })
+                | (if sub { 1u32 << 30 } else { 0 })
+                | (if set_flags { 1u32 << 29 } else { 0 })
+                | 0x1100_0000
+                | (if shift12 { 1u32 << 22 } else { 0 })
+                | (((imm12 as u32) & 0xfff) << 10)
+                | (((rn.n as u32) & 31) << 5)
+                | ((rd.n as u32) & 31)
+        }
     }
 }
 
